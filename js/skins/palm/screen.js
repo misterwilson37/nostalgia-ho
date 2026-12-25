@@ -50,6 +50,11 @@ const PAL = (() => { // the Palm OS 8-bit system palette (tools/extract/palm.py)
 const TABLE = [0xe7, 0x00, 0x00, 0xa5, 0x7d, 0x00, 0x65, 0x40, 0x24, 0x7d, 0xcf, 0x6f, 0xba, 0x78, 0x8c, 0x66, 0x66, 0x7d, 0xda, 0x40, 0xb9, 0x2c, 0xd7, 0x00];
 const entry = (i) => PAL[TABLE[i]];
 const WHITE = [255, 255, 255], BLACK = [0, 0, 0];
+// a field's dotted line, on the screen's even columns, and the insertion point: two columns, the first over the words' last, down to the line
+// (the emulator, 24 Dec 2026: Congratulation! and Creation's name, empty and filled)
+const FIELD_GREY = [153, 153, 153];
+const fieldLine = (x, y, w) => { for (let k = x + (x & 1); k < x + w; k += 2) px(k, y + 10, FIELD_GREY); };
+const insertion = (x, y, w, W) => fill(x + Math.min(W - 1, w) - 1, y, 2, 11, BLACK);
 // Palm OS 4's own colour for a pushed button (UIObjectSelectedFill): the captures' (37, 22, 139), the palette's #330099 (index 0x59)
 const PUSHED = PAL[0x59];
 const STRIP = entry(21);
@@ -234,6 +239,8 @@ const btnLabel = (id, l) => (id === 1403 && API() && API().G && window.HO.curren
 const fleetsHere = (G, ME, sid, sat) => { const a = API(); const fl = G.fleets.filter(f => f.owner === ME && f.star === sid && f.to == null && !!f.sat === !!sat); return a.fleetOrder ? a.fleetOrder(fl) : fl; };
 // (FUN_0004baaa, FUN_0004bc80: the strips and the map list yours, then those of your allies you see, rs.seesFleet, player by player)
 const fleetsSeen = (G, ME, sid, sat) => { const a = API(); return fleetsHere(G, ME, sid, sat).concat(G.fleets.filter(f => f.owner !== ME && f.star === sid && f.to == null && !!f.sat === !!sat && a.seesFleet(f)).sort((p, q) => p.owner - q.owner)); };
+// (Organize Fleets opens, FUN_00034854: yours there, satellites too (the star's +0x20), and any fleet but satellites, yours or an ally's you see, FUN_0004ba84)
+const canGroup = (G, ME, sid) => G.fleets.some(f => f.owner === ME && f.star === sid && f.to == null) && fleetsSeen(G, ME, sid, false).length > 0;
 // FUN_0004b30c / FUN_0004b70c: a fleet's words
 function fleetWords(G, f) {
   const H = window.HO, ds = [];
@@ -390,11 +397,15 @@ function finishPaint(G) {
     fbCtx.fillStyle = css(entry(17)); fbCtx.fillRect(4, 136 + DY + Math.trunc(20 * PS.bar.m / 1000), 7, 2);
   }
   if (PS.form === 'H' && PS.hPic && !PM.open) {
+    // (a form or an alert open over it covers it from its top down: Congratulation! on the Palm, 24 Dec 2026)
+    const cut = Math.min(PD.on && PD.overlay ? pdF().frame[1] - 2 : PS.H, PS.alert ? PS.alert.tips ? 0 : alertGeom().top : PS.H);
+    fbCtx.save(); fbCtx.beginPath(); fbCtx.rect(0, 0, PS.W, Math.max(0, cut)); fbCtx.clip();
     fbCtx.imageSmoothingEnabled = false; fbCtx.drawImage(PS.hPic.im, PS.hPic.x, PS.hPic.y);
     // (0x13434-0x1355c: a technology's new level in ledFont, NFNT 10003, at the place + (2, 18): winMask in entry 0 then winOverlay
     // in entry 4, the same glyphs at the same place, so red figures over the picture)
     const f = window.PALMFONTS.digits;
     if (PS.hPic.lvl != null && f) { fbCtx.fillStyle = css(entry(4)); let pen = 4; for (const ch of String(PS.hPic.lvl)) { const g = glyph(f, ch), cols = g[2]; for (let r = 0; r < f.height; r++) { const bb = g[3 + r]; if (bb) for (let i = 0; i < cols; i++) if ((bb >> (cols - 1 - i)) & 1) fbCtx.fillRect(pen + g[0] + i, 32 + r, 1, 1); } pen += g[1]; } }
+    fbCtx.restore();
   }
 }
 
@@ -496,9 +507,10 @@ function paintMoney(a, G, ME) {
 // track a dotted 3-wide column (rows 6-53), the car solid 3 x 10 with a white row above and below, its top at the track's top plus 38 x
 // value / max.
 // (h: another bar's height; page: the car sized to the page, (h - 12) x page / (max + page), as Enemies and Allies' 3101 on 087, 088)
+// (the trough's grey is the screen's own pattern, black where x + y is odd: the captures' 46 bars, and the emulator, 24 Dec 2026)
 function scrollBar(X, Y, value, max, h = 60, page = 0) {
   for (let k = 0; k < 4; k++) { fill(X + 3 - k, Y + 1 + k, 1 + 2 * k, 1, BLACK); fill(X + 3 - k, Y + h - 2 - k, 1 + 2 * k, 1, BLACK); }
-  for (let y = Y + 6; y <= Y + h - 7; y++) { if ((y - Y) % 2) px(X + 3, y, BLACK); else { px(X + 2, y, BLACK); px(X + 4, y, BLACK); } }
+  for (let y = Y + 6; y <= Y + h - 7; y++) { if ((X + 3 + y) % 2) px(X + 3, y, BLACK); else { px(X + 2, y, BLACK); px(X + 4, y, BLACK); } }
   const ch = page ? Math.floor((h - 12) * page / (max + page)) : 10, cy = Y + 6 + Math.round((h - 12 - ch) * Math.max(0, Math.min(1, max > 0 ? value / max : 0)));
   fill(X + 2, Math.max(Y + 5, cy - 1), 3, ch + 2, WHITE); fill(X + 2, cy, 3, ch, BLACK);
 }
@@ -619,14 +631,15 @@ function paintHistory(a, G, ME) {
 }
 // Go See on a message with no star (FUN_00040232 on 2207, record +0x14a = -1: FUN_00041604, its flag d3 = 1): the credits (1000-1002,
 // 1159) open About (the object FUN_0007a25e, back to the form it came from); 1011 and 1036-1038 Battle Info (FUN_00041a46); 1075 / 1078
-// Game Over lost / won (tFRM 3400, FUN_00071d66), 1078 then FUN_00041348, which gives the rank only once a game (+0xa1; the page gave it
-// when the game was won, so nothing more opens); the alliance news 1087-1098 Enemies and Allies (tFRM 3100, FUN_0007606e). 1086 and 1113
+// Game Over lost / won (tFRM 3400, FUN_00071d66), 1078 then FUN_00041348, which gives the rank only once a game (+0xa1): Congratulation! after
+// Game Over (seen on the Palm, 24 Dec 2026); the alliance news 1087-1098 Enemies and Allies (tFRM 3100, FUN_0007606e). 1086 and 1113
 // set the Palm's screen depth (device only). 1099 shows Talt 2300 with tSTL 6004.28, but its record is made with the star (0x567da,
 // as 1011 at 0x21ff8), so LIKELY Go See goes to the map first, as here.
 function goSeeNoStar(a, G, m) {
   const n = msgNo(m), R = window.HO.rules(G);
   if ((n >= 1000 && n <= 1002) || n === 1159) return pdOpen(PDF.about);
   if (n === 1011 || (n >= 1036 && n <= 1038)) return m.battle != null ? a.openBattle(m.battle) : palmAlert(2300, [window.HO.say(G, window.HO.DATA.alerts[8])]);
+  if (n === 1078 && R.youWon && G.rankAfter != null) return a.openWinWindows();
   if ((n === 1075 && R.youLost) || (n === 1078 && R.youWon)) return pdOpen(Object.assign({}, PDF.gameover, { kind: n === 1078 ? 'won' : 'lost', Y: n === 1078 ? R.youWon : R.youLost }));
   if (n >= 1087 && n <= 1098) return pdOpen(PDF.players);
   if (n === 1099) return palmAlert(2300, [window.HO.say(G, window.HO.DATA.alerts[28])]);
@@ -705,7 +718,7 @@ function paintCreation(a) {
   const iq = crField('o_iq'); if (iq) text(String(iq.value), 96, 76, BLACK);
   const rb = CR.f && CR.f.querySelector('.rating b'); if (rb) text(rb.textContent.trim(), 135, 1, BLACK);
   // the name's field: a dotted line under it (the words are the page's input, laid over it)
-  for (let x = 0; x < 70; x += 2) px(x, 157, entry(3));
+  fieldLine(0, 147, 70);
   const sh = crField('o_shape'), si = sh ? Math.max(0, sh.selectedIndex) : 0, pic = a.IMG['palm:l' + (3201 + si)] || a.IMG['palm:b' + (3201 + si)];
   CR.pic = pic && pic.width ? pic : null;
   if (CR.open) { const [n, lid] = CR_POP[CR.open], e = crField(n), os = crOpts(n); popupList(byId(lid), os.map(o => TL(o.textContent)), os.findIndex(o => o.value === e.value)); }
@@ -934,8 +947,8 @@ function paintBuild(a) {
   // the name, Allow Debt
   // (the name field 1823: a real input laid over it, 16 characters; FUN_00043754 reads it only at Build, for a new type)
   const ni = bsNameInput(); if (ni.dataset.src !== BS.name) { ni.value = BS.name; ni.dataset.src = BS.name; }
-  const nw = text(ni.value, 2, 61 + Y, BLACK, false, 70, true); if (document.activeElement === ni) fill(Math.min(71, 2 + width(ni.value)), 61 + Y, 1, 10, BLACK);
-  for (let x = 2; x < 72; x += 2) px(x, 71 + Y, entry(3));
+  const nw = text(ni.value, 2, 61 + Y, BLACK, false, 70, true);
+  fieldLine(2, 61 + Y, 70); if (document.activeElement === ni) insertion(2, 61 + Y, width(ni.value), 70);
   frame(3, 76 + Y, 8, 8, BLACK, false); if (BS.debt) { for (let k = 0; k < 4; k++) { px(4 + k, 79 + Y + k, BLACK); px(4 + k, 80 + Y + k, BLACK); } for (let k = 0; k < 5; k++) { px(7 + k, 82 + Y - k, BLACK); px(7 + k, 83 + Y - k, BLACK); } }
   text(TL('Allow Debt'), 18, 74 + Y, BLACK, true);
   // C and S, the box
@@ -1548,8 +1561,8 @@ function pdPaint() {
     const e = D.ctl && D.ctl(o.id);
     if (o.type === 'label') { const tx = D.text ? D.text(o.id) : null; const lh = fontOf(o.font).height; String(tx != null ? tx : TL(o.text)).split('\r').forEach((ln, i) => text(TL(ln), x, y + lh * i, BLACK, o.font, 160 - x, true)); }
     else if (o.type === 'field' && D.input && D.input.id === o.id) { const v = PD.inp ? PD.inp.value : ''; text(v, x, y, BLACK, false, o.frame[2], true);
-      if (PD.inp && document.activeElement === PD.inp) fill(Math.min(x + o.frame[2] - 1, x + width(v)), y, 1, 10, BLACK); for (let k = x; k < x + o.frame[2]; k += 2) px(k, y + 10, entry(3)); }
-    else if (o.type === 'field') { const tx = D.text ? D.text(o.id) : null; if (tx != null) { const lines = String(tx).split('\n').flatMap(l => wrapWords(l, o.frame[2])); lines.slice(0, Math.max(1, Math.floor(o.frame[3] / 11))).forEach((ln, i) => text(ln, x, y + 11 * i, BLACK, D.fieldFont ? D.fieldFont(o.id) : 0, o.frame[2], true)); } }
+      fieldLine(x, y, o.frame[2]); if (PD.inp && document.activeElement === PD.inp) insertion(x, y, width(v), o.frame[2]); }
+    else if (o.type === 'field') { const tx = D.text ? D.text(o.id) : null; if (tx != null) { const lines = String(tx).split('\n').flatMap(l => wrapWords(l, o.frame[2])); lines.slice(0, Math.max(1, Math.floor(o.frame[3] / 11))).forEach((ln, i) => { const ft = D.fieldFont ? D.fieldFont(o.id) : 0; text(ln, D.fieldRight === o.id ? x + Math.max(0, o.frame[2] - width(ln, ft)) : x, y + 11 * i, BLACK, ft, o.frame[2], true); }); } }
     else if (o.kind === 'button') { if (o.bitmaps) { blit(o.bitmaps[0], x, y); } else button(TL(D.label ? D.label(o.id) || o.text : o.text), x, y, o.frame[2], o.font === 1); }
     else if (o.kind === 'popup trigger') { const lab = D.trig ? D.trig(o.id) : null; const sel = e && e.options && e.options[e.selectedIndex]; popupTrigger({ frame: [x, y], tx: 15 }, lab != null ? lab : sel ? TL(sel.textContent) : TL(o.text)); }
     else if (o.kind === 'slider' || o.kind === 'feedback slider') { if (e) slider({ frame: [x, y, o.frame[2]], min: +e.min, max: Math.max(+e.min + 1, +e.max) }, +e.value); else slider({ frame: [x, y, o.frame[2]], min: 0, max: 1 }, 0); }
@@ -1661,7 +1674,7 @@ const radCards = () => { const a = API(), RH = window.HO.rules(a.G).radicalHand;
 // Congratulation! (tFRM 2900, its frame from y 22; 0x75a9c-0x75c40): the new rank's name (2906), "You have earned the ability to %s."
 // (tSTL 6003.19 with the rank's words, 2907, only when it has some), the star's name (2901, 11 characters, focused). Cool! with a name:
 // one already kept gives the alert (tSTL 6004.9) and the form stays; else it is kept for future galaxies (the page's keepStar). Nevermind
-// closes. The Palm opens it once a won Game Over closes; here when the page's new rank comes (T.window 'rank'). The page's Name a Star
+// closes. It opens once a won Game Over closes (T.window 'rank'). The page's Name a Star
 // window after it (its then) is this form's own field, so it isn't opened.
 function congratsCool() {
   const H = PD.def.helpers, n = (PD.inp ? PD.inp.value : '').trim();
@@ -1794,7 +1807,7 @@ const PDF = {
         return true; }
       return false; },
     press: (id) => { if (id === 3102) pdClose(); }, cancel: () => () => {}, close: [3102] },
-  congrats: { form: 2900, inferred: 'palm-congratulation', open: () => 'own', input: { id: 2901, label: 'Star name' }, enter: () => congratsCool(),
+  congrats: { form: 2900, open: () => 'own', fieldFont: (id) => (id === 2906 ? 1 : 0), fieldRight: 2906, /* (the tFLD's own font and alignment, +0x26 and +0xb) */ input: { id: 2901, label: 'Star name' }, enter: () => congratsCool(),
     text: (id) => { const R = window.HO.DATA.ranks[PD.def.rank] || []; return id === 2906 ? TL(R[0] || '') : id === 2907 ? (R[2] ? TL('You have earned the ability to %s.').replace('%s', TL(R[2])) : '') : null; },
     press: (id) => { if (id === 2902) congratsCool(); else if (id === 2908) pdClose(); }, cancel: () => () => {}, close: [2908] },
   radical: { form: 3000, open: () => 'own', init: () => { PD.st.pick = 3005; },
@@ -1903,7 +1916,7 @@ function tapButton(id) {
   }
   if (id === 1408) { // F
     if (sid == null) return alert(1400, TL('You have not selected a planet.'));
-    if (!fleetsHere(G, a.ME, sid, false).length) return alert(1500, TL("You don't have any fleets at ^1!").replace('^1', G.stars[sid].name), G.stars[sid].name);
+    if (!canGroup(G, a.ME, sid)) return alert(1500, TL("You don't have any fleets at ^1!").replace('^1', G.stars[sid].name), G.stars[sid].name);
     return a.openOrganize(sid);
   }
   // ($ and H: the money form, tFRM 1600, and the Message History, tFRM 2200, are the next to be built. Until then $ shows the page's own
@@ -2141,7 +2154,7 @@ function reviewBattle(a, G, UI) {
 }
 const palmAlertMsg = (msg) => { const a = API(); a.alertOver([msg]); };
 function buildShips(a, G, UI) { const sid = UI.sel; if (sid == null) return palmAlert(1400) || palmAlertMsg(TL('You have not selected a planet.')); if (G.stars[sid].owner !== a.ME) return palmAlert(1300, [G.stars[sid].name]) || palmAlertMsg(TL("You don't own ^1!").replace('^1', G.stars[sid].name)); a.openBuild(sid); }
-function groupFleets(a, G, UI) { const sid = UI.sel; if (sid == null) return palmAlert(1400) || palmAlertMsg(TL('You have not selected a planet.')); if (!fleetsHere(G, a.ME, sid, false).length) return palmAlert(1500, [G.stars[sid].name]) || palmAlertMsg(TL("You don't have any fleets at ^1!").replace('^1', G.stars[sid].name)); a.openOrganize(sid); }
+function groupFleets(a, G, UI) { const sid = UI.sel; if (sid == null) return palmAlert(1400) || palmAlertMsg(TL('You have not selected a planet.')); if (!canGroup(G, a.ME, sid)) return palmAlert(1500, [G.stars[sid].name]) || palmAlertMsg(TL("You don't have any fleets at ^1!").replace('^1', G.stars[sid].name)); a.openOrganize(sid); }
 // (FUN_00035cca: Zoom In / Out goes 3 -> 6 -> 12 or back one whole zoom at a time, each drawn offscreen and copied to the screen,
 // 0x35d26-0x35d94, then the form redrawn; here a frame each. Each step is the map object's SetZoom, its method table's +0x10 (the table at
 // 0xe7ee84, which FUN_0003a25e writes: +0xc FUN_00034834 the zoom, +0x10 FUN_0003ac80, +0x14 FUN_0003ad58 the drawing; read 16 Dec 2026):
@@ -2179,12 +2192,10 @@ function goStar(a, sid) {
 }
 function centerOnStar(a, G, UI) { if (UI.sel == null) return palmAlert(1400) || palmAlertMsg(TL('You have not selected a planet.')); const s = G.stars[UI.sel], v = UI.view, m = a.map(); v.ox = m.w / 2 - s.x * v.s; v.oy = m.h / 2 - s.y * v.s; a.draw(); }
 // Find A Star (tFRM 3800; captures 154, 155): a modal form at the screen's foot over the map (its frame (2, 100, 156, 58): the alerts'
-// frame from y 98), "Find:" bold, the field (12 characters) with Palm OS's dotted underline (every other pixel at the field's foot, the
-// grey as the captures show it, (143, 143, 143): not from the palette), OK (bold) and Cancel. OK: findGo (FUN_00070516, FUN_000705ca), then
+// frame from y 98), "Find:" bold, the field (12 characters) with Palm OS's dotted underline (fieldLine), OK (bold) and Cancel. OK: findGo (FUN_00070516, FUN_000705ca), then
 // goStar (Auto-Zoom). The field is a real input laid over it
 // (its words drawn in the Palm's font, the insertion point a line after them). Not drawn: the Graffiti shift indicator (capture 154).
 const FS = { on: false, inp: null };
-const FIND_GREY = [143, 143, 143];
 function fsTop() { return PS.H - 62; }
 function drawFind() {
   if (!FS.on) return;
@@ -2197,9 +2208,9 @@ function drawFind() {
     if (o.type === 'label') text(TL(o.text), x, y, BLACK, o.font === 1);
     else if (o.kind === 'button') button(TL(o.text), x, y, o.frame[2], o.font === 1);
     else if (o.type === 'field') {
-      for (let i = 0; i < o.frame[2]; i += 2) px(x + i, y + 10, FIND_GREY);
+      fieldLine(x, y, o.frame[2]);
       const v = FS.inp ? FS.inp.value : ''; text(v, x, y, BLACK, false, o.frame[2], true);
-      if (FS.inp && document.activeElement === FS.inp) fill(x + Math.min(o.frame[2] - 1, width(v)), y, 1, 10, BLACK);
+      if (FS.inp && document.activeElement === FS.inp) insertion(x, y, width(v), o.frame[2]);
     }
   }
 }

@@ -2536,10 +2536,13 @@ function awardMasterPoints(byComputer) {
   const d = RS.ratingOf ? RS.ratingOf(G) : RS.difficulty(Object.assign({}, G.opts, { armageddons: G.armageddons || 0, won: true, year: G.year }));
   const pr = profile(), before = rankOf(pr.points);
   // rs.addMasterPoints: a ruleset that caps what one win may add (5.0.5)
-  const was = pr.points;
-  pr.points = RS.addMasterPoints ? RS.addMasterPoints(was, RS.masterPoints(d), G.joinPoints) : was + RS.masterPoints(d);
-  const pts = pr.points - was;
-  pr.games.push({ date: new Date().toISOString().slice(0, 10), year: G.year, difficulty: d, points: pts, rules: G.rules });
+  const was = pr.points, id = G.opts.seed;
+  // rs.scoredOnce: how many games won the program remembers by their number (5.0.5 FUN_1005e2b0 and FUN_100b24c0, the Palm FUN_00041348 and
+  // FUN_000414a6: ten); one of them won again, from an earlier save, says its points again and adds none, and opens no rank window
+  // (a demo's game, its file marked so, never adds any: the same two)
+  const again = !!G.demo505 || RS.scoredOnce > 0 && pr.games.filter(g => g.rules === G.rules && g.id != null).slice(-RS.scoredOnce).some(g => g.id === id);
+  const now = RS.addMasterPoints ? RS.addMasterPoints(was, RS.masterPoints(d), G.joinPoints) : was + RS.masterPoints(d), pts = now - was;
+  if (!again) { pr.points = now; pr.games.push(Object.assign({ date: new Date().toISOString().slice(0, 10), year: G.year, difficulty: d, points: pts, rules: G.rules }, RS.scoredOnce ? { id } : null)); }
   try { localStorage.setItem('ho5.profile', JSON.stringify(pr)); } catch (e) {}
   const rep = { text: HO.report(79, d, fmt(pts)), icon: 'm9035', won: true }; // (0x436: its action opens the You Won window, FUN_10060580; the Palm's FUN_00041604)
   me().inbox.push(rep); G.wonReport = rep;

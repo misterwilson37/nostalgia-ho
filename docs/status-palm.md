@@ -349,9 +349,9 @@ The rest draw from the page's data with no page window ('own'), each read in its
   (picked), framed as a text push button (the captures); "Don't Cancel Any Programs" picked at first; OK cancels the one picked.
 - Game Over (tFRM 3400; 0x71d66): captures 180, 209, apart only in the pictures' colour depth (T.youWonLayout). Field 3404 with the words,
   9403 (won) or 9404 (lost) at (2, 42). The demo layout (9036 / 9037, 3405) is not drawn.
-- Congratulation! (tFRM 2900; 0x75a9c-0x75c40): no capture: marked i (`palm-congratulation`). The rank's name (2906), "You have earned the ability to %s." (2907, when the
+- Congratulation! (tFRM 2900; 0x75a9c-0x75c40): captured 24 Dec 2026, below. The rank's name (2906, bold and to the right), "You have earned the ability to %s." (2907, when the
   rank has words), the star's name (2901, 11 characters, a real input laid over it); Cool! keeps it (the page's keepStar) or gives the
-  alert when it is taken (6004.9); Nevermind closes. The Palm opens it once a won Game Over closes; here when the page's new rank comes
+  alert when it is taken (6004.9); Nevermind closes. It opens once a won Game Over closes
   (T.window 'rank'); the page's Name a Star window after it is this form's own field, so it isn't opened.
 - Enemies and Allies (tFRM 3100; 0x7606e-0x778ba): captures 087, 088, apart only in the players. 37 a player, 3 to a page; the living by
   score, then the dead (last out first); the picture (you 2901 / 2905, another 2918 + hat (+9), 3300 over the dead), the name bold (11
@@ -517,8 +517,14 @@ of an 8-bit picture was a step off: `tools/extract/palm.py`, every picture re-ex
 lists' frame and wipe, the slider's halves (w / 2 each), the form title (its words' width + 5, the words at y 2), the popup triggers'
 words at +15 and a 13-high one 1 lower, the Creation's blank name ("Peter", the program's own, after the account's name), Surrender's
 list as the Palm's own ("No one", then "Don't Surrender" while surrendering: FUN_00074e1a), and Play One Turn For Me plans only (as
-5.0.5 and iOS; asked again, the alert). Not captured: Congratulation! (a win; the emulator's game, with the computer playing for me,
-didn't grow), and the smaller parts docs/missing-screenshots.md lists.
+5.0.5 and iOS; asked again, the alert). Not captured: the smaller parts docs/missing-screenshots.md lists.
+
+**24 Dec 2026, a won game:** one of the program's saved games, its computers cleared away, opened and won in the running program (private repo, `audit/palm-5/won-2026-12-24/`), and the same file in the page. Both have the same 14 messages
+and the same rating (three games: 40, 71, 70) and points (3, 17, 17). The win's message and Game Over are the same pixel for pixel; so is Congratulation!, but for the Graffiti shift arrow, which the remake leaves out. Fixed for it: Go See on the win's message
+opened Game Over and never the rank after it (`FUN_00041604`, `FUN_00041348`); the message's picture was drawn over the form; the rank is bold and to the right (the field's own font and alignment, which `palmforms.py` doesn't read; the only other
+aligned fields are 1832 and 2328, drawn by hand); the scroll bars' grey was a pixel off (it is the screen's pattern, as in all 46 of the captures' bars); a field's dots are #999999 on even columns, and the insertion point is two wide and 11 tall.
+**One game scores once** (`FUN_00041348`, `FUN_000414a6`; 5.0.5's `FUN_1005e2b0`, `FUN_100b24c0`): the program keeps the numbers of the last ten games won, and one of them won again says its points and adds none (`rs.scoredOnce`; seen on the Palm, and in the page
+for both). **Organize Fleets** opens when you have a fleet or a satellite there and there is any fleet but satellites, yours or an ally's you see (`FUN_00034854`, `FUN_0004ba84`): looked at in the page only.
 
 **24 Dec 2026, read beside 5.0.5's:** the players stand in the program's order (`rs.playerOrder`, `FUN_00076f96`), your own colonies' hats go by the planet's rating (`FUN_00033ece`, `FUN_00013580`; the rating had never reached the skin, so
 every colony showed the third or the torn hat), and a star never explored but known to be someone's has his hat (`FUN_000128e8`). Looked at in the page with a 5.0.5 game open in the Palm's look; not beside the emulator.

@@ -328,7 +328,9 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
       The remake showed anyone's where you had a colony or a fleet, and no best buddy's elsewhere. In the rules (`seesFleet`), for 5.0.5, iOS, Android and the Palm: the map, the lists, the Palm's strip ("Nancy's one Pinta ..."). Seen in the original on the Mac only.
     - *Mended, the selection ring:* it pulses only on Mac OS X (Gestalt 'sysv' above 0xfff, `FUN_10093d00`); on Mac OS 9 it stays at its brightest, as here now. It was 2 pixels low and right, and its soft glow was cut away.
     - *Mended:* the map scrolled to its right end stood a pixel off; a coloured circle round a star with satellites, which the program doesn't draw.
-    Not seen: an ally who isn't a best buddy at a star seen this year (read from the code). Not built: the Palm's Group Fleets counts allies' fleets too before it says there are none (`FUN_00034854`); the remake counts yours.
+    Not seen: an ally who isn't a best buddy at a star seen this year (read from the code). The Palm's Group Fleets test, open here, was built the same night (`docs/status-palm.md`, "a won game").
+41. **One game's win scores once (24 Dec 2026).** `FUN_1005e2b0` and `FUN_100b24c0` keep the numbers (the seed) of the last ten games won; won again from an earlier save, a game says its points and adds none, and no rank window opens. A demo's game adds none.
+    The remake had added them each time. `rs.scoredOnce`; tried in the page with the mac5 and Palm looks; seen on the Palm, not in the running 5.0.5.
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 
 The rules are done (`js/rules-original.js`: 185 of 190 rule routines, `coverage-505.md`). **The look is not.** No 5.0.5 skin
