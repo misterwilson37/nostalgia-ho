@@ -476,7 +476,8 @@ function scroller(box, vertical) {
     // frame (--am-it, --am-ib: its rows at top and foot), the knob a row short of the foot; size rounded up, place to the nearest)
     // (the English 2.1's Reports too, which has the same routine (FUN_00121b80: the shown count (bottom - top) / 50, so 1 in a box of 100
     // rows): its knob 7 rows over 10 reports after D31's turn, on the emulator 24 Dec 2026, where a share of the box gave 14)
-    if (vertical && (document.documentElement.classList.contains('am-old') ? bar.closest('#am-news, .am-fwrap') : bar.closest('#am-news'))) {
+    if (vertical && (document.documentElement.classList.contains('am-old') ? bar.closest('#am-news, .am-fwrap, .am-wyard .am-ylist') : bar.closest('#am-news'))) {
+      // (Schiffsbau's types too: FUN_001209d4 with the same routine, rows 55 apart (54 and a gap), three shown, the overlap 1)
       const items = [...box.children].filter(c => !c.classList.contains('am-nspace')), V = amUnits(track).V || 1, rowH = items.length ? items[0].offsetHeight : 0;
       const cs = getComputedStyle(track), t0 = +cs.getPropertyValue('--am-it') || 1, b0 = +cs.getPropertyValue('--am-ib') || 1;
       const range = Math.max(1, Math.round(track.clientHeight / V) - t0 - b0 - 1), N = items.length, vis = rowH ? Math.floor(box.clientHeight / rowH + 1e-6) : N;
@@ -776,6 +777,9 @@ function fleetWhere(G, f) {
 }
 // whether a text fits a width in Amiga pixels in one of the fonts (as TextLength)
 let MEASURE = null;
+// (the measures use the square faces by name, which the page itself draws only on a square-pixel screen: they are loaded here, else the
+// canvas measured sans-serif and every long caption fell to HoCond 9: Schiffsbau's "Crescendo (2/2) Kampfschiff", 25 Dec 2026)
+if (document.fonts && document.fonts.load) for (const f of ['HoFont13', 'HoFont11', 'HoFont9', 'HoBold11', 'HoCond9']) document.fonts.load(`16px ${f}`).catch(() => {});
 function fits(t, fam, width) {
   MEASURE = MEASURE || document.createElement('canvas').getContext('2d');
   MEASURE.font = `16px ${fam}, sans-serif`;
@@ -1385,7 +1389,9 @@ function openShipyard(sid) {
       // (the remake's own hint, not the Amiga's: only with Modern conveniences)
       (s.ship || 0) > 0 || !q.length || !G.opts.modern ? null : el('p', { class: 'am-ynote' }, w('noShip')));
     const listBox = el('div', { class: 'am-ytypes' });
-    for (const d of p.designs.filter(x => !x.scrapped && types.includes(x.type))) {
+    // newest first (FUN_0012144c: row i is design (count - scroll - i - 1)), each drawn from the small parts as Aufteilen draws them
+    // (FUN_001214e2 calls the parts routine FUN_001184d4 with size 1: 40 x 40 parts, the plain ones, engine at the left)
+    for (const d of p.designs.filter(x => !x.scrapped && types.includes(x.type)).reverse()) {
       const cap = `${d.name} (${d.W}/${d.S}) ${className(d.type)}`;
       listBox.append(el('div', { class: 'am-ytype' + (sel === d.id ? ' sel' : '') /* (a type marked to be scrapped is drawn as any other: FUN_001214e2 reads no +0x26) */, role: 'button', tabindex: 0,
         onclick: () => {
@@ -1394,7 +1400,7 @@ function openShipyard(sid) {
           // (FUN_00121612 doesn't look at the scrap mark: rs.queueMarked)
           if ((!d.scrap301 || HO.rules(G).queueMarked) && open && HO.queueShips(G, ME, sid, d.id, 1)) a.Sound.play(7006); else a.beep();
           render(); a.renderPanel(); a.draw();
-        } }, shipCanvas(d), el('div', { class: 'am-ycap ' + capFont(cap, 120) }, cap)));
+        } }, smallShip(d), el('div', { class: 'am-ycap ' + capFont(cap, 120) }, cap)));
     }
     const right = el('div', { class: 'am-yright' }, el('div', { class: 'am-ytitle' }, w('types')),
       el('div', { class: 'am-ylist' }, listBox, scroller(listBox, true)));

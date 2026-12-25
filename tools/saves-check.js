@@ -125,6 +125,17 @@ if (!v || !same(x.file.data, w.file.data) || !same(v.file.data, w.file.data)) er
     for (const g of [K, D]) { HO.endTurn(g); const v = await WR.write(g), y = (await MAC.find(v.bytes, v.name)).games[0]; if (y.game.rules !== other) errs.push('written, it reads as the other program\'s'); errs.push(...differ(g, await read(y))); const z = await read(MAC.cross(y, true)); if (z.rules !== rules || rounds(z) !== rounds(await read(y))) errs.push('back again'); }
     if (errs.length) bad++; console.log(`${errs.length ? 'FAIL' : 'ok  '} ${rules} opened by ${other}: ${A.battles.length} battles`); for (const e of errs.slice(0, 6)) console.log('     ' + e.slice(0, 400));
   }
+  // a network game saved before one machine had worked the new year out (js/ho4-save.js early, unstick; the patch's earlySave): the new year's file with one player's record of the year before. Known for what it is, and mended it goes on; the whole file raises nothing
+  for (const rules of ['405', 'mac405']) if (!only || only === rules) {
+    const H4 = require('../js/ho4-save.js'), G = HO.newGame({ seed: 9, rules, computers: 2, humans: [{ name: 'Ann' }, { name: 'Bob' }], size: 'medium', iq: 'smart' }), errs = []; G.opts.galaxy = 'Test Way'; for (let t = 0; t < 12; t++) { orders(G, t); HO.endTurn(G); }
+    const sh = async () => (await MAC.find(...(w => [w.bytes, w.name])(await WR.write(G)))).games[0].game.sh4, A = await sh(), was = G.year; orders(G, 1); HO.endTurn(G); const B = await sh(), a = new DataView(A.buffer, A.byteOffset), u = Uint8Array.from(B), d = new DataView(u.buffer);
+    const i = G.players.filter(p => !p.human).length + 1, at = (v) => v.getInt32(0x170) + v.getInt32(0x174) * i, n = a.getUint16(0x86 + 10 * i); // (the computers come first in the file: the second person)
+    u.fill(0, at(d), at(d) + d.getInt32(0x174)); u.set(A.subarray(at(a), at(a) + n), at(d)); d.setUint16(0x86 + 10 * i, n); d.setInt16(at(d) + 2, was + 1); d.setInt16(0x84 + 10 * i, was + 1); d.setInt16(0x5a, was); d.setInt16(0x5c, 0);
+    if (H4.early(A) || H4.early(B)) errs.push('a whole file taken for a stuck one'); const E = H4.early(u), m = H4.unstick(u); if (!E || E.year !== G.year || E.late.length !== 1) errs.push(`not known: ${E && [E.year, E.names]}`); if (H4.early(m)) errs.push('mended, and still stuck');
+    const g = HO2.convert({ sh4: m, rules }, {}).G; if (g.year !== G.year) errs.push('the year'); for (const p of g.players) if (String([...p.colOrder].sort()) !== String(g.stars.filter(s => s.owner === p.id).map(s => s.id).sort())) errs.push(`${p.name}: colonies ${p.colOrder}`);
+    for (let t = 0; t < 10 && !g.over; t++) { orders(g, t); HO.endTurn(g); } if (!g.over && g.year <= G.year) errs.push('it does not go on');
+    if (errs.length) bad++; console.log(`${errs.length ? 'FAIL' : 'ok  '} ${rules}: saved too early, ${E && E.names} left behind, mended, on to ${g.year}`); for (const e of errs.slice(0, 6)) console.log('     ' + e.slice(0, 400));
+  }
   // the passwords of 2.0's files (header +0x156 + 9i): written, read back, one changed alone, and a game that doesn't know them (saved before the remake read them) leaves the file's
   for (const [rules, win] of [['dos', false], ['dos', true], ['mac20', false]]) if (!only || only === rules) {
     const G = HO.newGame({ seed: 5, rules, computers: 2, humans: [{ name: 'Ann' }, { name: 'Bénard' }], size: 'small' }), errs = []; G.players[0].pw = 'Secret12'; G.players[1].pw = 'été';
