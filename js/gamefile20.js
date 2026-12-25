@@ -370,6 +370,8 @@ function toGame1(HO, buf, o) {
     // the designs: their place in the list is the fleets' design number
     p.designs = P.designs.slice(0, P.nDesigns).map(d => ({ id: G.nextId++, type: CLASSES[d.cls] || 'scout', R: d.R, V: d.V, W: d.W, S: d.S, M: d.M,
       built: d.built, name: d.name, free: false, scrap301: !!d.scrap, w20: d.w20, file20: { c0c: d.c0c, c10: d.c10, c14: d.c14, att: d.att, l22: d.l22 } }));
+    // the names behind the list (a scrapped type's, left there: FUN_0011aa10), which a computer's next type can't take (rs.leftNames)
+    p.oldNames = P.designs.slice(P.nDesigns).map(d => d.name); while (p.oldNames.length && !p.oldNames[p.oldNames.length - 1]) p.oldNames.pop();
     // the budget slots, in the program's order (Savings -2, Technology -1, else a colony's star)
     p.slots20 = []; p.colOrder = []; p.budget = { tech: 0, savings: 0, col: {} };
     for (const sl of P.slots.slice(0, P.nSlots)) {
@@ -607,7 +609,7 @@ function fromRemake(HO, G, le) {
     const live = p.designs.filter(d => !d.scrapped).slice(0, 20);
     const dIndex = (id) => live.findIndex(d => d.id === id);
     const designs = Array.from({ length: 20 }, (_, k) => {
-      const d = live[k]; if (!d) return { cls: 0, R: 0, V: 0, W: 0, S: 0, M: 0, c0c: 0, c10: 0, c14: 0, att: 0, built: 0, w1e: 0, w20: 0, l22: 0, scrap: 0, name: '' };
+      const d = live[k]; if (!d) return { cls: 0, R: 0, V: 0, W: 0, S: 0, M: 0, c0c: 0, c10: 0, c14: 0, att: 0, built: 0, w1e: 0, w20: 0, l22: 0, scrap: 0, name: (p.oldNames || [])[k - live.length] || '' }; // (the names behind the list: rs.leftNames)
       // the costs, attack and hit points (+0xc to +0x18, +0x22): as read while the game is in the file's year (the program's own
       // figures: DOS 2.0 wrote an attack of 128 where the remake works out 194, a cost a dollar off); else the remake's designCost
       const c0 = HO.designCost(G, d), f2 = same && d.file20;

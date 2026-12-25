@@ -316,6 +316,7 @@ function checkEliminationA(G) {
 E.registerRules('amiga', Object.assign({}, D, {
   checkElimination: checkEliminationA,
   computerReports: true, // (every player's list: rules-dos told20)
+  leftNames: true, // (a scrapped type's name counts for the next new one, js/engine.js leaveName: FUN_0011aa10 closes the list up over it and leaves the last record behind; the computer's FUN_00116724 names a new type after the count has gone up, and so looks there too: the German 2.0, 25 Dec 2026)
   okAfter: { secs: 30, patched: 300 }, // CONFIRMED: a battle's result takes OK by itself after 1500 fiftieths of a second (2.0 @11e558, 2.1 @11f7ee; the clock 10ea04 is DateStamp's, in fiftieths)
   // each duel fought from a seed with the Amiga's generator (rules-dos duelSeed 'amiga': DoOneBattle seeds RND from the record's +0xae,
   // the clock, @11db2e, @11dca6), so the review is the same fight and js/gamefile20.js can write the battle's record
