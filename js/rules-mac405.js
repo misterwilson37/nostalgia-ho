@@ -389,6 +389,9 @@ E.registerRules('mac405', Object.assign({}, W, {
   computerIdentity,
   setupPlayer,
   autoOpens: (G, p) => p.auto ? 'computer' : null, // (a saved game's Auto Play goes on as it opens: JoinCurrentGame @143b32)
+  // CONFIRMED: neither end switches Auto Play off (only IdleTheHo @1a1548, for "until something interesting happens", and the window write -$260a), but once anybody has won
+  // (the header's +0xc) the reports no longer turn by themselves (@1a14bc-1a14c0); the turn still ends by itself when they are read (CheckOnAutoplay @14114a)
+  autoEnds: { win: 'waits', lost: 'plays' },
   keepsSort: () => true, // (EndTurnMenuCall @e0920, 4.0.1's the same: every End Turn writes the player, the sorted planet list too; js/rules-301.js openPlayer)
   autoPlaySettings,
   scrapTypeRefundOne: false,

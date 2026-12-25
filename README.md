@@ -420,6 +420,7 @@ The optional ruleset flags the skins read (`rs.evacuateCommand`, `rs.barScale`, 
 - `tools/ok-after-check.js`: the windows that take OK by themselves after five minutes with Auto Play off (3.0.1, 4.0.x; ten in 5.0.5, Build Ships and Organize Fleets too), in a browser with its clock wound on
 - `tools/french-windows-check.js`: 3.0.1's windows in a French game, 3.0.1F's words and places, and 4.0.5's: no English left, nothing cut, New Game to French and back
 - `tools/alert-box-check.js`: 3.0.1's and 4.0.5's one-button alerts, every line in the program's own box and none cut off, 3.0.1F's words and places in French; the pictures of You Won and You Lost (2.0.1's too)
+- `tools/autoplay-end.js`: what a win or a loss does to Auto Play in both 4.0.5s, in a browser (5.0.5 as the control)
 - `tools/autoplay-run.js`: a game on Auto Play goes on by itself, stops when it should, in a browser (2.0's five looks, 3.0.1)
 - `tools/login-check.js`: "Please Identify Yourself" in a browser, asked where the original asks it, with the wrong and right answers (`docs/game-file-20.md`, "Who is playing")
 - `tools/save-compare.js`: the same for Mac 3.0.1, from saves its dice-pinned copy wrote
