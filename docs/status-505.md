@@ -365,6 +365,7 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
     **New Game has a layout of its own there**: PPob 133; 233, which both looks used, is the program's "(OS9)" one. The IQ slider further right, the rest a pixel higher, the small system font at 11, the sections' lines from their titles on, grey ticks.
     Not matched: how high the words stand (Lucida Grande isn't in the cloud session, so a stand-in was drawn); why the design list's rows are 1 shorter there than the code's arithmetic, the first 2 (as measured in picture 13, applied as measured); a ticked box in blue and a slider standing up (no picture has one).
 48. **Auto Play plays on after a win and after a loss (25 Dec 2026; crossover 25).** Seen in the running 5.0.5; the remake had stopped (`rs.autoEnds`, `node tools/autoplay-end.js`; `docs/autoplay-versions.md`). The Palm, iOS and Android stop, as the remake did.
+49. **"Turn Off When Something Interesting Happens" follows the program's own list (25 Dec 2026).** The remake had stopped for nearly any news; now for the reports that mark the player (+0xa2: `rs.autoStops` in `js/rules-original.js`, the list and where it was read; `docs/autoplay-versions.md`). 5.0.5, Palm, iOS, Android. From the code; not seen running with the box ticked. A technology level doesn't stop it, whatever the window says: the original's slip, kept.
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 
