@@ -47,12 +47,12 @@ their entries are below so the list is complete, but their rulesets list no fixe
 | Version | Obvious bug | Quirk or design | Unclear |
 |---|---|---|---|
 | Mac 1.2 | 6 | 8 | 2 |
-| 2.0 | 17 (11 + the Amiga skin's three + the DOS skin's Yes/No keys + the German "von einem" + the printed manual's two typos in Help) | 5 | 3 |
+| 2.0 | 18 (11 + `okFive` + the Amiga skin's three + the DOS skin's Yes/No keys + the German "von einem" + the printed manual's two typos in Help) | 5 | 3 |
 | Mac 2.0.1 | 9 | 5 | 2 |
-| Amiga 2.0 | 18 (2.0's without `attack16` and `yesNoKeys`, + `battleGroups`, `fleetText40`, `pcYear`, `pcName`; with `amigaSkipBattle`, below 10; `manualTypos` too, its Help being the DOS manual) | 5 | 1 |
+| Amiga 2.0 | 19 (2.0's without `attack16` and `yesNoKeys`, + `battleGroups`, `fleetText40`, `pcYear`, `pcName`; with `amigaSkipBattle`, below 10; `manualTypos` too, its Help being the DOS manual) | 5 | 1 |
 | Mac 3.0.1 | 6 | 6 | 3 |
-| 4.0.5 | 13 fixed (+ 3 the remake already plays fixed, + 3 with nothing in the remake to fix) | 4 | 6 |
-| Mac 4.0.5 | 8 fixed (+ 3 the remake already plays fixed, + 1 with nothing in the remake to fix) | 4 | 6 |
+| 4.0.5 | 17 fixed (+ 3 the remake already plays fixed, + 6 with nothing in the remake to fix) | 4 | 6 |
+| Mac 4.0.5 | 14 fixed (+ 3 the remake already plays fixed, + 1 with nothing in the remake to fix) | 4 | 6 |
 | 5.0.5 | 15 (14 + the help book's dead links in Help) | 7 | 7 |
 | Palm | 2 (+ 5.0.5's 6) | 5 (+ 5.0.5's) | 2 (+ 5.0.5's) |
 | Android 1.2.8 | 1 (+ iOS 1.2.9's) | iOS 1.2.9's | iOS 1.2.9's |
@@ -192,6 +192,8 @@ The program's own credits read "Version 2.0.1" (string 672), so its patch is 2.0
 
 ### Obvious bug (fixed in 2.0.1.1)
 
+0. **`okFive`: a battle's result goes after 288 seconds** (Jake, 25 Dec 2026). DOS and Windows count the Mac's 18000 ticks as milliseconds / 16 (`docs/dos20-findings.md`, "A battle's result takes OK by itself"), so five minutes come out as
+   4 minutes 48. *Fix:* 300 seconds (`rs.okAfter.patched`). Mac 2.0.1 has its five minutes already.
 0. **`autoOpens`: a game saved on Auto Play waits for you** (Jake, 24 Dec 2026: "make that universal"; first made for 3.0.1). The player's state is in the saved game, and the program goes on from it as soon as the game is open (seen in DOS 2.0 and Windows 2.0). *Fix:* the Auto Play window opens first, showing the choice; OK plays on; closed without an answer,
    nothing plays by itself (`resumeAuto` in `js/skins/classic/ui.js`; `node tools/autoplay-ask.js`, every look).
 1. **`meteorReport`: the stale name in the meteor report.** `FUN_1040_27ee`
@@ -398,6 +400,8 @@ Its list is 2.0's without `attack16` (the Amiga works the rating out in 32 bits)
 
 ### Obvious bug (fixed in 2.0.1)
 
+0. **`okFive`: a battle's result goes after 30 seconds** (Jake, 25 Dec 2026), where every other version waits about five minutes: the code has 1500 fiftieths of a second, and five minutes are 15000. That a zero was dropped is our reading, not
+   something the program says. *Fix:* 300 seconds.
 0. **`autoOpens`: a game saved on Auto Play waits for you** (Jake, 24 Dec 2026: "make that universal"; first made for 3.0.1). As 2.0's. *Fix:* the Auto Play window opens first, showing the choice; OK plays on; closed without an answer,
    nothing plays by itself (`resumeAuto` in `js/skins/classic/ui.js`; `node tools/autoplay-ask.js`, every look).
 1. **`meteorReport`**: as 2.0's 1, read in the Amiga 13 Dec 2026 (`ComputeIncomeAndPopulation`
@@ -592,6 +596,10 @@ that first entry it changes nothing.)
 
 ### Obvious bug (fixed in 4.0.5.1)
 
+0. **`earlySave`: a network game saved too early hangs for ever** (Jake, 25 Dec 2026). File > Save is let as soon as one's own machine has worked the year out (Mac `MailboxFileNeedsSaving` @14293a), and writes the new galaxy. A machine
+   still at the old year then never works it out, the header's year stays behind, and End Turn is refused from then on ("not all of the players have updated"; seen, `docs/game-file-20.md`, "A trap in the original"). *Fix:* opening such a file, the
+   remake says so, names who was left behind, and offers to get it going (`savedEarly` in `js/skins/classic/ui.js`; `early` and `unstick` in `js/ho4-save.js`). What the missed turn did for those players isn't in the file: their
+   orders are carried out a turn late, and that turn's income is lost. The mended file is the original's own kind.
 0. **`chatLol`: the Chat window laughs at "L0L"** (25 Dec 2026), with a zero, where the Mac's laughs at "LOL" and "ROFL" (`FUN_00446312` compares 0x4c, 0x30, 0x4c;
    Mac `ReceiveMessage` @1308ae); and its field takes 255 characters (`FUN_0046d9cd`) where `FUN_00446290` sends the first 239 (seen). *Fix:* both words laugh too, and the field stops at 239 (`docs/405-chat.md`).
 0. **`crossHistory`: the other system's History isn't read** (24 Dec 2026). Windows' and the Mac's
@@ -666,7 +674,8 @@ hall fixes apply while the game being played has the patch on.
 put the old "colonies defended" into metal for defence (`FUN_00404c4e`; the window isn't
 in the remake, though its rule is, `rs.autoPlaySettings`; the Mac 4.0.5's `DoConfigAutoPlayDialog` puts the new value in both, which
 confirms the slip), the cheating mark is set for the wrong player (`FUN_004320f8`; the
-remake keeps no checksum), and a best buddy's star record is shared by pointer
+remake keeps no checksum), three slips with a shared file on a network (25 Dec 2026; the remake has no shared file, so no such boxes: a disk error's alert has no words, string 3000 being missing, `FUN_0043fc80`; a
+refused unlock is caught by nobody and ends the program, `FUN_00475b00`; string 5 is asked for where 505 is meant, `FUN_00480cec`), and a best buddy's star record is shared by pointer
 (`FUN_0043853c`'s second branch copies the record's pointer, so both players hold one
 record until the game is saved, the buddy's own marked "you did not fight in that
 battle" too; the Mac 4.0.5's `BestBuddiesExplore` copies the 46 bytes; the remake copies).
@@ -720,6 +729,7 @@ Mac 4.0.5"). Its list is 4.0.5's without the Windows build's own slips.
 
 ### Obvious bug (fixed in 4.0.5.1)
 
+0. **`earlySave`**: a network game saved too early hangs, as 4.0.5's 0 (`EndTurnMenuCall` @0e0920; seen on this side too, in a game of one Mac and two PCs).
 0. **`chatField`: the Chat Window's field doesn't follow what is typed** (25 Dec 2026): past its second row it goes on out of sight, up to 240 characters (`KeyInMessageWindow` @130762; seen).
    *Fix:* it follows, as Windows' does (`docs/405-chat.md`).
 0. **`autoOpens`: a game saved on Auto Play waits for you** (Jake, 24 Dec 2026). `JoinCurrentGame` @143b32 turns it on from the player's bit in the file and

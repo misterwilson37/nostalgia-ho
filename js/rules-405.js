@@ -2708,6 +2708,8 @@ E.registerRules('405', Object.assign({}, D, {
       text: 'Windows 4.0.5 laughs when somebody types “L0L” in the Chat Window, with a zero in the middle, where the Mac’s laughs at “LOL” and “ROFL”. Its field also takes 255 characters, but only the first 239 are sent. The patch laughs at “LOL” and “ROFL” too, and the field stops at what can be sent.' },
     { id: 'crossHistory', title: 'A game from the other system keeps its battles and graphs',
       text: 'Windows 4.0.5 opened a game saved by the Mac’s 4.0.5, but not its History file, which has its numbers the other way round, so it began an empty one: the earlier battles couldn’t be reviewed, or a later battle came up in their place, and Graph History started again. The patch reads the History file too.' },
+    { id: 'earlySave', title: 'A network game saved too early can go on',
+      text: 'In a network game File > Save could be chosen as soon as your own computer had worked out the new year. A slower one then never did, and the game hung: End Turn went on saying that not all of the players had updated. When such a file is opened, the remake says what happened, and the patch gets the game going from the new year. The orders of the players left behind are carried out one turn late.' },
     { id: 'keptStarNames', title: 'Every star a winner named is in the next galaxies',
       text: 'The names winners gave stars were numbered one place late when a new galaxy was made: the first became “Hope”, the program’s own 191st name, and the last one named was never used. The patch puts every kept name in.' },
     { id: 'poorestOut', title: 'Players who are out don’t count as the poorest',

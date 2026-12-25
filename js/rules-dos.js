@@ -2152,6 +2152,9 @@ const FIXES20 = [
   { id: 'starve32', title: 'A big colony in debt keeps the people it can pay for',
     text: 'A colony that got only part of the money it was losing should have kept that part of its people. The program multiplied the people by the money in 32 bits, so with many people and much money the sum overflowed and the colony could lose far too many, or be abandoned. The patch works it out without overflowing.' },
   GROUPS21,
+  // (Jake, 25 Dec 2026: the Macs' 18000 ticks taken as milliseconds / 16; the Amiga, whose list is this one: js/rules-amiga.js)
+  { id: 'okFive', title: 'A battle’s result waits the full five minutes',
+    text: 'With Auto Play off, a battle’s result takes OK by itself after five minutes on the Mac. The DOS and Windows programs count the same number on a slightly faster clock, so theirs goes after 4 minutes 48 seconds. The patch waits five minutes.' },
   { id: 'lastName', only: 'dos', title: 'The last name of every list comes up too',
     text: 'The computers draw their names, and their ships’ names, from lists, but the DOS and Windows programs count one too few, so the last of each never comes up: no Walter, no Anne, and no Enterprise, Nightmare, Hardy or Berry. The patch draws from the whole list, as the Mac versions do.' },
   { id: 'dosFile', only: 'dos', title: 'Windows reads a DOS file right to its end',
@@ -2396,7 +2399,7 @@ E.registerRules('dos', Object.assign({}, O, {
   autoStates: ['dos', 'mac20', 'amiga', '301'],
   // A battle's result takes OK by itself (js/skins/classic/ui.js). CONFIRMED: 18000 of a clock in milliseconds / 16 (Windows FUN_1018_0976; DOS FUN_9000_0cd5 and its
   // other battle windows, whose clock 2e9e:000d goes up 55 a timer tick), so 288 seconds. 3.0.1 and 4.0.x have their own (300), and so have 1.2, Mac 2.0.1 and the Amiga
-  okAfter: { secs: 288 },
+  okAfter: { secs: 288, patched: 300 }, // (patched: by the patch's okFive)
   // CONFIRMED (DOS: the budget window's drawing FUN_9000_0cd5 and click
   // FUN_9000_1554, which switches the scale, the setup's +0x2a 0 by default
   // FUN_3000_b405; Mac 2.0.1 InitHLogBarAmts

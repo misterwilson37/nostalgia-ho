@@ -576,6 +576,32 @@ function moved401(b, up, was) {
   const out = new Uint8Array(up ? Math.max(go + size, b.length + MORE + slot * nP - slot0 * nP) : Math.max(was || 0, go + (Math.floor((size + 0x1ff) / 0x200)) * 0x200)); d.setInt32(w(0x16e), slot); d.setInt32(w(0x172), go); d.setInt16(w(0x7e), size);
   packs.forEach((k, i) => { if (k) { d.setUint16(w(0x84 + 10 * i), k.length); out.set(k, from + slot * i); } }); out.set(box); out.set(gal, go); return out;
 }
+// ---------- a game saved too early (the patch's earlySave; Jake, 25 Dec 2026) ----------
+// On a network every machine works the new year out itself. File > Save is let as soon as one's own has (MailboxFileNeedsSaving @14293a), and it writes the new galaxy; a machine still at the old year then never works it out (CheckUpdateTurn @141b2c),
+// so the header's year (+0x5a) stays behind (CheckAllInNewYear @1433e0) and End Turn refuses for ever (EndTurnMenuCall @0e0920, ALRT 3260). Seen: the private repo's audit/win-4.0.5/network-mac-2026-12-25, stuck/stuck-2280.
+// Such a file: several people, the galaxy's year past the header's, and somebody still in whose record (its year, +0x84 + 10i) is from before the galaxy's. -> { year, was, late: [their numbers], names } or null
+const early = (b) => {
+  if (b.length < BOX) return null; const v4 = is401(b); let u = b, F; try { if (v4) u = moved401(b, true); F = pieces(u); } catch (e) { return null; }
+  const B = view(F.box), S = view(F.gal), year = S.getInt16(4), was = B.getInt16(0x5a), seats = [...Array(F.nP).keys()].filter(i => !F.gal[0x340 + i] && S.getInt16(0x2dc + 2 * i) === 0);
+  const late = seats.filter(i => F.P[i] && B.getInt16(0x84 + 10 * i) < year); if (seats.length < 2 || was >= year || !late.length) return null;
+  return { year, was, late, names: late.map(i => pstr(F.gal, 0x10 + 24 * i, 12)), F, u, v4 };
+};
+// The file with everybody in the galaxy's year. What the missed turn did to those left behind isn't in it, so their records stand as they gave them in, orders and all, and the orders are carried out a turn late. Only what the galaxy
+// contradicts goes: a colony that isn't theirs any more (its share to savings) and ships at a star that has blown up; a star theirs by the galaxy alone (settled in the missed turn, its ship still on the way by their record) is nobody's again.
+function unstick(b) {
+  const E = early(b); if (!E) return b; const { F, year, late } = E, out = Uint8Array.from(E.u), h = view(out), gal = F.gal, G4 = view(gal), at = (st) => STARS + STAR * st, at0 = h.getInt32(0x170);
+  for (const i of late) {
+    const Q = F.P[i], R = Q.rec, P = view(R), fl = Q.fleets, mine = new Set(), row = (k) => R.subarray(TOP + ROW * k, TOP + ROW * (k + 1)); let n = P.getInt16(0x28), given = 0;
+    for (let k = 0; k < n; k++) { const st = P.getInt16(TOP + ROW * k + 0x16); if (st < 0) continue; if (st < F.nS && G4.getInt8(at(st) + 4) === i) { mine.add(st); continue; } given += P.getInt16(TOP + ROW * k); R.copyWithin(TOP + ROW * k, TOP + ROW * (k + 1), TOP + ROW * n); row(--n).fill(0); k--; }
+    for (let k = 0; given && k < n; k++) if (P.getInt16(TOP + ROW * k + 0x16) === -2) P.setInt16(TOP + ROW * k, P.getInt16(TOP + ROW * k) + given); P.setInt16(0x28, n);
+    for (let st = 0; st < F.nS; st++) if (G4.getInt8(at(st) + 4) === i && !mine.has(st)) G4.setInt8(at(st) + 4, -1);
+    let m = P.getInt16(0x2c); const f = view(fl); for (let k = 0; k < m; k++) { const st = f.getInt16(FLEET * k + 10); if (st < 0 || st >= F.nS || G4.getInt16(at(st) + 6) < 110) continue; fl.copyWithin(FLEET * k, FLEET * (k + 1), FLEET * m); fl.fill(0, FLEET * (m - 1), FLEET * m); m--; k--; } P.setInt16(0x2c, m);
+    P.setInt32(0x18d2, checksum(R)); const u = new Uint8Array(R.length + fl.length + Q.view.length); u.set(R); u.set(fl, R.length); u.set(Q.view, R.length + fl.length);
+    let z = compress(u); const plain = z.length >= u.length; if (plain) z = u; if (20 + z.length > F.slot) throw bad(); const k = out.subarray(at0 + F.slot * i, at0 + F.slot * (i + 1)), e = view(k); e.setInt16(2, year); e.setInt32(16, plain ? 0 : u.length); k.set(z, 20); h.setUint16(0x86 + 10 * i, 20 + z.length);
+  }
+  out.set(gal, F.go); for (let i = 0; i < F.nP; i++) { if (late.includes(i)) h.setInt16(0x84 + 10 * i, year); h.setInt16(0x88 + 10 * i, 0); h.setInt32(0x8a + 10 * i, 0); } h.setInt16(0x5a, year); h.setInt16(0x5c, 1);
+  return E.v4 ? moved401(out, false, b.length) : out;
+}
 // (G.v401: played by 4.0.1's rules, which are 4.0.5's but for a Dreadnought's route, the win of computers alone and the messages' Your Buddies: js/ai-405.js, js/rules-405.js)
 const as401 = (z) => { z.G.v401 = true; return z; };
 const read = convert, wrote = compose; convert = (M, opts) => is401(M.sh4) ? as401(convert(Object.assign({}, M, { sh4: moved401(M.sh4, true), rules: 'mac405' }), opts)) : within(M.rules ? M.rules === '405' : orderOf(M.sh4, M.history) ? orderOf(M.sh4, M.history) === 'win' : ofWindows(M.sh4), () => read(M, opts)); compose = (G, K) => {
@@ -583,5 +609,5 @@ const read = convert, wrote = compose; convert = (M, opts) => is401(M.sh4) ? as4
   const z = within(false, () => wrote(G, Object.assign({}, K, { sh4: moved401(K.sh4, true) }))); return Object.assign(z, { data: z.same ? K.sh4 : moved401(z.data, false, K.sh4.length) }); // (a game that came from 4.0.1 goes back to it)
 };
 HO2.sh4 = convert; // (js/ho2-save.js convert hands it what js/ho-mac-save.js finds)
-return { convert, compose, pieces, is401, moved401, ofWindows, orderOf, turnHistory, turned, expand, compress, checksum, TYPE, HISTORY, CREATOR, _: { build, bytesOf, recordOf, reportOf, eventOf } };
+return { convert, compose, early, unstick, pieces, is401, moved401, ofWindows, orderOf, turnHistory, turned, expand, compress, checksum, TYPE, HISTORY, CREATOR, _: { build, bytesOf, recordOf, reportOf, eventOf } };
 });
