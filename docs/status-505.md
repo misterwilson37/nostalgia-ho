@@ -306,7 +306,8 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
     the pop-up's stand-in Charcoal and the caret.
     *Differs:* on one computer each person sees, in their own turn, what their own program would have shown them (the original's one program shows its one player); Shift and a letter stay the menus' while "Shift + key runs commands" is on, so a
     line begun at the map with a capital needs a click in the field first; the pane's resizer isn't here; Message History opens above the strip.
-    *Open:* the strip is this skin's window, so an online player in another skin, or on a screen under 760 x 540 (a phone), doesn't see the lines or have a field (they are kept, and show when the game is opened in this one). The lobby's "Chat Room" (PPob 135) isn't built.
+    ~~*Open:* the strip is this skin's window, so an online player in another skin, or on a screen under 760 x 540 (a phone), doesn't see the lines or have a field~~ done 25 Dec 2026: every other look and the phones have a plain panel (`js/chat.js`, `docs/briefs/chat.md`;
+    `tools/chat-looks-check.js`, `tools/chat-check.js --mixed`); the lines, the choice, the words and the sounds are shared with the strip, and the version's rules say whether a game has chat, so a 2.0 or 3.0.1 game no longer shows this strip. *Open:* the lobby's "Chat Room" (PPob 135) isn't built.
     *Found and mended on the way, both older than the strip:* the host's "End turn for…" lay under the map's scroll bar and couldn't be clicked (the waiting card now grows up from the report's bottom line); and the play clock
     (`played505`) went into the shared online game, so each turn's self check said the orders didn't give the page's game, and one player's clock took the place of another's (now a page's own, `LOCAL` in `js/online.js`).
     `tools/chat-check.js` plays it with three browsers under the real rules; the sounds were checked by number, not heard.

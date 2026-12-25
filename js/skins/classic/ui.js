@@ -765,6 +765,7 @@ function countBucket(n) { return n <= 1 ? 0 : n <= 10 ? 1 : n <= 30 ? 2 : 3; }
 function draw() {
   draw0();
   if (T.afterDraw) T.afterDraw();
+  if (window.HOCHAT) HOCHAT.sync();
 }
 function draw0() {
   if (!cx) return;
@@ -7234,17 +7235,17 @@ function withAccount(fn) {
 }
 function stopOrders() { for (const u of ONL.unsubO.splice(0)) { try { u(); } catch (e) {} } clearTimeout(ONL.timer); }
 function stopWatching() { stopOrders(); for (const u of ONL.unsub.splice(0)) { try { u(); } catch (e) {} } }
-// The chat strip (5.0.5's, js/skins/mac5/screen.js draws it: T.chat(lines, first)): the lines written for this player, kept with the game in
-// Firestore (js/cloud.js watchChat). Only a skin that has a strip asks for them. A line of one's own is taken away after CHAT_TURNS turns.
+// Typed chat (js/chat.js; rs.typedChat: 5.0.5's and 4.0.5's games): the lines written for this player, kept with the game in
+// Firestore (js/cloud.js watchChat). Only a game whose version had it asks for them. A line of one's own is taken away after CHAT_TURNS turns.
 const CHAT_TURNS = 20;
 function watchChat(id) {
-  if (!T.chat) return;
+  if (!window.HOCHAT || !HOCHAT.rule()) return;
   let first = true;
   ONL.unsub.push(CLOUD.games.watchChat(id, (lines) => {
     if (ONL.id !== id) return;
     const now = ONL.card ? ONL.card.turn : 0, old = first ? lines.filter(l => l.mine && l.turn < now - CHAT_TURNS).map(l => l.id) : [];
     if (old.length) CLOUD.games.dropChat(id, old).catch(() => null);
-    T.chat(lines, first); first = false;
+    HOCHAT.receive(lines, first); first = false;
   }));
 }
 // to: -4 everyone, -3 allies, -2 best buddies, or a player's number; pids: who it is for

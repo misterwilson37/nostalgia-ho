@@ -285,3 +285,7 @@ input[type="text"]:focus, input[type="number"]:focus, select:focus {
     box-shadow: 0 0 5px rgba(56, 189, 248, 0.2) !important;
 }
 html.os-macosx .wtitle { padding-left: 72px !important; }
+
+/* Typed chat (js/chat.js) */
+#hochat { --hc-bg: #0f172a; --hc-ink: #e2e8f0; --hc-line: #38bdf8; --hc-paper: #020617; --hc-paperink: #e2e8f0; --hc-titleink: #e2e8f0; }
+#hochat .hc-head, #hochat .hc-row input, #hochat .hc-to select { color: #e2e8f0 !important; background: #020617 !important; }

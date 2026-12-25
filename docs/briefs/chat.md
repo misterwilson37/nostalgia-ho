@@ -1,6 +1,6 @@
 # Typed chat between people, in every look
 
-> **Open since 25 Dec 2026.** Jake's decision that day: wire up what each version had; a look worn by a newer game shows that game's chat in the look's own style, as with everything else. **Nobody but job 1 starts until step 1 is struck through.**
+> **Open since 25 Dec 2026.** Jake's decision that day: wire up what each version had; a look worn by a newer game shows that game's chat in the look's own style, as with everything else. **Step 1 is done: jobs 2, 3 and 4 can start.**
 > When your part is done, strike it through with the date and the commit and change the version's line in `docs/STATUS.md`. When all are, this file goes to `docs/archive/`.
 
 ## What the versions had (read in the originals' code and manuals, 25 Dec 2026)
@@ -24,10 +24,13 @@ The **ruleset** says whether a game has typed chat and to whom (4.0.5: everyone;
 
 ## The jobs
 
-1. **Job 1 (5.x), first: the shared part.** The model (lines, who may be written to, sending, sounds) out of `js/skins/mac5/screen.js` into one shared place, with a setting in the ruleset, and a plain panel that any look without its own shows, phones too. 5.0.5's rules, and the looks mac5, palm, ios, android, classic, cozy and gemini.
-   The online rules (`firestore.rules`) let a line be 191 characters; 4.0.5's need 240, so Jake publishes them again.
-2. **Job 2 (4.0.5, 3.0.1).** 4.0.5's rules turn it on (everyone only, 240 characters, its own sounds); its real Chat Window with a typed line in mac4, mac4c and w95 (today mac4's opens Send Message instead, and w95's item is always dimmed); then mac3 and mac3c, in their own style, for 4.0.5 and 5.0.5 games.
+1. ~~**Job 1 (5.x), first: the shared part.**~~ Done 25 Dec 2026: `js/chat.js` (its head says how to use it), `rs.typedChat` in the ruleset (5.0.5's in `js/rules-original.js`; `null` for the Palm and iOS, whose rules are built on 5.0.5's), the 5.0.5 strip moved onto it, and a
+   plain panel (`#hochat`) that every look without its own shows, phones too, dressed for ios, android, palm and gemini. `firestore.rules` now lets a line be 240 characters (**Jake publishes them**).
+2. **Job 2 (4.0.5, 3.0.1), and first of the three:** until 4.0.5's rules have a `typedChat` (`{ max: 240, groups: false, netOnly: true, say, line }`), a 4.0.5 game has no typed chat in any look, the 5.0.5 look's strip included (it showed there before 25 Dec 2026). So: turn it on (everyone only, 240 characters, its own sounds); its real Chat Window with a typed line in mac4, mac4c and w95 (today mac4's opens Send Message instead, and w95's item is always dimmed); then mac3 and mac3c, in their own style, for 4.0.5 and 5.0.5 games.
 3. **Job 3 (1.2, 2.0).** mac10, mac12, mac2, mac2c and dos, in their own style, for 4.0.5 and 5.0.5 games. Nothing for their own games: those had none.
 4. **Job 4 (Amiga).** amiga and amiga21, the same.
 
-Test: `node tools/chat-check.js` (three browsers, the Firebase emulators: `docs/online.md`, "Testing"), today with mac5 only.
+**How a look gets its own:** `T.ownChat = () => true` while it shows it (the plain panel then stays away), and draw from `HOCHAT` (`lines`, `shown`, `choices`, `send`) in `T.onChat` and `T.afterDraw`; `js/skins/mac5/screen.js`, "the chat strip", is the example. Or only dress the panel: `#hochat`'s
+`--hc-*` colours in the skin's CSS (`js/skins/ios/style.css`, its end). Every look has the plain one meanwhile, so nobody misses a line.
+
+Tests: `node tools/chat-looks-check.js [skin,...] [--phone] [--shots=<dir>]` (every look, two or three people on one computer; no emulators), and `node tools/chat-check.js` (three browsers online, the Firebase emulators: `docs/online.md`, "Testing"; `--mixed`: each in another look).

@@ -295,11 +295,11 @@ are a few KB.
 tidying (the state two turns back and the orders before the last turn's are deleted):
 about 2n + 3 writes; every page reads the new state and the turn's orders (n + 1 reads).
 
-**Chat** (24 Dec 2026). 5.0.5's strip under the map (`docs/status-505.md`, item 38). A line is `games/{id}/chat/{id}`: `uid`,
+**Chat** (24 Dec 2026; in every look since 25 Dec: `js/chat.js`). 5.0.5's strip under the map (`docs/status-505.md`, item 38), a plain panel in the other looks; only in a game whose version had typed chat (`rs.typedChat`). A line is `games/{id}/chat/{id}`: `uid`,
 `seat`, `to` (-4 everyone, -3 allies, -2 best buddies, or a player's number), `for` (the uids it is for, the writer among
 them, worked out from the pacts on the writer's page), `text`, `turn`, `createdAt`. Unlike the game's state it is really private: the
-rules give a line only to those in `for`. The page asks for its own lines alone and keeps listening (`watchChat`; only a skin
-with a strip does); each costs one write and a read a reader, and all of them are read again when the game is opened. A
+rules give a line only to those in `for`. The page asks for its own lines alone and keeps listening (`watchChat`; only in a game
+whose version had typed chat does); each costs one write and a read a reader, and all of them are read again when the game is opened. A
 player's lines go after 20 turns (when they next open the game), when they leave it, and with Delete my account and data. The words aren't put through the decency filter:
 the players joined by a code, and 5.0.5's own masking of three oaths is kept.
 
@@ -360,7 +360,7 @@ it says so on every page; Leave takes it off the list.
   (a seat), for the turn the card is on; never changed; deleted only once the turn is
   played.
 - `games/{id}/chat/{id}`: read only by the players in its `for`, and its writer; created by a
-  player with a seat as themselves, for players of the game, 1 to 191 characters, the time the server's; never
+  player with a seat as themselves, for players of the game, 1 to 240 characters (4.0.5's line; 5.0.5's own field stops at 191), the time the server's; never
   changed; deleted by its writer.
 - `games/{id}/joins/{uid}`: the player's own, with the card's code, while in the lobby;
   read by the player and the members.
@@ -490,7 +490,7 @@ node tools/online-sim.js                       # "online sim ok" (no emulators n
 node tools/decency-test.js                     # "decency ok"
 ```
 
-24 Dec 2026 (the chat): "rules ok: 173 cases", "chat ok: 20 checks". Last run of the whole, 12 Dec 2026: "online ok: 133 checks" (Google sign-in skipped in the cloud sandbox), "rules ok: 141 cases", "online sim ok: 3488 checks"; one intermittent 4.0.5 failure is open (`docs/STATUS.md`). In a cloud session start the emulators and the server in the same background job as the test: a background job is stopped after its time limit, and the test then fails partway.
+25 Dec 2026 (the chat): "rules ok: 173 cases", "chat ok: 20 checks", and `--mixed` "chat ok: 17 checks". Last run of the whole, 12 Dec 2026: "online ok: 133 checks" (Google sign-in skipped in the cloud sandbox), "rules ok: 141 cases", "online sim ok: 3488 checks"; one intermittent 4.0.5 failure is open (`docs/STATUS.md`). In a cloud session start the emulators and the server in the same background job as the test: a background job is stopped after its time limit, and the test then fails partway.
 
 The emulators' ports are in `firebase.json` (Auth 8811, Firestore 8810). The page uses
 the emulators when served from localhost with `?emulator=1` (their usual ports, 9099 and

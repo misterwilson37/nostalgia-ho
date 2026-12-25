@@ -2014,6 +2014,18 @@ function gifts505(G, p) {
 const toldOf505 = (G, m) => E.report(m.code + 0x10 - 999, m.all ? (G.rules === 'original' && !E.fixed(G, 'groupNames') ? '' : 'Everyone') : (G.players[m.to[0]] || { name: '' }).name, m.arg); // (to nobody, -1: a colony several players destroyed, FUN_10087530 @0x3f3; nobody gets it, the list notes it)
 // (what the words don't show, for the saved file: whom it went to when to everyone, then the message's own two numbers, FUN_100880f0's callers: who asks, whom it is to, or the gravity and temperature)
 const ownOf505 = (p, q, m) => m.code === 0x41a ? [0, m.news.g, m.news.t] : m.code === 0x414 || m.code === 0x415 ? [0, q.id] : m.code >= 0x417 && m.code <= 0x419 ? [m.to[0] < 0 ? -1 : 0, m.to[0]] : m.all ? [0] : undefined;
+// The words a chat line is searched for, in capitals or not, names and all (FUN_10064e38), with "Vocalize Chat Keywords" on: the first of three oaths
+// found is written over wherever it stands and the oath's sound played; else thanks (but not "no thank..."), and so on; any other line 5000.
+const OATHS505 = [['fuck', '#&*!'], ['shit', '%#$!'], ['damn', '&*%!']];
+const CHATWORDS505 = [[['much obliged'], 5002], [['you\'re welcome'], 7027], [['sorry', 'excuse me', 'scuse me'], 5003], [['hurry'], 7005], [['lol', 'rofl'], 7025], [['hehe'], 7026]];
+function vocal505(text, vocal) {
+  if (!vocal) return [text, 5000];
+  const t = text.toLowerCase(), has1 = (l) => l.some(w => t.includes(w));
+  for (const [w, x] of OATHS505) if (t.includes(w)) return [text.replace(new RegExp(w, 'gi'), () => x), 5001];
+  if (t.includes('thank') && !has1(['no thank', 'no, thank'])) return [text, 5002];
+  const k = CHATWORDS505.find(([l]) => has1(l));
+  return [text, k ? k[1] : 5000];
+}
 function canned505(o) {
   o = o || {};
   const groups = o.groups || [['all', 'Everyone'], ['allies', 'Allies'], ['buddies', 'Best Buddies']];
@@ -3488,6 +3500,10 @@ Object.defineProperties(E.RULESETS.original, Object.fromEntries(Object.entries({
   // the canned-message window (FUN_1005d940) adds one. The computers' outbox
   // (FUN_100880f0) is the same 3 (js/ai-original.js say).
   chatLimit: 3,
+  // CONFIRMED (docs/status-505.md, item 38): what people type to each other (js/chat.js; the strip, js/skins/mac5/screen.js). A line as each program
+  // shows it (FUN_10050fd0, "%s (to %s): %s"; the writer reads "You"), 191 characters.
+  typedChat: { max: 191, groups: true, netOnly: false, say: vocal505,
+    line: (l, o) => `${l.seat === o.me ? o.tl('You') : o.name(l.seat)} (${o.tl('to %s').replace('%s', () => (l.to === -4 ? o.tl('everyone') : l.to === -3 ? o.tl('allies') : l.to === -2 ? o.tl('best buddies') : o.name(l.to)))}): ${l.text.slice(0, 192)}` },
   // the Send Message window (below)
   cannedChat: canned505(),
   // the Group Fleets window (above)

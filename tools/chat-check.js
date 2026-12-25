@@ -5,6 +5,8 @@
 // Checks: a line for everyone; one for a single player, and that the third gets nothing of it; allies (greyed with none; with a pact, only they see
 // it); the masked oath; Return with an empty field; the typed letter that takes the keyboard; the lines after a reload; that chat
 // changes no game (every browser's digest the same); the host's "End turn for…"; and that a player who leaves takes their lines away. Prints "chat ok" or each failure.
+// --mixed: instead, each in a look of their own (5.0.5's, the iOS app's, the classic page on a phone: js/chat.js's plain panel in the last two): lines both ways, the private one, the
+// unread count, a reload, and that no game is changed.
 const { chromium } = require('playwright');
 const arg = (k, d) => { const a = process.argv.find(x => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
 const URL0 = arg('url', 'http://127.0.0.1:8801/'), EM = arg('emulator', '8811,8810'), SHOTS = arg('shots', '');
@@ -14,12 +16,13 @@ let n = 0; const fails = [], errs = [];
 const check = (ok, what, more) => { n++; if (!ok) fails.push(what + (more === undefined ? '' : ': ' + JSON.stringify(more))); };
 (async () => {
   const b = await chromium.launch(), P = [];
-  const at = (q) => `${URL0}?emulator=${EM}&skin=mac5${q || ''}`;
+  const MIXED = process.argv.includes('--mixed'), LOOKS = MIXED ? ['mac5', 'ios', 'classic'] : ['mac5', 'mac5', 'mac5'];
+  const at = (q, i) => `${URL0}?emulator=${EM}&skin=${LOOKS[i || 0]}${q || ''}`;
   await Promise.all(['Ann', 'Bert', 'Cleo'].map(async (name, i) => {
-    const ctx = await b.newContext({ viewport: { width: 1024, height: 768 } }), pg = await ctx.newPage(); pg.setDefaultTimeout(20000);
+    const ctx = await b.newContext(MIXED && i === 2 ? { viewport: { width: 390, height: 760 }, hasTouch: true, isMobile: true } : { viewport: { width: 1024, height: 768 } }), pg = await ctx.newPage(); pg.setDefaultTimeout(20000);
     pg.on('pageerror', e => errs.push(name + ' ' + e.message));
     P[i] = { name, pg };
-    await pg.goto(at()); await pg.waitForSelector('#tnew', { state: 'visible' }); await pg.click('#tacct'); await pg.waitForSelector('.cloudform');
+    await pg.goto(at('', i)); await pg.waitForSelector('#tnew', { state: 'visible' }); await pg.click('#tacct'); await pg.waitForSelector('.cloudform');
     await pg.click('.cloudform button:text-is("Play as a guest")'); await sleep(1500); await pg.keyboard.press('Escape');
   }));
   const [A, B, C] = P.map(p => p.pg);
@@ -30,11 +33,31 @@ const check = (ok, what, more) => { n++; if (!ok) fails.push(what + (more === un
   await A.click('form.newgame button:text-is("Play online…")'); await A.waitForSelector('.lobby .lobbycode .code');
   const code = (await A.textContent('.lobby .lobbycode .code')).trim();
   for (const p of P.slice(1)) {
-    await p.pg.goto(at('&join=' + code)); await p.pg.waitForSelector('form.newgame input[name=code]'); await p.pg.fill('form.newgame input[name=name]', p.name);
+    await p.pg.goto(at('&join=' + code, P.indexOf(p))); await p.pg.waitForSelector('form.newgame input[name=code]'); await p.pg.fill('form.newgame input[name=name]', p.name);
     await p.pg.click('form.newgame button:text-is("Join")'); await p.pg.waitForSelector('.lobby .lobbylist');
   }
   await until(async () => (await A.$$('.lobby .lobbylist li:not(.sub)')).length === 3);
   await A.click('.lobby button:text-is("Start the game")');
+  if (MIXED) {
+    for (const p of P) { check(await p.pg.waitForFunction(() => window.HOAPI && HOAPI.G && HOAPI.G.online && HOCHAT.on()).catch(() => null), p.name + '’s game has chat'); }
+    const read = (pg) => pg.evaluate(() => HOCHAT.lines().map(l => HOCHAT.shown(l))), gets = (pg, t) => until(async () => (await read(pg)).slice(-1)[0] === t);
+    const open = async (pg) => { if (!await pg.evaluate(() => document.querySelector('#hochat').classList.contains('open'))) await pg.locator('#hochat .hc-head').click(); };
+    const write = async (pg, to, t) => { await open(pg); await pg.selectOption('#hochat select', to); await pg.fill('#hochat input', t); await pg.press('#hochat input', 'Enter'); };
+    check(await A.$('#m5chat') && !await A.$('#hochat'), 'the 5.0.5 look has its strip alone'); for (const pg of [B, C]) check(await pg.waitForSelector('#hochat').catch(() => null), 'the panel is there');
+    const digest = (pg) => pg.evaluate(() => HO.save(HOAPI.G).length), before = await Promise.all([A, B, C].map(digest));
+    await A.fill('#m5chat .m5cin', 'Want to team up?'); await A.press('#m5chat .m5cin', 'Enter');
+    for (const pg of [B, C]) check(await gets(pg, 'Ann (to everyone): Want to team up?'), 'the other looks get the 5.0.5 look’s line', await read(pg));
+    check(await until(() => B.evaluate(() => document.querySelector('#hochat .hc-new').textContent === '1')), 'one unread line counted'); if (SHOTS) await B.screenshot({ path: SHOTS + '/mixed-ios-shut.png' });
+    await write(B, '-4', 'thanks, sure'); check(await gets(A, 'Bert (to everyone): thanks, sure') && await gets(C, 'Bert (to everyone): thanks, sure'), 'the iOS look’s line reaches the others');
+    check(await B.evaluate(() => document.querySelector('#hochat .hc-new').hidden), 'and none unread once open');
+    const ann = String(await C.evaluate(() => HOAPI.G.players.find(p => p.name === 'Ann').id)); await write(C, ann, 'psst'); check(await gets(A, 'Cleo (to Ann): psst'), 'the phone’s private line reaches Ann'); await sleep(900);
+    check((await read(B)).length === 2, 'and not Bert', await read(B)); check(await until(() => A.evaluate(() => /Cleo \(to Ann\): psst$/.test([...document.querySelectorAll('#m5chat .m5cpane > div:not(.end)')].pop().textContent))), 'and stands in Ann’s strip');
+    if (SHOTS) for (const p of P) await p.pg.screenshot({ path: `${SHOTS}/mixed-${p.name}.png` });
+    check(JSON.stringify(await Promise.all([A, B, C].map(digest))) === JSON.stringify(before), 'chat changes no game');
+    await C.reload(); await C.waitForFunction(() => window.HOAPI && !document.querySelector('#titlescreen').classList.contains('loading')); await C.click('#tcont').catch(() => {});
+    check(await until(async () => (await read(C).catch(() => [])).length === 3), 'the lines are there after a reload', await read(C).catch(() => null)); check(await C.evaluate(() => document.querySelector('#hochat .hc-new').hidden).catch(() => false), 'and not counted as new');
+    for (const e of errs) fails.push('page error: ' + e); console.log(fails.length ? fails.join('\n') : `chat ok: ${n} checks`); await b.close(); process.exit(fails.length ? 1 : 0);
+  }
   const lines = (pg) => pg.evaluate(() => [...document.querySelectorAll('#m5chat .m5cpane > div:not(.end)')].map(d => d.textContent));
   const last = (pg, t) => until(async () => (await lines(pg)).slice(-1)[0] === t);
   const say = async (pg, to, text) => { await pg.selectOption('#m5cto', to); await pg.fill('#m5chat .m5cin', text); await pg.press('#m5chat .m5cin', 'Enter'); };

@@ -16,6 +16,21 @@ decompiles are in the private repo, `misterwilson37/nostalgia-ho-sources`.
 Don't trust a doc's "next" or "left" list that `STATUS.md` doesn't repeat: it may be out of date. Check it against the
 code before acting on it, and then fix whichever is wrong.
 
+## The private repo: take the slim copy
+
+Its history is about 11 GB, most of it full-screen screenshots in `audit/`. A slim copy leaves
+those out: about 2 GB to download, a minute (25 Dec 2026: all 3,359 turns of `tools/save-turns.js` exact from one, `originals/MD5SUMS` all ok).
+
+- **If the session already has it, use it as it is.** Don't clone it again.
+- **If it doesn't:** attach it with the `add_repo` tool (`push` access if you will commit there), then, in place of the plain clone it suggests, in the folder that holds this repo's checkout:
+
+  ```bash
+  git clone --filter=blob:none --no-checkout https://github.com/misterwilson37/nostalgia-ho-sources && cd nostalgia-ho-sources && git sparse-checkout set --no-cone '/*' '!/audit/**/*.png' '!/audit/**/*.jpg' && git checkout main
+  ```
+- **A picture you need:** `git ls-files audit` lists them all, present or not; `git sparse-checkout add '/audit/palm-5/captures/'` fetches a folder, or give one file's path. Prefer the crops: a `raw/` folder or `Screenshot 2026-...png` is 3 MB a file.
+- A picture that "doesn't exist" in a slim copy may only be left out: look with `git ls-files` before you say it is missing. Adding one of your own in `audit/`: `git add --sparse <path>`.
+- **New captures:** save them at the game's own size, cropped to its window, not the whole screen.
+
 ## Jake's standing rules
 
 - **Never guess.** Decide from the originals' code, resources or captures. Code decides behaviour; the running original

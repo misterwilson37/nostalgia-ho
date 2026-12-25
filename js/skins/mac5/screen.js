@@ -1209,86 +1209,51 @@ T.afterDraw = () => {
 // for allies and the two have a pact, or for best buddies and they are; the writer reads "You". "Allies" and "Best Buddies" are grey with none,
 // your own name and a beaten player's always (FUN_1005c880); a choice that goes grey becomes Everyone. The lines and the choice stay from
 // turn to turn; they are not in the saved game.
-// Here: online the lines go through Firestore to the players they are for (T.chat, js/skins/classic/ui.js watchChat); on one computer each
-// person sees, in their own turn, the lines their program would have shown. The pane's resizer isn't here (nor are the window's others).
-const CHATH = 59, CHAT = { game: null, me: null, lines: [], to: -4, tos: {}, sent: 0 }; // (tos: each person's own choice, on one computer)
-const people = (g) => g.players.filter(p => p.human).length;
-const chatOn = () => { const a = A(); return !!(a && a.G && de.classList.contains('m5win') && people(a.G) > 1); };
-const chatGame = (g) => (g.online ? 'o' + g.online.id : 'l' + (g.gameId || g.seed));
-const alliesOf = (g, me, k) => g.players.filter(p => p.id !== me && (k === -3 ? H().isAllied(g, me, p.id) : H().isBuddy(g, me, p.id)));
-const chatFor = (g, me, to) => [me, ...g.players.filter(p => p.human && p.id !== me && (to === -4 || p.id === to || to < -1 && alliesOf(g, me, to).includes(p))).map(p => p.id)];
-// The words a line is searched for, in capitals or not, names and all (FUN_10064e38), with "Vocalize Chat Keywords" on: the first of three oaths
-// found is written over wherever it stands and the oath's sound played; else thanks (but not "no thank..."), and so on; any other line 5000.
-const OATHS = [['fuck', '#&*!'], ['shit', '%#$!'], ['damn', '&*%!']];
-const CHATWORDS = [[['much obliged'], 5002], [['you\'re welcome'], 7027], [['sorry', 'excuse me', 'scuse me'], 5003], [['hurry'], 7005], [['lol', 'rofl'], 7025], [['hehe'], 7026]];
-function chatLine(text) {
-  if (A().Prefs.vocal === false) return [text, 5000];
-  for (const [w, x] of OATHS) if (text.toLowerCase().includes(w)) return [text.replace(new RegExp(w, 'gi'), () => x), 5001];
-  const t = text.toLowerCase(), has1 = (l) => l.some(w => t.includes(w));
-  if (t.includes('thank') && !has1(['no thank', 'no, thank'])) return [text, 5002];
-  const k = CHATWORDS.find(([l]) => has1(l));
-  return [text, k ? k[1] : 5000];
-}
-function chatText(l) {
-  const g = A().G, nm = (i) => (g.players[i] ? g.players[i].name : '?');
-  const to = l.to === -4 ? TL('everyone') : l.to === -3 ? TL('allies') : l.to === -2 ? TL('best buddies') : nm(l.to);
-  return `${l.seat === A().ME ? TL('You') : nm(l.seat)} (${TL('to %s').replace('%s', () => to)}): ${l.text.slice(0, 192)}`;
-}
+// Here: the lines, whom they may be written to and the sending are every look's (js/chat.js; the words and sounds, js/rules-original.js typedChat). The pane's
+// resizer isn't here (nor are the window's others).
+const CHATH = 59, HC = () => window.HOCHAT;
+const chatOn = () => { const a = A(); return !!(a && a.G && de.classList.contains('m5win') && HC() && HC().on()); };
+T.ownChat = chatOn;
 function chatShow(bottom) {
   const box = document.getElementById('m5chat'); if (!box) return;
-  const pane = box.querySelector('.m5cpane'), me = A().ME, L = CHAT.lines.filter(l => l.who.includes(me));
-  const key = me + '|' + A().Prefs.vocal + '|' + TL('You') + '|' + L.map(l => l.id).join(); if (pane.dataset.key === key) return;
+  const pane = box.querySelector('.m5cpane'), L = HC().lines();
+  const key = A().ME + '|' + A().Prefs.vocal + '|' + TL('You') + '|' + L.map(l => l.id).join(); if (pane.dataset.key === key) return;
   pane.dataset.key = key;
-  pane.replaceChildren(...L.map((l) => { const d = document.createElement('div'); d.textContent = chatLine(chatText(l))[0]; return d; }), Object.assign(document.createElement('div'), { className: 'end' }));
+  pane.replaceChildren(...L.map((l) => { const d = document.createElement('div'); d.textContent = HC().shown(l); return d; }), Object.assign(document.createElement('div'), { className: 'end' }));
   if (bottom !== false) pane.scrollTop = pane.scrollHeight;
 }
+T.onChat = (bottom) => { if (chatOn()) chatShow(bottom); };
 function chatPopup(sel) {
-  const a = A(), g = a.G, items = [[-4, TL('Everyone'), true], [-3, TL('Allies'), alliesOf(g, a.ME, -3).length > 0], [-2, TL('Best Buddies'), alliesOf(g, a.ME, -2).length > 0], ...g.players.map(p => [p.id, p.name, p.id !== a.ME && p.alive !== false])];
-  if (!(items.find(i => i[0] === CHAT.to) || [])[2]) CHAT.to = -4;
+  const items = HC().choices(), to = HC().to(); // (none where a line goes to everyone: 4.0.5's rules)
   const key = JSON.stringify(items); if (sel.dataset.key !== key) {
     sel.dataset.key = key; sel.replaceChildren();
-    items.forEach(([v, t, on], i) => { if (i === 3) sel.append(document.createElement('hr')); const o = new Option(t, v); o.disabled = !on; sel.append(o); });
+    (items.length ? items : [[-4, TL('Everyone'), true]]).forEach(([v, t, on], i) => { if (i === 3) sel.append(document.createElement('hr')); const o = new Option(t, v); o.disabled = !on; sel.append(o); });
   }
-  if (sel.value !== String(CHAT.to)) sel.value = String(CHAT.to);
+  if (sel.value !== String(to)) sel.value = String(to);
   // (a translation longer than the program's words is written smaller, to fit the 78 pixels before the arrows; a player's name is cut, as there)
-  MIDCV.font = 'bold 12px Charcoal, "Charcoal Stand-in", Chicago, "Lucida Grande", Geneva, sans-serif'; const w = CHAT.to < 0 ? MIDCV.measureText(sel.options[sel.selectedIndex].text).width : 0;
+  MIDCV.font = 'bold 12px Charcoal, "Charcoal Stand-in", Chicago, "Lucida Grande", Geneva, sans-serif'; const w = to < 0 ? MIDCV.measureText(sel.options[sel.selectedIndex].text).width : 0;
   sel.style.fontSize = w > 78 ? U(Math.max(8, Math.floor(12 * 78 / w))) : '';
 }
-function chatSend(inp) {
-  const a = A(), g = a.G, text = inp.value.slice(0, 191); if (!text) return; // (an empty field sends nothing)
-  const to = CHAT.to, who = chatFor(g, a.ME, to); inp.value = '';
-  if (g.online) { a.sendChatLine(to, who, text).then((ok) => { if (!ok && !inp.value) inp.value = text; }); return; }
-  const l = { id: 's' + ++CHAT.sent, seat: a.ME, to, text, who };
-  CHAT.lines.push(l); a.Sound.play(chatLine(chatText(l))[1]); chatShow();
-}
-// the online game's lines, all of them each time (js/skins/classic/ui.js watchChat); first: those already there when the game was opened, with no sound
-T.chat = (lines, first) => {
-  const a = A(); if (!a || !a.G || !a.G.online) return;
-  const had = new Set(CHAT.game === chatGame(a.G) ? CHAT.lines.map(l => l.id) : []);
-  if (CHAT.game !== chatGame(a.G)) { CHAT.game = chatGame(a.G); CHAT.me = a.ME; CHAT.to = -4; CHAT.tos = {}; }
-  CHAT.lines = lines.map(l => Object.assign({ who: [a.ME] }, l));
-  if (!first && chatOn()) CHAT.lines.filter(l => !had.has(l.id)).forEach(l => a.Sound.play(chatLine(chatText(l))[1]));
-  chatShow();
-};
+function chatSend(inp) { const t = inp.value; if (!t) return; inp.value = ''; HC().send(t, (x) => { if (!inp.value) inp.value = x; }); }
+let chatWho = null; // (whose turn the field was last drawn in)
 function chatStrip() {
   const wrap = document.getElementById('mapwrap'), on = mapOn() && chatOn(); let box = document.getElementById('m5chat');
   if (de.classList.contains('m5chat') !== on) { de.classList.toggle('m5chat', on); setTimeout(() => A().resize()); } // (the map gives up its rows, or has them back)
   if (!on) { if (box) box.remove(); return; }
-  const a = A(), k = chatGame(a.G); if (CHAT.game !== k) { CHAT.game = k; CHAT.lines = []; CHAT.to = -4; CHAT.tos = {}; CHAT.me = a.ME; }
-  if (CHAT.me !== a.ME) { CHAT.tos[CHAT.me] = CHAT.to; CHAT.me = a.ME; CHAT.to = CHAT.tos[a.ME] != null ? CHAT.tos[a.ME] : -4; if (box) box.querySelector('.m5cin').value = ''; } // (another person's turn: nothing of the last one's shows)
+  const a = A(), who = (a.G.gameId || a.G.seed) + '|' + a.ME; if (chatWho !== who) { chatWho = who; if (box) box.querySelector('.m5cin').value = ''; } // (another person's turn: nothing of the last one's shows)
   if (!box) {
     box = elx('div'); box.id = 'm5chat'; box.setAttribute('role', 'group');
     const pane = elx('div', 'm5cpane'); pane.setAttribute('role', 'log'); pane.setAttribute('translate', 'no'); pane.tabIndex = 0;
     const bar = elx('div', 'm5sb v m5csb off'); bar.setAttribute('aria-hidden', 'true'); bar.innerHTML = '<i class="tr"><i class="th"></i></i><i class="ar a0"></i><i class="ar a1"></i>';
     const lab = elx('label', 'm5csend'), sel = elx('select', 'm5cto'), well = elx('span', 'm5cwell'), inp = elx('input', 'm5cin');
-    lab.htmlFor = sel.id = 'm5cto'; sel.setAttribute('translate', 'no'); inp.type = 'text'; inp.maxLength = 191; inp.autocomplete = 'off'; inp.spellcheck = false; inp.enterKeyHint = 'send';
-    sel.addEventListener('change', () => { CHAT.to = +sel.value; });
+    lab.htmlFor = sel.id = 'm5cto'; sel.setAttribute('translate', 'no'); inp.type = 'text'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.enterKeyHint = 'send';
+    sel.addEventListener('change', () => HC().setTo(sel.value));
     inp.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); chatSend(inp); } else if (e.key === 'Escape') inp.blur(); });
     well.append(inp); box.append(pane, bar, lab, sel, well, elx('i', 'm5ccross')); wrap.append(box);
     barFor(pane, bar, () => 12 * (M5.s || 1));
   }
   box.setAttribute('aria-label', TL('Chat')); { const l = box.querySelector('.m5csend'); l.textContent = TL('Send To:'); l.classList.toggle('own', l.textContent === 'Send To:'); } box.querySelector('.m5cin').setAttribute('aria-label', TL('Message'));
-  chatPopup(box.querySelector('.m5cto')); chatShow();
+  box.querySelector('.m5cin').maxLength = HC().rule().max; chatPopup(box.querySelector('.m5cto')); chatShow();
 }
 const prevAfterDrawChat = T.afterDraw;
 T.afterDraw = () => { if (prevAfterDrawChat) prevAfterDrawChat(); chatStrip(); };
