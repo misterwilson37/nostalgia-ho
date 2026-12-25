@@ -47,6 +47,7 @@ def save(path, fam, face, bold, trface=None):
                 x0, y0 = (x + w) * U, y * U
                 pen.moveTo((x0, y0)); pen.lineTo((x0, y0 + U)); pen.lineTo((x0 + U, y0 + U)); pen.lineTo((x0 + U, y0)); pen.closePath()
         nm = 'u%04X' % ord(ch); names.append(nm); glyphs[nm] = pen.glyph(); metrics[nm] = ((adv + (1 if bold else 0)) * U, 0); cmap[ord(ch)] = nm
+    if os.sep + 'w95' + os.sep in path: cmap[0x25AE] = cmap[0x7F]  # (the thin box this font draws for a code it has no letter for: 4.0.5's chat, js/rules-405.js noShape; a page can't show 7F itself)
     pen = TTGlyphPen(None); glyphs['.notdef'] = pen.glyph(); metrics['.notdef'] = (6 * U, 0)
     fb = FontBuilder((asc + desc) * U, isTTF=True); fb.setupGlyphOrder(names); fb.setupCharacterMap(cmap); fb.setupGlyf(glyphs); fb.setupHorizontalMetrics(metrics)
     fb.setupHorizontalHeader(ascent=asc * U, descent=-desc * U)

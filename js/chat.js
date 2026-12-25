@@ -42,8 +42,10 @@ const on = () => { const g = G0(), r = rule(); return !!(r && people(g) > 1 && (
 const everyone = (g) => g.players.filter(p => p.human).map(p => p.id);
 const fromGame = (g) => (g.chat405 || []).map(l => ({ id: 'n' + l.n, n: l.n, seat: l.seat, to: -4, text: l.text, tail: l.tail, old: true, who: everyone(g) })); // (tail: js/rules-405.js LEFT; old: from before the game was opened)
 const last = (L) => (L.length ? L[L.length - 1].n : null);
-const toGame = (g, l, keep) => { const L = g.chat405 || [], n = (last(L) || 0) + 1; g.chat405 = L.concat([{ n, seat: l.seat, text: l.text }]).slice(-keep); C.kept = g.chat405; return n; };
-const forFile = () => { const g = G0(), r = rule(); if (!g || !r || !r.keep) return null; return g.online ? C.lines.slice(-r.keep).map((l, i) => ({ n: i + 1, seat: l.seat, text: l.text })) : g.chat405 || null; };
+// what Windows 4.0.5's memory left behind a long line (js/rules-405.js RUNS): one run's for as long as the page is open, as the program had it; online by the game and the writer, so that everybody reads the same
+const RUN = Math.floor(Math.random() * 3), behind = (g, l) => { const r = rule() || {}; if (l.tail || !r.signed || l.text.length < 128) return l.tail; let h = l.seat; if (g.online) for (const c of String(g.online.id)) h = (h * 31 + c.charCodeAt(0)) % 9973; return r.leftOver(l.text.length, g.online ? h : RUN); };
+const toGame = (g, l, keep) => { const L = g.chat405 || [], n = (last(L) || 0) + 1; g.chat405 = L.concat([Object.assign({ n, seat: l.seat, text: l.text }, l.tail && { tail: l.tail })]).slice(-keep); C.kept = g.chat405; return n; };
+const forFile = () => { const g = G0(), r = rule(); if (!g || !r || !r.keep) return null; return g.online ? C.lines.slice(-r.keep).map((l, i) => { const tail = behind(g, l); return Object.assign({ n: i + 1, seat: l.seat, text: l.text }, tail && { tail }); }) : g.chat405 || null; };
 const gameKey = (g) => (g.online ? 'o' + g.online.id : 'l' + (g.gameId || g.seed));
 // the game or the person at the screen changed: another game's lines go; another person has their own choice of whom to write to
 function settle() {
@@ -55,7 +57,7 @@ function settle() {
 const alliesOf = (g, me, k) => g.players.filter(p => p.id !== me && (k === -3 ? H().isAllied(g, me, p.id) : H().isBuddy(g, me, p.id)));
 const readers = (g, me, to) => [me, ...g.players.filter(p => p.human && p.id !== me && (to === -4 || p.id === to || to < -1 && alliesOf(g, me, to).includes(p))).map(p => p.id)];
 const lines = () => { settle(); const me = A().ME; return C.lines.filter(l => l.who.includes(me)); };
-const say = (l) => { const a = A(), g = a.G, r = rule(); return r.say(r.line(l, { me: a.ME, unnamed: !!(l.old && g.v401), name: (i) => (g.players[i] ? g.players[i].name : '?'), tl: TL }), a.Prefs.vocal !== false, l, g); };
+const say = (l) => { const a = A(), g = a.G, r = rule(); return r.say(r.line(l, { me: a.ME, unnamed: !!(l.old && g.v401), name: (i) => (g.players[i] ? g.players[i].name : '?'), tl: TL }), a.Prefs.vocal !== false, g.online ? Object.assign({}, l, { tail: behind(g, l) }) : l, g); };
 const field = () => { const r = rule(); return r.field && !H().fixed(G0(), 'chatLol') ? r.field : r.max; };
 const shown = (l) => say(l)[0];
 // "Allies" and "Best Buddies" can't be chosen with none, nor can oneself or a beaten player; a choice that goes becomes Everyone
@@ -70,7 +72,7 @@ function send(text, back) {
   if (!on()) return; choices();
   const a = A(), g = a.G, to = C.to, t = String(text).slice(0, rule().max) || (rule().empty ? ' ' : ''), who = readers(g, a.ME, to); if (!t) return; // (an empty field sends nothing, but 4.0.5's: as a space, since the server takes no empty text)
   if (g.online) { a.sendChatLine(to, who, t).then((ok) => { if (!ok && back) back(t); }); return; }
-  const l = { id: 's' + ++C.sent, seat: a.ME, to, text: t, who };
+  const l = { id: 's' + ++C.sent, seat: a.ME, to, text: t, who }; l.tail = behind(g, l);
   if (rule().keep) { l.n = toGame(g, l, rule().keep); l.id = 'n' + l.n; }
   C.lines.push(l); if (rule().keep && a.save) a.save(); a.Sound.play(say(l)[1]); changed(true);
 }
