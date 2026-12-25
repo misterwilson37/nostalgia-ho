@@ -209,7 +209,7 @@ function decode(buf) {
 // fight that ends as the file says is the real duel; the patch's review shows that one (the file keeps the real ending, which the
 // original's review never reads: it always fights again with 4).
 function battles20(HO, G, F, warn) {
-  const D = HO.RULESETS.dos, by = {}, nth = {}, lims = G.rules === 'amiga' ? [0, 4] : [5];
+  const D = HO.RULESETS.dos, by = {}, nth = {}, lims = G.rules === 'amiga' || G.rules === 'amiga21' ? [0, 4] : [5];
   for (const B of F.battles.slice().sort((a, b) => a.ver - b.ver)) {
     const b = B.body, r = reader(b, F.le), w = r.w, l = r.l, id = B.ver;
     if (b.length < 0x168) { warn.push(`battle ${id}: its record is not one the program writes`); continue; }
@@ -305,8 +305,8 @@ function reports20(HO, G, F, byBtl, warn) {
   if (bad.size) warn.push('reports the program has no words for: ' + [...bad].join(', '));
 }
 function toGame(HO, buf, opts) {
-  const o = opts || {}; PCYEAR = !!o.pcYear;
-  try { return toGame1(HO, buf, o); } finally { PCYEAR = false; }
+  const o = opts || {}; PCYEAR = !!o.pcYear; V21R = v21Of(o.rules || null);
+  try { return toGame1(HO, buf, o); } finally { PCYEAR = false; V21R = null; }
 }
 // a PC's file whose people have no names (DOS leaves a name blank till its player joins: DOSBox, 24 Dec 2026): the Amiga 2.1 lets
 // nobody in, "too late to enter your name" (string 42, FUN_0010fa1c's caller), since no name typed is in the game
@@ -368,6 +368,7 @@ function toGame1(HO, buf, o) {
     p.chg = { money: P.moneyKept, income: P.incomeKept, metal: P.l14 }; p.gain20 = P.l14;
     p.female = F.gms.iconSet[i] === 20; // (the Amiga's 20, a PC's 500: js/ho2-save.js)
     if (!p.alive) p.outYear = st >= 2000 ? st : G.year;
+    if (!p.alive && st >= 2000) p.outYear20 = true; else delete p.outYear20; // (the year, as the 2.0 or DOS wrote it: the 2.1 keeps a word it finds)
     p.homeT = P.homeT / 10; p.homeG = P.homeG / 100;
     const T = ['range', 'speed', 'weapons', 'shields', 'mini'];
     p.tprog = { radical: 0 }; p.tech = { radical: 0 }; p.talloc = { radical: 0 };
@@ -496,11 +497,15 @@ function fleetTextA(d, n, de) {
 // A remake report back into the Amiga's record (code, +2, +4 and, from +8, words or a text): the remake writes each report in the DOS
 // 2.0's English (rules-dos), so this reads those texts as js/ho2-write.js recordOf does a PC's, with the Amiga's codes (a PC's less 1000)
 // and the Amiga's own fleet words. -> [code, w2, l4, words or text] or null
-// Which Amiga program the page is (js/skins/amiga21 sets HOAMIGA21): true the 2.1, false the 2.0, null with no Amiga skin (the headless
-// tools: the reader takes either field, the writer the 2.0's in German and the 2.1's otherwise, as before 24 Dec 2026)
+// Which Amiga program reads or writes the file: the game's ruleset, 'amiga21' (the 2.1: true) or 'amiga' (the 2.0: false), set by toGame
+// and fromGame for their call (until 25 Dec 2026 the skin showing, and with neither the language: Jake, 25 Dec 2026, "The remake should
+// follow the version, not the language"). null, a game of another ruleset: the reader takes either field, the writer writes both, so
+// either program reads it
 // (the patch's pcYear, js/rules-amiga.js: a PC's file read with the year where DOS put it, the word at +2; set by toGame for its call)
 let PCYEAR = false;
-const V21 = () => { const w = typeof window !== 'undefined' ? window : null, s = w && w.HOSKINS && w.HOSKINS.current; return s === 'amiga21' ? true : s === 'amiga' ? false : null; };
+let V21R = null;
+const v21Of = (rules) => rules === 'amiga21' ? true : rules === 'amiga' ? false : null;
+const V21 = () => V21R;
 const digitsA = (t) => { const k = /K$/.test(t) ? 1000 : 1; return (+String(t).replace(/[^\d]/g, '') || 0) * k; };
 function recordA(HO, G, p, m, own, bnum, de) {
   const t = String(m.text || ''), rs = HO.rules(G), st = m.star != null ? m.star : -1; let r;
@@ -510,7 +515,7 @@ function recordA(HO, G, p, m, own, bnum, de) {
   const battle = m.battle != null ? bnum(m.battle) : 0;
   const TECH = ['Range', 'Speed', 'Weapons', 'Shield', 'Miniaturization'], wi = rs.welcome.findIndex(w => w[0] === t); if (wi >= 0 && wi < 2) return [wi, 0, 0, null]; // (the two credits every list begins with)
   if ((r = /^Your (\w+) Technology has reached level (\d+)\.$/.exec(t)) && TECH.includes(r[1])) return [2 + TECH.indexOf(r[1]), +r[2], 0, null];
-  if ((r = /^The game has been updated to the year (\d+)\.$/.exec(t))) return [10, +r[1], (V21() == null ? !de : V21()) ? +r[1] : 0, null]; // (the 2.0 writes 0 at +4, the 2.1 the year too: @0010e2d8's and @0010f364's callers)
+  if ((r = /^The game has been updated to the year (\d+)\.$/.exec(t))) return [10, +r[1], V21() !== false ? +r[1] : 0, null]; // (the 2.0 writes 0 at +4, the 2.1 the year too: @0010e2d8's and @0010f364's callers)
   if (/^You have abandoned /.test(t)) return [7, st, 0, null];
   if ((r = /^(.*) destroyed your colony at /.exec(t))) return [9, st, battle, battle ? [who(r[1]), 0, battle] : null]; // (a meteor's gives no words: the ones that were there name someone)
   if (/ is not receiving sufficient funds to support itself\.$/.test(t)) return [11, st, 0, null];
@@ -592,7 +597,7 @@ function fromRemake(HO, G, le) {
     gms.iconSet[i] = keep.iconSet ? keep.iconSet[i] || 0 : 0;
     // +0x2aa: set when the player enters the year (@1099ba), cleared by the turn (FUN_0011b044 @11b122): kept in the same year
     gms.w2aa[i] = keep.w2aa && keep.year === G.year ? keep.w2aa[i] || 0 : 0;
-    gms.status[i] = p.alive && !p.surrendered ? (p.dying ? 5 : p.human && p.auto ? 3 : p.human && p.autoMark ? 2 : 1) : p.out4 ? 4 : p.outYear || G.year - 10;
+    gms.status[i] = p.alive && !p.surrendered ? (p.dying ? 5 : p.human && p.auto ? 3 : p.human && p.autoMark ? 2 : 1) : p.out4 || (G.rules === 'amiga21' && !p.outYear20) ? 4 : p.outYear || G.year - 10; // (the 2.1 leaves 4 for one it puts out)
     // the year each player last ended: as read in the same year; after turns, at least the year of the last turn played, as the
     // original's turn raises each one (FUN_0011b044 @11b0f8, done = max(done, year); its own file after the 2030 turn held 2030 for the computers, 23 Dec 2026)
     gms.doneYear[i] = keep.doneYear && keep.year === G.year ? keep.doneYear[i] : Math.max(keep.doneYear ? keep.doneYear[i] : 0, G.year - 10);
@@ -880,6 +885,10 @@ function writeVUE(list, le) {
 }
 // a remake game -> the bytes of a game file the original opens (opts.pc: a DOS / Windows file, else the Amiga's)
 function fromGame(HO, G, opts) {
+  V21R = v21Of(G.rules);
+  try { return fromGame1(HO, G, opts); } finally { V21R = null; }
+}
+function fromGame1(HO, G, opts) {
   const le = !!(opts && opts.pc), F = fromRemake(HO, G, le);
   const name = new Uint8Array(F.name.length + 1); for (let i = 0; i < F.name.length; i++) name[i] = F.name.charCodeAt(i) & 0xff;
   const recs = [{ tag: 'GNM', ver: 1, name: 'GlxName', body: name }, { tag: 'GMS', ver: 1, name: 'Game Status', body: writeGMS(F.gms, le) }, { tag: 'GLX', ver: 1, name: 'Galaxy', body: writeGLX(F.glx, le) }];

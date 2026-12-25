@@ -16,7 +16,7 @@
   'use strict';
   const E = root.HO || require('./engine.js');
   const GROUPS = [
-    { id: '2.0', rules: ['10', '12', 'mac20', 'dos', 'amiga'], stop: null, adopt: adopt20 }, // ('dos' is Windows 2.0's rules too; 3.0.1 has Radical, alliances, gifts and novas, so it stays by itself)
+    { id: '2.0', rules: ['10', '12', 'mac20', 'dos', 'amiga', 'amiga21'], stop: null, adopt: adopt20 }, // ('dos' is Windows 2.0's rules too; 3.0.1 has Radical, alliances, gifts and novas, so it stays by itself)
     { id: '4.0.5', rules: ['mac405', '405'], stop: null, adopt: adopt405 },
     { id: '5', rules: ['original', 'palm', 'ios', 'android'], stop: stop5, adopt: adopt5 }, // (4.0.5 has the same ships, but no stances for fleets: BRIDGES, below)
   ];

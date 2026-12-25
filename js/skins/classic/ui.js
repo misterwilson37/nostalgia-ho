@@ -378,7 +378,7 @@ function shipPic(d, owner) {
   // 3.0.1 on dropped: with those rules, a later skin shows the originals
   // (tools/skins/fill_art.py SPECIALS: the skin's own stand-in, else this
   // skin's, 120x40). The 1.2 and 2.0 skins draw their own (their shipPic).
-  const sp = ['12', 'dos', 'mac20', 'amiga'].includes(G && G.rules) && d.type !== 'colony' &&
+  const sp = ['12', 'dos', 'mac20', 'amiga', 'amiga21'].includes(G && G.rules) && d.type !== 'colony' &&
     (d.W === 12 && d.S === 12 && d.R > 8 && d.R < 12 ? 'special20a' : d.W === 15 && d.S === 15 && d.R > 11 && d.R < 15 ? 'special20b' : null);
   const spPic = (pre) => { const k = ['mac2', 'mac2c'].map(v => pre + 'fill/' + v + '-' + sp).find(n => IMG[n] && IMG[n].width); return k && IMG[k]; };
   const spIm = sp && spPic(T.prefix || '');
@@ -5204,7 +5204,7 @@ const AP_STYLES = [
   { id: 'remake', name: 'The remake’s own', modes: [['computer', 'Have the computer play for me'], ['end', 'Just end my turns']], stop: 'three', turns: true, config: true, oneTurn: true },
 ];
 // the style a game's ruleset had (its own version's), else the remake's
-const AP_OF = { original: '505', palm: '505', ios: 'ios', android: 'ios', '405': '405', mac405: '405', '301': '301', dos: '20', mac20: '20', amiga: '20' };
+const AP_OF = { original: '505', palm: '505', ios: 'ios', android: 'ios', '405': '405', mac405: '405', '301': '301', dos: '20', mac20: '20', amiga: '20', amiga21: '20' };
 function openAutoPlayPicker(styleId) {
   if (!G || G.over) return;
   const own = AP_OF[G.rules] || 'remake';
@@ -6092,7 +6092,7 @@ const titleLang = () => UIL.pref.get() || 'en';
 const TITLE_RULES = { mac3: '301', mac3c: '301', mac4: 'mac405', mac4c: 'mac405', w95: '405', mac2: 'mac20', mac2c: 'mac20', dos: 'dos', mac12: '12', mac5: 'original' };
 // each skin's own rules: New Game opens on them for the skin the title shows (Jake, 20 Nov 2026: "if I chose the 1.2 skin, it should choose the
 // 1.2 ruleset and its defaults initially"); the player can still pick others there (the Amiga 2.x plays DOS 2.0's rules: docs/amiga-skin.md)
-const SKIN_RULES = Object.assign({}, TITLE_RULES, { classic: 'original', palm: 'palm', ios: 'ios', android: 'android', amiga: 'amiga', amiga21: 'amiga', cozy: 'claude', gemini: 'gemini', mac10: '10' }); // (the Mac 1.0 skin: the 1.0 reconstruction, js/rules-10.js)
+const SKIN_RULES = Object.assign({}, TITLE_RULES, { classic: 'original', palm: 'palm', ios: 'ios', android: 'android', amiga: 'amiga', amiga21: 'amiga21', cozy: 'claude', gemini: 'gemini', mac10: '10' }); // (the Mac 1.0 skin: the 1.0 reconstruction, js/rules-10.js)
 // (the Amiga skin: the Amiga's own rules, js/rules-amiga.js, as Jake asked on 13 Dec 2026; until 22 Dec 2026 'dos', and index.html never loaded
 // rules-amiga.js, so the page had no Amiga rules at all: only the headless tests, which require it, played them)
 const skinRules = () => { const id = window.HOSKINS && SKIN_RULES[HOSKINS.current]; return id && HO.RULESETS[id] ? id : null; };
@@ -6232,7 +6232,8 @@ const ED_FALLBACK = {
   '12': { family: '1.2', name: 'Mac (French)', skins: ['mac12'] },
   mac20: { family: '2.0', name: 'Mac', skins: ['mac2c', 'mac2'] },
   dos: { family: '2.0', name: 'DOS and Windows 3.1', skins: ['dos'] },
-  amiga: { family: '2.0', name: 'Amiga', skins: ['amiga', 'amiga21'] },
+  amiga: { family: '2.0', name: 'Amiga', skins: ['amiga'] },
+  amiga21: { family: '2.0', name: 'Amiga', skins: ['amiga21'] },
   '301': { family: '3.0', name: 'Mac', skins: ['mac3c', 'mac3'] },
   mac405: { family: '4.0', name: 'Mac', skins: ['mac4c', 'mac4'] },
   '405': { family: '4.0', name: 'Windows 95', skins: ['w95'] },
@@ -6596,7 +6597,7 @@ function pcInAmiga21(u, from, go, other) {
   const A = window.HOGameFile20; if (!A || !window.HOSKINS || window.HOSKINS.current !== 'amiga21') return other();
   const patch = lsGet('ho5.patch') === '1', b = (words, cls, f) => el('button', { type: 'button', class: cls, onclick: () => { closeModal(); f(); } }, words);
   let blank = false; try { blank = A.noNames(u); } catch (x) { return other(); }
-  const read = (fix) => { let g; try { g = A.toGame(HO, u, Object.assign({ rules: 'amiga', lang: titleLang() }, fix ? { pcYear: true, name: lsGet('ho5.name') || '' } : {})); } catch (x) { console.warn(x); toast('That game file couldn’t be read.'); return; } go(HO.save(g)); };
+  const read = (fix) => { let g; try { g = A.toGame(HO, u, Object.assign({ rules: 'amiga21', lang: titleLang() }, fix ? { pcYear: true, name: lsGet('ho5.name') || '' } : {})); } catch (x) { console.warn(x); toast('That game file couldn’t be read.'); return; } go(HO.save(g)); };
   const refuse = () => modal('Open', el('div', null, el('p', { style: 'white-space: pre-line' }, 'Sorry! But it is too late to enter your name\nThe game has already passed year 2000.\nSo you can`t enter anymore\nOtherwise: Too many fingers on keyboard error?'),
     el('p', null, 'The unofficial patch lets you in under your own name.'), el('div', { class: 'btns right' }, b('Ok, ok', '', () => {}))), { cls: 'mid alert' });
   const own = b('Its own look', 'quiet', () => { UI.ownLook = true; other(); }), was = b('As the original did', patch ? 'quiet' : '', () => blank ? refuse() : read(false)), right = b('Find the year (patch)', patch ? '' : 'quiet', () => read(true));
@@ -6614,8 +6615,9 @@ function gameFile(f, next) {
     const u = all[at].data, O = window.HO2SAVE, A = window.HOGameFile20;
     // an Amiga 2.0 or 2.1 game file (its text line ends LF where a PC's has CR LF): js/gamefile20.js, which writes them too
     if (A && u.length > 0x30 && u[0x1c] === 0x0a && O && O.is(u)) {
-      // in the player's language, as New Game opens one (the file says none)
-      let g; try { g = A.toGame(HO, u, { lang: titleLang() }); } catch (x) { console.warn(x); toast('That game file couldn’t be read.'); return; }
+      // in the player's language, as New Game opens one (the file says none), and by the program of the look in use: the 2.1's in its look,
+      // else the 2.0's (the file doesn't say which saved it; each reads it its own way: js/gamefile20.js V21)
+      let g; try { g = A.toGame(HO, u, { lang: titleLang(), rules: window.HOSKINS && window.HOSKINS.current === 'amiga21' ? 'amiga21' : 'amiga' }); } catch (x) { console.warn(x); toast('That game file couldn’t be read.'); return; }
       return next(HO.save(g), 'amiga');
     }
     if (!O || !O.is(u)) {
@@ -6894,7 +6896,7 @@ function withUnlocked(t, next) {
 // what the version's own manual says about passwords (the first version whose
 // manual says anything; 4.0.5's and 5.0.5's say nothing): { quote, manual, chapter }
 function pwManual() {
-  const two = ['dos', '12', 'mac20', 'amiga'].includes(rulesId());
+  const two = ['dos', '12', 'mac20', 'amiga', 'amiga21'].includes(rulesId());
   return two ? { manual: 'Spaceward Ho! 2.0 manual (DOS)', quote: '(On the first turn, you may have to close the game, and then open it again, but type in the second player\'s name into the password dialog.)' }
     : { manual: 'Spaceward Ho! 3.0 manual (Mac 3.0.1)', quote: 'Log on, do your turn, and instead of ending the turn normally, choose “End Turn and Switch Players” from the “File” menu. This will close your game, reopen it for the other player, and let him enter his name and password.' };
 }
@@ -6934,7 +6936,7 @@ function exportGame() {
     el('p', { class: 'note' }, 'What the original manual says about passwords:'),
     el('blockquote', { class: 'pwquote' }, M.quote, el('br'), el('small', null, '— ' + UIL.t(M.manual) + ', “' + UIL.t('Multiple Players') + '”')),
     // the game as an Amiga 2.0 game file, which the Amiga's own 2.1 opens (js/gamefile20.js, docs/game-file-20.md)
-    G.rules === 'amiga' && window.HOGameFile20 ? el('p', { class: 'note' }, el('button', { type: 'button', class: 'quiet', onclick: () => {
+    /^amiga(21)?$/.test(G.rules) && window.HOGameFile20 ? el('p', { class: 'note' }, el('button', { type: 'button', class: 'quiet', onclick: () => {
       let bytes; try { bytes = window.HOGameFile20.fromGame(HO, G, {}); } catch (x) { toast('This game couldn’t be written as an Amiga game file.'); return; }
       const galaxy = String(G.galaxyName || (G.opts && G.opts.galaxy) || 'Galaxy').replace(/[\\/:*?"<>|]+/g, '-');
       closeModal(); downloadBytes(bytes, galaxy.toUpperCase() + '.HO!');
@@ -8139,7 +8141,7 @@ function continueGame(resumed) {
     // 2.0 opens a game at this year's reports, from its "updated to the year" on (WINHO FUN_1050_08cf, FUN_10c0_0eca, FUN_10c0_14bd; seen in DOSBox, 23 Dec 2026),
     // the Macs' 1.2 and 2.0.1 too (InitAnnouncements @1310dc and @131044; seen in 2.0.1 in Basilisk II, 23 Dec 2026), and shows none in a year without one, the first
     // the Amiga's 2.0 and 2.1 the same (seen in FS-UAE, the German 2.0 opening DEMARS at 2010, 24 Dec 2026)
-    if (['dos', 'amiga', '12', 'mac20'].includes(HO.rules(G).id)) { showMessages(); if (!me().inbox.some(m => /updated to the year/.test(m.text))) { UI.msgIdx = UI.inbox.length; renderMsg(); } resumeAuto(); if (T.gameLoaded) T.gameLoaded(resumed === true); return; }
+    if (['dos', 'amiga', 'amiga21', '12', 'mac20'].includes(HO.rules(G).id)) { showMessages(); if (!me().inbox.some(m => /updated to the year/.test(m.text))) { UI.msgIdx = UI.inbox.length; renderMsg(); } resumeAuto(); if (T.gameLoaded) T.gameLoaded(resumed === true); return; }
     // 5.0.5 at the report that was on the screen when the game was saved, or at none when all had been read (player +0x154, which FUN_1009be80 draws; seen opening three games in SheepShaver, 24 Dec 2026);
     // iOS and Android the same (player +0x15c, -[TurnMessageLayer updateMessageState] 0x10001cde0, by the code)
     if (['original', 'ios', 'android'].includes(HO.rules(G).id) && me().inbox.length) { showMessages(); if (me().at505) { UI.msgIdx = Math.max(UI.msgIdx, Math.min(me().at505, UI.inbox.length)); renderMsg(); } if (T.gameLoaded) T.gameLoaded(resumed === true); return; }
@@ -8472,6 +8474,7 @@ function chatShiftNote(asked) {
   if (chatNoted || chatNoteWaits || !(asked || Prefs.chatShiftNote) || !Prefs.shiftKeys || !G || !T.typesToChat || !T.typesToChat()) return;
   if (UI.modal || UI.screen || document.querySelector('.scrim, .shellnote, .dropdown.open, #handover:not([hidden]), #titlescreen:not([hidden])')) { chatNoteWaits = setTimeout(() => { chatNoteWaits = 0; chatShiftNote(asked); }, 700); return; }
   chatNoted = true;
+  if (T.chatNoteWords) { pageNote(T.chatNoteWords[0], T.chatNoteWords.slice(1), 'chatShiftNote'); return; } // (5.0.5's strip can't be closed: words of its own, js/skins/mac5/screen.js)
   pageNote('Shift shortcuts are off while the Chat Window is open', [
     'The Chat Window takes everything you type, capitals too. With the Shift shortcuts on, the T that begins a message would end your turn.',
     'They come back when you close the Chat Window. Until then, use the menus, or ⌘ or Ctrl + the key.'], 'chatShiftNote');

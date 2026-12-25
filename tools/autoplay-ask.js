@@ -4,7 +4,7 @@
 'use strict';
 const { chromium } = require('playwright'), { spawn } = require('child_process'), path = require('path'), fs = require('fs'), PORT = 8782;
 const opt = (k) => (process.argv.find(a => a.startsWith(`--${k}=`)) || '').slice(k.length + 3), only = new RegExp(opt('only') || '.'), shots = opt('shots'); let bad = 0;
-const own = { dos: 'dos', win31: 'dos', amiga: 'amiga', amiga21: 'amiga', mac3: '301', mac3c: '301', mac4: 'mac405', mac4c: 'mac405' };
+const own = { dos: 'dos', win31: 'dos', amiga: 'amiga', amiga21: 'amiga21', mac3: '301', mac3c: '301', mac4: 'mac405', mac4c: 'mac405' };
 const LOOKS = fs.readdirSync(path.join(__dirname, '../js/skins')).filter(x => x !== 'mac12').concat('win31', 'mac12').map(s => [s, own[s] || 'mac20']).concat([['ios', 'mac405'], ['mac5', '301']]).filter(x => only.test(x.join(' ')));
 async function look(b, [skin, rules]) {
   const p = await (await b.newContext({ viewport: { width: 1280, height: 960 } })).newPage(), said = []; p.on('pageerror', e => said.push(e.message));

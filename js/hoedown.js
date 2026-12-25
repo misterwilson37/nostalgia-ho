@@ -190,7 +190,7 @@ set('mac405', {
   pictures: true,
   all: { items: [KANSAS_ALL, NAMES_ALL] },
 });
-for (const id of ['dos', 'mac20', 'amiga']) set(id, {
+for (const id of ['dos', 'mac20', 'amiga', 'amiga21']) set(id, {
   items: [AMIGA_ITEM],
   extraNames: { de: AMIGA_DE },
   all: { items: [LETEMDIE_ALL, COLOR_ALL, PICTURES_ALL], colorMonitor: colorAll },

@@ -122,6 +122,7 @@ business; the DOS 2.0 "Inherited rules audit" covers them for 2.0.
 | mac20 | `diceSetup` | the galaxy, the players and the outfits drawn with the game's random numbers in the engine's own order | as 12 |
 | mac405 | `diceSetup` | the galaxy, the players and the outfits drawn with the game's random numbers in the engine's own order | as 12 |
 | amiga | `diceSetup` | the galaxy, the players and the outfits drawn with the game's random numbers in the engine's own order | as 12 |
+| amiga21 | `diceSetup` | the galaxy, the players and the outfits drawn with the game's random numbers in the engine's own order | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | 10 | `pickStarNames` | the star names (the version's list and the kept names) shuffled, each star taking the next | as 1.2, verified in kind below (no 1.0 program survives to read; 22 Dec 2026) |
 | 12 | `pickStarNames` | the star names (the version's list and the kept names) shuffled, each star taking the next | verified in kind (22 Dec 2026): 1.2F's `GiveStarsValues` @e14ae draws RND(1, 190 + kept) again while that number is taken; 1 to 190 are STR# 1003's names, above that the kept names, STR# 2005 from its first; cut to 7 letters. Every name can be dealt, each star an unused one: a shuffle deals alike |
 | dos | `pickStarNames` | the star names (the version's list and the kept names) shuffled, each star taking the next | verified in kind (22 Dec 2026): DOSHO.EXE `FUN_9000_e9d3` and Windows' `FUN_1030_1049` draw RND(1, 190 + kept) (its low bound 1 read in the disassembly, WINHO.EXE 1030:11b5) again while taken; 1 to 190 are strings 432-621, above that the names file's names from id 1 (the count taken from id 1 up); cut to 7 letters. No slip, unlike the Amiga's RND(0, n - 1): the earlier note of one was read before the low bound was |
@@ -311,31 +312,57 @@ Windows program's routine for routine (`docs/coverage-amiga20.md`), so its defau
 | Ruleset | Hook | Engine default | Status |
 |---|---|---|---|
 | amiga | `placeFleet` | no list of places is stored; the order is the ruleset's `fleetList`, or the order the fleets were made | not a rule of its own: the hook only stores a list for 4.0.5, whose satellites stand apart (`FUN_00415db0`, Mac `NewFleet` @f000c); nothing about this version's order was changed or re-read for it (24 Dec 2026) |
+| amiga21 | `placeFleet` | no list of places is stored; the order is the ruleset's `fleetList`, or the order the fleets were made | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | amiga | `playsOn` | a won game goes on, and so does one where every human is out | as dos (the Amiga routine is Windows' namesake) (24 Dec 2026) |
+| amiga21 | `playsOn` | a won game goes on, and so does one where every human is out | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | amiga | `battleText` | the engine's battle report wording | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): unused: `battle20` writes 2.0's reports (`reported: true`) |
+| amiga21 | `battleText` | the engine's battle report wording | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | amiga | `buildFailed` | a purchase that fails for metal or money ends the order and leaves nothing behind | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): not read: whether this version's failed purchase uses anything up (5.0.5's, the Palm's and iOS's still take a building place: js/rules-original.js buildFailed505, 9 Dec 2026) |
+| amiga21 | `buildFailed` | a purchase that fails for metal or money ends the order and leaves nothing behind | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | amiga | `rusty` | a picture is drawn rusty when the type is more than 3 behind its owner in both Weapons and Shields (js/skins/classic/ui.js shipPic) | not read: whether this version waits for the turn's end with a new type, as 5.0.5, the Palm and iOS do (js/rules-original.js rusty505, 25 Dec 2026); looks only |
+| amiga21 | `rusty` | a picture is drawn rusty when the type is more than 3 behind its owner in both Weapons and Shields (js/skins/classic/ui.js shipPic) | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | amiga | `celsius` | °F as released (°C only in a language whose release had it) | decided (Jake, 22 Dec 2026: "Show °C everywhere"): the Amiga's own °C, its arithmetic and point, in every skin and language; the engine's `panelFormat` and `cFormula` give the ruleset its own case (no `rs.celsius`, which is 1.2's formula), the patch's `amigaTenths` the real tenths |
+| amiga21 | `celsius` | °F as released (°C only in a language whose release had it) | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | amiga | `checkEveryStep` | the winner on the last step | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): unused: one step a turn |
+| amiga21 | `checkEveryStep` | the winner on the last step | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | amiga | `colorMonitorBW` | no colour-monitor joke | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): verified: only 3.0.1 and the Mac 4.0.5 send it (`docs/hoedown.md`, the colour-monitor row; 405-findings, `AddEasterEggs` @b000c, Mac only); the others only with "Every version's jokes" |
+| amiga21 | `colorMonitorBW` | no colour-monitor joke | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | amiga | `computerIdentity` | as above | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): verified: the names (`FUN_1040_4028`) and the sexes (`FUN_1050_1ec9` @1050:1fd5) are drawn with `FUN_1100_0000`, the game's `RND` (its error text "RND low > high") |
+| amiga21 | `computerIdentity` | as above | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | amiga | `evacuate` | the engine's Evacuate | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): unused: no Evacuate (`evacuateCommand: false`, CONFIRMED in rules-dos) |
+| amiga21 | `evacuate` | the engine's Evacuate | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | amiga | `fixOptions` | no New Game choice is fixed | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): unused in effect: 2.0 has its own Create Galaxy window (coverage-20, `CREATEGALAXYDLGPROC`) |
+| amiga21 | `fixOptions` | no New Game choice is fixed | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | amiga | `giftEmpty` | a gift of nothing isn't one of the three | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): unused: no Give (`docs/original-findings.md`, Give: "1.2, 2.0 and the Amiga had none") |
+| amiga21 | `giftEmpty` | a gift of nothing isn't one of the three | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | amiga | `giftNewsAtEnd` | the giver is told at once (the remake's) | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): unused: no Give (`docs/original-findings.md`, Give: "1.2, 2.0 and the Amiga had none") |
+| amiga21 | `giftNewsAtEnd` | the giver is told at once (the remake's) | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | amiga | `graphStanding` | the Graph History keeps no technology standing | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): unused (12 Dec 2026): 2.0 has no Graph History (`docs/evolution.md`: "2.0 has no such window") |
+| amiga21 | `graphStanding` | the Graph History keeps no technology standing | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | amiga | `msgText` | every message as the rules wrote it | verified: the ruleset writes 2.0's wording (rules-dos); the Amiga's own report texts differ in a few words (`docs/amiga-skin.md`, "Text"), which the skin's German does not use for reports |
+| amiga21 | `msgText` | every message as the rules wrote it | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | amiga | `ownFix` | no patch corrections of the version's own language (1.2F's French only) | decided (Jake, 22 Dec 2026: the Amiga game was German until its author released his own English translation; all other translations are the remake's): German (2.0) and English (2.1) are both official, French, Turkish and Spanish the remake's, as `languageChoices` already marked them; English stays the default, as in every version; no correction of a language's own text beyond the patch's fixes (`amigaChatNames`, `amigaEndTurnEn`) |
+| amiga21 | `ownFix` | no patch corrections of the version's own language (1.2F's French only) | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | amiga | `ownLanguage` | English is the version's own language | decided (Jake, 22 Dec 2026: the Amiga game was German until its author released his own English translation; all other translations are the remake's): German (2.0) and English (2.1) are both official, French, Turkish and Spanish the remake's, as `languageChoices` already marked them; English stays the default, as in every version |
+| amiga21 | `ownLanguage` | English is the version's own language | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | amiga | `ownWindows` | no own-language window words (1.2F's French only) | decided (Jake, 22 Dec 2026: the Amiga game was German until its author released his own English translation; all other translations are the remake's): German (2.0) and English (2.1) are both official, French, Turkish and Spanish the remake's, as `languageChoices` already marked them; English stays the default, as in every version; the Amiga skin draws the Amiga's own windows in both languages, and another skin its own |
+| amiga21 | `ownWindows` | no own-language window words (1.2F's French only) | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | amiga | `pactNews` | the engine's alliance news | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): unused: no alliances |
+| amiga21 | `pactNews` | the engine's alliance news | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | amiga | `processHandovers` | the engine's handover | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): unused: no surrender |
+| amiga21 | `processHandovers` | the engine's handover | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | amiga | `processSurrenders` | the engine's surrender | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): unused: no surrender |
+| amiga21 | `processSurrenders` | the engine's surrender | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | amiga | `say` | no own-language words: the rules' English, put in another language through `rs.lang` | decided (Jake, 22 Dec 2026: the Amiga game was German until its author released his own English translation; all other translations are the remake's): German (2.0) and English (2.1) are both official, French, Turkish and Spanish the remake's, as `languageChoices` already marked them; English stays the default, as in every version; the reports the Amiga words differently from DOS 2.0 are now the ruleset's in both languages (`js/rules-amiga.js` `reword`), so every skin shows them (until then only the Amiga skin did) |
+| amiga21 | `say` | no own-language words: the rules' English, put in another language through `rs.lang` | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | amiga | `scrapAt` | the metal falls onto the planet | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): verified: dos-findings' audit, "Scrapping over someone else's star (engine) … matches (`FUN_1040_0fca` @1040:1134–1145)" |
+| amiga21 | `scrapAt` | the metal falls onto the planet | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | amiga | `shareMaps` | best buddies share maps | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): unused: no alliances |
+| amiga21 | `shareMaps` | best buddies share maps | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | amiga | `shipsAdded` | nothing more (a full tank) | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): verified: a new ship joins a fleet of its design at the star with no orders by adding one to its count, fuel untouched, else gets a new fleet (`FUN_1040_1a2f`), whose fuel used (+4) is 0 (`FUN_1068_0000`) |
+| amiga21 | `shipsAdded` | nothing more (a full tank) | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | amiga | `yardRoom` | no per-colony limit | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): unused: ships are queued |
+| amiga21 | `yardRoom` | no per-colony limit | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 
 ### Version flags and Mac 1.0, written 7 Dec 2026
 
@@ -369,6 +396,7 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | 10 | `tellComputer` | a computer is told nothing: its reports aren't kept | unused: no saved file of the original's is known, and nothing in play depends on it |
 | 12 | `tellComputer` | a computer is told nothing: its reports aren't kept | open (24 Dec 2026): nothing in play depends on it; whether this version's saved files hold the computers' reports was not looked at when 3.0.1's were done |
 | amiga | `tellComputer` | a computer is told nothing: its reports aren't kept | open: the Amiga's files hold them (André's list grows each year, `docs/game-file-20.md`); play doesn't depend on it |
+| amiga21 | `tellComputer` | a computer is told nothing: its reports aren't kept | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | dos | `tellComputer` | a computer is told nothing: its reports aren't kept | open (24 Dec 2026): nothing in play depends on it; whether this version's saved files hold the computers' reports was not looked at when 3.0.1's were done |
 | mac20 | `tellComputer` | a computer is told nothing: its reports aren't kept | open (24 Dec 2026): nothing in play depends on it; whether this version's saved files hold the computers' reports was not looked at when 3.0.1's were done |
 | 10 | `reword` | no rewording: the reports are the ruleset's own words (`say`, `rs.lang`) | verified (22 Dec 2026): only the Amiga (on DOS 2.0's text) and, since 23 Dec 2026, the Mac 4.0.5 (on Windows 4.0.5's) build on another version's report text and word some reports their own way; every other ruleset writes its own reports |
@@ -556,13 +584,21 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | mac20 | `pactsHeld` | a choice of ally counts from the moment it is made | the version has no alliances and no surrender |
 | mac20 | `planInPass1` | every computer plans before anyone's first pass | not read: found in Mac 4.0.5 (`docs/status-mac405.md`, 23 Dec 2026), not yet looked for in this version |
 | amiga | `exploresInPass2` | the engine explores the stars the fleets reached before the version's second pass | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| amiga21 | `exploresInPass2` | the engine explores the stars the fleets reached before the version's second pass | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | amiga | `battlesByStar` | the battles go in the order the fleets reached their stars | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| amiga21 | `battlesByStar` | the battles go in the order the fleets reached their stars | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | amiga | `fleetsInOrder` | the fleets arrive in the order they were made | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| amiga21 | `fleetsInOrder` | the fleets arrive in the order they were made | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | amiga | `joinKeepsFuel` | a ship that joins a fleet fills the whole fleet's fuel | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| amiga21 | `joinKeepsFuel` | a ship that joins a fleet fills the whole fleet's fuel | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | amiga | `surrenderInPass1` | a player who has just surrendered gets no first pass (no research, no scrapping of its own) | the version has no alliances and no surrender |
+| amiga21 | `surrenderInPass1` | a player who has just surrendered gets no first pass (no research, no scrapping of its own) | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | amiga | `turnFrom` | the turn is played from the planet list as it is shown | the version never sorts the list by itself (no `SortPlayerStars` in the Macs’ 1.2 and 2.0.1, whose code it shares) |
+| amiga21 | `turnFrom` | the turn is played from the planet list as it is shown | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | amiga | `pactsHeld` | a choice of ally counts from the moment it is made | the version has no alliances and no surrender |
+| amiga21 | `pactsHeld` | a choice of ally counts from the moment it is made | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | amiga | `planInPass1` | every computer plans before anyone's first pass | not read: found in Mac 4.0.5 (`docs/status-mac405.md`, 23 Dec 2026), not yet looked for in this version |
+| amiga21 | `planInPass1` | every computer plans before anyone's first pass | as amiga (the 2.1's routine is the 2.0's: docs/amiga-21.md) (25 Dec 2026) |
 | original | `battlesByStar` | the battles go in the order the fleets reached their stars | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | original | `fleetsInOrder` | the fleets arrive in the order they were made | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | original | `joinKeepsFuel` | a ship that joins a fleet fills the whole fleet's fuel | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
