@@ -153,6 +153,10 @@ The German 2.0 (FS-UAE, Kickstart 2.04) with `CLSF-written-by-the-remake.HO!` op
   DEMARS 2030's opening shot (`emu/d30-main2.png`, with `close-ask-25dec/M3-2030-before.HO!`) still matches in its map, bars and
   Nachrichten (the panel's chosen fleet differs: that shot isn't the opening state). Line 812's "a vertical knob reaches the frame"
   was wrong at the top. The map's knob at its foot not yet seen.
+- **Liste der erforschten Planeten** (`stars20.png`, Galaxis > Liste der Sterne): the same in every pixel, and the 2.1's
+  (`full-22dec/stars.png`) but its pointer and its home star's name (another new game). Fixed: the 2.0's old bar there too; the row's
+  name 5 pixels into the row (3 nearer than other lists' rows) and the temperature a pixel further on, in both versions; a list's empty
+  boxes no longer count as rows for the knob, which is full when every row shows (the 2.1's had been a row short).
 
 ## Aufteilen der Schiffe on the emulator (25 Dec 2026)
 

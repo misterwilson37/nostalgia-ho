@@ -375,14 +375,14 @@ html.amiga.am-old #mapwrap > .am-ph .am-track { left: calc(14 * var(--u)); top: 
 html.amiga.am-old #mapwrap > .am-pv .am-knob { left: calc(4 * var(--u)); right: calc(4 * var(--u)); box-shadow: none; }
 html.amiga.am-old #mapwrap > .am-ph .am-knob { top: calc(2 * var(--v)); bottom: calc(2 * var(--v)); box-shadow: none; }
 /* the old look's list bars (Nachrichten: the frame x 623-638, rows 161-236; the fleet list: x 224-239, rows 114-117 of its 113-117; Schiffsbau's
-   types: x 548-563, rows 49-194, the emulator 25 Dec 2026) */
-html.amiga.am-old #am-news .am-track, html.amiga.am-old .am-fwrap > .am-prop .am-track, html.amiga.am-old .am-wyard .am-ylist > .am-prop .am-track, html.amiga.am-old .am-tlistf > .am-prop .am-track { background: #000 !important; box-shadow: inset 0 var(--v) 0 #fff, inset 0 calc(-1 * var(--v)) 0 #fff, inset calc(2 * var(--u)) 0 0 #fff, inset calc(-2 * var(--u)) 0 0 #fff !important; }
+   types: x 548-563, rows 49-194; the star list's, x 512-527, rows 63-182, the emulator 25 Dec 2026) */
+html.amiga.am-old #am-news .am-track, html.amiga.am-old .am-fwrap > .am-prop .am-track, html.amiga.am-old .am-wyard .am-ylist > .am-prop .am-track, html.amiga.am-old .am-tlistf > .am-prop .am-track, html.amiga.am-old .am-listwin .am-frame > .am-prop .am-track { background: #000 !important; box-shadow: inset 0 var(--v) 0 #fff, inset 0 calc(-1 * var(--v)) 0 #fff, inset calc(2 * var(--u)) 0 0 #fff, inset calc(-2 * var(--u)) 0 0 #fff !important; }
 html.amiga.am-old #am-news .am-nwrap > .am-prop .am-track { left: calc(1 * var(--u)); width: calc(16 * var(--u)); top: calc(9 * var(--v)); bottom: calc(9 * var(--v)); } /* (the frame where the new look's black line was: x 623-638, rows 161-236) */
 html.amiga.am-old #panel .am-fwrap > .am-prop .am-track { margin: 0; width: calc(100% + 1 * var(--u)); } /* (x 224-239) */
 html.amiga.am-old #panel > section.am-fleet { overflow: clip; overflow-clip-margin: border-box; } /* (so it shows at 239, over the panel's black edge: 24 Dec 2026) */ 
 html.amiga.am-old .am-fwrap > .am-prop .am-track { box-shadow: inset 0 var(--v) 0 #000, inset 0 calc(2 * var(--v)) 0 #fff, inset 0 calc(-1 * var(--v)) 0 #fff, inset calc(2 * var(--u)) 0 0 #fff, inset calc(-2 * var(--u)) 0 0 #fff !important; --am-it: 2; }
-html.amiga.am-old .am-wyard .am-ylist > .am-prop .am-track, html.amiga.am-old .am-tlistf > .am-prop .am-track, html.amiga.am-old #am-news .am-track { --am-it: 2; } /* (the white row, then a black one over the knob; Nachrichten's too: its knob at the top a row in from the frame, CLSF of 2000 on the emulator, 25 Dec 2026) */
-html.amiga.am-old #am-news .am-knob, html.amiga.am-old .am-fwrap > .am-prop .am-knob, html.amiga.am-old .am-wyard .am-ylist > .am-prop .am-knob, html.amiga.am-old .am-tlistf > .am-prop .am-knob { left: calc(4 * var(--u)) !important; right: calc(4 * var(--u)) !important; width: auto; min-height: 0; border: 0 !important; box-shadow: none !important; background: #fff !important; }
+html.amiga.am-old .am-wyard .am-ylist > .am-prop .am-track, html.amiga.am-old .am-tlistf > .am-prop .am-track, html.amiga.am-old #am-news .am-track, html.amiga.am-old .am-listwin .am-frame > .am-prop .am-track { --am-it: 2; } /* (the white row, then a black one over the knob; Nachrichten's too: its knob at the top a row in from the frame, CLSF of 2000 on the emulator, 25 Dec 2026) */
+html.amiga.am-old #am-news .am-knob, html.amiga.am-old .am-fwrap > .am-prop .am-knob, html.amiga.am-old .am-wyard .am-ylist > .am-prop .am-knob, html.amiga.am-old .am-tlistf > .am-prop .am-knob, html.amiga.am-old .am-listwin .am-frame > .am-prop .am-knob { left: calc(4 * var(--u)) !important; right: calc(4 * var(--u)) !important; width: auto; min-height: 0; border: 0 !important; box-shadow: none !important; background: #fff !important; }
 html.amiga .am-corner { position: absolute; right: calc(2 * var(--u)); bottom: calc(1 * var(--v)); width: calc(15 * var(--u)); height: calc(9 * var(--v)); background: var(--am-grey); }
 /* a prop gadget: a dithered track (the map's) or a plain one, a white knob, two arrows */
 html.amiga .am-prop { display: flex; flex-direction: column; background: #000; box-sizing: border-box; }
@@ -882,10 +882,13 @@ html.amiga .am-lrw.am-lempty { cursor: default; }
 html.amiga .am-lrw.sel { background: var(--am-red); color: #fff; }
 /* the star list's row (FUN_0012393a pads its pieces with the font's spaces): measured on capture 141 from the text's start, the
    temperature ends at 125, the gravity at 188, the metal at 251, and the status begins at 280 */
-html.amiga .am-lrw > span:nth-child(1) { width: calc(80 * var(--u)); flex: none; overflow: hidden; }
+html.amiga .am-lrw > span:nth-child(1) { width: calc(81 * var(--u)); flex: none; overflow: hidden; }
+/* (the name 3 pixels further left than other rows', at the row's x + 5, and the temperature a pixel further on: the German 2.0's CLSF and
+   the 2.1's full-22dec/stars.png on the emulator, 25 Dec 2026, every column then where the captures have it) */
+html.amiga .am-lrw:has(> span:nth-child(5)) { padding-left: calc(4 * var(--u)); }
 html.amiga .am-lrw > span:nth-child(2) { width: calc(45 * var(--u)); flex: none; text-align: right; }
 html.amiga .am-lrw > span:nth-child(3), html.amiga .am-lrw > span:nth-child(4) { width: calc(63 * var(--u)); flex: none; text-align: right; }
-html.amiga .am-lrw > span:nth-child(5) { padding-left: calc(29 * var(--u)); }
+html.amiga .am-lrw > span:nth-child(5) { padding-left: calc(28 * var(--u)); }
 /* (a star never explored: string 734 where the temperature, gravity and metal go, from the temperature's left edge: FUN_00123688 pads it to 40) */
 html.amiga .am-lrw .am-lnoclim { display: inline-block; width: calc(171 * var(--u)); text-align: left; }
 html.amiga .am-listwin .am-prop { position: absolute; }

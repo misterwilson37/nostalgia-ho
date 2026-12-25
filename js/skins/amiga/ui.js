@@ -469,14 +469,18 @@ function scroller(box, vertical) {
   const sync = () => {
     const tot = vertical ? box.scrollHeight : box.scrollWidth, vis = vertical ? box.clientHeight : box.clientWidth, at = vertical ? box.scrollTop : box.scrollLeft;
     // (a pixel over is no more to show: seven rows 20 apart make a list 140 high in a gadget of 139, and the program's knob is full)
-    const over = tot > vis + 1, f = over && tot > 0 ? Math.min(1, vis / tot) : 1, o = over ? at / tot : 0;
+    // (and a list's empty boxes are no rows of its own: with every row showing, the knob is full, the 2.1's star list of one star,
+    // full-22dec/stars.png, 25 Dec 2026)
+    const real = vertical ? [...box.children].filter(c => !c.classList.contains('am-lempty') && !c.classList.contains('am-nspace')) : null;
+    const fits = !!(real && real.length && real.length < box.children.length && real[real.length - 1].offsetTop + real[real.length - 1].offsetHeight <= vis + 1);
+    const over = tot > vis + 1 && !fits, f = over && tot > 0 ? Math.min(1, vis / tot) : 1, o = over ? at / tot : 0;
     // (in the program's windows the knob moves inside the track's black line: the emulator, 22 Dec 2026)
     const inWin = vertical && bar.closest('.am-win:not(.am-wasl), #am-news'); // (Reports' knob runs the same way: the emulator, 23 Dec 2026)
     // (the old look, the German 2.0's, in Nachrichten and the fleet list: by rows as the program counts them (0x10ca9c), inside the white
     // frame (--am-it, --am-ib: its rows at top and foot), the knob a row short of the foot; size rounded up, place to the nearest)
     // (the English 2.1's Reports too, which has the same routine (FUN_00121b80: the shown count (bottom - top) / 50, so 1 in a box of 100
     // rows): its knob 7 rows over 10 reports after D31's turn, on the emulator 24 Dec 2026, where a share of the box gave 14)
-    if (vertical && (document.documentElement.classList.contains('am-old') ? bar.closest('#am-news, .am-fwrap, .am-wyard .am-ylist, .am-tlistf') : bar.closest('#am-news'))) {
+    if (vertical && (document.documentElement.classList.contains('am-old') ? bar.closest('#am-news, .am-fwrap, .am-wyard .am-ylist, .am-tlistf, .am-listwin .am-frame') : bar.closest('#am-news'))) {
       // (Schiffsbau's types too: FUN_001209d4 with the same routine, rows 55 apart (54 and a gap), three shown, the overlap 1)
       const items = [...box.children].filter(c => !c.classList.contains('am-nspace')), V = amUnits(track).V || 1, rowH = items.length ? items[0].offsetHeight : 0;
       const cs = getComputedStyle(track), t0 = +cs.getPropertyValue('--am-it') || 1, b0 = +cs.getPropertyValue('--am-ib') || 1;
