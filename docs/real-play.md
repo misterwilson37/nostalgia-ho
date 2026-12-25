@@ -180,11 +180,11 @@ NODE_PATH=$(npm root -g) OTHER=firefox GECKO=/tmp/ff/env/bin/geckodriver FIREFOX
 first one's reports were shown (`docs/status-palm.md`, end). `skin-endgame` waits for the Palm's " Processing Turn…" now: it had taken the winning year's reports for a second win.
 
 **A long game in the 3 and 4 looks (25 Dec 2026, `CROSSOVER.md` item 24):** `tools/long-game.js`, 250 turns of the biggest galaxy (20 players, 102 stars) in mac3c (3.0.1's rules), mac4c (Mac 4.0.5's) and w95 (Windows 4.0.5's), in Chromium and
-Firefox: mac4c and w95 played to the end, none stuck, no page error, the game the same after a reload; mac3c still running when this was written (its figures are from turn 100). At turn 250:
+Firefox: all played to the end, none stuck, no page error, the game the same after a reload. At turn 250:
 
 | | a turn, ms (median): Chromium, Firefox | heap, MB (Chromium) | the saved game, characters |
 |---|---|---|---|
-| mac3c | 1,905, 1,859 (about 1,700 of it the program's "please wait" window, a step for each player) | 25 | 1.1 million |
+| mac3c | 1,873, 1,841 (about 1,700 of it the program's "please wait" window, a step for each player) | 22 | 1.5 million |
 | mac4c | 236, 269 | 27 | 1.6 million |
 | w95 | 146, 195 | 25 | 1.6 million |
 
