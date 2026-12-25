@@ -1653,6 +1653,7 @@ List.t = null;
 function fuelAlert(text, key) {
   key = key || 'ho5.fuelAlert';
   let seen = false; try { seen = localStorage.getItem(key) === '1'; localStorage.setItem(key, '1'); } catch (e) {}
+  if (!seen && T.notice && T.notice(text || FUEL_ALERT)) return;
   if (!seen) modal('Not enough fuel', el('div', null, el('p', null, text || FUEL_ALERT), el('div', { class: 'btns right' }, el('button', { onclick: closeModal }, 'OK'))), { cls: 'small alert' });
 }
 // the nearest box that scrolls (else the page)
@@ -1814,7 +1815,7 @@ function renderPanel() {
   panel.innerHTML = '';
   // (a version's own title line, rs.windowTitle[language]: 1.2's SetupPlayerWindows @10080a sprintf's STR# 4000.2, "%.*s en %.*s en %d")
   const WT = HO.rules(G).windowTitle, wt = WT && WT[(G.opts && G.opts.lang) || HO.ownLanguage(HO.ownRules(G))];
-  $('#title').textContent = wt ? wt.replace('%s', () => p.name).replace('%s', () => G.opts.galaxy || (WT.galaxy || 'Milky Way')).replace('%d', () => G.year) + titleTag() : `${p.name} in ${G.opts.galaxy || 'Milky Way'} in ${G.year}${titleTag()}`;
+  $('#title').textContent = wt ? wt.replace('%s', () => p.name).replace('%s', () => G.opts.galaxy || (WT.galaxy || 'Milky Way')).replace('%d', () => G.year) + titleTag() : `${p.name} in ${galaxyIn()} in ${G.year}${titleTag()}`;
   // budget info
   const pr = HO.projected(G, p);
   const net = pr.net;
@@ -2702,7 +2703,7 @@ function showRank(i, then) {
     const inp = el('input', { name: 'star', maxlength: NS.max || 11, autocomplete: 'off', 'aria-label': 'Star name' }), err = el('p', { class: 'note', role: 'alert' });
     const ok = () => {
       const n = inp.value.trim().slice(0, NS.max || 11);
-      if (n && starTaken(NS, G.rules, n)) { err.textContent = NS.taken.replace('%s', n); Sound.play(4000); inp.select(); return; }
+      if (n && starTaken(NS, G.rules, n)) { if (!(T.notice && T.notice(NS.taken.replace('%s', n), null, true))) { err.textContent = NS.taken.replace('%s', n); Sound.play(4000); } inp.select(); return; }
       if (n) { keepStar(NS, G.rules, n); toast(UIL.t('“%s” will be among the stars of your next galaxies.', n)); }
       closeModal(); if (then) then();
     };
@@ -3373,6 +3374,10 @@ function alertOver(paras, lang) {
   ok.focus();
   return back;
 }
+// (5.0.5 begins a game with no name for its galaxy, and says "Peter in  in 2000": the running program, 24 Dec 2026; the other versions weren't tried)
+const galaxyIn = () => G.opts.galaxy || (G.rules === 'original' && G.opts.galaxy === '' ? '' : 'Milky Way');
+// one of the program's own one-button alerts: a skin's box (T.notice; keep: the window under it stays), else a toast
+function programNote(t, keep) { if (!(T.notice && T.notice(t, null, keep))) toast(t); }
 function toast(t) {
   const d = el('div', { class: 'toast', role: 'status' }, t);
   document.body.append(d); setTimeout(() => d.remove(), 3600);
@@ -3687,7 +3692,7 @@ function openBuild(sid) {
     const live = p.designs.find(d => !d.scrapped && d.type === spec.type && d.R === spec.R && d.V === spec.V && d.W === spec.W && d.S === spec.S && d.M === spec.M);
     right.append(el('div', { class: 'btns' }, el('button', { disabled: !!(live && live.scrap301), title: live && live.scrap301 ? `${live.name} is marked for scrapping.` : null, onclick: () => {
       const lim = HO.rules(G).maxDesigns;
-      if (lim && !exists && HO.liveDesigns(p) >= lim) { toast(HO.say(G, HO.DATA.alerts[15] || 'Your assembly lines are full.')); return; }
+      if (lim && !exists && HO.liveDesigns(p) >= lim) { programNote(HO.say(G, HO.DATA.alerts[15] || 'Your assembly lines are full.')); return; }
       if (NF && st.name) spec.name = st.name;
       const d = HO.findOrCreateDesign(G, p, spec);
       if (NF && !exists && spec.name) { keepName('ships', d.name, d.type); st.name = ''; }
@@ -4500,12 +4505,12 @@ function openGive() {
   if (skinWindow('give')) return; // (a skin's own: the 1.2 skin's, which also does the gift limit and the nobody-to-give-to cases)
   const W = G && HO.rules(G).giveWindow;
   if (W) { openGiveWindow(W); return; }
-  if (!others().length) { toast(HO.say(G, HO.DATA.alerts[6] || 'There is no one else to give anything to.')); return; }
+  if (!others().length) { programNote(HO.say(G, HO.DATA.alerts[6] || 'There is no one else to give anything to.')); return; }
   const f = el('form', { class: 'newgame', onsubmit: (e) => {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(f).entries());
     const r = HO.give(G, ME, +d.to, +d.money || 0, +d.metal || 0);
-    if (r === 'limit') toast(HO.say(G, HO.DATA.alerts[5] || 'Sorry, but you may only give 3 gifts per turn.'));
+    if (r === 'limit') programNote(HO.say(G, HO.DATA.alerts[5] || 'Sorry, but you may only give 3 gifts per turn.'));
     else if (r === 'short') toast('You don’t have that much to give.');
     else if (r === 'ok') { Sound.play(5000); closeModal(); renderPanel(); save(); }
   } });
@@ -4518,17 +4523,17 @@ function openGive() {
 }
 function openGiveWindow(W) {
   const p = me(), out = (q) => !q.alive || q.surrendered;
-  if ((p.giftsThisTurn || 0) >= 3) { toast(HO.say(G, W.limit || HO.DATA.alerts[5] || 'Sorry, but you may only give 3 gifts per turn.')); return; }
+  if ((p.giftsThisTurn || 0) >= 3) { programNote(HO.say(G, W.limit || HO.DATA.alerts[5] || 'Sorry, but you may only give 3 gifts per turn.')); return; }
   const order = W.order ? W.order(G) : G.players;
   const can = order.filter(q => q.id !== ME && !out(q));
   const noOne = W.none || HO.DATA.alerts[6] || 'Sorry, but there is no one else alive to give or send something to.';
-  if (W.style !== 'grid' && !can.length) { toast(HO.say(G, noOne)); return; }
+  if (W.style !== 'grid' && !can.length) { programNote(HO.say(G, noOne)); return; }
   const last = W.remember ? p[W.remember] : null;
   const first = can.some(q => q.id === last) ? last : can.length ? can[0].id : null;
   const have = Math.max(0, p.savings), hasM = Math.max(0, p.metal);
   const give = (to, m, x) => {
     const r = HO.give(G, ME, to, m, x);
-    if (r === 'limit') { toast(HO.say(G, W.limit || HO.DATA.alerts[5])); return; }
+    if (r === 'limit') { programNote(HO.say(G, W.limit || HO.DATA.alerts[5])); return; }
     if (r !== 'ok') return;
     if (W.remember) p[W.remember] = to;
     Sound.play(5000); closeModal(); renderPanel(); save();
@@ -4640,7 +4645,7 @@ function openCanned(C) {
   const sel = (name, opts, cur) => el('select', { name, 'aria-label': name }, ...opts.map(o => el('option', { value: String(o[0]), disabled: o[2] ? 'disabled' : false, selected: String(o[0]) === String(cur) ? 'selected' : false }, o[1])));
   const val = (v) => /^\d+$/.test(v) ? +v : v;
   const tos = C.to(G, ME), ok = tos.filter(o => !o[2]);
-  if (!ok.length) { toast(HO.say(G, HO.DATA.alerts[6] || 'There is no one else to send something to.')); return; }
+  if (!ok.length) { programNote(HO.say(G, HO.DATA.alerts[6] || 'There is no one else to send something to.')); return; }
   const f = el('form', { class: 'newgame' });
   if (C.style === 'popup') {
     const cur = C.remember && ok.some(o => o[0] === me().chatTo) ? me().chatTo : ok[0][0];
@@ -4698,7 +4703,7 @@ function openChat() {
   if (menuDim('chat')) return;
   if (skinWindow('chat')) return;
   if (HO.rules(G).cannedChat) { openCanned(HO.rules(G).cannedChat); return; }
-  if (!others().length) { toast(HO.say(G, HO.DATA.alerts[6] || 'There is no one else to send something to.')); return; }
+  if (!others().length) { programNote(HO.say(G, HO.DATA.alerts[6] || 'There is no one else to send something to.')); return; }
   const lines = ['Thank You!', 'Sorry!', '#!$@*$&@•™!', 'I need money.', 'I need metal.', 'I like you.', 'I hate you.', 'Let’s be allies.'];
   const f = el('form', { class: 'newgame', onsubmit: (e) => {
     e.preventDefault();
@@ -4788,7 +4793,7 @@ function openSurrender() {
     } }, el('p', null, W.text), sel,
     el('div', { class: 'btns right' }, el('button', { type: 'button', class: 'quiet', onclick: () => {
       closeModal();
-      if (cur != null) { set(null); toast(HO.say(G, HO.DATA.alerts[2] || 'You are no longer surrendering to anyone.')); } // (engine surrender reports it too)
+      if (cur != null) { set(null); programNote(HO.say(G, HO.DATA.alerts[2] || 'You are no longer surrendering to anyone.')); } // (engine surrender reports it too)
     } }, W.cancel), el('button', { type: 'submit' }, W.ok)));
     modal(W.title, f, { cls: 'small' });
     return;
@@ -4806,7 +4811,7 @@ function toggleArmageddon() {
   if (turnLock('armageddon')) return;
   if (skinWindow('armageddon')) return;
   const p = me();
-  if (p.armageddon) { HO.setArmageddon(G, ME, false); toast(HO.say(G, HO.DATA.alerts[4] || 'Whew!')); save(); return; }
+  if (p.armageddon) { HO.setArmageddon(G, ME, false); programNote(HO.say(G, HO.DATA.alerts[4] || 'Whew!')); save(); return; }
   // 4.0.5's two questions, each drawn from its list (rs.armageddonAsk); with
   // Full Hoedown, the later versions ask them too (rs.hoedown.armageddon)
   const hq = HO.rules(G).armageddonAsk || (HO.hoedown(G) && HO.ownRules(G).hoedown.armageddon);
@@ -5340,7 +5345,7 @@ function runAutoPlay(o) {
     wonEarlier(); awardMasterPoints(o.computer); awardEditionPoints(o.computer); awardGameCenter(); recordHall(); aiHallRecord(); HO.playOn(G); save();
     renderPanel(); draw();
     const stop = me().inbox.some(m => (o.won && isBattleNews(m) && wonBattle(m)) || (o.lost && isBattleNews(m) && !wonBattle(m)) || (o.news && !m.quiet && !isBattleNews(m) && !m.chat));
-    $('#title').textContent = `${me().name} in ${G.opts.galaxy || 'Milky Way'} in ${G.year}${titleTag()} (auto play)`;
+    $('#title').textContent = `${me().name} in ${galaxyIn()} in ${G.year}${titleTag()} (auto play)`;
     if (stop || ended) { finish(); showMessages(); return; }
     if (o.every > 0) { clickThrough(step); return; }
     setTimeout(step, 120);
@@ -5667,7 +5672,7 @@ function openNameStar(done, cancelled) {
     if (!n) { inp.focus(); return; }
     // NS.min: a shorter name names no star (the Mac versions)
     if (NS.min && n.length < NS.min) { finish(); return; }
-    if (starTaken(NS, id, n)) { err.textContent = NS.taken.replace('%s', n); Sound.play(4000); inp.select(); return; }
+    if (starTaken(NS, id, n)) { if (!(T.notice && T.notice(NS.taken.replace('%s', n), null, true))) { err.textContent = NS.taken.replace('%s', n); Sound.play(4000); } inp.select(); return; }
     keepStar(NS, id, n);
     // (NS.fixedNote: the version kept no names, and the remake says it does: the Amiga's)
     // (UIL.t fills the template in the language: a string that opens with “%s” can't be taken apart afterwards)
@@ -5956,7 +5961,7 @@ function reportAction(m) {
   if (m.battle) { openBattle(m.battle); return; }
   // (5.0.5's FUN_10060580, report 1099 "The amount of energy emanating from %s suggests a big battle just took place.": clicked, it says
   // STR# 6004 #29, "Sorry, but you have no detailed information about the battle. All you know was that it was big.")
-  if (originalLook(m) && originalLook(m).id === 1099 && (HO.DATA.alerts || [])[28]) { const t = HO.say(G, HO.DATA.alerts[28]); if (!(T.notice && T.notice(t))) toast(t); return; }
+  if (originalLook(m) && originalLook(m).id === 1099 && (HO.DATA.alerts || [])[28]) { programNote(HO.say(G, HO.DATA.alerts[28])); return; }
   if (radicalReport(m) && (HO.rules(G).radicalHand || {}).announce && !G.over) { openRadicalHand(); return; } // (4.0.5's FUN_00470dec case 0x461: a click on the report opens the radical window)
   if (m.star != null) { UI.sel = m.star; centerOn(m.star); renderPanel(); draw(); }
 }
@@ -7984,7 +7989,7 @@ function newGameDialog() {
     const snd = sounds.value(); localStorage.setItem('ho5.sounds', snd || '');
     const lang = !langRow.hidden && d.lang ? d.lang : null;
     // hints: the creator's "Give helpful game play hints" preference, which 5.0.5 and the Palm game read for the first messages (rs.welcome)
-    const common = { modern: !!d.modern, ...(patch ? { patch: true } : {}), ...(hoedown ? { hoedown: true } : {}), ...(hoedownAll ? { hoedownAll: true } : {}), ...(snd ? { sounds: snd } : {}), ...(lang ? { lang } : {}), hints: !!Prefs.hints, humans, seed: (Math.random() * 2 ** 31) | 0, name: d.name || 'You', galaxy: d.galaxy || 'Milky Way', female: d.female === '1', computers: +d.computers, start: d.start, rules: d.rules, alliances: !!d.alliances, luck: !!d.luck, novas: !!d.novas, ...keptStarsOpt(d.rules), ...keptNamesOpt(d.rules), ...pastOpt(d.rules),
+    const common = { modern: !!d.modern, ...(patch ? { patch: true } : {}), ...(hoedown ? { hoedown: true } : {}), ...(hoedownAll ? { hoedownAll: true } : {}), ...(snd ? { sounds: snd } : {}), ...(lang ? { lang } : {}), hints: !!Prefs.hints, humans, seed: (Math.random() * 2 ** 31) | 0, name: d.name || 'You', galaxy: d.galaxy || (d.rules === 'original' ? '' : 'Milky Way'), female: d.female === '1', computers: +d.computers, start: d.start, rules: d.rules, alliances: !!d.alliances, luck: !!d.luck, novas: !!d.novas, ...keptStarsOpt(d.rules), ...keptNamesOpt(d.rules), ...pastOpt(d.rules),
       ...(+d.timelimit > 0 && !tlRow.hidden ? { timeLimit: +d.timelimit } : {}), ...(d.autoend && !autoEndBox.hidden ? { autoEnd: true } : {}) };
     const k = kindOf(d.rules);
     if (k === 'original') {
@@ -8530,7 +8535,7 @@ window.addEventListener('DOMContentLoaded', () => {
   T.api = {
     get G() { return G; }, get ME() { return ME; }, UI, IMG, A, el, $, me, money, fmt, degF, gravF, toC, degText, panelFig,
     afterAlert, joinPassword: (pw) => { UI.joinPw = pw; }, loginRules: (id) => (id ? HO.RULESETS[id] || {} : G ? HO.rules(G) : {}).login || null, // (a skin's own Please Identify Yourself in its New Game, and its Preferences' password)
-    toast, modal, closeModal, winDrag, winPlace, confirmBox, markYesNo, alertOver, turnLock, renderPanel, prefReview, budgetScale: () => HO.barScale(G, 'budget', barPick()), flipBarScale, renderMsg, draw, save, Sound, beep, guard,
+    toast, programNote, modal, closeModal, winDrag, winPlace, confirmBox, markYesNo, alertOver, turnLock, renderPanel, prefReview, budgetScale: () => HO.barScale(G, 'budget', barPick()), flipBarScale, renderMsg, draw, save, Sound, beep, guard,
     shipPic, shipImgEl, starLook, fleetOrder, reportAction, msgIconEl, msgReportNo: (m) => { const l = originalLook(m); return l ? l.id : null; }, curFleet, centerOn, zoomAt, markInferred, resize, map: () => ({ w: mapW, h: mapH, ready: !!cv }),
     fit() { UI.fitted = false; fit(); draw(); }, clampView,
     openBuild, openSplit, openOrganize, organizeStyle, openPlayers, openCompare, openSkills, openScrapTypes, openBattle, bview, lastBattles, battleName, openReports, openAbout, openHelp, openWinHelp,

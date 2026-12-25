@@ -288,7 +288,7 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
       and Scrap of the twelve captured dialogs), Help always (it was greyed). 5.0.5 doesn't hide its floating windows, as this list said: Graph History stays, greyed, in the captures.
     - *Mended, where a dialog opens:* one pixel to the left for all, and one up for half of them: whole pixels, cut short after one is taken off (right for ten captured dialogs and the question; Preferences is taller here,
       for the remake's own options); a button's words start on a whole pixel.
-    Not seen in the running program: ~~the other eight holidays' hats, a best buddy's lower halo~~ (seen: item 40), the OK-only box's words (the two-button one's were a pixel off).
+    Not seen in the running program: ~~the other eight holidays' hats, a best buddy's lower halo~~ (seen: item 40), ~~the OK-only box's words~~ (seen: item 42).
 36. **Three more of the program's own games on screen (24 Dec 2026).** Golf of 2160, Carol of 2230 and Lima of 2160 (three people) opened in both (private repo, the same folder: `golf-2160.png`, `carol-2230.png`,
     `lima-2160-three-people.png`). Golf and Carol: the same but for the clock, the stand-in font of the menus and pop-ups and what was selected (my click in the original had cleared it). Lima: with several people the
     remake chose your home after "Pass the computer to…", where the program chooses the budget's first colony, as it does in the remake with one person; mended (`takeSeat`, and an online turn's opening, in `js/skins/classic/ui.js`).
@@ -331,6 +331,11 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
     Not seen: an ally who isn't a best buddy at a star seen this year (read from the code). The Palm's Group Fleets test, open here, was built the same night (`docs/status-palm.md`, "a won game").
 41. **One game's win scores once (24 Dec 2026).** `FUN_1005e2b0` and `FUN_100b24c0` keep the numbers (the seed) of the last ten games won; won again from an earlier save, a game says its points and adds none, and no rank window opens. A demo's game adds none.
     The remake had added them each time. `rs.scoredOnce`; tried in the page with the mac5 and Palm looks; seen on the Palm, not in the running 5.0.5.
+42. **The one-button box (24 Dec 2026).** Seen in the running 5.0.5 (alert 7; private repo, `audit/mac-5.0.5/boxes-2026-12-24/`): the page's is the same in place, size, picture and button, its words moved a pixel right to match; only the words' smoothed edges differ.
+    The program says all of these in it (`FUN_100966c0`), where the remake showed a passing note, or a line in the window: 3 gifts a turn, no one alive to give or send to, no longer surrendering, the assembly lines full, too little fuel, a star's name taken (the window stays under it). Tried in
+    the page: the gifts, no one alive and the star's name; the others go the same way but weren't opened. The Palm's look shows its own alert for them (`FUN_0002c438`).
+    **A game may have no name for its galaxy:** "Peter in  in 2000"; the remake wrote in Milky Way. Only 5.0.5 was tried, so only its rules allow it.
+    Not reachable: the rank window (PPob 156), as this copy counts as the demo when it awards a rank.
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 
 The rules are done (`js/rules-original.js`: 185 of 190 rule routines, `coverage-505.md`). **The look is not.** No 5.0.5 skin

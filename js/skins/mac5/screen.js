@@ -1643,7 +1643,7 @@ function buildWindow(sid) {
   const buy = (stay) => {
     const n = st.n; if (n < 1) return;
     const lim = H().rules(g).maxDesigns, exists = live().find(x => same(x, st.spec));
-    if (lim && !exists && H().liveDesigns(p) >= lim) { a.toast(H().say(g, H().DATA.alerts[15] || 'Your assembly lines are full.')); return; }
+    if (lim && !exists && H().liveDesigns(p) >= lim) { a.programNote(H().say(g, H().DATA.alerts[15] || 'Your assembly lines are full.')); return; }
     const go = () => {
       const spec = Object.assign({}, st.spec); if (!exists) spec.name = st.name || H().designName(g, p, spec.type);
       const d = exists || H().findOrCreateDesign(g, p, spec);
@@ -2018,7 +2018,7 @@ function rankWindow() {
 }
 // the page's own 5.0.5 windows, dressed as the program's (Dip 157, Surrender 147: PICT 4902 at its left, Send Message 160: "Send", Give 154)
 function dress(name) {
-  const w = document.querySelector('.scrim .win'); if (!w) return;
+  const w = document.querySelector('.scrim .win:not(.m5boxwin)'); if (!w) return; // (not the program's message box, up in its place)
   w.classList.add('m5dlg', 'm5w-' + name);
   if (name === 'surrender' && !w.querySelector('.m5p4902')) { const f = w.querySelector('form'); if (f) f.prepend(elx('div', 'm5p4902')); }
   if (name === 'chat') { const b = w.querySelector('button[type=submit]'); if (b) b.textContent = TL('Send'); }
@@ -2260,16 +2260,16 @@ function dressBattle(w) {
 // OK (317, 121)); FUN_100966c0 says one in 1003 (411 x 158: the words at (94, 16), OK (324, 116)). Each opens over the window that asked
 // (shot 160: the armageddon device stays behind it, its buttons dimmed), and the remake closes that window with the box, as the page's
 // own question box did on opening. Return: OK, Escape: Cancel.
-function m5box(text, ok, cancel, labels) {
+function m5box(text, ok, cancel, labels, keep) { // (keep: the window under it stays, FUN_1005e2b0's star with a name taken)
   const a = A(), two = !!cancel, W = two ? 403 : 411, Hh = two ? 156 : 158;
   const body = elx('div', 'm5build m5box'); body.style.width = U(W); body.style.height = U(Hh);
-  const msg = at(elx('div', 'm5t m5boxtxt'), two ? 89 : 94, 16, 300, 72); if (text && text.nodeType) msg.append(text); else msg.textContent = text;
+  const msg = at(elx('div', 'm5t m5boxtxt'), two ? 89 : 95, 16, 300, 72); if (text && text.nodeType) msg.append(text); else msg.textContent = text;
   body.append(at(elx('div', 'm5p4902'), 16, 16, 64, 64), msg);
   const win = elx('div', 'win m5dlg m5boxwin notitle'); win.setAttribute('role', 'alertdialog'); win.setAttribute('aria-modal', 'true');
   const wb = elx('div', 'wbody'); wb.append(body); win.append(elx('div', 'wtitle'), wb);
   const back = elx('div', 'scrim m5boxscrim'); back.append(win);
   const below = a.UI.modal && a.UI.modal.querySelector('.win'); if (below) below.classList.add('m5behind');
-  const done = (f) => { window.removeEventListener('keydown', key, true); back.remove(); a.closeModal(); if (f) f(); };
+  const done = (f) => { window.removeEventListener('keydown', key, true); back.remove(); if (keep) { if (below) below.classList.remove('m5behind'); } else a.closeModal(); if (f) f(); };
   const okB = at(elx('button', 'm5btn def', labels ? labels[0] : TL('OK')), two ? 317 : 324, two ? 121 : 116, 69, 20); okB.type = 'button';
   okB.addEventListener('click', () => done(ok)); body.append(okB);
   if (two) { const no = at(elx('button', 'm5btn', labels ? labels[1] : TL('Cancel')), 233, 121, 69, 20); no.type = 'button'; no.addEventListener('click', () => done(cancel === true ? null : cancel)); body.append(no); a.markYesNo(win, okB, no); }
@@ -2283,7 +2283,7 @@ T.confirm = (text, yes, labels) => { if (!M5ON()) return false; m5box(text, yes,
 // Evacuate Planet's questions (FUN_10060eb0's block in FUN_10060fac): a profitable colony, alert 0x12 in the OK / Cancel box (1002); Kansas,
 // alert 0x26 in the OK box (1003), then evacuated; Hope, PPob 158 "Abandon Hope": a window titled "Misery, Sadness, Despair..." (277 x 124),
 // its words (10, 10, 247 x 49, the system font), Cancel (100, 82), OK (188, 81, the default); OK evacuates.
-T.notice = (text, then) => { if (!M5ON()) return false; m5box(text, then); return true; };
+T.notice = (text, then, keep) => { if (!M5ON()) return false; m5box(text, then, false, null, keep); return true; };
 const prevAlert5 = T.alert;
 T.alert = (kind, text, yes) => {
   if (!M5ON() || (kind !== 'evacuate' && kind !== 'hope')) return prevAlert5 ? prevAlert5(kind, text, yes) : false;
@@ -2408,7 +2408,7 @@ function rankWindow505(i, then, X) {
   never.addEventListener('click', done);
   cool.addEventListener('click', () => {
     const n = inp.value.trim().slice(0, NS.max || 11);
-    if (n && X.taken(n)) { m5box(H().say(a.G, (NS.taken || '').replace('%s', n)), () => {}); return; }
+    if (n && X.taken(n)) { m5box(H().say(a.G, (NS.taken || '').replace('%s', n)), () => inp.focus(), false, null, true); return; } // (its loop goes on: the window stays)
     if (n) X.keep(n);
     done();
   });
