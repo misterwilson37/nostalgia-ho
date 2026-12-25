@@ -2612,6 +2612,12 @@ T.starLook = (look, ctx) => {
 // TimGetTicks against 2 x SysTicksPerSecond), then FUN_0002d68a, then the form is redrawn. (The Palm holds " Calculating Turn…" 2
 // seconds too, 0x2d250; the page's Auto Play runs its turns back to back, so here that box stays up while the run goes on.)
 const BUSY = { t: null, at: 0 };
+// (for those 2 seconds the program is in its loop and answers nothing, FUN_0002d286: a second tap on E must not end another turn before this one's reports are shown.
+// What Palm OS does with a tap that waited isn't in the program, and wasn't tried. While Auto Play runs, E's "A" still stops it.)
+for (const t of ['pointerdown', 'mousedown', 'touchstart', 'click', 'dblclick']) document.addEventListener(t, (e) => {
+  if (!BUSY.t || BUSY.auto || !ON() || !e.target.closest || !e.target.closest('#main, #msg') || e.target.closest('.scrim')) return;
+  e.stopImmediatePropagation(); if (t !== 'touchstart') e.preventDefault();
+}, { capture: true, passive: t === 'touchstart' });
 function busyOver() {
   de.classList.toggle('palmbusy', !!BUSY.t && ON());
   if (!BUSY.t || !ON() || !fb) return;

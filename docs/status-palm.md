@@ -547,3 +547,6 @@ for both). **Organize Fleets** opens when you have a fleet or a satellite there 
 
 **24 Dec 2026, read beside 5.0.5's:** the players stand in the program's order (`rs.playerOrder`, `FUN_00076f96`), your own colonies' hats go by the planet's rating (`FUN_00033ece`, `FUN_00013580`; the rating had never reached the skin, so
 every colony showed the third or the torn hat), and a star never explored but known to be someone's has his hat (`FUN_000128e8`). Looked at in the page with a 5.0.5 game open in the Palm's look; not beside the emulator.
+
+**25 Dec 2026, a quick second tap on E:** it ended another turn while " Processing Turn…" was up, and the first turn's reports were never shown (four clicks, four turns). The program is in its loop for those 2 seconds and answers nothing
+(`FUN_0002d286`), so the look now takes no taps until the box goes (`BUSY` in `js/skins/palm/screen.js`); Auto Play's "A" still stops a run. Not settled: whether Palm OS hands the program a tap that waited (the program never empties the queue); not tried on the emulator.
