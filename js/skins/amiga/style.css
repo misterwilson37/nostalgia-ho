@@ -376,13 +376,13 @@ html.amiga.am-old #mapwrap > .am-pv .am-knob { left: calc(4 * var(--u)); right: 
 html.amiga.am-old #mapwrap > .am-ph .am-knob { top: calc(2 * var(--v)); bottom: calc(2 * var(--v)); box-shadow: none; }
 /* the old look's list bars (Nachrichten: the frame x 623-638, rows 161-236; the fleet list: x 224-239, rows 114-117 of its 113-117; Schiffsbau's
    types: x 548-563, rows 49-194; the star list's, x 512-527, rows 63-182, the emulator 25 Dec 2026) */
-html.amiga.am-old #am-news .am-track, html.amiga.am-old .am-fwrap > .am-prop .am-track, html.amiga.am-old .am-wyard .am-ylist > .am-prop .am-track, html.amiga.am-old .am-tlistf > .am-prop .am-track, html.amiga.am-old .am-listwin .am-frame > .am-prop .am-track { background: #000 !important; box-shadow: inset 0 var(--v) 0 #fff, inset 0 calc(-1 * var(--v)) 0 #fff, inset calc(2 * var(--u)) 0 0 #fff, inset calc(-2 * var(--u)) 0 0 #fff !important; }
+html.amiga.am-old #am-news .am-track, html.amiga.am-old .am-fwrap > .am-prop .am-track, html.amiga.am-old .am-wyard .am-ylist > .am-prop .am-track, html.amiga.am-old .am-tlistf > .am-prop .am-track, html.amiga.am-old .am-listwin .am-frame > .am-prop, html.amiga.am-old .am-plframe > .am-prop .am-track { background: #000 !important; box-shadow: inset 0 var(--v) 0 #fff, inset 0 calc(-1 * var(--v)) 0 #fff, inset calc(2 * var(--u)) 0 0 #fff, inset calc(-2 * var(--u)) 0 0 #fff !important; }
 html.amiga.am-old #am-news .am-nwrap > .am-prop .am-track { left: calc(1 * var(--u)); width: calc(16 * var(--u)); top: calc(9 * var(--v)); bottom: calc(9 * var(--v)); } /* (the frame where the new look's black line was: x 623-638, rows 161-236) */
 html.amiga.am-old #panel .am-fwrap > .am-prop .am-track { margin: 0; width: calc(100% + 1 * var(--u)); } /* (x 224-239) */
 html.amiga.am-old #panel > section.am-fleet { overflow: clip; overflow-clip-margin: border-box; } /* (so it shows at 239, over the panel's black edge: 24 Dec 2026) */ 
 html.amiga.am-old .am-fwrap > .am-prop .am-track { box-shadow: inset 0 var(--v) 0 #000, inset 0 calc(2 * var(--v)) 0 #fff, inset 0 calc(-1 * var(--v)) 0 #fff, inset calc(2 * var(--u)) 0 0 #fff, inset calc(-2 * var(--u)) 0 0 #fff !important; --am-it: 2; }
-html.amiga.am-old .am-wyard .am-ylist > .am-prop .am-track, html.amiga.am-old .am-tlistf > .am-prop .am-track, html.amiga.am-old #am-news .am-track, html.amiga.am-old .am-listwin .am-frame > .am-prop .am-track { --am-it: 2; } /* (the white row, then a black one over the knob; Nachrichten's too: its knob at the top a row in from the frame, CLSF of 2000 on the emulator, 25 Dec 2026) */
-html.amiga.am-old #am-news .am-knob, html.amiga.am-old .am-fwrap > .am-prop .am-knob, html.amiga.am-old .am-wyard .am-ylist > .am-prop .am-knob, html.amiga.am-old .am-tlistf > .am-prop .am-knob, html.amiga.am-old .am-listwin .am-frame > .am-prop .am-knob { left: calc(4 * var(--u)) !important; right: calc(4 * var(--u)) !important; width: auto; min-height: 0; border: 0 !important; box-shadow: none !important; background: #fff !important; }
+html.amiga.am-old .am-wyard .am-ylist > .am-prop .am-track, html.amiga.am-old .am-tlistf > .am-prop .am-track, html.amiga.am-old #am-news .am-track, html.amiga.am-old .am-listwin .am-frame > .am-prop, html.amiga.am-old .am-plframe > .am-prop .am-track { --am-it: 2; } /* (the white row, then a black one over the knob; Nachrichten's too: its knob at the top a row in from the frame, CLSF of 2000 on the emulator, 25 Dec 2026) */
+html.amiga.am-old #am-news .am-knob, html.amiga.am-old .am-fwrap > .am-prop .am-knob, html.amiga.am-old .am-wyard .am-ylist > .am-prop .am-knob, html.amiga.am-old .am-tlistf > .am-prop .am-knob, html.amiga.am-old .am-listwin .am-frame > .am-prop, html.amiga.am-old .am-plframe > .am-prop .am-knob { left: calc(4 * var(--u)) !important; right: calc(4 * var(--u)) !important; width: auto; min-height: 0; border: 0 !important; box-shadow: none !important; background: #fff !important; }
 html.amiga .am-corner { position: absolute; right: calc(2 * var(--u)); bottom: calc(1 * var(--v)); width: calc(15 * var(--u)); height: calc(9 * var(--v)); background: var(--am-grey); }
 /* a prop gadget: a dithered track (the map's) or a plain one, a white knob, two arrows */
 html.amiga .am-prop { display: flex; flex-direction: column; background: #000; box-sizing: border-box; }
@@ -849,9 +849,9 @@ html.amiga .am-plrows { left: calc(2 * var(--u)); top: calc(3 * var(--v)); width
 html.amiga .am-plrow.am-plsel.am-plring { box-shadow: inset calc(1 * var(--u)) 0 0 #000, inset calc(-1 * var(--u)) 0 0 #fff, inset 0 calc(1 * var(--v)) 0 #000, inset 0 calc(-1 * var(--v)) 0 #fff, inset calc(2 * var(--u)) 0 0 #000, inset calc(-2 * var(--u)) 0 0 #fff, calc(-2 * var(--u)) 0 0 0 var(--am-red), calc(2 * var(--u)) 0 0 0 var(--am-red), 0 calc(-1 * var(--v)) 0 0 var(--am-red), 0 calc(1 * var(--v)) 0 0 var(--am-red), calc(-2 * var(--u)) calc(-1 * var(--v)) 0 0 var(--am-red), calc(1 * var(--u)) calc(-1 * var(--v)) 0 0 var(--am-red), calc(-2 * var(--u)) calc(1 * var(--v)) 0 0 var(--am-red), calc(2 * var(--u)) calc(1 * var(--v)) 0 0 var(--am-red); } /* (the last gadget used, as round the default: a row above and below, two pixels at the sides, the top-right corner pixel left out; pl4.png) */
 html.amiga .am-plrow { display: flex; height: calc(18 * var(--v)); margin-bottom: calc(2 * var(--v)); padding: calc(3 * var(--v)) calc(4 * var(--u)) 0; box-sizing: border-box; white-space: nowrap; box-shadow: inset calc(1 * var(--u)) 0 0 #fff, inset calc(-1 * var(--u)) 0 0 #000, inset 0 calc(1 * var(--v)) 0 #fff, inset 0 calc(-1 * var(--v)) 0 #000, inset calc(2 * var(--u)) 0 0 #fff, inset calc(-2 * var(--u)) 0 0 #000; } /* (raised boxes: capture 074) */
 html.amiga .am-plrow.am-plsel { box-shadow: inset calc(1 * var(--u)) 0 0 #000, inset calc(-1 * var(--u)) 0 0 #fff, inset 0 calc(1 * var(--v)) 0 #000, inset 0 calc(-1 * var(--v)) 0 #fff, inset calc(2 * var(--u)) 0 0 #000, inset calc(-2 * var(--u)) 0 0 #fff; } /* (the selected row, pressed in: the emulator) */
-html.amiga .am-plrow > span:first-child { width: calc(127 * var(--u)); overflow: hidden; } /* (the level at 290 on the screen: capture 074) */
+html.amiga .am-plrow > span:first-child { width: calc(126 * var(--u)); overflow: hidden; } /* (the level a pixel nearer than capture 074 had it: x 291 with the window at 138, in both versions on the emulator, 25 Dec 2026) */
 html.amiga .am-plframe > .am-prop { position: absolute; left: calc(306 * var(--u)); top: calc(4 * var(--v)); width: calc(16 * var(--u)); height: calc(139 * var(--v)); } /* (16 wide, as every kind 8: the emulator; it had been 18) */
-html.amiga .am-pliq { left: calc(32 * var(--u)); top: calc(163 * var(--v)); margin: 0 !important; white-space: nowrap; }
+html.amiga .am-pliq { left: calc(32 * var(--u)); top: calc(162 * var(--v)); /* (a row higher: both versions on the emulator, 25 Dec 2026) */ margin: 0 !important; white-space: nowrap; }
 html.amiga .am-plbtns { inset: 0; pointer-events: none; }
 html.amiga .am-plbtns .am-btn { pointer-events: auto; left: calc(246 * var(--u)); top: calc(158 * var(--v)); width: calc(100 * var(--u)); }
 /* SpielInformation (table data+0x1d02: 544 x 158): the cowboy on white (items 11 and 2), the sentence and the year in frames, the people */
@@ -1131,7 +1131,7 @@ html.amiga .am-cons > * { position: absolute; }
 html.amiga .am-cf1 { left: calc(16 * var(--u)); top: calc(4 * var(--v)); width: calc(210 * var(--u)); height: calc(60 * var(--v)); }
 html.amiga .am-cf2 { left: calc(16 * var(--u)); top: calc(72 * var(--v)); width: calc(210 * var(--u)); height: calc(80 * var(--v)); }
 html.amiga .am-cf3 { left: calc(238 * var(--u)); top: calc(87 * var(--v)); width: calc(247 * var(--u)); height: calc(65 * var(--v)); }
-html.amiga .am-kpic { left: calc(238 * var(--u)); top: calc(4 * var(--v)); width: calc(247 * var(--u)); height: calc(78 * var(--v)); overflow: hidden; box-shadow: inset calc(1 * var(--u)) 0 0 #fff, inset calc(-1 * var(--u)) 0 0 #000, inset 0 calc(1 * var(--v)) 0 #fff, inset 0 calc(-1 * var(--v)) 0 #000, inset calc(2 * var(--u)) 0 0 #fff, inset calc(-2 * var(--u)) 0 0 #000; }
+html.amiga .am-kpic { left: calc(238 * var(--u)); top: calc(4 * var(--v)); width: calc(247 * var(--u)); height: calc(78 * var(--v)); overflow: hidden; box-shadow: inset calc(2 * var(--u)) 0 0 #000, inset calc(-2 * var(--u)) 0 0 #000, inset 0 var(--v) 0 #000, inset 0 calc(-1 * var(--v)) 0 #000; } /* (black all round, a row deep and 2 wide: both versions on the emulator, 25 Dec 2026) */
 html.amiga .am-cons .am-kpic .am-ship { position: absolute; left: calc(2 * var(--u)); top: calc(1 * var(--v)); width: calc(243 * var(--u)); height: calc(76 * var(--v)); max-width: none; background: #fff; }
 html.amiga .am-clabname { left: calc(36 * var(--u)); top: calc(14 * var(--v)); white-space: nowrap; } /* (its letters from row 14: the emulator) */
 html.amiga .am-cons .am-kname { left: calc(34 * var(--u)); top: calc(37 * var(--v)); width: calc(175 * var(--u)) !important; }
@@ -1140,7 +1140,9 @@ html.amiga .am-crow, html.amiga .am-cfig { position: absolute; left: 0; right: 0
 html.amiga .am-crow > *, html.amiga .am-cfig > * { position: absolute; top: 0; white-space: nowrap; line-height: calc(13 * var(--v)); }
 html.amiga .am-clab { left: calc(26 * var(--u)); }
 html.amiga .am-cval { right: calc(375 * var(--u)); } /* (the figure ends at 127, and a lone value is drawn a row higher than "8/8": the emulator, 22 Dec 2026) */
-html.amiga .am-cval.am-cone { top: calc(-1 * var(--v)); }
+html.amiga .am-crow > .am-clab, html.amiga .am-crow > .am-cval { top: calc(-1 * var(--v)); } /* (a row higher, both versions: the emulator 25 Dec 2026) */
+html.amiga .am-cval.am-cone { top: calc(-2 * var(--v)); }
+html.amiga .am-cfig > span { top: calc(-1 * var(--v)) !important; } /* (the class and the costs a row higher, labels and figures, both versions: the emulator 25 Dec 2026) */
 html.amiga .am-crow .am-cslide { left: calc(140 * var(--u)); top: calc(-2 * var(--v)) !important; width: calc(80 * var(--u)); height: calc(13 * var(--v)); pointer-events: auto; display: flex; }
 html.amiga .am-cslide { box-sizing: border-box; padding-right: var(--u); } /* (a gadget of the table's width w is drawn w - 1 wide: the emulator) */
 html.amiga .am-carrow { flex: none; width: calc(16 * var(--u)); height: 100%; padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; background: #bbb var(--am-sarrl) 0 0 / 100% 100% no-repeat !important; box-shadow: none !important; cursor: pointer; position: relative; } /* (!important: js/os/base.css's button rule outranks it) */
@@ -1150,6 +1152,10 @@ html.amiga .am-carrow:active { background-color: var(--am-red, #a00) !important;
 /* the track: a black line round a dither; the knob max(6, inner / n) wide, black at its sides, placed by the program's pot (amKnob in ui.js) */
 html.amiga .am-ctrack { position: relative; flex: 1; background: var(--am-dither) 0 0 / calc(2 * var(--u)) calc(2 * var(--v)); box-shadow: inset 0 var(--v) 0 #000, inset 0 calc(-1 * var(--v)) 0 #000, inset var(--u) 0 0 #000, inset calc(-1 * var(--u)) 0 0 #000; cursor: pointer; }
 html.amiga .am-cknob { position: absolute; top: var(--v); bottom: var(--v); background: #fff; box-shadow: inset var(--u) 0 0 #000, inset calc(-1 * var(--u)) 0 0 #000; }
+/* (the German 2.0's old look: a white frame 2 wide and a row deep, the track black, the knob plain white a row in:
+   Konstruktion on the emulator, 25 Dec 2026; the other windows' sliders not seen) */
+html.amiga.am-old .am-ctrack { background: #000 !important; box-shadow: inset calc(2 * var(--u)) 0 0 #fff, inset calc(-2 * var(--u)) 0 0 #fff, inset 0 var(--v) 0 #fff, inset 0 calc(-1 * var(--v)) 0 #fff; }
+html.amiga.am-old .am-cknob { top: calc(2 * var(--v)); bottom: calc(2 * var(--v)); box-shadow: none; }
 html.amiga .am-cfig > span:first-child { left: calc(250 * var(--u)); }
 html.amiga .am-cfig .am-cfv { left: calc(380 * var(--u)); } /* (left in the box 380 to 450: FUN_00122ada, mode 4; the emulator agrees) */
 html.amiga .am-cons .am-ccycle { left: calc(350 * var(--u)); top: calc(89 * var(--v)); width: calc(120 * var(--u)); height: calc(18 * var(--v)); pointer-events: auto; padding: 0 0 0 calc(21 * var(--u)) !important; text-align: center; } /* (the class centred right of the bar: the emulator, 22 Dec 2026) */
@@ -1300,6 +1306,20 @@ html.amiga .dropdown button[role=menuitem]:disabled::after { background: var(--a
 html.amiga .am-rnfield, html.amiga .am-kname, html.amiga .am-enframe > .am-field, html.amiga.os-workbench .wbody input.am-rnfield, html.amiga.os-workbench .wbody input.am-kname, html.amiga.os-workbench .wbody .am-enframe > input.am-field {
   height: calc(19 * var(--v)) !important; padding: calc(3 * var(--v)) calc(5 * var(--u)) 0 !important; line-height: calc(13 * var(--v)) !important; box-shadow: none !important;
   background: linear-gradient(#fff,#fff) left 0 top 0 / calc(100% - var(--u)) var(--v) no-repeat,
+    linear-gradient(#fff,#fff) left 0 top 0 / var(--u) 100% no-repeat,
+    linear-gradient(#fff,#fff) left calc(1 * var(--u)) top 0 / var(--u) calc(100% - var(--v)) no-repeat,
+    linear-gradient(#000,#000) left calc(1 * var(--u)) bottom 0 / calc(100% - var(--u)) var(--v) no-repeat,
+    linear-gradient(#000,#000) right 0 top calc(1 * var(--v)) / calc(2 * var(--u)) 100% no-repeat,
+    linear-gradient(#000,#000) left calc(2 * var(--u)) top calc(1 * var(--v)) / calc(100% - calc(5 * var(--u))) var(--v) no-repeat,
+    linear-gradient(#000,#000) left calc(2 * var(--u)) top calc(1 * var(--v)) / var(--u) calc(100% - calc(2 * var(--v))) no-repeat,
+    linear-gradient(#000,#000) left calc(3 * var(--u)) top calc(1 * var(--v)) / var(--u) calc(100% - calc(3 * var(--v))) no-repeat,
+    linear-gradient(#fff,#fff) left calc(3 * var(--u)) bottom calc(1 * var(--v)) / calc(100% - calc(5 * var(--u))) var(--v) no-repeat,
+    linear-gradient(#fff,#fff) right calc(2 * var(--u)) top calc(1 * var(--v)) / var(--u) calc(100% - calc(2 * var(--v))) no-repeat,
+    linear-gradient(#fff,#fff) right calc(3 * var(--u)) top calc(2 * var(--v)) / var(--u) calc(100% - calc(3 * var(--v))) no-repeat, var(--am-grey) !important; }
+/* (Konstruktion's field has its top right pixel black, where Schiff umbenennen's is grey: both versions on the emulator, 25 Dec 2026; why
+   wasn't found) */
+html.amiga .am-cons .am-kname, html.amiga.os-workbench .wbody .am-cons input.am-kname { background: linear-gradient(#000,#000) right 0 top 0 / var(--u) var(--v) no-repeat,
+    linear-gradient(#fff,#fff) left 0 top 0 / calc(100% - var(--u)) var(--v) no-repeat,
     linear-gradient(#fff,#fff) left 0 top 0 / var(--u) 100% no-repeat,
     linear-gradient(#fff,#fff) left calc(1 * var(--u)) top 0 / var(--u) calc(100% - var(--v)) no-repeat,
     linear-gradient(#000,#000) left calc(1 * var(--u)) bottom 0 / calc(100% - var(--u)) var(--v) no-repeat,

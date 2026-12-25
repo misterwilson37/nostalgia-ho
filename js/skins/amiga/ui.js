@@ -480,7 +480,7 @@ function scroller(box, vertical) {
     // frame (--am-it, --am-ib: its rows at top and foot), the knob a row short of the foot; size rounded up, place to the nearest)
     // (the English 2.1's Reports too, which has the same routine (FUN_00121b80: the shown count (bottom - top) / 50, so 1 in a box of 100
     // rows): its knob 7 rows over 10 reports after D31's turn, on the emulator 24 Dec 2026, where a share of the box gave 14)
-    if (vertical && (document.documentElement.classList.contains('am-old') ? bar.closest('#am-news, .am-fwrap, .am-wyard .am-ylist, .am-tlistf, .am-listwin .am-frame') : bar.closest('#am-news'))) {
+    if (vertical && (document.documentElement.classList.contains('am-old') ? bar.closest('#am-news, .am-fwrap, .am-wyard .am-ylist, .am-tlistf, .am-listwin .am-frame, .am-plframe') : bar.closest('#am-news'))) {
       // (Schiffsbau's types too: FUN_001209d4 with the same routine, rows 55 apart (54 and a gap), three shown, the overlap 1)
       const items = [...box.children].filter(c => !c.classList.contains('am-nspace')), V = amUnits(track).V || 1, rowH = items.length ? items[0].offsetHeight : 0;
       const cs = getComputedStyle(track), t0 = +cs.getPropertyValue('--am-it') || 1, b0 = +cs.getPropertyValue('--am-ib') || 1;
@@ -1310,6 +1310,10 @@ function pinLabels(root) {
     const r = document.createRange(); r.selectNodeContents(b);
     const tw = Math.round(r.getBoundingClientRect().width / U), W = Math.round(b.getBoundingClientRect().width / U);
     if (!tw || !W || tw >= W) continue;
+    // (a cycle gadget's words are centred in the room right of its mark, which the stylesheet gives as its left padding, and a row higher
+    // than the browser's middle: Konstruktion's class in both versions on the emulator, 25 Dec 2026)
+    const cyc = b.classList.contains('am-ccycle'), pl = cyc ? Math.round(parseFloat(getComputedStyle(b).paddingLeft) / U) : 0;
+    if (cyc) { b.style.setProperty('text-align', 'left'); b.style.setProperty('padding', `0 0 calc(2 * var(--v)) calc(${pl + Math.floor((W - pl - tw) / 2)} * var(--u))`, 'important'); b.dataset.amPinned = '1'; continue; }
     b.style.textAlign = 'left'; b.style.paddingLeft = `calc(${Math.floor((W - tw) / 2)} * var(--u))`; b.style.paddingRight = '0';
     b.dataset.amPinned = '1';
   }
@@ -1687,7 +1691,7 @@ function openConstruction(after) {
     pic.replaceChildren(shipCanvas(spec()));
   };
   body.append(frame('am-cf1'), frame('am-cf2'), frame('am-cf3'), pic, el('span', { class: 'am-clabname' }, w('consName')), inp, rows, figs,
-    el('div', { class: 'am-kbtns' }, okB, btn(w('nameBtn'), () => { st.name = HO.designName(G, p, st.type); inp.value = st.name; okB.disabled = false; }), btn(w('cancel'), () => a.closeModal())));
+    el('div', { class: 'am-kbtns' }, okB, btn(w('autoName'), () => { st.name = HO.designName(G, p, st.type); inp.value = st.name; okB.disabled = false; }), btn(w('cancel'), () => a.closeModal())));
   render();
   amWin(w('consTitle'), body, 'am-wcons');
   setTimeout(() => inp.focus(), 50);
@@ -1755,7 +1759,9 @@ function openPlayerList() {
   const IQ = { dumb: ['Dumm', 'Bundy', 'Stupide', 'Aptal', 'Torpe'], average: ['Normal', 'Normal', 'Moyen', 'Ortalama', 'Normal'], smart: ['Klug', 'Smart', 'Brillant', 'Akıllı', 'Listo'] };
   // (the program lists the game file's entries, FUN_00124d5c: the computers' as "Comp 0", "Comp 1" … (string 720) with no level,
   // made first, then each human's login name and level; each row a raised box, seven to the list: Jake's capture 074)
-  const comps = G.players.filter(q => !q.human), humans = G.players.filter(q => q.human);
+  // (the German 2.0's own routine, FUN_00123a8c, has no "Comp": every entry of the file's player list with its name and level, the computers'
+  // too: "Alex  Normal" over "Rover  Normal" for CLSF of 2000 on the emulator, 25 Dec 2026)
+  const comps = v20() ? [] : G.players.filter(q => !q.human), humans = v20() ? G.players.slice() : G.players.filter(q => q.human);
   const rows = el('div', { class: 'am-plrows' }, ...comps.map((q, i) => el('div', { class: 'am-plrow' }, el('span', null, w('compN', i)), el('span', null, ''))),
     ...humans.map(q => {
       const k = SKILLS[SK[q.skill] != null ? SK[q.skill] : 2];
@@ -2520,9 +2526,12 @@ document.addEventListener('pointermove', (e) => { lastPointer = { x: e.clientX, 
 // the knob max(6, inner / n) wide, (inner - knob) x (v - min) / (max - min) in. Measured on the emulator (Control Time 4 of 1-30, Battle
 // Speed 16 of 1-50, Computer Player 2 of 0-15, Construction 8 of 3-8 and 2 of 1-2: every knob to the pixel, 22 Dec 2026).
 function amKnob(knob, w2, lo, hi, v) {
-  const inner = w2 - 35, n = hi - lo + 1, kw = Math.min(inner, Math.max(6, Math.ceil(inner / n)));
+  // (the German 2.0's old look: the knob 2 columns inside a white frame of 2, so its run is 6 narrower, from the track's x 4: Konstruktion's
+  // 7 of 39 at 8/8, 20 at 2/2 and 39 for a lone value, the emulator 25 Dec 2026)
+  const old = document.documentElement.classList.contains('am-old');
+  const inner = w2 - (old ? 41 : 35), n = hi - lo + 1, kw = Math.min(inner, Math.max(6, Math.ceil(inner / n)));
   const off = hi > lo ? Math.floor((inner - kw) * (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) : 0;
-  knob.style.left = `calc(${1 + off} * var(--u))`; knob.style.width = `calc(${kw} * var(--u))`;
+  knob.style.left = `calc(${(old ? 4 : 1) + off} * var(--u))`; knob.style.width = `calc(${kw} * var(--u))`;
 }
 // the track's dither is the window's pattern, anchored at the window's corner (the emulator: Battle Speed's window starts on an odd row,
 // its track on an even one of the window, and matches unshifted; Computer Player's track, on an odd one, a row over): x, y the gadget's

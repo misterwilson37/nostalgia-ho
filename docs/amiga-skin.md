@@ -157,6 +157,17 @@ The German 2.0 (FS-UAE, Kickstart 2.04) with `CLSF-written-by-the-remake.HO!` op
   (`full-22dec/stars.png`) but its pointer and its home star's name (another new game). Fixed: the 2.0's old bar there too; the row's
   name 5 pixels into the row (3 nearer than other lists' rows) and the temperature a pixel further on, in both versions; a list's empty
   boxes no longer count as rows for the knob, which is full when every row shows (the 2.1's had been a row short).
+- **Konstruktion** (`design20.png`, Schiffe > Neuer Schiffstyp): the same in every pixel, and the 2.1's (`newtype21-native`, the
+  22 Dec capture) but its pointer. Fixed: the third button reads "Benennen" (string 660; the remake had "Name", 666, Schiff
+  umbenennen's); the sliders' labels and figures, the class and the costs a row higher, in both versions; the picture's box framed in
+  black, a row deep and 2 wide, in both (the remake had it raised); the class centred in the room right of the cycle mark and a row
+  above the browser's middle; the 2.0's sliders the old look (a white frame 2 wide and a row deep, the track black, the knob plain
+  white 2 columns and 2 rows in; its run 6 narrower: 7 of 39 at 8/8, 20 at 2/2, all 39 for a lone value); the name field's top right
+  pixel black in this window (grey in Schiff umbenennen's; why wasn't found). Schiff umbenennen still the same in every pixel.
+- **Spielerliste** (`players20.png`, Spielervergleich > Info): the same in every pixel, and the 2.1's (`full-22dec/players.png`) but its
+  pointer. The 2.0 has no "Comp 0": its routine (`FUN_00123a8c`) lists every entry of the player list with its name and its level
+  (header +0x2fa), the computers' too ("Alex  Normal" over "Rover  Normal"); the 2.1 keeps "Comp 0" with no level. Also fixed: the 2.0's
+  old bar here; the level a pixel nearer (x 291 with the window at 138) and the "Computerintelligenz" line a row higher, in both.
 
 ## Aufteilen der Schiffe on the emulator (25 Dec 2026)
 
