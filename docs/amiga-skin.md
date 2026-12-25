@@ -140,6 +140,19 @@ The German 2.0 (FS-UAE, Kickstart 2.04) with `CLSF-written-by-the-remake.HO!` op
   (a ring's right column starts a row down, its left column's inner half stops a row short), and the red ring's top right pixel left
   out; the cursor cell 13 rows high (the font's), not the field's 16; a ghosted button's dots drawn once, over its words (two layers a
   pixel apart before).
+- **Every program window** (both versions): no black line round it (the DOS look's `.win` outline, which `js/os/workbench.css` imports),
+  and its frame's corners as Intuition's: the top edge's white owns the top right pixel and the left edge's the bottom left (the
+  browser blended them). With that the Typen Manager and the Spielervergleich are the same in every pixel; the 2.1's Compare and
+  Organize captures of 22 Dec now differ by 785 and 1,201 pixels where they differed by 1,352 and 1,832 (the rest the games' content).
+- **Spielervergleich in 2000** (`compare20.png`): "Es gibt keinen Vergleich vor dem Jahre 2010!" as its title over an empty frame, Ok
+  and Info: the same in every pixel.
+- **The file opened** (`main20.png`): Nachrichten shows the two credits, as the 2.1 does with a file it finds no year in (`FUN_0010e8ea`
+  sets the list's range only for a year it finds; `js/gamefile20.js` noYear21, now for the 2.0 too). The vertical knobs at the top
+  start a row in from the frame, as the horizontal one does (the map's rows 27-116 under the frame's 25, Nachrichten's from 163): the
+  map's run is now 4 rows short of its track, Nachrichten's `--am-it` 2. The whole screen is now the same but for the pointer, and
+  DEMARS 2030's opening shot (`emu/d30-main2.png`, with `close-ask-25dec/M3-2030-before.HO!`) still matches in its map, bars and
+  Nachrichten (the panel's chosen fleet differs: that shot isn't the opening state). Line 812's "a vertical knob reaches the frame"
+  was wrong at the top. The map's knob at its foot not yet seen.
 
 ## Aufteilen der Schiffe on the emulator (25 Dec 2026)
 
@@ -809,7 +822,7 @@ the title screen. The same file was then opened in the English 2.1.
     **Measured 24 Dec 2026** (DEMARS 2030 in the German 2.0, FS-UAE's exact shot `emu/d30-main2.png` of the kit): every bar has a white
     frame, a row at its top and foot and two columns at each side (the map's vertical one x 623-624 and 637-638 from row 25); the track
     inside it black; the knob plain white, two black columns in from the frame at its sides; a vertical knob reaches the frame at its
-    ends (the fleet list's: frame row 114, knob row 115), a horizontal one stands a row in from the frame at top and foot and two columns
+    ends (the fleet list's: frame row 114, knob row 115; ~~at the top~~ not so: a row in, 25 Dec 2026, "The German 2.0's windows on the emulator"), a horizontal one stands a row in from the frame at top and foot and two columns
     from its left end (the map's: frame rows 246 and 254, knob rows 248-252 from x 261). The knob's size and place are the program's
     (0x10ca9c, FUN_00120d3a's): size (visible − 1) × 0xFFFF / (total − 1), place top × 0xFFFF / (total − visible); Nachrichten's 11 of
     its 74 rows for 8 reports and 2 visible. ~~Not built yet: the skin still draws the 2.1's.~~ **Built 24 Dec 2026** for the map's two

@@ -381,7 +381,7 @@ html.amiga.am-old #am-news .am-nwrap > .am-prop .am-track { left: calc(1 * var(-
 html.amiga.am-old #panel .am-fwrap > .am-prop .am-track { margin: 0; width: calc(100% + 1 * var(--u)); } /* (x 224-239) */
 html.amiga.am-old #panel > section.am-fleet { overflow: clip; overflow-clip-margin: border-box; } /* (so it shows at 239, over the panel's black edge: 24 Dec 2026) */ 
 html.amiga.am-old .am-fwrap > .am-prop .am-track { box-shadow: inset 0 var(--v) 0 #000, inset 0 calc(2 * var(--v)) 0 #fff, inset 0 calc(-1 * var(--v)) 0 #fff, inset calc(2 * var(--u)) 0 0 #fff, inset calc(-2 * var(--u)) 0 0 #fff !important; --am-it: 2; }
-html.amiga.am-old .am-wyard .am-ylist > .am-prop .am-track, html.amiga.am-old .am-tlistf > .am-prop .am-track { --am-it: 2; } /* (the white row, then a black one over the knob) */
+html.amiga.am-old .am-wyard .am-ylist > .am-prop .am-track, html.amiga.am-old .am-tlistf > .am-prop .am-track, html.amiga.am-old #am-news .am-track { --am-it: 2; } /* (the white row, then a black one over the knob; Nachrichten's too: its knob at the top a row in from the frame, CLSF of 2000 on the emulator, 25 Dec 2026) */
 html.amiga.am-old #am-news .am-knob, html.amiga.am-old .am-fwrap > .am-prop .am-knob, html.amiga.am-old .am-wyard .am-ylist > .am-prop .am-knob, html.amiga.am-old .am-tlistf > .am-prop .am-knob { left: calc(4 * var(--u)) !important; right: calc(4 * var(--u)) !important; width: auto; min-height: 0; border: 0 !important; box-shadow: none !important; background: #fff !important; }
 html.amiga .am-corner { position: absolute; right: calc(2 * var(--u)); bottom: calc(1 * var(--v)); width: calc(15 * var(--u)); height: calc(9 * var(--v)); background: var(--am-grey); }
 /* a prop gadget: a dithered track (the map's) or a plain one, a white knob, two arrows */
@@ -538,7 +538,12 @@ html.amiga .am-techbars:has(.barrow:nth-of-type(6)) .barrow:nth-of-type(3) { lef
 html.amiga .am-techbars:has(.barrow:nth-of-type(6)) .barrow:nth-of-type(5) { left: calc(98 * var(--u)); } html.amiga .am-techbars:has(.barrow:nth-of-type(6)) .barrow:nth-of-type(6) { left: calc(121 * var(--u)); }
 
 /* ---------- the Amiga's own windows: each laid out on the screenshot's pixels (body origin: 4 across, 16 down) ---------- */
-html.amiga .win.am-win { position: relative; display: block; flex: none; }
+html.amiga .win.am-win { position: relative; display: block; flex: none; outline: 0; } /* (no black line round it: js/os/dos.css's, which workbench.css imports; the emulator draws none, 25 Dec 2026) */
+/* (its corners as Intuition's: the top edge's white owns the top right pixel, the left edge's the bottom left, where the browser blends
+   two border colours: the edges drawn as backgrounds instead; Typen Manager and Spielervergleich, the emulator 25 Dec 2026) */
+html.amiga .win.am-win { border-color: transparent; background-image: linear-gradient(#fff, #fff), linear-gradient(#fff, #fff), linear-gradient(#000, #000), linear-gradient(#000, #000);
+  background-position: left 0 top 0, left 0 top 0, right 0 top var(--v), left var(--u) bottom 0; background-size: 100% var(--v), var(--u) 100%, var(--u) 100%, 100% var(--v);
+  background-repeat: no-repeat; background-origin: border-box; background-clip: border-box; }
 html.amiga .win.am-win > .wbody { position: absolute; top: calc(15 * var(--v)); left: calc(3 * var(--u)); right: calc(2 * var(--u)); bottom: 0; padding: 0 !important; overflow: hidden; border-left: 0; box-shadow: calc(-1 * var(--u)) 0 0 #000; } /* the black line inside the left border is a whole pixel, and the body starts after it (Kickstart 2.04 on the emulator, 22 Dec 2026); a shadow, not a border, because Chrome rounds a 1.99-px border down to 1 px */
 html.amiga .am-win .am-btn { position: absolute; margin: 0; padding: 0; height: calc(20 * var(--v)); }
 html.amiga.os-workbench .am-win .wbody button.am-btn:not(.am-gad):not(.am-arrow):not(.am-carrow):not(.am-picbtn):not(.tbtn) { margin: 0; padding: 0 calc(8 * var(--u)) calc(2 * var(--v)); } /* (the words: the table windows' padding, which matched the emulator) */ /* (the general button rule's margin had moved every button of the program's own windows 2 across and 1 down from its table place: the emulator, 22 Dec 2026) */

@@ -1048,7 +1048,9 @@ function syncMapBars() {
   // (the old look, the German 2.0's: the knob within the white frame, a row in from its foot; across, a row in at top and foot and two
   // columns in from the frame at each end: the emulator, 24 Dec 2026)
   const old = document.documentElement.classList.contains('am-old');
-  const rv = Math.max(1, Math.round(vt.height / (U.V || 1)) - 3), rh = Math.max(1, Math.round(ht.width / (U.U || 1)) - (old ? 8 : 2)), h0 = old ? 4 : 1;
+  // (and the vertical knob a row in from the frame at its top as well: CLSF of 2000, the knob at the top, rows 27-116 under the frame's row 25;
+  // the knob's run 4 rows short of the track's, which still gives DEMARS 2030's 88-180: the emulator, 25 Dec 2026)
+  const rv = Math.max(1, Math.round(vt.height / (U.V || 1)) - (old ? 4 : 3)), rh = Math.max(1, Math.round(ht.width / (U.U || 1)) - (old ? 8 : 2)), h0 = old ? 4 : 1;
   const knob = (A, range, min) => {
     if (!A || A.max <= 0) return [0, range];
     // (the old look: the size rounded up, the place to the nearest: the German 2.0's 13 rows of 28 gave a knob of 93 at row 62 of 209,
@@ -1060,7 +1062,7 @@ function syncMapBars() {
   };
   const P = G && m.w ? mapProps(G, v, m) : null;
   const [vo, vl] = knob(P && P.y, rv, 4), [ho, hl] = knob(P && P.x, rh, 6);
-  vb.style.top = `calc(${1 + vo} * var(--v))`; vb.style.height = `calc(${vl} * var(--v))`;
+  vb.style.top = `calc(${(old ? 2 : 1) + vo} * var(--v))`; vb.style.height = `calc(${vl} * var(--v))`;
   hb.style.left = `calc(${h0 + ho} * var(--u))`; hb.style.width = `calc(${hl} * var(--u))`;
 }
 function mapBars(wrap) {
@@ -1179,8 +1181,8 @@ function afterMsg(box, ctx) {
   // (2.1, Jake's captures: the Reports window, when open, lists the turn's reports from the start, in front of the card, which still
   // steps through them with its "--more--" (ks204 shot 161: the card's corner under the window); closed, the card alone (shot 162))
   const listing = !!card && !card.classList.contains('end') && !card.classList.contains('waiting');
-  // (the 2.1 with a file whose year it doesn't find: its list's first two reports alone, js/gamefile20.js noYear21)
-  const me = api().me && api().me(), ny = clock && !v20() && me && me.noYear21 === ctx.G.year && !ctx.inbox.length && (me.reportLog || []).length ? me.reportLog.slice(0, 2) : null;
+  // (an Amiga with a file whose year it doesn't find: its list's first two reports alone, js/gamefile20.js noYear21; the 2.0 too, 25 Dec 2026)
+  const me = api().me && api().me(), ny = clock && me && me.noYear21 === ctx.G.year && !ctx.inbox.length && (me.reportLog || []).length ? me.reportLog.slice(0, 2) : null;
   renderNews(ny || (clock || listing ? ctx.inbox : null), !!ny);
 }
 function newsIcon(m) {
