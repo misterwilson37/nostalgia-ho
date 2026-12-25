@@ -43,7 +43,7 @@ const SETS = {
   win20n: { what: 'Windows 2.0, on a network', pack: 'audit/win-2.0/network-2026-12-24/saves.tar.xz', tool: 'save-compare-20.js', turns: 23, games: of20 },
   // the German Amiga 2.0 (audit/game-files-20/README.md; loose files), and two people in one game on two Amigas
   amiga: { what: 'Amiga 2.0', pack: 'audit/game-files-20/pinned-16384', tool: 'save-compare-amiga.js', turns: 17, games: (d) => Object.entries(byYear(d, /^(\w+)-(\d{4})()\.HO!$/)).map(([name, g]) => Object.assign(g, { name, F: 16384, opts: ['--lang=de'] })) },
-  amigan: { what: 'Amiga 2.0, on a network', pack: 'audit/amiga-2.0/network-2026-12-24/saves.tar.xz', tool: 'save-compare-amiga.js', turns: 24, games: (d) => of20(d).map(g => Object.assign(g, { opts: ['--lang=de'] })) },
+  amigan: { what: 'Amiga 2.0, on a network', pack: 'audit/amiga-2.0/network-2026-12-24/saves.tar.xz', tool: 'save-compare-amiga.js', turns: 25, games: (d) => of20(d).map(g => Object.assign(g, { opts: ['--lang=de'] })) },
   '301n': { what: 'Mac 3.0.1, on a network', pack: 'audit/mac-3.0.1/network-2026-12-24/saves.tar.xz', tool: 'save-compare.js', turns: 15,
     games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})()$/)).map(([name, g]) => Object.assign(g, { name, F: 8192 })) },
   '405n': { what: 'Mac 4.0.5, on a network', pack: 'audit/mac-4.0.5/network-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 32,

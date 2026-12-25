@@ -576,7 +576,7 @@ the person wipes out three computers in one turn and plays on, and the person is
 ### Two machines in one game (24 Dec 2026)
 
 2.0's network play is a file on a shared disk that every copy looks at. Two emulated machines, each with its own copy of the program and its dice pinned, had one folder between them. The last to end the turn plays it, and the other opens the new year by itself.
-`node tools/save-turns.js mac20n dosn win20n amigan` plays them again in the remake: **133 turns, every field exact.**
+`node tools/save-turns.js mac20n dosn win20n amigan` plays them again in the remake: **134 turns, every field exact** (133 until 25 Dec 2026, when the Amiga's game of 2000 came in).
 
 | Program | Game | Turns |
 |---|---|---|
@@ -587,7 +587,7 @@ the person wipes out three computers in one turn and plays on, and the person is
 | | (one Mac) opened in state 3 and in state 2 | 11 |
 | DOS 2.0 | each ending the turn, 12; both on Auto Play, 11 | 23 |
 | Windows 2.0 | the same two | 23 |
-| Amiga 2.0 (German) | each ending the turn, 9; both on Auto Play, 11; the second person joining in 2000 from the other Amiga, from 2010 on, 4 | 24 |
+| Amiga 2.0 (German) | each ending the turn, 9; both on Auto Play, 11; the second person joining in 2000 from the other Amiga, from 2010 on, 4; from 2000, 1 (25 Dec 2026) | 25 |
 
 What it settled:
 - **States 2 and 3 of the header (+0x282)** are "Just mark me done every turn." and "Have computer play for me."; both are read and written now (`p.autoMark`, `p.auto`). A copy goes on by itself in either.
@@ -595,8 +595,10 @@ What it settled:
 - **+0xc of the header is -1 until a game has begun** (CreateGalaxy @e0004), and 0 from then on. It is what makes the program ask, when all have ended 2000, "all of the 2 currently registered players have finished their first turn. Should we continue with the game, or wait for more human players to join?" The remake wrote 0 on the
   Mac and the PC, and 2.0.1 went on without asking; it writes -1 now, and 2.0.1 asked.
 - One rule: `docs/dos20-findings.md`, "A colony just given up got mining money".
-- **Open (job 4's `js/gamefile20.js`), an Amiga's game still in 2000:** (1) its computers stay "Comp 0", "Comp 1" for good. The program names them at the first End Turn (DoGameSolidificationStuff @11cdde); `js/ho2-save.js` sets `G.unnamed20` for this
-  when the year is 2000 and there are computers, and the Amiga's reader doesn't. (2) The writer keeps the -1 it read at +0xc after that turn, where the program writes 0. With the flag set (the compare tool's HOOK) the first turn agrees in 1,482 of 1,483 fields; the last is +0xc.
+- ~~**Open (job 4's `js/gamefile20.js`), an Amiga's game still in 2000:** (1) its computers stay "Comp 0", "Comp 1" for good. The program names them at the first End Turn (DoGameSolidificationStuff @11cdde); `js/ho2-save.js` sets `G.unnamed20` for this
+  when the year is 2000 and there are computers, and the Amiga's reader doesn't. (2) The writer keeps the -1 it read at +0xc after that turn, where the program writes 0. With the flag set (the compare tool's HOOK) the first turn agrees in 1,482 of 1,483 fields; the last is +0xc.~~ **Done 25 Dec 2026:** the reader sets `G.unnamed20` (MEGALOMARS's New Game file
+  holds "Comp 0" too) and the writer puts 0 at +0xc once a game read in 2000 has played on; `anet2` 2000 moved out of `left-out/` (private repo 4f5147bb), 25 of 25 exact
+  (24 of 25 with the old reader).
 
 Three starts of the third game are kept but not counted (`left-out/`): a person's orders weren't in the file yet when it was copied, or the game was stopped before that year's end. **Not tried:** the Amiga 2.1's network, a Mac with a PC, a real network's delays (the emulators needed a file server's rule: who writes the file has it alone), and more than two machines.
 

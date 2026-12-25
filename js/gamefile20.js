@@ -329,6 +329,9 @@ function toGame1(HO, buf, o) {
   G.players = G.players.filter(p => !p.human).concat(G.players.filter(p => p.human));
   G.players.forEach((p, i) => { p.id = i; });
   G.cur = nComp < nPl ? nComp : 0;
+  // a game still in 2000: its computers are "Comp 0" ... (MEGALOMARS's New Game file) and get their names, and everyone a face, at the
+  // first End Turn, as js/ho2-save.js has it for the PC's (js/engine.js solidify20; job 2's note, 25 Dec 2026)
+  if (F.gms.year === 2000 && nComp > 0) G.unnamed20 = true;
   G.galaxyName = F.name;
   if (G.opts) G.opts.galaxy = G.galaxyName; // (the name the skins show: the Amiga's title bar, Saved Games)
   G.fromFile = { platform: F.le ? 'pc' : 'amiga' };
@@ -567,8 +570,9 @@ function fromRemake(HO, G, le) {
   const nPl = G.players.length, comps = order.filter(p => !p.human).length;
   const z20 = (v) => Array(20).fill(v);
   const gms = {
-    players: nPl, humanRoom: 20 - comps, humans: nPl - comps, computers: comps, year: G.year, w0c: keep.w0c != null ? keep.w0c : G.year === 2000 ? -1 : 0, // (-1: still waiting for people to join, as New Game leaves it; no turn runs
-    // while it is -1 (Mac 2.0.1 at 0x101306: DAT_00effe42[6] != -1); 0 once "play alone" is answered)
+    players: nPl, humanRoom: 20 - comps, humans: nPl - comps, computers: comps, year: G.year, w0c: keep.w0c != null && !(keep.w0c === -1 && G.year > 2000) ? keep.w0c : G.year === 2000 ? -1 : 0, // (-1: still waiting for people to join, as New Game leaves it; no turn runs
+    // while it is -1 (Mac 2.0.1 at 0x101306: DAT_00effe42[6] != -1); 0 once "play alone" is answered, and so 0 in a game read in 2000
+    // and played on: docs/game-file-20.md "A game begun in the remake"; job 2's note, 25 Dec 2026)
     winner: G.wonFile != null ? own(G.wonFile) : G.over && G.winner >= 0 ? own(G.winner) : -1, winYear: (G.over || G.wonFile != null) && G.winYear != null ? G.winYear : -1, w14: 0,
     names: z20(''), b156: keep.b156 || Array(180).fill(0), iconSet: z20(0), doneYear: z20(1990), status: z20(1), w2aa: z20(0),
     face: z20(0).map((_, i) => i), start: z20(0), poll: keep.poll || z20(0), cmp: Array.from({ length: 20 }, () => Array(9).fill(0)), cmpFlat: same && keep.cmpFlat ? keep.cmpFlat : null,
