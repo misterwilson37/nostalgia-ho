@@ -2219,6 +2219,8 @@ const STAR_NAMES = D.starNames.concat(['Hope']);
 E.registerRules('301', Object.assign({}, D, {
   fleetsNewestFirst: false, scrapWhole: false, budgetSlots: null, moveSlot: null, // (2.0's, not read here for 3.0.1)
   duelSeed: 'mac', refight301, // (each duel draws a seed and is fought from it: fight301)
+  // (a report can show a duel older than the last 60 kept with every shot: the file keeps it 500 years, so it is fought again from its record, as the program's Review does)
+  reviewOld: (G, id) => { const r = (G.oldDuels || []).find(x => x.id === id && x.re); return r ? refight301(G, r) : null; },
   // CONFIRMED (DoVBarClick @d0582): a drag on a research bar goes round while the button is down, moved or not (rs.dragTech, js/rules-dos.js)
   vbarPoll: true,
   label: 'Mac 3.0.1 (1993)',

@@ -97,7 +97,10 @@ html.macscale #main { grid-template-columns: calc((226px + 16px + 2px) * var(--m
 html.macscale #panel, html.macscale #menubar, html.macscale #msg, html.macscale .fixclk12, html.macscale .mapbar12, html.macscale .mapcorner12,
 html.macscale .scrim > .win, html.macscale .tcard, html.macscale .starmenu, html.macscale .toast, html.macscale .tip { zoom: var(--mac); }
 /* (a zoomed window still fits the page: its limits divided by the zoom, which multiplies them back) */
-html.macscale .scrim > .win { max-width: calc((100vw - 24px) / var(--mac)); max-height: calc((100vh - 34px) / var(--mac)); }
+@property --scrw { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --scrh { syntax: '<length>'; inherits: true; initial-value: 0px; }
+html { --scrw: 100vw; --scrh: 100vh; } /* the page's own size, as a length fixed here at the root: inside a zoomed window Safari's engine has already divided vw and vh by the zoom, and Chromium and Firefox haven't (25 Dec 2026) */
+html.macscale .scrim > .win { max-width: calc((var(--scrw) - 24px) / var(--mac)); max-height: calc((var(--scrh) - 34px) / var(--mac)); }
 /* 3.0.1's Window > Hide Information (ShowHideMapInfo @152b44): the info panes are taken off; Tech Spending and the reports stay */
 html.mac301noinfo #panel .box.planet301, html.mac301noinfo #panel .box.fleets301, html.mac301noinfo #panel .box.info301, html.mac301noinfo #panel .box.low301 { display: none; }
 /* 3.0.1's start-up window (DLOG 1200 / 1201, the same as 2.0.1's: js/skins/mac2/style.css): no title bar, the 304 x 200 splash,
@@ -222,7 +225,7 @@ html.mac301 .win .bw12w button.bw12b.done { outline: 6px solid #fff; outline-off
 @media (max-width: 900px) { html.mac301 .win .bw12w button.bw12b { font-size: 3.4vw !important; } }
 /* (the Mac's screen made big, html.macscale: the window is zoomed with it, so it is the program's 445 pixels, as every other window; any page:
    no taller than the page, or its heading and faces went off the top, 18 Nov) */
-html.macscale .win.bw12m { width: min(445px, calc((100vw - 24px) / var(--mac)), calc((100vh - 24px) / var(--mac) * 445 / 310)); }
+html.macscale .win.bw12m { width: min(445px, calc((var(--scrw) - 24px) / var(--mac)), calc((var(--scrh) - 24px) / var(--mac) * 445 / 310)); }
 .win.bw12m { width: min(890px, calc(100vw - 16px), calc((100vh - 24px) * 445 / 310)); }
 .win.bw12m .bw12w { width: 100%; }
 html.macscale.mac301 .win .bw12w button.bw12b { font-size: 15px !important; }

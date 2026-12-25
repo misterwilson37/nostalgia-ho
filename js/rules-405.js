@@ -2656,6 +2656,8 @@ const TIME_LIMIT_405 = {
 E.registerRules('405', Object.assign({}, D, {
   fleetsNewestFirst: false, scrapWhole: false, budgetSlots: null, moveSlot: null, // (2.0's, not read here for 4.0.5; as 3.0.1's)
   duelSeed: 'h4', refight405, // (each duel draws a seed and is fought from it: fight405)
+  // (a report can show a duel older than the last 60 kept with every shot: the file keeps it 500 years, so it is fought again from its record, as the program's Review does)
+  reviewOld: (G, id) => { const r = (G.oldDuels || []).find(x => x.id === id && x.re); return r ? refight405(G, r) : null; },
   boxBeforeReport: false, // (Windows 4.0.5's step, before @90255 of its all.c, selects the star, then runs the report's action; the Mac 4.0.5 keeps the older order)
   // CONFIRMED (FUN_0045a5d6; the Mac's DoVBarClick @5060c): a drag on a research bar goes round while the button is down, moved or not (rs.dragTech, js/rules-dos.js)
   vbarPoll: true,

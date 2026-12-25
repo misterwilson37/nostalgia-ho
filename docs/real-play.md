@@ -134,3 +134,21 @@ After the fixes: Chromium, full desktop matrix: **229 of 234 ok**; Firefox, the 
   ios and android with claude, dos and their own rules at pad, 12 of 12 ok.
 
 - 20 Dec 2026: the boot step answers DOS 2.0's licence window (built 15 Dec, `7709ebf`), which had covered New game since then in every dos run: it types "Player" and OKs it, and notes so.
+
+## Firefox and Safari's engine, the other tests too (25 Dec 2026)
+
+Stock Firefox 162 and WebKitGTK 2.52 (Safari's engine as built for Linux: **not Safari itself, and no Mac or iPhone**). Two tools let this folder's tools run there without
+Playwright's own builds: `tools/in-engine.js` (a tool that plays games without a page, run by the browser's own JavaScript) and `tools/other-browser.js` (a page test, with real clicks and keys). Their first lines say how.
+
+- **Without a page, in both:** `save-turns` 3433 of 3433 exact; `saves-check`, `online-sim` (3488 checks), `switch-check`, `decency-test`, `lang-test`, `notes-check` pass; `test.js --digest` is Node's for every ruleset but `claude` and `gemini`
+  (`docs/online.md`, "Browsers' maths"). `format-audit` has the same 6 failures as in Node (two pixel positions, and `claude`'s and `gemini`'s population).
+- **Pages, in both:** `alert-box-check`, `chat-looks-check` (every look), `french-windows-check`, `autoplay-check`, `autoplay-away`, `autoplay-ask`, `ok-after-check`, `shift-keys`, `login-check`, `chat-check` (`--four`, `--mixed`; the plain one in Firefox only),
+  `skin-endgame` (301, 405, mac405), `ui-lang-audit` (w95, mac4c, mac3c), `mac301-dialogs`, `skin-holes` (the pictures borrowed are Chromium's list), and `real-play` at desktop size: w95, mac4c and mac3c in both, mac4 and mac3 in Firefox only.
+- **Found and fixed:** in WebKit the 3.0.1 and 4.0.5 Mac looks' windows had a frame smaller than what is in it from twice the size up (Auto Play 616 x 446 where Chromium has 726 x 520). `vw` and `vh` inside a zoomed element are already divided by the zoom there, and
+  the rule divided again. It now takes the page's size from the root (`--scrw`, `--scrh`: `js/skins/mac12/panel.css`, `js/skins/w95/style.css`). None of the tests had failed on it: it showed when the windows' sizes were set side by side. After it, every menu command
+  of mac3, mac3c, mac4, mac4c and w95 (224, 149 of them with a window): the originals' own windows are the same place and size in all three; the remake's own differ by a few pixels of text.
+- **Found and fixed, in every browser:** a report's battle older than the last 60 threw "re.sides is not iterable" in 3.0.1 and 4.0.5 (they fell back on 5.0.5's record). It is fought again from its record now (`rs.reviewOld`): 1,085 old duels, each the same as the first time, shot for shot.
+- **The tests' own, not the game's** (left as they are): `autoplay-ask` goes on before the title has finished loading, so it fails in a slow browser (with `login-check`'s wait it passes in every look); `real-play` reads the turn's status window as it closes
+  ("d is undefined", 3.0.1 in Firefox; passes with a guard); `login-check` in WebKit misses the space where DOS's alert wraps (the picture is the same).
+- `font-firefox` in WebKit: all 56 faces load; 51 measure a few pixels off at 14, where the pixel fonts are rounded to whole pixels there. MS Sans Serif at its own 11 is the same.
+- **Not run there:** phones and touch, other sizes, real-play of the other looks, sound.

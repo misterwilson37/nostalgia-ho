@@ -273,7 +273,9 @@ players' pages do all the work and `firestore.rules` keeps each to their part.
   last bit alike in every browser engine. Within one engine the check above always
   agrees; across engines (Chrome and Safari, say) a turn could, rarely, check
   differently. The written state is the game either way, so the game goes on the same
-  for everyone; the console says so.
+  for everyone; the console says so. Measured 25 Dec 2026 (`tools/in-engine.js`,
+  `test.js --digest`): in Firefox's and WebKit's engines a whole game of every original's ruleset ends the same as in
+  Node; only the homage rulesets `claude` and `gemini` differ in the last digits.
 
 `tools/online-sim.js` plays every ruleset this way under Node (three seats played by the
 computers' code through the recorder, with some commands given directly, 40 turns): each
