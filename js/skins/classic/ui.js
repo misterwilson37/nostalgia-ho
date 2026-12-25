@@ -5357,6 +5357,9 @@ function runAutoPlay(o) {
   o.halt = () => { o.stopped = true; if (stopBtn) stopBtn.remove(); }; // (as the STOP button)
   const finish = () => { if (stopBtn) stopBtn.remove(); autoOver(o); };
   // click through this turn's messages, one every o.every seconds, then go on
+  // rs.autoEnds (4.0.5): { win: 'plays' | 'waits', lost: 'plays' | 'stops' }, what the end of the game does to a run without a limit; a version without it stops at any end.
+  // 'waits': once anybody has won, the reports are the player's to turn, and the turn ends by itself when they are read
+  const ends = holds && o.turns === Infinity ? HO.rules(G).autoEnds : null, waits = () => !!ends && ends.win === 'waits' && G.wonFile != null;
   const clickThrough = (next) => {
     showMessages();
     let was = false; // (a window was up: the report behind it has its own time after it)
@@ -5365,6 +5368,7 @@ function runAutoPlay(o) {
       if (was && !o.stopped && G === game) { was = false; setTimeout(tick, o.every * 1000); return; }
       if (o.stopped || G !== game || UI.modal) { finish(); return; }
       if (UI.msgIdx >= UI.inbox.length) { next(); return; }
+      if (waits()) { setTimeout(tick, 100); return; }
       UI.msgIdx++; renderMsg(); draw();
       setTimeout(tick, o.every * 1000);
     };
@@ -5382,8 +5386,10 @@ function runAutoPlay(o) {
     renderPanel(); draw();
     const stop = me().inbox.some(m => (o.won && isBattleNews(m) && wonBattle(m)) || (o.lost && isBattleNews(m) && !wonBattle(m)) || (o.news && !m.quiet && !isBattleNews(m) && !m.chat));
     $('#title').textContent = `${me().name} in ${galaxyIn()} in ${G.year}${titleTag()} (auto play)`;
-    if (stop || ended) { finish(); showMessages(); return; }
-    if (o.every > 0) { clickThrough(step); return; }
+    // (4.0.5's game isn't over at the person's own end: the report that tells it is what switches the run off, FUN_00470dec)
+    const lost = !!ends && me().inbox.some(lostReport), goesOn = ends && (ended || lost) && !o.news && !G.over && (!lost || ends.lost === 'plays');
+    if (stop || ((ended || lost) && !goesOn)) { finish(); showMessages(); return; }
+    if (o.every > 0 || goesOn || waits()) { clickThrough(step); return; }
     setTimeout(step, 120);
   };
   if (o.resume) clickThrough(step); else step();

@@ -55,6 +55,8 @@ this skin, now sorts the list as each turn opens (FUN_00480291, FUN_0042f29d).
 **24 Dec 2026:** a saved game whose player was on Auto Play opens with it off (FUN_0047537d never turns it on, FUN_00476f1e takes the player's bit away); the remake had left it on without saying so, and the computer gave the
 orders at End Turn. The Mac's 4.0.5 turns it on. Under Auto Play the radical cards (FUN_00471587) and a battle's result (FUN_00422339) take OK by themselves after the Auto Play seconds; before, they stopped it.
 
+**25 Dec 2026:** Auto Play plays on after a win (FUN_00470dec, case 0x434; FUN_0047d52b) and is switched off by You Lost (case 0x432); the remake had stopped at a win and played on after a loss (`rs.autoEnds`, `tools/autoplay-end.js`). From the code; not seen in the running program.
+
 **25 Dec 2026, in the plain, unpatched program (DOSBox-X; private repo `audit/win-4.0.5/autoplay-2026-12-25/`):**
 - A game whose file has the player on Auto Play opens with "I'll play my own turns" chosen and waits. With "Have Computer play for me" chosen by hand, a battle's "Done" and the four radical cards go by themselves, as in the remake.
 - **The sorted planet list is saved at every End Turn, orders or none** (a list turned round by hand, then: the computer's turn, "Just mark me done", and Ctrl-T with nothing else touched: sorted in the file each time). FUN_0047f76e hands

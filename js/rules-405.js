@@ -2970,6 +2970,9 @@ E.registerRules('405', Object.assign({}, D, {
   fleetFor, shipsAdded, builtAt, yardRoom, route, path301: path405, path405, givePath, settle, colOrder, abandon, evacuate: evacuate405, dragShare, flagScrap, flagScrapDesign, newDesign, fleetList, placeFleet,
   terraLeft: (G, p, s) => bars(s)[0] !== -1, bars, setBars, slots301: slots, sortSlots301, openPlayer: (...a) => R301().openPlayer(...a), noteOrders: (...a) => R301().noteOrders(...a), turnFrom: (...a) => R301().turnFrom(...a),
   okAfter: { secs: 300, ends: true }, // (a battle's result, the radical cards, You Won and You Lost take OK by themselves: js/skins/classic/ui.js)
+  // CONFIRMED: Auto Play plays on after a win (FUN_00470dec, case 0x434; the reports go on turning, FUN_0047d52b); You Lost switches it off (case 0x432). "Until something interesting
+  // happens" ends at either, as at any report that sets +0x68 (js/skins/classic/ui.js runAutoPlay)
+  autoEnds: { win: 'plays', lost: 'stops' },
   autoTimed: true, // (Auto Play waits for a window, and answers a battle's result and the radical cards itself: js/skins/classic/ui.js runAutoPlay)
   keepsSort: () => true, // (every End Turn hands the whole player over, the sorted planet list too: FUN_0047f76e packs it with FUN_00486c0c and FUN_00473550 stores it; seen in the program, 25 Dec 2026)
   colSlots, share20, keyPm, setKeyPm, giveBarPercent,
