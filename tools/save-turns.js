@@ -66,6 +66,9 @@ const SETS = {
     games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: 0, opts: [name === 'r3a' ? '--at=Abe' : '--at=Kit'] })) },
   win405n: { what: 'Windows 95 4.0.5, on a network', pack: 'audit/win-4.0.5/network-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 54,
     games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: 24576, opts: { rna: ['--at=Abe'], rnb: ['--at=Abe+Kit'], lan: ['--at=Kit'], mix: ['--at=Kit', '--rules=mac405'], mixb: ['--at=Zoe+Abe+Kit', '--rules=mac405'] }[name] })) },
+  // (every machine keeps the computers as it worked them out itself: each game in one go, the years nobody kept played too)
+  win405m: { what: 'Windows 95 and Mac 4.0.5, two PCs and a Mac in one game', pack: 'audit/win-4.0.5/network-mac-2026-12-25/saves.tar.xz', tool: 'save-compare-405.js', turns: 74,
+    games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: { tri: 24576, trk: 16384 }[name], whole: true, opts: ['--at=Zoe@405+Abe@405+Kit@mac405', '--day=25'] })) },
   // (5.0.5's games going on by 4.0.5's rules. Alf5's first turn: a fleet refuelled from a Tanker fleet wiped out that turn)
   '405s': { what: 'Mac 4.0.5, games from 5.0.5', pack: 'audit/mac-4.0.5/switched-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 22,
     games: (d) => Object.entries(byYear(d, /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: 16384 })) },
@@ -100,7 +103,7 @@ const run = (tool, F, files, pairs, opts) => new Promise((done) => {
     for (const g of s.games(dir)) {
       if (g.F == null) { console.error(`${s.what}: no dice known for the game "${g.name}"`); process.exit(2); } if (only && !new RegExp(only).test(g.name)) continue;
       const step = g.step || 10, from = g.orders || g.files, Y = Object.keys(from).map(Number).filter(y => g.files[y + step]).sort((a, b) => a - b);
-      for (let i = 0; i < Y.length; i += 24) { const part = Y.slice(i, i + 24); jobs.push({ s, g, Y: part }); }
+      const most = g.whole ? Y.length : 24; for (let i = 0; i < Y.length; i += most) { const part = Y.slice(i, i + most); jobs.push({ s, g, Y: part }); }
     }
   }
   jobs.sort((a, b) => b.Y.length - a.Y.length); const todo = jobs.slice();
@@ -108,9 +111,9 @@ const run = (tool, F, files, pairs, opts) => new Promise((done) => {
     for (let j; (j = todo.shift());) {
       const { s, g, Y } = j, turns = g.orders ? [Y] : Y.reduce((a, y) => { const l = a[a.length - 1]; if (l && l[l.length - 1] === y - 10) l.push(y); else a.push([y]); return a; }, []); // (without orders' files, a run of years in a row)
       for (const part of turns) {
-        const r = await run(s.tool, g.F, g.orders ? part.flatMap(y => [g.orders[y], g.files[y + (g.step || 10)]]) : part.concat(part[part.length - 1] + 10).map(y => g.files[y]), !!g.orders, g.opts);
+        const r = await run(s.tool, g.F, g.whole ? Object.keys(g.orders).map(Number).filter(y => y <= part[part.length - 1]).sort((a, b) => a - b).flatMap(y => [g.orders[y], g.files[y + 10] || '-']) : g.orders ? part.flatMap(y => [g.orders[y], g.files[y + (g.step || 10)]]) : part.concat(part[part.length - 1] + 10).map(y => g.files[y]), !!g.orders, g.opts);
         const L = r.out.split('\n'); let bad = false, seen = 0;
-        for (const l of L) { const m = /^== .*, (\d+) differ/.exec(l); if (m) { seen++; bad = l.replace(/^.*?, 0 differ$/, '') !== ''; if (!bad) s.exact++; } if (bad && l) s.bad.push(m ? `${s.what}, dice ${g.F}, ${l.slice(3)}` : l); }
+        for (const l of L) { const m = /^== .*, (\d+) differ/.exec(l); if (m) { seen++; bad = m[1] !== '0'; if (!bad) s.exact++; } if (bad && l) s.bad.push(m ? `${s.what}, dice ${g.F}, ${l.slice(3)}` : l); }
         s.n += part.length; if (r.code || seen !== part.length) s.bad.push(`${s.what}, dice ${g.F}, ${g.name} ${part[0]}-${part[part.length - 1]}: ${part.length - seen} turn(s) not played (exit ${r.code})\n${r.out.trim().split('\n').filter(l => !l.startsWith('==')).slice(-6).join('\n')}`);
       }
     }

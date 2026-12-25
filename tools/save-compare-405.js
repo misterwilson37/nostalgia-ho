@@ -4,15 +4,16 @@
 // The saves are 4.0.5's own (the data fork), from a copy of the program whose RND(a, b) always gives a + (b - a + 1) * F / 32768 (the private repo's emulators/system75/ho-save/pinned-405/). Two callers keep
 // the program's generator: the four radical cards (dealt until they differ) and the seed of each battle. The remake opens the first save, its dice pinned the same and those two drawn from the generator at the
 // saved galaxy's seed, plays the turn, writes the save, and every field is set against the second file's, the generator's seed too.
-// --at=<name>: who was at the screen as the turn was played (of several people; the planet pictures go by their home). --at=<name>+<name>: these at Macs of their own on a network: each one's pictures by their own home, the computers' by the home of whichever of them played the turn (the file doesn't say who).
+// --at=<name>: who was at the screen as the turn was played (of several people; the planet pictures go by their home). --at=<name>+<name>: these at Macs of their own on a network: each one's pictures by their own home, or <name>@mac405 or @405: what sort of machine, see net(); a second file that isn't there: the turn is played all the same), the computers' by the home of whichever of them played the turn (the file doesn't say who).
 // --rules=mac405 or 405: which program worked out the turn, when the file can't say (Macs and Windows PCs in one network game: the machine that does the update plays it by its own rules).
+// --day=<n>: the turns were played on that day of December, not the 24th (on the 25th every colony has another picture).
 // --bw: the program ran in black and white, where a colony of Peter's or Howard's has the usual picture.
 // HOOK=<file>: a function (G, HO, i) called before each turn. Not compared, as the harness can't know them or the program never reads them again: a fleet's byte 8, a type's +0x20, a budget row's colour, the metal recovered this turn (+0x20), a computer's reports it never answers, the reports of a
 // computer that is out, and the length in turns a fleet with nowhere to go keeps from its last route.
 'use strict';
 const fs = require('fs'), path = require('path'), Module = require('module');
 const REPO = process.env.REPO || path.join(__dirname, '..'), F = +process.argv[2]; const PIN = F / 32768;
-{ const D = Date; global.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(2026, 11, 24, 12); } }; } // (the day the kept saves were made: on 25 December every colony has another picture, in the program and here)
+{ const D = Date, DAY = +(process.argv.find(a => a.startsWith('--day=')) || '--day=24').slice(6); global.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(2026, 11, DAY, 12); } }; } // (the day the kept saves were made: on 25 December every colony has another picture, in the program and here)
 const js = Module._extensions['.js'];
 Module._extensions['.js'] = (m, f) => {
   const b = path.basename(f); if (b !== 'engine.js' && b !== 'rules-405.js') return js(m, f); let s = fs.readFileSync(f, 'utf8'); const put = (o, n) => { if (s.split(o).length !== 2) throw Error(o); s = s.replace(o, () => n); };
@@ -61,16 +62,40 @@ function parse(file, hist) {
 // (a battle's number: the History file isn't at hand; 1008's word, the card, isn't printed)
 function BARE(r, c) { if (c === 1035 || c === 1036) r.fill(0, 12, 14); if (c === 1037 || c === 1011) r.fill(0, 4, 8); if (c === 1008) r.fill(0, 2, 4); return r; }
 function HEX(r, o) { return Buffer.from(r.subarray(o, o + 46)).toString('hex').replace(/(00)+$/, '').replace(/(....)/g, '$1 ').trim(); }
+// Macs and PCs in one network game (--at=<name>@405+<name>@mac405). Every machine works out the whole turn from the same seed, keeps everybody as it worked them out, and never reads a computer player back
+// (HandleTurnDoneEvent, GetAnyInfoFromClientINeed); the first to get the lock writes them. The Mac's lists of ships' names are longer, so the computers' types have another name on each sort of machine (and now and then their
+// fleets another order), and the file's change with who wrote it. So: the turn by each sort's rules, the computers' records as that sort last had them; the nearest is who wrote; and each person's own planets and types are by their own machine.
+const KEPT = {}; // sort of machine -> the file as it would have written it
+function net(file, want) {
+  const who = at_(process.argv).split('+').map(e => e.split('@')), kinds = [...new Set(who.map(e => e[1]))], of = {}, own = {}, G0 = HO4.convert({ sh4: file, name: 'X' }, { auto: true }).G, places = G0.players.filter(p => !p.human).map(p => G0.order20[p.id]);
+  for (const kind of kinds) {
+    const a = withComputers(file, KEPT[kind] && KEPT[kind].file, places), open = () => HO4.convert({ sh4: a, name: 'X', rules: kind }, { auto: true }).G, G = open(), head = V(split(a).head);
+    for (const p of G.players) if (p.human) { if (HO.rules(G).openPlayer) HO.rules(G).openPlayer(G, p, true); if (head.getInt16(0x84 + 10 * G.order20[p.id]) > G.year) p.auto = false; } else if (KEPT[kind]) p.oldNames = KEPT[kind].old[p.name]; // (the names behind the list of types: a file of the remake's hasn't them)
+    global.Z = V(split(a).sky).getInt32(6); global.PIN = PIN; global.MAC = kind === 'mac405'; HO.endTurn(G); global.PIN = null; const z = global.Z, K = open(), at = (name) => { const p = G.players.find(q => q.human && q.name === name); if (p) G.cur = p.id; const m = parse(HO4.compose(G, { sh4: a, G: K }).data); m['gal.seed'] = z; return m; };
+KEPT[kind] = { file: new Uint8Array(HO4.compose(G, { sh4: a, G: K }).data), old: Object.fromEntries(G.players.map(p => [p.name, p.oldNames])) };
+    for (const [n, k] of who) if (k === kind) { const m = of[kind] = at(n); for (const f in m) if (f.startsWith(`[${n}] `) && /\] (view .*\.icon|type\d+)$/.test(f)) own[f] = m[f]; }
+  }
+  if (!want) return null; { const v = want['box.dead'], w = ((v & 255) << 24 | (v & 0xff00) << 8 | v >>> 8 & 0xff00 | v >>> 24) | 0; for (const k of kinds) if (((v | w) & 0xffff) === of[k]['box.dead']) of[k]['box.dead'] = v; } // (who is dead: a PC writes this word, 0x164, the other way round, FUN_00474d9e leaves it out)
+  for (const k of kinds) Object.assign(of[k], own); const miss = (m) => Object.keys(want).filter(k => k[0] !== '#' && m[k] !== want[k]).length, kind = kinds.sort((x, y) => miss(of[x]) - miss(of[y]))[0]; net.by = kind; global.Z = of[kind]['gal.seed']; return of[kind];
+}
+// the file with the computers' records out of another (each has a place of its own, at 0x170 + 0x174 * n; its length is in the header)
+function withComputers(file, from, places) {
+  if (!from) return file; const out = Uint8Array.from(file), h = V(out), f = V(from), o = (d, i) => d.getInt32(0x170) + d.getInt32(0x174) * i, n = Math.min(h.getInt32(0x174), f.getInt32(0x174));
+  for (const i of places) { out.set(from.subarray(o(f, i), o(f, i) + n), o(h, i)); h.setInt16(0x86 + 10 * i, f.getInt16(0x86 + 10 * i)); } return out;
+}
+const at_ = (v) => (v.find(a => a.startsWith('--at=')) || '').slice(5);
 module.exports = { parse, HO, HO4 };
 if (require.main === module) {
   const files = process.argv.slice(3).filter(a => !a.startsWith('--')), only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7), max = +((process.argv.find(a => a.startsWith('--max=')) || '--max=60').slice(6)), quiet = process.argv.includes('--quiet'), AT = (process.argv.find(a => a.startsWith('--at=')) || '').slice(5), BW = process.argv.includes('--bw'), RULES = (process.argv.find(a => a.startsWith('--rules=')) || '').slice(8); const tally = {}; let turns = 0, exact = 0;
   for (let i = 0; i + 1 < files.length; i += process.argv.includes('--pairs') ? 2 : 1) {
+    if (AT.includes('@') && !fs.existsSync(files[i + 1])) { net(new Uint8Array(fs.readFileSync(files[i])), null); continue; }
     const a = new Uint8Array(fs.readFileSync(files[i])), b = new Uint8Array(fs.readFileSync(files[i + 1])), want = parse(b), { G } = HO4.convert(Object.assign({ sh4: a, name: 'X' }, RULES && { rules: RULES }), { auto: true }), K = HO4.convert(Object.assign({ sh4: a, name: 'X' }, RULES && { rules: RULES }), { auto: true }).G;
     for (const p of G.players) if (p.human && HO.rules(G).openPlayer) HO.rules(G).openPlayer(G, p, true); // (OpenPlayer's own)
     if (process.env.HOOK) require(path.resolve(process.env.HOOK))(G, HO, i); if (G.over) { G.over = false; G.wonFile = G.winners; } // (the remake ends the game at the win; the program lets you play on)
     { const h = V(split(a).head); for (const p of G.players) if (p.human && h.getInt16(0x84 + 10 * G.order20[p.id]) > G.year) p.auto = false; } // (Auto Play has given its orders: the file was kept after them)
     global.Z = V(split(a).sky).getInt32(6); global.PIN = PIN; global.MAC = G.rules === 'mac405'; let got; try { HO.endTurn(G); global.PIN = null; const at = (name) => { const p = G.players.find(q => q.human && q.name === name); if (p) G.cur = p.id; return parse(HO4.compose(G, { sh4: a, G: K }).data); };
-      if (AT.includes('+')) {
+      if (AT.includes('@')) got = net(a, want);
+      else if (AT.includes('+')) {
         const all = AT.split('+').map(n => [n, at(n)]), pics = (m) => Object.keys(m).filter(k => /\] view .*\.icon$/.test(k)), miss = (m) => pics(want).filter(k => m[k] !== want[k]).length;
         const own = all.flatMap(([n, m]) => pics(m).filter(k => k.startsWith(`[${n}] `)).map(k => [k, m[k]])); for (const [, m] of all) for (const [k, v] of own) m[k] = v; got = all.map(e => e[1]).sort((x, y) => miss(x) - miss(y))[0];
       }
@@ -78,7 +103,7 @@ if (require.main === module) {
     // the reports, one by one: codes and what they say
     for (const k of Object.keys(want)) if (k.startsWith('#log ')) { const x = want[k], y = (got[k] || []).filter(r => !want['#wait ' + k.slice(5)] || !r.startsWith('1076 ')), L = x.slice(), more = y.filter(r => { const j = L.indexOf(r); if (j >= 0) { L.splice(j, 1); return false; } return true; }), same = String(x) === String(y); want['reports ' + k.slice(5)] = same ? 'ok' : L.length || more.length ? L.join(' / ') || '-' : 'ORDER ' + x.join(' / '); got['reports ' + k.slice(5)] = same ? 'ok' : L.length || more.length ? more.join(' / ') || '-' : 'ORDER ' + y.join(' / '); }
     const keys = [...new Set(Object.keys(want).concat(Object.keys(got)))].filter(k => k[0] !== '#' && !/\] view .*\.battle$/.test(k) && !G.players.some(p => p.out405 && !p.human && (k === 'reports ' + p.name))), bad = keys.filter(k => want[k] !== got[k]); turns++; if (!bad.length) exact++;
-    if (!quiet || bad.length) console.log(`== ${path.basename(files[i])} -> ${want.year}: ${keys.length} fields, ${bad.length} differ`);
+    if (!quiet || bad.length) console.log(`== ${path.basename(files[i])} -> ${want.year}: ${keys.length} fields, ${bad.length} differ${net.by ? ', written by ' + net.by : ''}`);
     for (const k of bad) { const c = k.replace(/\[[^\]]*\]/, '[p]').replace(/(star|view|row|fleet|att|told|prefG|prefT|pact|buddy|status|battle|reports) [^.]*/, '$1').replace(/type\d+/, 'type'); tally[c] = (tally[c] || 0) + 1; }
     let n = 0; for (const k of bad) if (!only || new RegExp(only).test(k)) { if (n++ < max) console.log(`  ${k}: original ${want[k]} | remake ${got[k]}`); }
   }
