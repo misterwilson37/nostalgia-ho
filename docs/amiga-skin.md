@@ -51,9 +51,10 @@ The display audit is finished (`node tools/display-audit.js amiga20`: 861 functi
    updating over the night, too"). Split and Join are ported from FUN_00127760 and FUN_00127b7c, and offered as the program offers
    them (FUN_00107198): with two or more people, to the first person only. The batch run (BATCH and FORCE) is `tools/ho-batch.js`.
    The original opened and joined the remake's files and the remake's split matches its own (`docs/game-file-20.md`, "Play by mail").
-6. **Datei > Speichern and Zurücksetzen** (25 Dec 2026): the German 2.0 ghosts both while nothing has changed since the file was
-   opened or saved (the flag at 0x204640); the remake keeps Speichern on. Which actions set the flag needs its eleven functions
-   read first: "The German 2.0's menus with a game open", below.
+6. ~~**Datei > Speichern and Zurücksetzen** (25 Dec 2026): the German 2.0 ghosts both while nothing has changed since the file was
+   opened or saved (the flag at 0x204640); the remake keeps Speichern on.~~ **Done 25 Dec 2026** ("The German 2.0's menus with a
+   game open", below). Still open: the question the program asks at Zug Ende and Schließen when the flag is set (strings 34 and
+   35, `FUN_00109a6e`), which the remake doesn't ask; to be seen on the emulator before it is built.
 
 
 The project's rule is that answers come from the version's own code, so the skin follows the
@@ -431,8 +432,22 @@ all but Speichern: the strip itself differs only by the pointer and the remake's
 ghosts Speichern and Zurücksetzen while nothing has changed since the file was opened or saved (`FUN_0010708c`: Datei items 2
 and 3 off while the word at 0x204640 is 0; `FUN_00109fe2`, the save, clears it, and some seventeen places set it, in
 `FUN_00106f24`, `FUN_0011146e`, `FUN_001120d4`, `FUN_00112960`, `FUN_00112d6a`, `FUN_001191f4`, `FUN_00120e12`, `FUN_00121cda`,
-`FUN_00122412`, `FUN_001229ea` and `FUN_00124aa0`). The remake keeps Speichern on, and Zurücksetzen on once Speichern has kept a
-state; which of the remake's actions count as a change needs those functions read first.
+`FUN_00122412`, `FUN_001229ea` and `FUN_00124aa0`). ~~The remake keeps Speichern on, and Zurücksetzen on once Speichern has kept a
+state; which of the remake's actions count as a change needs those functions read first.~~ **Done the same day.** Read: the
+places are Schiffsbau's OK (`FUN_00120e12`), a new design (`FUN_00121cda`), Aufteilen's OK (`FUN_001229ea`), a type marked for
+scrapping (`FUN_00122412`), Verschrotten (Schiffe's item 5, `FUN_00117cac`, from `FUN_00106f24`), Ausgaben anpassen
+(`FUN_00112960`), pressing a spending or research bar (`FUN_0011146e`, `FUN_001120d4`: set as the drag starts), dragging the
+build list into another order (`FUN_00112d6a`), a fleet sent (`FUN_001191f4`) and Funkspruch (`FUN_00124aa0`): everything that
+changes what the game file holds, and nothing that only selects, scrolls, zooms or sets an option. Zug Ende (`FUN_0010993c`) and
+the save (`FUN_00109fe2`) clear it. The English 2.1 has the same: its flag at 0x203bfc, set in 18 places in eleven functions, the
+same two items. Built (`changed()` in `js/skins/amiga/ui.js`): a change is a difference in the game file the remake would write
+(`HOGameFile20.fromRemake`, its view left out), against the clean state taken when a game is opened, at a new year or player, at
+Speichern and after Zurücksetzen; Zurücksetzen goes back to that state (the file as opened or last saved), or after a reload to
+Speichern's copy. One difference, kept: the program's flag stays set after a change is undone, or after a bar is pressed and let
+go at the same value; the remake's comparison then finds no change. Tested on the page with DEMARS: ghosted after opening, after
+a fleet row clicked, after Vergrößern and after a click on the reports; on after Verschrotten; off after Speichern; on after
+Nicht verschrotten; off after Zurücksetzen, with the saved mark back. Not tested: a game the Amiga file can't hold (another
+version's rules on this skin), where `fromRemake` may fail and both items stay on as before.
 
 ## What is still guessed, and why
 

@@ -892,6 +892,7 @@ function moveTech(x, y) {
 // the left column, laid out on the classic panel's own boxes (T.panel)
 function panel(box, parts) {
   const a = api();
+  noteClean(); // (the clean state of a game just opened, or of a new year or player: before any order can be given)
   planetBox = parts.planet; budgetEnts = parts.ents;
   const keep = el('div', { class: 'am-keep', 'aria-hidden': 'true' }, parts.info, parts.planet);
   keep.hidden = true;
@@ -2383,14 +2384,41 @@ function savingPanel() {
 // Datei > Speichern keeps this state for Datei > Zurücksetzen (the game file the Amiga wrote)
 const SAVEDKEY = 'ho5.amiga.saved';
 function savedSnapshot() { try { const o = JSON.parse(LS.get(SAVEDKEY) || 'null'); const G = game(); return o && G && o.id === G.gameId ? o.text : null; } catch (e) { return null; } }
+// Speichern and Zurücksetzen are ghosted while nothing has changed since the file was opened or saved (the German 2.0,
+// FUN_0010708c: Datei items 2 and 3 off while the word at 0x204640 is 0; the save, FUN_00109fe2, and Zug Ende clear it). What
+// sets it is a change to what the game file holds: build orders, a new design, Aufteilen, a type or fleet marked for scrapping,
+// Ausgaben anpassen, a spending or research bar, the build list's order, a fleet sent, a message (the program's eleven places).
+// So a change is a difference in the file the remake would write, its view (the marked fleets, the windows' places) left out;
+// unlike the flag, a change undone counts as none. The clean state: when the game, the year or the player changes, and at Speichern.
+let clean = { key: null, fp: null, text: null };
+// (the game object itself, not its gameId: a game opened from a file gets its id at the page's first save, after an order)
+let cleanG = null;
+const cleanKey = (G) => (G === cleanG ? 'g' : 'x') + '|' + G.year + '|' + G.cur;
+function fileNow() {
+  const G = game(); if (!G || !window.HOGameFile20) return null;
+  try { const F = HOGameFile20.fromRemake(HO, G, false); return JSON.stringify([F.gms, F.glx, F.players.map(P => [P.plr, P.flt])]); } catch (e) { return null; }
+}
+function noteClean(force) {
+  const G = game(); if (!G) return;
+  const k = cleanKey(G); if (!force && clean.key === k) return;
+  let text = null; try { text = HO.save(G); } catch (e) { /* (then Zurücksetzen has only Speichern's copy) */ }
+  cleanG = G; clean = { key: cleanKey(G), fp: fileNow(), text };
+}
+function changed() {
+  const G = game(); if (!G) return false;
+  if (clean.key !== cleanKey(G)) noteClean();
+  return clean.fp == null || fileNow() !== clean.fp; // (a game the file can't hold: as before, always on)
+}
 function saveGame() {
   const a = api(), G = a.G; if (!G) return;
   a.save(); LS.set(SAVEDKEY, JSON.stringify({ id: G.gameId, text: HO.save(G) }));
+  noteClean(true);
   savingPanel();
 }
+// (back to the file as it was opened or last saved: the clean state, or Speichern's copy from before a reload)
 function revertGame() {
-  const a = api(), t = savedSnapshot(); if (!a.G || !t) return;
-  a.confirmBox(w('revertAsk'), () => a.openGameText(t));
+  const a = api(), t = clean.text && clean.key === cleanKey(a.G || {}) ? clean.text : savedSnapshot(); if (!a.G || !t) return;
+  a.confirmBox(w('revertAsk'), () => { a.openGameText(t); clean.key = null; });
 }
 // Optionen > Bildschirm: the pixels (the screen mode the Amiga asked for here)
 let lastPointer = { x: 200, y: 40 };
@@ -2706,8 +2734,8 @@ function menus(M, ho) {
     mFile: [
       [() => w('mNew'), () => openAsl('new')],
       [() => w('mOpen'), () => openAslLoad(), null, null, null, 'O'],
-      [() => w('mSave'), () => saveGame(), null, null, () => !G0(), 'S'],
-      [() => w('mRevert'), () => revertGame(), null, null, () => !G0() || !savedSnapshot()],
+      [() => w('mSave'), () => saveGame(), null, null, () => !G0() || !changed(), 'S'],
+      [() => w('mRevert'), () => revertGame(), null, null, () => !G0() || !changed()],
       [() => w('mClose'), () => classicFn('Game', 'Quit to title')(), null, null, () => !G0(), 'W'],
       // Aufteilen and Vereinen (the English 1.05's FUN_00127760, FUN_00127b7c; the German 2.0's FUN_00126464, FUN_0012682a) split the game file into a file for each person and join them again, play
       // by mail (Briefspiel.dok). The menu offers them (FUN_00107198; the German FUN_0010708c) with a game open, two or more people, and the first person's
