@@ -391,6 +391,14 @@ function buildColumn(app) {
     const shade = UIEl('button', 'ios-shade ios-graph', { type: 'button', 'aria-label': 'Graphs', title: 'Graphs', 'aria-pressed': 'true' }, pic('graphs-window-shade'));
     gnEl = UIEl('div', 'ios-gnode', { role: 'img', 'aria-label': 'History graphs' }, gnCv = UIEl('canvas', null, { width: 200, height: 100 }));
     shade.addEventListener('click', (e) => { e.stopPropagation(); const open = gnEl.classList.toggle('shut') === false; shade.setAttribute('aria-pressed', open ? 'true' : 'false'); shade.firstChild.src = HOTHEME.dir + 'sprites/graphs-window-shade' + (open ? '' : '-selected') + '.png'; });
+    // A touch on the open graph goes first to a fleet's row or a planet's round button under it: cocos2d gives a touch by priority, whatever is drawn on top, and the menus have
+    // -128 (CCMenu globalMenuPriority 0x100149110; CCMenuAdvanced initWithItems: 0x10001e684), the fleets' box -127 (registerWithTouchDispatcher 0x1000c3794), the graph 0 (-[GraphNode makeVisible] 0x1000b86d0)
+    let below = null; const under = (e) => document.elementsFromPoint(e.clientX, e.clientY).find(x => x.closest('.ios-fd, .ios-pb button')) || null;
+    gnEl.addEventListener('pointerdown', (e) => {
+      below = under(e); if (!below) return; e.stopPropagation();
+      below.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: e.pointerId, pointerType: e.pointerType, isPrimary: e.isPrimary, button: e.button, buttons: e.buttons, clientX: e.clientX, clientY: e.clientY }));
+    });
+    gnEl.addEventListener('click', (e) => { const b = below; below = null; if (!b) return; e.stopImmediatePropagation(); if (b.isConnected && under(e) === b) b.click(); });
     gnEl.addEventListener('click', go(a => openGraphs()));
     app.append(colEl, shade, gnEl);
   }
