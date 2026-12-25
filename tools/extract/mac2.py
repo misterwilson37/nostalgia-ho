@@ -89,7 +89,7 @@ def colour(images, res, cres):
     images = dict(images)
     for (t, i), (_, d) in sorted(res.items()):  # the colour icons: in the program
         if t == 'icl8' and ('ICN#', i) in res:
-            images['i%d' % i] = mac3.colour_icon(d, res[('ICN#', i)][1], 32, pal)
+            images['i%d' % i] = mac3.colour_icon(d, None if i == 3051 else res[('ICN#', i)][1], 32, pal)  # (3051, Sparse: its mask is only the dots, but the window shows the whole icon)
         elif t == 'icl8' and i == 2499:  # no mask: the empty face frame, black see-through
             images['i%d' % i] = mac4.black_clear(mac3.colour_icon(d, None, 32, pal))
         elif t == 'ics8' and ('ics#', i) in res:

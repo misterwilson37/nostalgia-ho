@@ -6,6 +6,16 @@ since). The End Turn button in French, German, Turkish and Spanish is done (the 
 Join (4000, 4010: a game file shared between machines)~~ (built 24 Dec 2026 with the password: `docs/game-file-20.md`, "Who is playing"). Not shown by choice: Revert To Saved (the remake saves as it goes). The progress line just below
 is from 16 Nov; read it as history.
 
+**Done (25 Dec 2026): the start screens, colour and black and white** (Jake saw it: 2.0.1's colour look opened with a grey picture).
+- The start-up picture was in colour all along (PICT 1002 of the colour file, to the pixel); a style rule for later versions' windows greyed every picture in the 2.0.1 looks. The colour look is let off it.
+- The start-up window has 14 pixels at each side of its buttons (the remake has four, wider than the program's 304-pixel window; 3.0.1's too), and Open Game and New Game have the round corners every button there has.
+- Create New Galaxy against captures `mac20-jake-shot006` (colour) and `mac20-sys6-jake-shot005` (black and white), private repo, `audit/mac-2.0.1/`: the lists' frames, Geneva 9 names, the words' place, the number at the left, and the
+  scroll bar with its arrows (it was a plain slider; Polling Time's and Auto Play's the same). What differs is the smoothing of the buttons' corners and the phase of the scroll bar's grey.
+- **The chosen cell:** LDEF 1001 clears HiliteMode's bit before its InvertRect, so in colour only white and black change places and the picture keeps its colours; in black and white the whole cell inverts. 4.0.5's black-and-white look had it uninverted
+  (`mac405-s753bw-02` shows it inverted): fixed. 3.0.1 and 4.0.5 have the same LDEF, so their other lists of pictures in colour (Surrender, Give, Send Message) should keep their colours too: **open, for the 3.0.1 and 4.0.5 session** (`hiliteSrc20` in `js/skins/mac12/ui.js` does it for 2.0.1).
+- **Sparse** (icon 3051): its mask is only the dots, but the window shows the whole icon; all five looks had lost it.
+- On a phone the start screens no longer slide sideways (the hidden game's menu bar and the pickers were wider than the page), in every look.
+
 **Done (13 Dec 2026): List All Fleets' Go To Fleet.** The original goes to the row's position among your fleets, not to the fleet in
 that row, so it misses when a satellite or a stuck fleet comes before it (`docs/coverage-mac201.md`, "One interface slip found"). The
 remake now does as the original (`go201` in `js/skins/mac12/ui.js`), and the patch's `goToFleet` goes to the chosen fleet, as 1.2F

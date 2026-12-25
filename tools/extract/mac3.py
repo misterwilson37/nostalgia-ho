@@ -264,7 +264,7 @@ def main(src, colour=None, out=OUT):
     images = dict(images)
     for (t, i), (_, d) in sorted(colour_fork(colour).items()):
         if t == 'icl8':
-            images['i%d' % i] = colour_icon(d, res.get(('ICN#', i), (0, None))[1], 32, pal)
+            images['i%d' % i] = colour_icon(d, None if i == 3051 else res.get(('ICN#', i), (0, None))[1], 32, pal)  # (3051, Sparse: its mask is only the dots, but the window shows the whole icon)
         elif t == 'ics8':
             images['s%d' % i] = colour_icon(d, res.get(('ics#', i), (0, None))[1], 16, pal)
         elif t == 'PPMp':

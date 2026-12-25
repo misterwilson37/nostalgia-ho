@@ -158,6 +158,12 @@ html.dimpop .scrim:not(:has(.cg-dos, .w95busy)):not(.loginbox), html.dimpop .ios
 .tskin { display: inline-flex; gap: 6px; align-items: center; margin-top: 12px; color: inherit; font-size: 12px; }
 .tskin[hidden] { display: none; }
 .tskin select { font: inherit; color: #000; }
+/* (a phone's width, in every language: the pickers shrink or go under their words, and the page no longer slides sideways; 25 Dec 2026) */
+#titlescreen { grid-template-columns: minmax(0, 1fr); }
+#titlescreen .tcard { min-width: 0; max-width: 100%; }
+#titlescreen .tskin { max-width: 100%; }
+#titlescreen .tskin select { min-width: 0; max-width: 100%; }
+body:has(#titlescreen:not([hidden])) #app { overflow: hidden; } /* (the menu bar of the game behind it made the page wider than the phone) */
 .tbtns { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
 .tbtns button { font: 18px var(--west) !important; padding: 6px 20px !important; }
 .credit { margin-top: 14px; font-size: 11px; color: #8d86ab; max-width: 52ch; margin-inline: auto; }

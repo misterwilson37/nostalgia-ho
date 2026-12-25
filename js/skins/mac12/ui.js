@@ -674,6 +674,7 @@ function stars405() {
 // an alert over what is open (the dialog stays under it), in the program's words; its picture 3020 is the skin's
 // Mac 2.0.1's alerts (ALRT size and DITL: text, picture and button rectangles, from the resource fork; made by audit/mac-2.0.1 of the private repo): an alert is drawn at those rectangles,
 // the words being the paragraphs the page gives (the same lines) in the order of the DITL's text items
+if (V2) document.documentElement.classList.add('mac201'); // (2.0.1's dialogs: panel.css)
 if (window.HOMAC2_COLOUR || (V3 && COLOUR3)) document.documentElement.classList.add('col20'); // (the colour Mac's bevelled dialog frame: panel.css, html.col20; 3.0.1's too, Jake's captures 015, 018)
 const ALERTS20 = {"128":[432,160,[["b",[123,312,143,402],"OK"],["t",[13,84,45,406],"Sorry ^0 requires the follow things to be able to run:"],["t",[58,110,74,380],"• ^1 CPU or better"],["t",[74,110,90,380],"• System Software ^2 or later"],["t",[90,110,106,380],"• ^3"]]],"2000":[230,172,[["b",[143,91,163,220],"Return To Finder"],["t",[26,26,128,224],"Sorry, but this is a development version of Spaceward Ho! 2.0 that's past it's prime. To get a newer copy, call Delta Tao Software, Inc. at (408) 730-9336."]]],"2010":[282,200,[["b",[169,156,189,253],"Play in B/W"],["p",[117,26,191,100],3010],["t",[13,13,48,279],"Sorry, but Spaceward Ho! 2.0 requires 32-bit Color Quickdraw to run in color."],["t",[52,13,106,278],"You can obtain Color Quickdraw from any Apple dealer for a nominal charge."]]],"3000":[240,228,[["b",[195,169,215,227],"OK"],["t",[39,26,71,227],"^0"],["t",[117,26,149,226],"File: ^1"],["t",[78,26,110,227],"Error Type: ^2"],["t",[156,26,172,225],"Error Code: ^3"],["t",[13,91,29,166],"File Error"]]],"3001":[237,210,[["b",[182,169,202,227],"OK"],["t",[39,26,71,227],"^0"],["t",[78,26,110,227],"Error Type: ^2"],["t",[117,26,133,225],"Error Code: ^3"],["t",[13,78,30,200],"Memory Error"],["t",[143,26,175,226],"Please quit Spaceward Ho! and start again."]]],"3010":[235,159,[["b",[130,169,150,227],"OK"],["p",[78,13,152,87],3020],["t",[13,13,65,229],"Sorry, but that is not the correct password for “^0”. Please try again."]]],"3020":[240,149,[["b",[117,169,137,227],"OK"],["t",[13,13,48,236],"Sorry, but this galaxy is already full. No more players can join."],["p",[65,13,139,87],3020]]],"3030":[232,180,[["b",[143,156,163,214],"OK"],["p",[91,26,165,100],3010],["t",[13,26,77,223],"Sorry, but Spaceward Ho! 2.0 can't read galaxy files created with versions 1.0 - 1.1.2."]]],"3040":[218,150,[["b",[110,150,130,208],"OK"],["t",[10,10,49,212],"Please name your new ship type."],["p",[60,10,134,84],3020]]],"3050":[218,150,[["b",[110,150,130,208],"OK"],["t",[10,10,49,212],"Please set your new ship type’s tech levels."],["p",[60,10,134,84],3020]]],"3060":[301,206,[["b",[162,207,182,265],"OK"],["t",[13,13,80,290],"Sorry, but the name you just typed in doesn’t match any of those in this game. And since the game has  progressed past the year 2000, it’s too late to join…"],["p",[120,17,194,91],3020],["t",[92,13,112,284],"Maybe you typed your name in wrong?"]]],"3070":[335,210,[["b",[143,223,163,292],"Continue"],["b",[143,117,163,186],"Wait"],["p",[117,13,191,87],3020],["t",[13,13,46,327],"^0, all of the ^1 currently registered players have finished their first turn. "],["t",[52,13,92,328],"Should we continue with the game, or wait for more human players to join?"]]],"3080":[240,200,[["b",[156,169,176,227],"OK"],["p",[104,26,178,100],3020],["t",[13,26,98,232],"All currently registered players have ended their first turn. We’re waiting for the game administrator to give his okay to continue…"]]],"3090":[236,132,[["t",[10,14,74,223],"^0’s Star System “^1” has had a revolution, and is now under your control."],["b",[100,157,120,215],"OK"]]],"3100":[236,132,[["t",[10,14,74,223],"^0 has offerred ^1 units of metal for ^2 dollars."],["b",[100,157,120,215],"OK"]]],"3110":[236,132,[["t",[10,14,74,223],"You have found an additional ^0 units of metal on ^0."],["b",[100,157,120,215],"OK"]]],"3120":[236,132,[["t",[10,14,74,223],"Your fleet of ^0 ^1 unexpectedly disappeared in hyperspace on their way to ^2."],["b",[100,157,120,215],"OK"]]],"3130":[236,132,[["t",[10,14,74,223],"^0 has gone nova.  Everything there has been destroyed."],["b",[100,157,120,215],"OK"]]],"3140":[236,132,[["t",[10,14,74,223],"Your Terraforming Technology has reached level ^0."],["b",[100,157,120,215],"OK"]]],"3150":[236,132,[["t",[10,14,74,223],"^0 has turned all his planets over to your control.  "],["b",[100,157,120,215],"OK"]]],"3160":[236,132,[["t",[10,14,74,223],"You have destroyed the Star System ^0, previously owned by ^1."],["b",[100,157,120,215],"OK"]]],"3170":[236,132,[["t",[10,14,74,223],"You have stolen ^0 Technology from ^1.  Your Tech level is now ^2."],["b",[100,157,120,215],"OK"]]],"3180":[233,177,[["b",[143,143,163,210],"OK"],["t",[13,13,84,224],"Sorry, your turn can’t be saved. Although you are in the year ^0, the game has already been updated to ^1…"],["p",[91,13,165,87],3020]]],"3190":[237,161,[["b",[104,156,124,214],"OK"],["p",[65,26,139,100],3020],["t",[13,26,66,224],"The game has been updated to the year ^0. Click “OK” to go to the next turn…"]]],"3200":[234,185,[["b",[143,156,163,214],"OK"],["t",[13,13,93,232],"Sorry, but the file was busy and your new auto play setting was not changed. Please try again shortly."],["p",[104,13,178,87],3020]]],"3210":[335,210,[["b",[143,222,163,299],"Force End"],["b",[143,117,163,194],"Wait"],["p",[117,13,191,87],3020],["t",[13,13,46,327],"^0, ^1 of the ^2 players haven’t finished their turn yet. "],["t",[52,13,92,328],"Do you really want to force an end of turn, or do you want to wait for them to finish?"]]],"3220":[238,201,[["b",[154,156,174,214],"OK"],["p",[102,26,176,100],3020],["t",[13,26,84,230],"Sorry, but the file way busy and the turn could not be marked “done”. Please try again in a moment."]]],"3230":[286,190,[["b",[145,188,165,257],"Continue"],["b",[145,110,165,168],"Wait"],["p",[99,13,173,87],3020],["t",[13,13,52,268],"^0, do you want to play alone, or wait for more humans to join?"],["t",[64,13,84,264],"(Computer Opponents: ^1)"]]],"3240":[230,182,[["b",[125,156,145,214],"OK"],["t",[13,13,80,220],"Auto play has been turned off, but your current turn has already been marked “done.” Update may occur at any time."],["p",[86,13,160,87],3020]]],"3250":[216,137,[["b",[78,143,98,201],"OK"],["t",[13,26,45,211],"Please unlock this disk and try again."],["p",[52,26,126,100],3020]]],"3260":[228,159,[["b",[117,156,137,214],"OK"],["t",[13,13,65,222],"Please enter both your name and a company name or address."],["p",[65,13,139,87],3020]]],"3270":[227,184,[["b",[156,156,176,214],"OK"],["t",[13,13,102,223],"The game has been updated to the next turn. You made some changes since ending your turn that you didn’t save. These changes have now been lost."],["p",[104,13,178,87],3020]]],"3280":[329,258,[["b",[208,182,228,240],"OK"],["p",[182,26,256,100],3020],["t",[13,26,49,320],"Sorry, but Spaceward Ho! allows you to have only 20 ship types at one time. "],["t",[52,26,119,320],"If you would like to create another ship type, scrap an old type by checking the “Scrap” box for it in the “List Ship Types…” Dialog."],["t",[130,26,178,325],"The ship will be scrapped during the turn update and you can create a new type next turn…"]]],"3290":[231,174,[["b",[143,156,163,214],"OK"],["t",[13,13,81,227],"Sorry, but that fleet is currently in hyperspace and can’t be contacted until it arrives at its next location."],["p",[91,13,165,87],3020]]],"3300":[240,200,[["b",[156,156,176,214],"OK"],["t",[13,13,46,223],"There are no colonists aboard that colony ship."],["p",[117,26,191,100],3020],["t",[56,14,106,223],"To refill it, you must either wait one turn or abandon the colony."]]],"3310":[259,249,[["b",[192,156,212,214],"OK"],["t",[14,13,68,252],"Sorry, but the battle information on that battle is no longer available."],["p",[140,13,214,87],3020],["t",[70,13,134,251],"Battle reports that are more that 500 years old are automatically deleted to keep the game file size small."]]],"3320":[235,192,[["b",[156,156,176,214],"OK"],["t",[13,13,98,224],"Sorry, but the game file was busy, and the battle information could not be read for this battle. Please try again in a moment."],["p",[104,13,178,87],3020]]],"3330":[240,200,[["b",[171,156,191,214],"OK"],["p",[119,13,193,87],3020],["t",[13,13,61,234],"Sorry, but that fleet doesn’t have enough fuel to reach the selected destination. "],["t",[67,13,117,234],"You can tell this because there are no arrows on either end of the dragged line."]]],"3340":[240,200,[["b",[156,169,176,227],"OK"],["p",[104,26,178,100],3020],["t",[13,26,82,228],"Sorry, there’s already a star named  “^0.” Please pick another name."]]],"5000":[325,140,[["b",[104,247,124,305],"Save"],["b",[104,26,124,98],"Don't Save"],["b",[104,156,124,214],"Cancel"],["t",[13,78,86,306],"^0, do you want to save the changes you've made before closing the current game?"]]],"5010":[240,200,[["b",[156,156,176,214],"OK"],["p",[117,13,191,87],3020],["t",[13,13,107,230],"^0^1^2^3"]]],"5020":[325,140,[["b",[104,247,124,305],"Save"],["b",[104,78,124,150],"Don't Save"],["b",[200,200,220,258],"Cancel"],["t",[13,78,86,306],"^0, do you want to save the changes you've made before updating the turn?"]]],"5030":[305,234,[["b",[195,234,215,292],"OK"],["t",[13,13,99,297],"Oops! Something kinda funny has happened in TheHo 2.0. Please write down the following problem with as much information as you can on what you think led up to it. Then let us know. Thanks."],["t",[104,13,185,295],"^0^1^2^3"]]],"5040":[227,249,[["b",[216,91,236,149],"OK"],["t",[13,13,49,215],"Congratulations! You have conquered the galaxy!"],["p",[52,39,203,188],3030]]],"5041":[227,249,[["b",[216,91,236,149],"OK"],["t",[13,13,49,215],"Congratulations! You have conquered the galaxy!"],["p",[52,39,203,188],3530]]],"5050":[235,244,[["b",[212,78,232,149],"Oh, well…"],["p",[52,39,203,188],3040],["t",[13,13,47,222],"Unfortunately, you have been eliminated from the game…"]]],"5051":[235,244,[["b",[212,78,232,149],"Oh, well…"],["p",[52,39,204,188],3540],["t",[13,13,47,222],"Unfortunately, you have been eliminated from the game…"]]],"5060":[282,177,[["b",[143,193,163,272],"Let ’em Die"],["b",[143,104,163,181],"Cancel"],["p",[91,13,165,87],3020],["t",[13,13,83,263],"Warning! You are not spending enough money to support some of your colonies. Do you really want to abandon them?"]]],"5070":[232,153,[["b",[104,156,124,214],"OK"],["t",[13,13,64,224],"Sorry, but the file was busy. Please try again in a few seconds."],["p",[65,13,139,87],3020]]],"5080":[262,153,[["b",[104,182,124,240],"Revert"],["b",[104,117,124,175],"Cancel"],["p",[65,13,139,87],3020],["t",[13,13,62,254],"Do you really want to revert to the saved version of the game? All changes will be lost…"]]],"5090":[228,191,[["b",[143,143,163,201],"OK"],["p",[104,13,178,87],3020],["t",[13,13,72,219],"Sorry, but this game was created with a newer version of Spaceward Ho! "]]]};
 // 1.2F's own alerts (ALRT and DITL from its resource fork: size, items' rectangles, French words, pictures), for the 1.2 skin in French: the
@@ -1689,10 +1690,11 @@ const ok20 = (t, r, fn) => A().el('button', { type: 'button', class: 'ok20', onc
 function pollingTime20() {
   const a = A(), P = a.Prefs, O = (H().rules(G()).options || {}).poll || H().rulesById('mac20').options.poll, v0 = P.poll != null ? P.poll : O.def; // (another ruleset in the 2.0.1 skin: 2.0.1's own setting)
   const num = raw('span', String(v0), { class: 'dt20', style: at20([56, 99, 72, 124]) + ';text-align:right' });
-  const sl = a.el('input', { type: 'range', min: 1, max: 30, value: v0, style: at20([39, 58, 55, 188]), 'aria-label': 'Polling Time', oninput: (e) => { num.textContent = e.target.value; } });
+  const sb = sbar405([39, 58, 55, 188], { min: 1, max: 30 }, v0), sl = sb.cv; // (CNTL 4060, a scroll bar with its arrows, as 4020 and 6080; 25 Dec 2026)
+  sl.setAttribute('aria-label', 'Polling Time'); sb.onset = () => { num.textContent = String(sb.v); };
   a.modal('', dlog20(263, 194, txt20('Polling Time:', [13, 13, 33, 168]), txt20('Fast', [39, 26, 55, 58]), sl, txt20('Slow', [39, 190, 55, 235]), num, txt20('Seconds', [56, 125, 72, 200]),
     txt20('A fast polling time will let you know about turn updates more quickly but may slow down the computer.', [78, 13, 142, 250]),
-    ok20('OK', [147, 173, 167, 231], () => { P.poll = +sl.value; a.savePrefs(); a.closeModal(); })), { cls: 'mac12 dl20w', label: 'Polling Time' });
+    ok20('OK', [147, 173, 167, 231], () => { P.poll = sb.v; a.savePrefs(); a.closeModal(); })), { cls: 'mac12 dl20w', label: 'Polling Time' }); sb.draw();
   return true;
 }
 // DLOG 4020 (doAutoPlayDialog @12243c, DITL 4020, CNTL 4020): three radio buttons (the player's state: 3 "Have computer play for me", 2 "Just mark me done every turn",
@@ -1705,18 +1707,30 @@ function autoPlay20() {
   let mode = 3 - a.autoState(); // (0, 1, 2)
   const radios = words.map((w, i) => { const r = a.el('input', { type: 'radio', name: 'ap20', checked: i === mode ? 'checked' : false, onchange: () => { mode = i; } }); return a.el('label', { style: at20(rects[i]) + ';display:flex;align-items:center;gap:4px' }, r, raw('span', w)); });
   const num = raw('span', String(secs0), { class: 'dt20', style: at20([164, 13, 180, 34]) });
-  const sl = a.el('input', { type: 'range', min: 0, max: 15, value: secs0, style: at20([164, 104, 180, 234]), 'aria-label': 'Seconds', oninput: (e) => { num.textContent = e.target.value; } });
+  const sb = sbar405([164, 104, 180, 234], { min: 0, max: 15 }, secs0), sl = sb.cv;
+  sl.setAttribute('aria-label', 'Seconds'); sb.onset = () => { num.textContent = String(sb.v); };
   a.modal('', dlog20(314, 241, txt20('Auto Play:', [13, 13, 29, 88]), ...radios, txt20('Under auto play, event messages disappear after:', [121, 13, 153, 245]), num, txt20('Seconds', [164, 39, 180, 95]), sl,
     ok20('OK', [205, 235, 225, 293], () => {
-      P.autoSecs = +sl.value; a.savePrefs(); a.closeModal(); if (mode === 2) a.setAutoState(1);
+      P.autoSecs = sb.v; a.savePrefs(); a.closeModal(); if (mode === 2) a.setAutoState(1);
       else a.runAutoPlay({ turns: Infinity, computer: mode === 0, won: false, lost: false, news: false, every: P.autoSecs });
-    })), { cls: 'mac12 dl20w', label: 'Auto Play' });
+    })), { cls: 'mac12 dl20w', label: 'Auto Play' }); sb.draw();
   return true;
 }
 
 // A list of cells as the program draws them (LDEF 1001 @ the resource fork; InitMessageLists @121c4c, SetCellsToPlayers / Actions / ObjTypes): a grid of 45 x 45 cells, each an
 // icon 32 x 32 (ICN#, at the cell's centre less (16, 21)) with its name under it (a 13 pixel strip, Geneva 9, centred, condensed when too wide), the picked cell inverted;
 // no scroll bars. cells: [{ icon: 'dos:i3000', name, id, off }]
+// (in colour the picked cell is hilited, not inverted: LDEF 1001 clears HiliteMode's bit before its InvertRect, which then swaps only the white and the highlight colour,
+// black in Jake's captures; the picture keeps its colours. 25 Dec 2026)
+function hiliteSrc20(im) {
+  if (im.hil20) return im.hil20;
+  try {
+    const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+    const p = x.getImageData(0, 0, c.width, c.height), d = p.data;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] && d[i] === d[i + 1] && d[i] === d[i + 2] && (d[i] === 0 || d[i] === 255)) d[i] = d[i + 1] = d[i + 2] = 255 - d[i];
+    x.putImageData(p, 0, 0); return im.hil20 = c.toDataURL();
+  } catch (e) { return im.src; }
+}
 function cells20(cols, rows, cells, o) {
   const a = A(), el = a.el, W = (o && o.W) || 45, box = el('div', { class: 'cl20', role: 'listbox', style: `position:relative;width:${cols * W}px;height:${rows * W}px;border:0` });
   let sel = o && o.sel != null ? o.sel : null;
@@ -1726,7 +1740,7 @@ function cells20(cols, rows, cells, o) {
     cells.forEach((c, i) => {
       const x = (i % cols) * W, y = Math.floor(i / cols) * W, im = c.icon && a.IMG[c.icon];
       const d = el('div', { class: 'c20' + (sel === i ? ' sel' : '') + (c.off ? ' off' : ''), role: 'option', 'aria-selected': sel === i ? 'true' : 'false', tabindex: c.off ? -1 : 0, style: `position:absolute;left:${x}px;top:${y}px;width:${W}px;height:${W}px`, onclick: () => { if (c.off || !o || !o.pick) return; sel = i; draw(); o.pick(c, i); } },
-        im ? el('img', { src: im.src, alt: '', style: `position:absolute;left:${Math.floor(W / 2) - 16}px;top:${Math.floor(W / 2) - 21}px;width:32px;height:32px;image-rendering:pixelated` }) : null,
+        im ? el('img', { src: window.HOMAC2_COLOUR && sel === i ? hiliteSrc20(im) : im.src, alt: '', style: `position:absolute;left:${Math.floor(W / 2) - 16}px;top:${Math.floor(W / 2) - 21}px;width:32px;height:32px;image-rendering:pixelated` }) : null,
         raw('span', c.name, { class: 'n20', style: 'position:absolute;left:0;right:0;top:33px;height:13px;line-height:13px;text-align:center;white-space:nowrap;overflow:hidden' }));
       box.append(d);
     });
@@ -1818,7 +1832,7 @@ function createGalaxy20(f, ctx) {
     { sel: 'd_iq', rect: [143, 13, 190, 150], icons: [3030, 3031, 3032], names: ['Dumb', 'Average', 'Smart'], label: ['Computer Intelligence:', [117, 13, 135, 193]] },
     { sel: 'd_size', rect: [143, 221, 190, 448], icons: [3040, 3041, 3042, 3043, 3044], names: ['Small', 'Medium', 'Large', 'Extra Large', 'Humongous'], label: ['Galaxy Size:', [117, 221, 136, 343]] }];
   const comp = field('computers'), parts = [];
-  const frame = (r) => el('div', { style: at20([r[0] - 1, r[1] - 1, r[2] + 1, r[3] + 1]) + ';border:1px solid #000;box-sizing:border-box' });
+  const frame = (r) => el('div', { style: at20(r) + ';border:1px solid #000;box-sizing:border-box' }); // (the list's own rectangle, as 3.0.1's)
   const lists = LISTS.map((L) => {
     const sel = field(L.sel); if (!sel) return null;
     const vals = [...sel.options].map(o => o.value), cl = () => cells20(L.icons.length, 1, L.icons.map((n, i) => ({ icon: 'dos:i' + n, name: L.names[i], id: vals[i] })), { sel: Math.max(0, vals.indexOf(sel.value)),
@@ -1826,15 +1840,16 @@ function createGalaxy20(f, ctx) {
     w.el.setAttribute('style', w.el.getAttribute('style') + ';' + at20([L.rect[0] + 1, L.rect[1] + 1, L.rect[2] - 1, L.rect[3] - 1]));
     parts.push(frame(L.rect), txt20(L.label[0], L.label[1]), w.el); return w;
   });
-  const num = raw('span', comp ? comp.value : '', { class: 'dt20', style: at20([234, 13, 250, 38]) + ';text-align:right' });
-  const sl = el('input', { type: 'range', min: 0, max: 19, value: comp && /^\d+$/.test(comp.value) ? comp.value : 4, style: at20([234, 39, 250, 169]), 'aria-label': 'Number of Computer Players',
-    oninput: (e) => { if (comp) { comp.value = e.target.value; fire(comp); } num.textContent = e.target.value; } });
-  if (comp && !/^\d+$/.test(comp.value)) num.textContent = comp.value;
+  const num = raw('span', comp ? comp.value : '', { class: 'dt20', style: at20([234, 13, 250, 38]) });
+  // (the System's scroll bar with its arrows, the number at the left of its box: Jake's captures 006 and System 6's 005; it had been a plain slider. 25 Dec 2026)
+  const sb = sbar405([234, 39, 250, 169], { min: 0, max: 19 }, comp && /^\d+$/.test(comp.value) ? +comp.value : 4), sl = sb.cv;
+  sl.setAttribute('aria-label', 'Number of Computer Players');
+  sb.onset = () => { if (comp && comp.value !== String(sb.v)) { comp.value = String(sb.v); fire(comp); } num.textContent = String(sb.v); };
   const box = dlog20(460, 273, txt20('Create New Galaxy', [0, 143, 19, 284]), ...parts, txt20('Number of Computer Players:', [208, 13, 228, 216]), num, sl,
     el('button', { type: 'button', class: 'ok20 def20', style: at20([225, 351, 245, 409]) + ';min-width:0;padding:0', onclick: () => identify201(f) }, raw('span', 'Create')),
     el('button', { type: 'button', class: 'ok20', style: at20([225, 273, 245, 331]) + ';min-width:0;padding:0', onclick: () => a.closeModal() }, raw('span', 'Cancel')));
   const holder = el('div', { class: 'cg20' }, box);
-  f.prepend(holder); fit20(holder, box);
+  f.prepend(holder); fit20(holder, box); sb.draw(); snapTitles301(box);
   cgDress(f, holder, box, () => { const rs = field('rules'); return !rs || rs.value === 'mac20'; });
 }
 
@@ -2610,7 +2625,7 @@ function allSel405(f) { if (!f.value) { f.classList.remove('all405'); return; } 
 function sbar405(r, c0, v0) {
   const W = r[3] - r[1], cv = A().el('canvas', { width: 2 * W, height: 32, role: 'slider', tabindex: 0, 'aria-valuemin': c0.min, 'aria-valuemax': c0.max, style: at20(r) + ';image-rendering:pixelated;touch-action:none' });
   const o = { v: v0, c: c0, cv };
-  o.draw = () => { const x = cv.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0); const m = { on: true, value: o.v - c0.min, max: c0.max - c0.min }; if (COLOUR3) drawBar75(x, 0, 0, false, W, m); else drawBar(x, 0, 0, false, W, 16, m); cv.setAttribute('aria-valuenow', o.v); if (o.onset) o.onset(); };
+  o.draw = () => { const x = cv.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0); const m = { on: true, value: o.v - c0.min, max: c0.max - c0.min }; if (COLOUR3 || window.HOMAC2_COLOUR) drawBar75(x, 0, 0, false, W, m); else drawBar(x, 0, 0, false, W, 16, m); cv.setAttribute('aria-valuenow', o.v); if (o.onset) o.onset(); };
   const set = (v) => { o.v = Math.max(c0.min, Math.min(c0.max, Math.round(v))); o.draw(); };
   cv.addEventListener('pointerdown', (e) => { const b = cv.getBoundingClientRect(), h = (e.clientX - b.left) * W / b.width; if (h < 16) set(o.v - 1); else if (h >= W - 16) set(o.v + 1); else set(c0.min + (h - 24) / (W - 48) * (c0.max - c0.min)); });
   cv.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') set(o.v - 1); if (e.key === 'ArrowRight') set(o.v + 1); });
@@ -5585,6 +5600,7 @@ function standIns(w) {
 // A colour picture a later version's window shows (the Halls' rank picture, Windows 4.0.5's) is drawn in 1 bit, with the Mac's own dither
 // (Atkinson's: an eighth of the error to six neighbours), as tools/skins/fill_art.py does for the stand-ins; done once, when it loads
 function ditherImg(im) {
+  if (document.documentElement.classList.contains('col20')) return; // (a colour Mac shows it as it is)
   if (im.dataset.dith12) return; im.dataset.dith12 = '1';
   const go = () => {
     try {

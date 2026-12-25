@@ -51,6 +51,7 @@ ul.reports li.inv12 { filter: invert(1); background: #fff; }
 .win.remake12 .wbody th { font: bold 12px Chicago, Geneva, sans-serif; border-bottom: 1px solid #000; text-align: left; }
 .win.remake12 .wbody tr.me td { font-weight: bold; }
 .win.remake12 canvas { image-rendering: pixelated; filter: grayscale(1) contrast(1.4); }
+html.col20 .win.remake12 canvas { filter: none; } /* (2.0.1 in colour; it greyed the start-up picture, and any later version's: Jake, 25 Dec 2026) */
 .win.remake12 img { image-rendering: pixelated; }
 
 /* the Players window: a list in a box, a heading line, 1.2's check boxes */

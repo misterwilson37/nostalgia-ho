@@ -498,7 +498,7 @@ node tools/decency-test.js                     # "decency ok"
 a reload. A 4.0.5 game in the mac2, mac12 and dos looks, "ok: 32 checks", and a 5.0.5 game in dos, mac10 and mac2c, "ok: 34 checks". **Open, for somebody with a Mac or an iPhone:**
 1. In that WebKit a Firestore *write* waits 45 seconds (joining stands at "Joining…"), unless the SDK is told `experimentalForceLongPolling`, which the test does for it. Reads are quick, and Firefox and Chromium are fine. The emulator speaks HTTP/1.1
    and Google's server doesn't, so it isn't known whether Safari does the same against the real one: join an online game in Safari; if it takes long, that setting (`js/cloud.js`, `initializeFirestore`) is the cure.
-2. Also there, the menus in "Mac Chicago 12" (seen in the 1.2, 2.0.1, 3.0.1 and 4.0.5 looks) have gaps in their letters at a zoom of 1.25 or 1.5: `-webkit-font-smoothing: none` with that zoom; smoothed, they are whole. Safari on a Mac knows that setting too: look at the menus.
+2. Also there, the menus in "Mac Chicago 12" (seen in the 1.2, 2.0.1, 3.0.1 and 4.0.5 looks) have gaps in their letters at a zoom of 1.25 or 1.5: `-webkit-font-smoothing: none` with that zoom; smoothed, they are whole. Safari on a Mac knows that setting too: look at the menus. **Settled the same day: Jake's Safari on a Mac draws them whole** (3.0.1, 2.0.1 and 1.2); the gaps are WebKitGTK's.
 
 The emulators' ports are in `firebase.json` (Auth 8811, Firestore 8810). The page uses
 the emulators when served from localhost with `?emulator=1` (their usual ports, 9099 and
