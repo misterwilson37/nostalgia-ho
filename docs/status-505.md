@@ -339,6 +339,11 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
 43. **Auto Play when a game is reopened: off, nothing to change (24 Dec 2026).** In the running 5.0.5 (quit while it played, and also closed and opened without quitting) and on the running Palm 1.0.4 the
     switch comes back off, 5.0.5's other settings in that window kept. iOS and Android read, not run: `applicationWillResignActive:` puts 0 in it. The remake does the same under all four rulesets (a run
     stopped by reloading the page stays at its year). So the patch's `autoOpens` isn't for this group. **25 Dec 2026:** the iOS and Android rules now also stop it when the page is hidden, as the apps do on leaving; the patch's `autoAway` plays on (`docs/fixes.md`, "iOS"). Private repo, `audit/mac-5.0.5/autoplay-reopen-2026-12-24/`.
+44. **Windows that close by themselves (read 25 Dec 2026; not built).** Six kinds do, by one timed window class (`FUN_10024ad0`; the clock starts at `FUN_10024c60`, `FUN_10024d10` presses the button given): Build Ships (Cancel), Organize Fleets (Done), the
+    Radical cards (OK), the battle (its OK, pane 1), You Won / You Lost and the reconnect box (OK). The seconds are the preferences' method at 0x1005cf10 (not in the decompile; its instructions read): **600, ten minutes**, or under Auto Play its own seconds
+    (+0x216, 4 to begin with; 0 counts as 1). `tools/ok-after-check.js` still says 5.0.5 "has no such limit": wrong, to be changed with the build. iOS and Android: no timer found behind any window but the animations'. The Palm: none among its clock readings
+    (its empty events, one every 70 ticks, not followed). *Open:* build it for 5.0.5 (`rs.okAfter` covers three of the six), and see it once in the running program.
+
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 
 The rules are done (`js/rules-original.js`: 185 of 190 rule routines, `coverage-505.md`). **The look is not.** No 5.0.5 skin
