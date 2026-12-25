@@ -413,7 +413,7 @@ The optional ruleset flags the skins read (`rs.evacuateCommand`, `rs.barScale`, 
 - `tools/saves-check.js`: plays games under the Mac 1.2, 2.0.1, 3.0.1, 4.0.5 (Mac and Windows) and DOS, 5.0.5, Palm, iOS and Android rules (`--only=<ruleset>`), writes them as those programs' saved games, reads them back and compares (`docs/game-file-20.md`, "There and back")
 - `tools/save-compare-20.js`: turns played by the original Mac 1.2F with fixed dice against the same turns in the remake, field by field (`docs/game-file-20.md`, "Comparing games exactly")
 - `tools/switch-check.js`: a game going on by another version's rules (`js/switch-rules.js`: 1.0, 1.2, 2.0.1, DOS and the Amiga; Mac and Windows 4.0.5; 5.0.5, the Palm, iOS and Android): every two of them, there and back with nothing changed, and played on.
-- `tools/save-turns.js`: all the originals' kept turns (3,317, from the private repo beside this one) played again and compared, in one go: run it after a change to the rules, the engine or a save reader
+- `tools/save-turns.js`: all the originals' kept turns (3,358, from the private repo beside this one) played again and compared, in one go: run it after a change to the rules, the engine or a save reader
 - `tools/autoplay-check.js`: a saved game with Auto Play on, opened in a browser (3.0.1, both 4.0.5s): unpatched it plays on, patched it asks first
 - `tools/ok-after-check.js`: the windows that take OK by themselves after five minutes with Auto Play off (3.0.1, 4.0.x), in a browser with its clock wound on
 - `tools/alert-box-check.js`: 3.0.1's and 4.0.5's one-button alerts, every line in the program's own box and none cut off, 3.0.1F's words and places in French; the pictures of You Won and You Lost (2.0.1's too)

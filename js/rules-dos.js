@@ -2394,6 +2394,9 @@ E.registerRules('dos', Object.assign({}, O, {
   // inherit. 3.0.1's PollNextTurn @12112c, ChangeAutoPlay @1217ea and IdleTheHo @18107c are 2.0.1's; 1.0 and 1.2 have no Auto Play; 4.0.5 has its own
   // (CheckOnAutoplay @14114a, "until something interesting happens") and keeps the remake's
   autoStates: ['dos', 'mac20', 'amiga', '301'],
+  // A battle's result takes OK by itself (js/skins/classic/ui.js). CONFIRMED: 18000 of a clock in milliseconds / 16 (Windows FUN_1018_0976; DOS FUN_9000_0cd5 and its
+  // other battle windows, whose clock 2e9e:000d goes up 55 a timer tick), so 288 seconds. 3.0.1 and 4.0.x have their own (300), and so have 1.2, Mac 2.0.1 and the Amiga
+  okAfter: { secs: 288 },
   // CONFIRMED (DOS: the budget window's drawing FUN_9000_0cd5 and click
   // FUN_9000_1554, which switches the scale, the setup's +0x2a 0 by default
   // FUN_3000_b405; Mac 2.0.1 InitHLogBarAmts
