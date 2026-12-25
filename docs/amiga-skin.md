@@ -125,6 +125,22 @@ the Typen Manager and a card with "--mehr--".
 **Version 2.1.** The Amiga's 2.1 (German 1995-01-09, English 1995-06-06) is studied in
 `docs/amiga-21.md`: the same game, pictures and windows, with its own English text file.
 
+## The German 2.0's windows on the emulator (25 Dec 2026)
+
+The German 2.0 (FS-UAE, Kickstart 2.04) with `CLSF-written-by-the-remake.HO!` open as Rover (private repo
+`audit/amiga-2.0/windows-25dec/`), against the remake opening the same file in German:
+- **Typen Manager** (`types20.png`): now the same to one pixel (the window's top right corner). Fixed: the list's bar is the 2.0's
+  old one (as Schiffsbau's); the top type keeps the grey column right of its caption and the selected type has no red ring (the 2.0
+  draws neither); "Typ verschrotten" is Kickstart 2's square checkbox (black, 18 x 17 at 78,204, 2 pixels wide at the sides, a row
+  deep at the top and foot) with the words at 109, placed rather than centred (the 2.1 keeps its round one); "# Gebaut:" and
+  "# Existent:" a row higher, as the 2.1's. Ticking the box wasn't tried on the emulator.
+- **Schiffsbau**: the 10 pixels left on 25 Dec were the top type's caption column, as in the Typen Manager; now only the pointer differs.
+- **Schiff umbenennen** (`rename20.png`, opened with Name): the same in every pixel, and the 2.1's (`full-22dec/rename.png`) too.
+  Fixed in both versions: the two lines of text a row higher; the text field's rings stepped at their corners as Intuition draws them
+  (a ring's right column starts a row down, its left column's inner half stops a row short), and the red ring's top right pixel left
+  out; the cursor cell 13 rows high (the font's), not the field's 16; a ghosted button's dots drawn once, over its words (two layers a
+  pixel apart before).
+
 ## Aufteilen der Schiffe on the emulator (25 Dec 2026)
 
 The German 2.0 (FS-UAE, Kickstart 2.04; MULTI.HO! in 2170, Rover's satellite fleet at Cepheus selected; private repo

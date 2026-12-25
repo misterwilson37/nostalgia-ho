@@ -476,7 +476,7 @@ function scroller(box, vertical) {
     // frame (--am-it, --am-ib: its rows at top and foot), the knob a row short of the foot; size rounded up, place to the nearest)
     // (the English 2.1's Reports too, which has the same routine (FUN_00121b80: the shown count (bottom - top) / 50, so 1 in a box of 100
     // rows): its knob 7 rows over 10 reports after D31's turn, on the emulator 24 Dec 2026, where a share of the box gave 14)
-    if (vertical && (document.documentElement.classList.contains('am-old') ? bar.closest('#am-news, .am-fwrap, .am-wyard .am-ylist') : bar.closest('#am-news'))) {
+    if (vertical && (document.documentElement.classList.contains('am-old') ? bar.closest('#am-news, .am-fwrap, .am-wyard .am-ylist, .am-tlistf') : bar.closest('#am-news'))) {
       // (Schiffsbau's types too: FUN_001209d4 with the same routine, rows 55 apart (54 and a gap), three shown, the overlap 1)
       const items = [...box.children].filter(c => !c.classList.contains('am-nspace')), V = amUnits(track).V || 1, rowH = items.length ? items[0].offsetHeight : 0;
       const cs = getComputedStyle(track), t0 = +cs.getPropertyValue('--am-it') || 1, b0 = +cs.getPropertyValue('--am-ib') || 1;
@@ -2153,7 +2153,8 @@ function page(doc) {
     const body = b.closest('.wbody'), u = body && parseFloat(getComputedStyle(body).getPropertyValue('--u')), v = body && parseFloat(getComputedStyle(body).getPropertyValue('--v'));
     if (!(u > 0 && v > 0)) continue;
     const r = b.getBoundingClientRect(), o = body.getBoundingClientRect(), bx = Math.round((r.left - o.left) / u), by = Math.round((r.top - o.top) / v);
-    b.style.setProperty('background-position', `calc(${(((1 - bx) % 4) + 4) % 4} * var(--u)) calc(${(((0 - by) % 2) + 2) % 2} * var(--v))`, 'important'); // (over the stylesheet's !important shorthand)
+    const at = `calc(${(((1 - bx) % 4) + 4) % 4} * var(--u)) calc(${(((0 - by) % 2) + 2) % 2} * var(--v))`;
+    b.style.setProperty('background-position', at, 'important'); b.style.setProperty('--am-gpos', at); // (over the stylesheet's !important shorthand; --am-gpos for an .am-btn's dots, drawn over its words)
   } };
   new MutationObserver(() => { if (!ghostQ) ghostQ = requestAnimationFrame(ghostPhase); }).observe(doc.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['disabled'] });
   // Optionen > Kämpfe zeigen starts checked, as on the Amiga (the classic page's "review battles as they happen")
@@ -2206,7 +2207,9 @@ function stringCursor() {
     let vpx = 0;
     if (dy && inp.parentNode) { const pv = el('span', { style: 'position:absolute;visibility:hidden;height:calc(100 * var(--v))' }); inp.parentNode.append(pv); vpx = pv.getBoundingClientRect().height / 100; pv.remove(); }
     const top = r.top + parseFloat(cs.borderTopWidth || 0) + parseFloat(cs.paddingTop || 0);
-    const h = r.bottom - parseFloat(cs.borderBottomWidth || 0) - parseFloat(cs.paddingBottom || 0) - top + dy * vpx;
+    let h = r.bottom - parseFloat(cs.borderBottomWidth || 0) - parseFloat(cs.paddingBottom || 0) - top + dy * vpx;
+    // (the cell is the font's height, its line box, where the field is deeper: the program's fields, 13 rows in a 19-row field, the emulator 25 Dec 2026)
+    if (!dy && parseFloat(cs.lineHeight) > 0) h = Math.min(h, parseFloat(cs.lineHeight));
     // (past the text the cell is the font's nominal width, tf_XSize, as Kickstart 2.04 drew it: 7 pixels after "Rover" in HoFont 13,
     // where a space is 4; the program's fonts' XSize read from their files, topaz 8's 8. In the field's own pixel unit, --u)
     let cw = ctx.measureText(ch).width + ls;
