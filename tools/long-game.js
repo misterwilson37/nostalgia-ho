@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // A long game through the page (the private repo's CROSSOVER 24, 25 Dec 2026): speed, memory, the browser's store and the lists after hundreds of turns.
 //
-//   node tools/long-game.js mac5 original [--turns=250] [--every=50]      (needs Playwright's Chromium; Firefox: node -r ./tools/other-browser.js tools/long-game.js ..., see that file)
+//   node tools/long-game.js mac5 original [--turns=250] [--every=50] [--os=win31]      (needs Playwright's Chromium; Firefox: node -r ./tools/other-browser.js tools/long-game.js ..., see that file)
 //
 // The biggest game the rules allow is made and opened with Continue; the person's side is planned by the computer (so its colonies, fleets and designs grow), and every turn is ended with the page's own End
 // Turn and every report read with a click. Printed: the turn's time from the click to the reports, all the reports' time, the heap (Chromium), the page's elements, what the store holds. At the end each long
@@ -9,7 +9,7 @@
 'use strict';
 const path = require('path'), fs = require('fs'), { spawn } = require('child_process'), JS = path.join(__dirname, '..', 'js'), PORT = +(process.env.PORT || 8890 + (process.pid % 90));
 const HO = require('../js/engine.js'); Object.assign(HO.DATA, require('../js/data.js')); for (const f of fs.readdirSync(JS)) if (/^(rules|ai)-.*\.js$/.test(f)) require(path.join(JS, f));
-const [skin, rules] = process.argv.slice(2).filter(a => !a.startsWith('--')), opt = (k, d) => { const a = process.argv.find(x => x.startsWith('--' + k + '=')); return a ? +a.split('=')[1] : d; }, TURNS = opt('turns', 250), EVERY = opt('every', 50);
+const [skin, rules] = process.argv.slice(2).filter(a => !a.startsWith('--')), opt = (k, d) => { const a = process.argv.find(x => x.startsWith('--' + k + '=')); return a ? +a.split('=')[1] : d; }, TURNS = opt('turns', 250), EVERY = opt('every', 50), OS = (process.argv.find(x => x.startsWith('--os=')) || '').slice(5);
 (async () => {
   const sv = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: path.join(__dirname, '..'), stdio: 'ignore' }); await new Promise(r => setTimeout(r, 700));
   const b = await require('playwright').chromium.launch(process.env.OTHER ? {} : { args: ['--js-flags=--expose-gc', '--enable-precise-memory-info'] }), bad = [];
@@ -17,7 +17,7 @@ const [skin, rules] = process.argv.slice(2).filter(a => !a.startsWith('--')), op
     const p = await (await b.newContext({ viewport: { width: 1200, height: 860 } })).newPage(); p.on('pageerror', e => bad.push('page error: ' + e.message));
     const G = HO.newGame({ rules, computers: 19, humans: [{ name: 'Ann' }], seed: opt('seed', 7), size: 'huge' }); G.opts.modern = false;
     const url = `http://127.0.0.1:${PORT}/?skin=${skin}`, start = async () => { await p.waitForFunction(() => window.HOAPI && !document.querySelector('#titlescreen').classList.contains('loading')); await p.evaluate(() => HOAPI.continueChecked()); await p.waitForTimeout(1500); };
-    await p.goto(url); await p.waitForFunction(() => window.HOAPI); await p.evaluate((s) => { localStorage.setItem('ho5.save', s); localStorage.setItem('ho5.name', 'Ann'); }, HO.save(G)); await p.reload(); await start();
+    await p.goto(url); await p.waitForFunction(() => window.HOAPI); await p.evaluate(([s, k, os]) => { localStorage.setItem('ho5.save', s); if (os) localStorage.setItem(k, os); localStorage.setItem('ho5.name', 'Ann'); }, [HO.save(G), 'ho5.os.' + skin, OS]); await p.reload(); await start();
     console.log(`${skin} (${rules}): ${G.players.length} players, ${G.stars.length} stars\nturn year  turn ms: median  longest   reports: a turn, ms each   heap MB  elements  fleets  mine  battles  game, chars  store, chars  players in`);
     let done = 0, over = false;
     while (done < TURNS && !over) {
