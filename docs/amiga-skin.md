@@ -208,16 +208,21 @@ The German 2.0 (FS-UAE, Kickstart 2.04) with `CLSF-written-by-the-remake.HO!` op
   knob dragged so the map is 51 pixels from its left end): the knob 259 from x 296 in both, and the map and everything left of it
   the same in every pixel; the rest differed only by which window was active (the emulator's map, after the drag; the remake's
   Tech Spending, the remake's scroll having been set by script).
-- ~~**Open for Jake: the 2.1's end of the game**~~ **done 25 Dec 2026** (Jake: "the remake should follow the version, not the
-  language"). The German 2.0 sends no report when a player goes out or wins, and tells the person their win in its requester at the
-  next Zug Ende (`audit/amiga-2.0/windows-25dec/won-told-2090.png`: its own AUTO-2090 file, winner Pilot). The English 2.1 sends the
-  four lines (codes 0x36-0x39, `FUN_0010f364`) and tells a win as it happens (Jake's ks204 shots 840-842); a file the 2.0 won it plays
-  on and never tells (`audit/amiga-2.1/windows-25dec/won20-opened-2120.png`, 2120 to 2320 seen). The 2.1's German text (the author's
-  2001 disc) runs the same code. The remake had decided it by the language (`G.opts.lang === 'de'`); now the 2.1 is a ruleset of its
-  own, `amiga21` in `js/rules-amiga.js` (the 2.0's rules but `checkElimination`, its own version notes in `js/version-notes.js`), the
-  2.1's look plays it, and `js/gamefile20.js` reads and writes by the ruleset (`V21`: report 10's year, an out player's 4), not the
-  look. Tried on AUTO-2080 (the remake, 25 Dec 2026): the 2.0 in German and in English, no report lines, the requester after the
-  battle; the 2.1 in English and in German, the two lines and the requester. Not seen: an out player's line in the 2.1 by the remake.
+- ~~**Open for Jake: the 2.1's end of the game**~~ **done 25 Dec 2026, and corrected the same day.** First built as "the 2.0 sends no
+  line, the 2.1 sends four" (c861ee47); that was wrong. Settled on the emulator (Jake: "modify a saved game to get to the ending
+  without Auto Play"): the 2.0's own AUTO-2080 with Pilot's state word set from 3 (Auto Play) to 1 (the game record deciphered, the
+  one word changed, written back: it reads the same but that word), Zug Ende pressed once in the pinned 2.0. The battle at Flaff, the
+  reports, then "Glückwunsch! Sie haben das Spiel gewonnen." and Sterntaufe, all in 2090 with no second Zug Ende, and the won line
+  left on the report card (`audit/amiga-2.0/windows-25dec/na-*.png`). The 2.0's file of 2090 holds no such report. The code: on
+  entering a year, `FUN_00108b9e` calls `FUN_00108c98`, which, once a year (the player's +0x40, which the turn's `FUN_0011ca36`
+  clears), adds to that person's reports 0x36/0x37 for each player at state 5 and 0x38/0x39 for a winner named this year; showing
+  0x37 or 0x39 opens the requester. The 2.1's `FUN_00108f3c` is the same routine, so the 2.1 does the same: its "four lines" were this,
+  and the 2.0's "win at the next Zug Ende" was Auto Play's own Zug Ende. The remake now does so in both (`checkEliminationA`: the lines
+  held back in the turn and added after its last reports; `js/gamefile20.js`: left out of a file it writes, +0x40 written as 0 after a
+  turn, and added on opening a file whose +0x40 is 0). Tried in the remake: the 2.0's file of 2090 opens with "André has just been
+  eliminated" and the won line last; 2080 played by hand gives the battle, the reports, the requester and Sterntaufe in 2090. The 2.1
+  stays a ruleset of its own (`amiga21`) for its file's two differences (`V21`: report 10's year, an out player's 4). Open: the remake's
+  Geld total after that turn was $201.735 where the 2.0 showed $201.736 (Auto Play off; with Auto Play the same turn is exact).
 - **The 2.1's win, seen** (25 Dec 2026, `audit/amiga-2.1/windows-25dec/won21-*.png`: the 2.0's AUTO-2080 opened as Pilot in the English
   2.1, Auto Play on, dice not pinned, the same battle at Flaff in 2090). The 2.1 shows the battle as it is fought, then "Congratulations!
   You have just won the game." with the portrait and "Ok, ok", then "Name a Star"; after Cancel, Auto Play went on to 2110 with the usual

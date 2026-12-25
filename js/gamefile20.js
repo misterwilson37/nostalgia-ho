@@ -300,7 +300,23 @@ function reports20(HO, G, F, byBtl, warn) {
     const w8 = (k) => R[k] ? R[k].words[0] & 0xffff : 0;
     const L = p.log20 = { n: n - 2, w: Array(10).fill(0), t: G.turn, i: p.inbox.length, defer: [], pend: [] };
     if (n >= 50 || (n && R[0].code !== 0)) { L.n = n >= 50 ? 48 : n + 8; for (let k = 40; k < 50; k++) L.w[(k - 31) % 10] = w8(k); }
-    else { L.pre = {}; for (let k = Math.max(1, L.n + 1); k <= 48; k++) L.pre[k] = w8(k + 1); for (let k = Math.max(1, L.n - 9); k <= L.n; k++) L.w[k % 10] = w8(k + 1); }
+    else { L.pre = {}; for (let k = Math.max(1, L.n + 1); k <= 48; k++) L.pre[k] = w8(k + 1); for (let k = Math.max(1, L.n - 9); k <= L.n; k++) L.w[k % 10] = w8(k + 1); }    // entering the year (the 2.0's FUN_00108c98, the 2.1's FUN_00108f3c, the same routine): with the player's +0x40 still 0 (the turn's
+    // FUN_0011ca36 clears it) and the year past 2000, the person is told of each player dying (state 5: 0x37 "You have just been
+    // eliminated", else 0x36) and of a winner named this year (0x39 to the winner, else 0x38), at the end of their reports, and +0x40 is
+    // set. Not kept in the file till it is saved again (the emulator, 25 Dec 2026: AUTO-2080 with Auto Play off, the 2.0's file of 2090
+    // without them, the requester and the card after the reports). (enter20: the writer leaves them out and writes +0x40 as 0.)
+    if (!F.le && p.human && !P.w40 && F.gms.year !== 2000) {
+      const say = (t, x) => HO.msg(G, p.id, t, Object.assign({ enter20: true }, x));
+      for (let j = 0; j < F.gms.players; j++) if (F.gms.status[j] === 5 && G.players[j]) {
+        if (j === i) say('You have just been eliminated from the game.', { icon: 'p3040', sound: 7020, big: 'p3040' });
+        else say(`${G.players[j].name} has just been eliminated from the game.`, { icon: 'm9036', sound: 7020 });
+      }
+      const wn = F.gms.winner;
+      if (wn !== -1 && wn != null && F.gms.winYear === F.gms.year && G.players[wn]) {
+        if (wn === i) say('Congratulations! You have just won the game.', { icon: 'p3030', sound: 7021, big: 'p3030' });
+        else say(`${G.players[wn].name} has just won the game.`, { icon: 'p3040', sound: 7020, big: 'p3040' });
+      }
+    }
   }
   if (bad.size) warn.push('reports the program has no words for: ' + [...bad].join(', '));
 }
@@ -560,6 +576,7 @@ function reportsAfter(HO, G, p, P, own, bnum) {
   const kept = list.length;
   for (const m of (p.reportLog || []).concat(p.inbox || [])) {
     if (m.r20 != null && kept) continue;
+    if (m.enter20) continue; // (told on entering the year, not kept by the turn: the reader, above)
     const x = recordA(HO, G, p, m, own, bnum, de); if (!x) continue;
     if (list.length === 50) list.splice(0, 10);
     const at = list.length, raw = at < 50 && P.reports && P.reports[at] ? P.reports[at].raw.slice(0, 0x32) : Array(0x32).fill(0);
@@ -686,7 +703,8 @@ function fromRemake(HO, G, le) {
       homeT: Math.round(p.homeT * 10), homeG: Math.round(p.homeG * 100),
       tech: T.map(k => Math.round(p.tprog[k] || 0)), talloc: (() => { // per mille as they stand, as the rules read the shares (rules-dos.js, research20); the panel keeps fractions of 1
         const tot = T.reduce((a, k) => a + (p.talloc[k] || 0), 0), sc = tot > 2 ? 1 : 1000;
-        return T.map(k => Math.round((p.talloc[k] || 0) * sc)); })(), w40: kp.w40 || 0, nDesigns: live.length, designs,
+        return T.map(k => Math.round((p.talloc[k] || 0) * sc)); })(), w40: same ? kp.w40 || 0 : 0, // (the turn clears it: FUN_0011ca36)
+      nDesigns: live.length, designs,
       ai: null, nReports: kp.nReports || 2, reports: kp.reports || null, repLE: kp.reports ? !!keep.le : null, e98: kp.e98 || Array(42).fill(0), eec: kp.eec || Array(6).fill(0), slots,
     };
     // the computer attributes (SetCompAttrs, player +0x4a4), which the program gives people too (for "Computer plays for me"):

@@ -299,21 +299,24 @@ function reword(G, t, lang) {
 }
 
 // ---------- who is out, and who has won (rules-dos checkElimination) ----------
-// CONFIRMED (24 Dec 2026): the German 2.0 marks a player dying (state 5), then out, and names the winner as DOS does
-// (FUN_0011ca36, FUN_0011cd7a), but sends nobody a report of either: its AddReport (FUN_0010e2d8) is never called with
-// the codes 0x36-0x39, though its report window still has their words (strings 623-626) and shows 0x37 and 0x39 in a
-// requester (FUN_0010e7f6 @10e82c, @10e832). The English 2.1 sends all four (FUN_0010f364 with 0x36, 0x37, 0x38, 0x39).
-// DEMARS on Auto Play, 2080 to 2090 in the German 2.0 with dice pinned: André left dying, Pilot the winner, no report of
-// it. So the 2.0's rules ('amiga') send none of the four lines and the 2.1's ('amiga21', below) send them, in every language (until
-// 25 Dec 2026 the language decided: German held them back; Jake, 25 Dec 2026: "The remake should follow the version, not the language").
-// Held back, the win is told at the next turn instead, by the requester, as the 2.0 on the emulator told AUTO-2090's (private repo
-// audit/amiga-2.0/windows-25dec/won-told-2090.png); the 2.1 tells it as it happens (audit/amiga-2.1/windows-25dec/won21-told.png).
+// CONFIRMED (25 Dec 2026): both Amiga programs mark a player dying (state 5), then out, and name the winner as DOS does (the 2.0's
+// FUN_0011ca36, FUN_0011cd7a), but the turn sends nobody a report of either. The person is told on entering the year: FUN_00108b9e
+// (the 2.0; the 2.1's the same) calls FUN_00108c98 (the 2.1's FUN_00108f3c, instruction for instruction), which, once a year (the
+// player's +0x40, cleared by the turn), adds to that person's own reports 0x37 "You have just been eliminated from the game." or 0x36
+// "%s has just been eliminated ..." for each player at state 5, and 0x39 "Congratulations! You have just won the game." or 0x38 for a
+// winner named this year, after every report of the turn; showing 0x37 or 0x39 opens its requester (the 2.0's FUN_0010e7f6 @10e82c,
+// @10e832). Seen on the emulator (the 2.0, 25 Dec 2026): AUTO-2080 with Auto Play off, Zug Ende once, the battle at Flaff, the reports,
+// then "Glückwunsch! Sie haben das Spiel gewonnen." and Sterntaufe in 2090, and the file of 2090 without the line
+// (audit/amiga-2.0/windows-25dec/na-*.png). So the remake holds the four lines back in the turn and adds them after its last reports,
+// for both versions (enter20: js/gamefile20.js leaves them out of the file, as the turn does, and adds them on opening one).
+// (Until 25 Dec 2026 the remake held them back in German only, then in the 2.0 only; both were wrong: the 2.1's "sending" them was
+// this same routine, and the 2.0's win "at the next Zug Ende" was Auto Play's own.)
 const END_LINES = /^(You have just been eliminated from the game\.|.+ has just been eliminated from the game\.|Congratulations! You have just won the game\.|.+ has just won the game\.)$/;
 function checkEliminationA(G) {
-  if (E.rules(G).id !== 'amiga') return D.checkElimination(G);
-  const boxes = G.players.filter(p => p.human).map(p => p.inbox || (p.inbox = []));
-  for (const b of boxes) b.push = function (m) { return m && END_LINES.test(m.text) ? this.length : Array.prototype.push.apply(this, arguments); };
+  const boxes = G.players.filter(p => p.human).map(p => p.inbox || (p.inbox = [])), held = [];
+  for (const b of boxes) b.push = function (m) { if (m && END_LINES.test(m.text)) { held.push([this, m]); return this.length; } return Array.prototype.push.apply(this, arguments); };
   try { D.checkElimination(G); } finally { for (const b of boxes) delete b.push; }
+  for (const [b, m] of held) { m.enter20 = true; b.push(m); }
 }
 
 const AMIGA20 = Object.assign({}, D, {
@@ -381,14 +384,11 @@ const AMIGA20 = Object.assign({}, D, {
 });
 E.registerRules('amiga', AMIGA20);
 // ---------- the 2.1 (English, 1995; the build 1.05, its German text the same program) ----------
-// Its own ruleset since 25 Dec 2026, so that what differs is the version's in every language. What a game shows that differs: the
-// four lines of who went out and who won (FUN_0010f364 with 0x36-0x39, above), so a win is told as it happens; a file the 2.0 won it
-// plays on and never tells (the winner is set, so no line is made again: audit/amiga-2.1/windows-25dec/won20-opened-2120.png). In its
-// file (js/gamefile20.js, V21): report 10's year at +4 as well, a player it puts out left at 4 (FUN_0011dbe8). A computer's wait
-// (+0x322, random(300, 3000) where the 2.0 has 1000) holds no turn (docs/amiga-21.md). Every other rule is the 2.0's (the rule
-// routines compared, docs/amiga-21.md).
+// Its own ruleset since 25 Dec 2026, so that what differs is the version's in every language. A game plays the same: the end of the
+// game is told the same way (checkEliminationA, above). What differs is in its file (js/gamefile20.js, V21): report 10's year at +4 as
+// well, a player it puts out left at 4 (FUN_0011dbe8). A computer's wait (+0x322, random(300, 3000) where the 2.0 has 1000) holds no
+// turn (docs/amiga-21.md). Every other rule is the 2.0's (the rule routines compared, docs/amiga-21.md).
 E.registerRules('amiga21', Object.assign({}, AMIGA20, {
-  checkElimination: checkEliminationA,
   autoStates: (D.autoStates || []).concat('amiga21'), // (Auto Play's states kept as the 2.0 keeps them: js/switch-rules.js)
   label: 'Amiga 2.1 (1995)',
   family: '2.0', edition: { version: '2.1', name: 'Amiga', platform: 'Amiga', year: 1995 }, skins: ['amiga21'],
