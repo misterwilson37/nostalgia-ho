@@ -378,7 +378,7 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
     | | a turn, ms (median) | a report, ms | heap, MB | the saved game, characters |
     |---|---|---|---|---|
     | 5.0.5 | 230-245 | 50 | 26 | 2.3 million |
-    | iOS, Android | 200-220 | 24-29 | 26 | 1.4 million (kept twice, 3.0: its Saved Games list too) |
+    | iOS, Android | 200-220 | 24-29 | 26 | 1.4 million (then kept twice, 3.0; once since the same day, crossover 35) |
     | Palm | about 100 | 3 | 23 | 1.0 million |
 
     5.0.5's grows by 5,000 to 7,000 characters a turn (every player's history, and every battle, as its own file keeps them), so a browser that holds about 5 million is full near turn 750, reckoned, not played; the page then says so and

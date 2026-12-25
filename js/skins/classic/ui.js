@@ -6528,14 +6528,42 @@ function openHelp() {
 // the help page as a screen; Game Center's leaderboards and achievements.
 const screensOf = (id) => (HO.RULESETS[id] || {}).screens || null;
 const gamesKey = (id) => 'ho5.games.' + id;
-function savedGames(id) { try { const v = JSON.parse(localStorage.getItem(gamesKey(id)) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+// The game in play is kept once (25 Dec 2026; it had been twice): its text is "ho5.save", and its row in the list has none; "ho5.save.slot" ("ios:<id>") names that row. Whatever puts another game in "ho5.save"
+// goes through storeGame, which first gives the row its text. savedGames(): the rows with their texts; keepGames(): the list written back.
+const SLOTKEY = 'ho5.save.slot', gameIdIn = (t) => +((String(t || '').match(/"gameId":(\d+)/) || [])[1] || 0);
+function savedRows(id) { try { const v = JSON.parse(localStorage.getItem(gamesKey(id)) || '[]'); return Array.isArray(v) ? v.filter(x => x) : []; } catch (e) { return []; } }
+function savedGames(id) {
+  const now = lsGet('ho5.save'), slot = lsGet(SLOTKEY), at = gameIdIn(now);
+  return savedRows(id).map(x => (at === x.id && (!x.data || slot === id + ':' + x.id) ? Object.assign({}, x, { data: now }) : x)).filter(x => x.data);
+}
+function keepGames(id, L) { const slot = lsGet(SLOTKEY); localStorage.setItem(gamesKey(id), JSON.stringify(L.map(x => (slot === id + ':' + x.id ? Object.assign({}, x, { data: undefined }) : x)))); }
+// a game's text into "ho5.save", the one that was there into its own row; false when the browser has no room: then all is as it was
+function storeGame(json, rules, gameId, online) {
+  const slot = !online && gameId && (screensOf(rules) || {}).savedGames ? rules + ':' + gameId : '', was = lsGet(SLOTKEY) || '';
+  if (slot === was) try { localStorage.setItem('ho5.save', json); return true; } catch (e) { return false; }
+  const before = {}, lists = {}, rows = (r) => lists[r] || (lists[r] = savedRows(r)), S = localStorage;
+  try {
+    const old = S.getItem('ho5.save'), wasRules = was.slice(0, was.lastIndexOf(':')); let o = null; try { o = JSON.parse(old); } catch (e) {}
+    if (o && o.gameId && !o.online && (screensOf(o.rules) || {}).savedGames) { const x = rows(o.rules).find(x => x.id === o.gameId); if (x) x.data = old; }
+    if (wasRules) lists[wasRules] = rows(wasRules).filter(x => x.data); // (a row whose text is nowhere: "ho5.save" was written by something else)
+    if (slot) { const x = rows(rules).find(x => x.id === gameId); if (x) delete x.data; }
+    for (const k of ['ho5.save', SLOTKEY, ...Object.keys(lists).map(gamesKey)]) before[k] = S.getItem(k);
+    S.removeItem('ho5.save'); // (out of the way first: a store with room for each game once is enough)
+    for (const r in lists) if (before[gamesKey(r)] != null) S.setItem(gamesKey(r), JSON.stringify(lists[r]));
+    S.setItem('ho5.save', json); if (slot) S.setItem(SLOTKEY, slot); else S.removeItem(SLOTKEY);
+    return true;
+  } catch (e) {
+    try { for (const k in before) S.removeItem(k); for (const k in before) if (before[k] != null) S.setItem(k, before[k]); } catch (x) {}
+    return false;
+  }
+}
 // the game in its slot (from save(): the slot is the game's creation time)
 function saveSlot() {
   if (!G || G.online || !screensOf(G.rules) || !screensOf(G.rules).savedGames) return;
   if (!G.gameId) G.gameId = Date.now();
-  const L = savedGames(G.rules).filter(x => x && x.id !== G.gameId), p = G.players[ME] || G.players[0];
-  L.unshift({ id: G.gameId, galaxy: (G.opts && G.opts.galaxy) || 'Milky Way', player: p ? p.name : '', year: G.year, over: !!G.over, when: Date.now(), data: HO.save(G) });
-  try { localStorage.setItem(gamesKey(G.rules), JSON.stringify(L)); } catch (e) { toast('There’s no room left in this browser for another saved game. Delete one in Saved Games.'); }
+  const L = savedRows(G.rules).filter(x => x.id !== G.gameId), p = G.players[ME] || G.players[0]; // (its text is "ho5.save", which storeGame has just written)
+  L.unshift({ id: G.gameId, galaxy: (G.opts && G.opts.galaxy) || 'Milky Way', player: p ? p.name : '', year: G.year, over: !!G.over, when: Date.now() });
+  try { keepGames(G.rules, L); } catch (e) { toast('There’s no room left in this browser for another saved game. Delete one in Saved Games.'); }
 }
 // a copy of the game as it stands, kept beside the saved games of its ruleset (Open… lists it; Download there makes a file of it): the Mac
 // versions' File > Save, which wrote a game file. The game in play still saves itself at every change; this is a copy to come back to.
@@ -6543,7 +6571,7 @@ function saveCopy() {
   if (!G || G.online) return;
   const L = savedGames(G.rules), p = G.players[ME] || G.players[0], galaxy = (G.opts && G.opts.galaxy) || 'Milky Way';
   L.unshift({ id: Date.now(), galaxy, player: p ? p.name : '', year: G.year, over: !!G.over, when: Date.now(), data: HO.save(G) });
-  try { localStorage.setItem(gamesKey(G.rules), JSON.stringify(L)); toast(`Saved a copy of the game in ${galaxy} (${G.year}).`); }
+  try { keepGames(G.rules, L); toast(`Saved a copy of the game in ${galaxy} (${G.year}).`); }
   catch (e) { toast('There’s no room left in this browser for another saved game. Delete one in Saved Games.'); }
 }
 function screen(title, body, opts) {
@@ -6670,12 +6698,12 @@ function openSavedGames(id) {
     maybeSaveOffer();
   };
   const del = (g) => confirmBox(`Delete the game in ${g.galaxy} (${g.year})?`, () => {
-    try { localStorage.setItem(gamesKey(id), JSON.stringify(savedGames(id).filter(x => x.id !== g.id))); } catch (e) {}
+    try { keepGames(id, savedGames(id).filter(x => x.id !== g.id)); } catch (e) {}
     openSavedGames(id);
   });
   // the iOS and Android apps' own scene (SavedGameScene): the skin draws it, the page keeps the games
   if (skinWindow('saved', { id, list: L, open, fromDisk: () => { document.body.append(fileIn); fileIn.click(); }, account: CLOUD ? () => { closeScreen(); openAccountSaves(); } : null, download, count: () => savedGames(id).length, back: () => { closeScreen(); maybeSaveOffer(); },
-    del: (g) => { try { localStorage.setItem(gamesKey(id), JSON.stringify(savedGames(id).filter(x => x.id !== g.id))); } catch (e) {} },
+    del: (g) => { try { keepGames(id, savedGames(id).filter(x => x.id !== g.id)); } catch (e) {} },
     mount: (sc) => { closeScreen(); document.body.append(sc); UI.screen = sc; }, close: closeScreen })) { maybeSaveOffer(); return; }
   const rows = L.map(g => el('li', { class: 'sgame' },
     el('button', { class: 'sopen', onclick: () => open(g) }, el('b', null, g.galaxy), el('span', null, `${g.player} · ${g.over ? 'over in' : 'year'} ${g.year}`), el('small', null, new Date(g.when).toLocaleString())),
@@ -6881,7 +6909,8 @@ function openGameText(t, when) {
 }
 // a game's text put in the browser as the one Continue opens. False, and said, when the browser has no room for it: the game on the screen stays (25 Dec 2026: the refusal had come up as a fault of the remake's)
 function putGame(t, when) {
-  try { localStorage.setItem('ho5.save', t); } catch (e) { toast('There’s no room left in this browser for another saved game. Delete one in Saved Games.'); return false; }
+  let g = {}; try { g = JSON.parse(t); } catch (e) {}
+  if (!storeGame(t, g.rules, g.gameId, g.online)) { toast('There’s no room left in this browser for another saved game. Delete one in Saved Games.'); return false; }
   lsSet('ho5.save.when', String(when || Date.now())); return true;
 }
 const gameFileName = (g) => `${g.galaxy || 'Spaceward Ho'} ${g.year}.hogame`.replace(/[\\/:*?"<>|]+/g, '-');
@@ -8202,7 +8231,7 @@ function save(urgent) {
   if (!G.gameId) G.gameId = Date.now();
   const run = AUTORUN && AUTORUN.kept && !AUTORUN.stopped ? AUTORUN : null, q = me(); if (run && run.computer) q.auto = true;
   const json = HO.save(G); if (run) q.auto = false;
-  let kept = false; try { localStorage.setItem('ho5.save', json); kept = true; localStorage.setItem('ho5.save.when', String(Date.now())); } catch (e) {}
+  const kept = storeGame(json, G.rules, G.gameId, G.online); if (kept) lsSet('ho5.save.when', String(Date.now()));
   if (!kept) notKept(json); else if (NOTKEPT) { NOTKEPT = null; for (const d of document.querySelectorAll('.toast.notkept')) d.remove(); }
   // online: the turn's orders so far, so a reload (or another skin) goes on from them
   if (G.online && OL() && OL().recording && ONL.id === G.online.id) try { localStorage.setItem(turnKey(ONL.id), JSON.stringify({ turn: ONL.turn, log: OL().orders() })); } catch (e) {}
@@ -8685,7 +8714,7 @@ window.addEventListener('DOMContentLoaded', () => {
     openRadicalHand, showRank, openWinWindows, openYouWon, openYouLost, // (the originals' own windows, for the tests)
     appFleetPaths: (c) => { if (G && UI.view) appFleetPaths(c); },
     quitToTitle, evacuateClick, evacuateHere, evacuateLabel, evacuateShown, // (the iOS skin's evacuate button beside the selected colony's bar)
-    newGameDialog, saveCopy, titleScreen, hideTitle, continueChecked, importGame, exportGame, amigaSplit, amigaJoin, visibleTo, seesFleet, doEndTurn, flipBarScale, marksScrap, scrapWords, toggleScrapFleet,
+    newGameDialog, saveCopy, savedGames, titleScreen, hideTitle, continueChecked, importGame, exportGame, amigaSplit, amigaJoin, visibleTo, seesFleet, doEndTurn, flipBarScale, marksScrap, scrapWords, toggleScrapFleet,
     verOpts, modern, wheelRows, wheelList, wheelBox, hotSeat, openGameText, Prefs, savePrefs, switchPlayers, forceEndTurn, openBattleList, openFixSpending, lastBattles, playOneTurn, showMessages,
     // (and the windows tools/ui-lang-audit.js opens in every skin and language)
     openPrefs, openAccount, openHall, hasHall, openMasterList, openRanks, openPoints, awardEditionPoints, recordHall, aiHallRecord, openAIHall, to405, to505, profile, rankOf, renamePlayer, renameChoice, leftoverGate, autoPlayOwn, openAutoPlayPicker, gameCenterRec, // (profile, rankOf: the rank window a skin draws itself)
