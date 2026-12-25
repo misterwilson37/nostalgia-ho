@@ -553,3 +553,5 @@ every colony showed the third or the torn hat), and a star never explored but kn
 
 **25 Dec 2026, by the keyboard alone** (the remake's own: the handheld has none; crossover 39): Return presses a form's one button, else its OK (the start-up's "This copy is registered to" could only be clicked away). On $, where there is
 no map, Tab with nothing chosen goes to the first bar, not the next fleet, and from the Tech button on to the bars under it; the bar that has the keyboard is marked with the buttons' dotted line. `node tools/menu-keys-check.js --only=palm`, Chromium and Firefox.
+
+**Later the same day:** the strip's terraform / mine bar takes the keyboard too (Tab to it, the arrows a row at a time), and Tab goes through the $ form's bars in the order they are seen (it left Tech out after Savings). `node tools/gauge-keys-check.js`, Chromium and Firefox.

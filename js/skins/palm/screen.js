@@ -271,10 +271,20 @@ function prodBar(G, p, s) {
   if (b ? b[0] < 0 || b[1] < 0 : s.t === p.homeT || !(s.metal > 0)) return null;
   return { m: b ? b[1] : 1000 - pm(s.terra || 0), sid: s.id };
 }
-function barDrag(y) {
+function barDrag(y) { barSet(Math.trunc(Math.max(0, Math.min(20, y - 136)) * 1000 / 20)); }
+function barSet(m) {
   const a = API(), b = PS.bar; if (!a || !b) return;
-  const m = Math.trunc(Math.max(0, Math.min(20, y - 136)) * 1000 / 20);
   const s = a.G.stars[b.sid], rs = window.HO.rules(a.G); if (rs.setBars) rs.setBars(s, 1000 - m, m); else s.terra = (1000 - m) / 1000; a.save && a.save(); a.renderPanel(); paint();
+}
+// (the same bar by the keyboard, the remake's own: a slider over it, a step of the arrows one of its 20 rows)
+function barKeys() {
+  const at = document.querySelector('.palmstrip'); if (!at) return; let n = at.querySelector('.palmprod');
+  if (!n) { n = document.createElement('div'); n.className = 'palmprod'; n.tabIndex = 0; n.setAttribute('role', 'slider'); n.setAttribute('aria-orientation', 'vertical'); n.setAttribute('aria-valuemin', '0'); n.setAttribute('aria-valuemax', '100');
+    n.addEventListener('keydown', (e) => { const d = { ArrowDown: 50, ArrowRight: 50, ArrowUp: -50, ArrowLeft: -50 }[e.key]; if (!d || !PS.bar || e.ctrlKey || e.metaKey || e.altKey) return;
+      e.preventDefault(); e.stopPropagation(); barSet(Math.max(0, Math.min(1000, PS.bar.m + d))); });
+    at.append(n); }
+  const on = PS.form === 'G' && PS.strip && PS.mode === 'planet' && !!PS.bar; n.hidden = !on; if (!on) return;
+  n.setAttribute('aria-label', TL('Terraform') + ' / ' + TL('Mine')); n.setAttribute('aria-valuenow', String(Math.round(PS.bar.m / 10)));
 }
 function stripPlanet(G, ME, sid) {
   const a = API(), H = window.HO; PS.bar = null;
@@ -344,7 +354,7 @@ function invPx(x, y) {
 function invLine(x, y, n, dir) { for (let k = 0; k <= n; k++) invPx(x + dir * k, y + k); }
 
 const radFull = () => { const a = API(); if (!a || !a.G) return false; const RH = window.HO.rules(a.G).radicalHand; return !!RH && !window.HO.feature(a.G, 'noRadical') && RH.cards(a.G, a.G.players[a.ME]).length >= 4; };
-function paint() { paint0(); busyOver(); }
+function paint() { paint0(); busyOver(); barKeys(); }
 function paint0() {
   const a = API();
   if (!ON() || !a || !fb) return;
@@ -2508,6 +2518,9 @@ T.panel = (panel, B) => {
     const t = row.querySelector('.track'); if (t) t.style.cssText = `position:absolute;left:calc(52px * var(--pp));top:0;width:calc(${BW}px * var(--pp));height:calc(10px * var(--pp));margin:0`;
   });
   if (PS.tab === 'tech') place(B.tech, B.tents); else place(B.budget, B.ents);
+  // (Tab goes by the page's order: the rows put in the order they are seen, Savings before Tech)
+  const box = PS.tab === 'tech' ? B.tech : B.budget, top = (r) => (r.style.display === 'none' ? 1e6 : parseFloat((/top:\s*calc\((-?[\d.]+)px/.exec(r.style.cssText) || [])[1])), R = [...box.querySelectorAll('.barrow')], O = R.slice().sort((p, q) => top(p) - top(q));
+  if (O.some((r, i) => r !== R[i])) O.forEach(r => r.parentNode.append(r));
   if (!panel._palmPaint) { panel._palmPaint = true; ['pointermove', 'pointerup', 'pointerdown'].forEach(t => panel.addEventListener(t, () => requestAnimationFrame(paint))); }
   requestAnimationFrame(paint);
 };

@@ -664,7 +664,7 @@ function tmDrag(el, vertical) {
   el.addEventListener('keydown', (e) => {
     const a = A(); if (!a || !a.G || tmStar == null) return; const s = a.G.stars[tmStar]; if (!s || s.owner !== a.ME) return;
     const d = e.key === 'ArrowLeft' ? -50 : e.key === 'ArrowRight' ? 50 : 0; if (!d) return;
-    e.preventDefault(); tmSet(s, clamp(tmMine(s) + d, 0, 1000)); hud(); starInfo(); a.save();
+    e.preventDefault(); tmSet(s, clamp(tmMine(s) + d, 0, 1000)); hud(); starInfo(); a.save(); if (el.isConnected) el.focus({ preventScroll: true }); // (the box is made afresh around it, which takes the keyboard off it)
   });
   el.tabIndex = 0;
 }
