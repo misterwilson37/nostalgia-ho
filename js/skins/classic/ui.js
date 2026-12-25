@@ -5384,7 +5384,9 @@ function runAutoPlay(o) {
     me().auto = false; const ended = G.over && !(G.outOver && !G.winners && G.winner < 0); // (every human out stops it once)
     wonEarlier(); awardMasterPoints(o.computer); awardEditionPoints(o.computer); awardGameCenter(); recordHall(); aiHallRecord(); HO.playOn(G); save();
     renderPanel(); draw();
-    const stop = me().inbox.some(m => (o.won && isBattleNews(m) && wonBattle(m)) || (o.lost && isBattleNews(m) && !wonBattle(m)) || (o.news && !m.quiet && !isBattleNews(m) && !m.chat));
+    // (rs.autoStops(G, m, box): the reports that stop it, in a version whose list is known; else a battle's, or any news)
+    const AS = HO.rules(G).autoStops && (o.news === o.won && o.news === o.lost) ? HO.rules(G).autoStops : null;
+    const stop = me().inbox.some(m => AS ? AS(G, m, o.news) : (o.won && isBattleNews(m) && wonBattle(m)) || (o.lost && isBattleNews(m) && !wonBattle(m)) || (o.news && !m.quiet && !isBattleNews(m) && !m.chat));
     $('#title').textContent = `${me().name} in ${galaxyIn()} in ${G.year}${titleTag()} (auto play)`;
     // (4.0.5's game isn't over at the person's own end: the report that tells it is what switches the run off, FUN_00470dec)
     const lost = !!ends && me().inbox.some(lostReport), goesOn = ends && (ended || lost) && !o.news && !G.over && (!lost || ends.lost === 'plays');
