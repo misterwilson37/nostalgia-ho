@@ -221,3 +221,8 @@ drawing routine that follows it). In 3.0.1 the "please wait" window takes the se
 20 players and 102 stars; mac12 with the only new game 1.2 makes, 2 players and 21 stars. None stuck, no page error, no save refused, each game the same after loading it again. A turn takes no longer at 250 than at
 50 (median 0.06 to 0.07 s in the DOS look; 0.32, 1.9 and 1.9 s in mac12, mac2c and the Windows look, nearly all of it the program's own progress window); memory level at 20 to 25 MB (Chromium only: Firefox
 doesn't say); the saved game 1.4 million characters at the end (1.2's 0.2 million); every list opened in under 20 ms. Not tried: mac2 (black and white, the same code as mac2c), and 1.2 with a file of more players.
+
+**A long game in the last four looks (26 Dec 2026, `CROSSOVER.md` item 42):** `tools/long-game.js` in Chromium and Firefox: mac10 (1.0's rules, 10 players, 60 stars), classic (`original`, 16 players, 210 stars)
+and cozy (`claude`, 16 players, 130 stars), 250 turns each; gemini (`gemini`, 16 players, 80 stars), won on turn 61, which ends its game. None stuck, no page error, no save refused, each game the same after loading it
+again. The median turn: 1.0 s in mac10 from the first turn to the last, 0.1 s in classic (in Firefox 0.09 s at 50 turns and 0.14 at 250), 0.03 to 0.05 s in the other two. Memory 18 to 25 MB (Chromium only); the
+largest saved game 2.3 million characters (classic). Every list opened in under 0.1 s, but for one: gemini's Reports, 1.0 s in Firefox with three other games running, 14 ms when that game was run again alone.
