@@ -833,6 +833,7 @@ html.m5win.os-macosx #m5hist .m5wbox, html.m5win.os-macosx #m5graphwin .m5wbox {
 html.m5win.os-macosx .win.m5dlg { background: var(--aqpin); border-color: rgba(0, 0, 0, .45); border-radius: calc(6 * var(--u)) calc(6 * var(--u)) calc(3 * var(--u)) calc(3 * var(--u));
   box-shadow: 0 calc(10 * var(--u)) calc(28 * var(--u)) rgba(0, 0, 0, .5); overflow: hidden; }
 html.m5win.os-macosx .win.m5dlg > .wbody { background: transparent; }
+html.m5win.os-macosx .win.m5battle > .wbody { background: #000; } /* (space, as on Mac OS 9: the rule above had taken the black away below the picture; Jake, 25 Dec 2026) */
 html.m5win.os-macosx :is(.m5prefs, form.m5auto) label.m5cap { background: var(--aqpin); }
 /* scroll bars: a white, softly inset track, the blue gel thumb with round ends, the arrows in white gel */
 html.m5win.os-macosx .m5sb, html.m5win.os-macosx #m5hist .m5hsb { background: #f2f2f2; border-color: #a0a0a0; }
