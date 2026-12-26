@@ -877,3 +877,7 @@ routine and resources and checked pixel by pixel against `captures/` (640 x 480)
 - Not in 1.2's menus, so not built: 6100 ("Synthèse des niveaux des Joueurs", no item opens it). ~~Still to see: the budget bars
   with 11 or more colonies, the win screen~~ seen 20 Dec 2026 ("What is left", item 2).
   (6000, 6020, 6030, 6040, 6060, 6090, 6100, 7000-7011).
+
+## The map's stars and lines (26 Dec 2026)
+
+Smaller stars, the program's own small pictures, the drag line's true size and the players' list in the program's order: `docs/mac201-findings.md`, the section of the same name (the same code; seen in the running 1.2F too).

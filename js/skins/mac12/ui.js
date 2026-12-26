@@ -96,7 +96,7 @@ const zoomsBase = () => { const g = G(); return g && g.opts && g.opts.modern ? Z
 // names as far from the top as from the foot (or from the left as from the right, whichever binds); the smaller zooms are the program's, and a
 // galaxy that doesn't fit at 17 is shown as the program shows it. The edge round the stars: half a planet's picture, and its name under it.
 const FILL = { key: '', s: 0 };
-const planetPx12 = (s) => Math.max(18, Math.min(52, s * 0.9)); // (the classic map's planet size, js/skins/classic/ui.js planetPx)
+const planetPx12 = (s) => (window.HOMAC10 || V3 ? Math.max(18, Math.min(52, s * 0.9)) : s >= ZOOMS[3] ? 32 * s / ZOOMS[3] : s < 7 * LY ? 6 : 16); // (the picture's square: 32 pixels at 17, 16 at 12 and 9, drawStar12; for 3.0.1's looks and 1.0's the classic map's planet size, js/skins/classic/ui.js planetPx)
 function starBox(g, s) { // the stars' extent at scale s, in map pixels, with each one's picture and name
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
   for (const st of g.stars) { x0 = Math.min(x0, st.x); x1 = Math.max(x1, st.x); y0 = Math.min(y0, st.y); y1 = Math.max(y1, st.y); }
@@ -3643,13 +3643,105 @@ function nameStarLayout(f, o) {
   return 'mac12 dl20w'; // (4.0.5 and 3.0.1: the dialog frame and place of every 4.0.5 dialog)
 }
 
-// ---------- a route line (StarLine @c70c4, MakeArrowRegion @12da0) ----------
-// A region from star centre to star centre, 2 pixels wide, with an open arrow head at an end the fleet can reach (the far
-// end when it can get there, the near one too when it can come back): the tip on the centre, the barbs 13 pixels out and 9
-// back, 11 out and 11 back on the inside; painted white (PaintRgn after ForeColor 30), in qd.gray when the fleet can't
-// reach; the distance in white on a black box at the middle (left at the midpoint, 11 high, the number 3 in and 2 up). Drawn
-// at the map's pixel size (two of the page's to one of the program's).
+// ---------- a route line (StarLine @c70c4, 2.0.1 @c70a8; MakeArrowRegion @12da0, 2.0.1 @12d70) ----------
+// A region from star centre to star centre, 2 pixels wide, with an open arrow head at an end the fleet can reach (the far end when it can get there, the near one too when it can come
+// back); its corners turned by whole degrees with sines and cosines in hundredths (the 'MaTh' tables, DOS 2.0's slips and all), each cut off. White (PaintRgn after ForeColor 30), in qd.gray when the
+// fleet can't get there (every other pixel white, the others black). The distance in white on a black box beside the middle, moved by the angle, always there, under the line. One of the
+// program's pixels is one of the map's; the remake's closer zooms are in proportion. Of 23 lines in the running 1.2F and 2.0.1 every pixel matched but two of one line, 26 Dec 2026 (the private repo's
+// audit/mac-2.0.1/drag-line-2026-12-26 and audit/mac-1.2F/drag-line-2026-12-26). Until then the heads and the number were twice their size.
+const TRIG12 = { s: { 30: 49, 90: 99, 150: 50, 210: -49, 270: -99, 330: -50 }, c: { 60: 50, 120: -49, 180: -99, 240: -50, 300: 49 } };
+const sin12 = (a) => TRIG12.s[a] || Math.trunc(Math.sin(a * Math.PI / 180) * 100), cos12 = (a) => TRIG12.c[a] || Math.trunc(Math.cos(a * Math.PI / 180) * 100);
+// (PtToAngle, the Mac's own: whole degrees clockwise from straight up. AngleFromSlope takes the first degree whose tangent is no less than the slope less 500/65536: read in the ROM the captures ran on)
+function angle12(x1, y1, x2, y2) {
+  const dx = x2 - x1, dy = y2 - y1; if (!dy) return dx < 0 ? 270 : dx ? 90 : 0;
+  const s = Math.abs(dx / dy) - 500 / 65536; let a = 0; while (a < 90 && Math.tan(a * Math.PI / 180) < s) a++;
+  return (dy < 0 ? (dx >= 0 ? a : 360 - a) : dx > 0 ? 180 - a : 180 + a) % 360;
+}
+const LABEL12 = (a) => (a < 0x17 || a > 0x152 ? [5, 5] : a < 0x44 ? [5, 10] : a < 0x71 ? [0, -3] : a < 0x9e ? [2, -3] : a < 0xcb ? [5, 5] : a < 0xf8 ? [5, 10] : a < 0x125 ? [0, -3] : [2, -3]);
+function legRegion12(x1, y1, x2, y2, ok, back) { // the region's pixels as [x, y, how many] runs
+  const a = angle12(x1, y1, x2, y2), L = Math.trunc(Math.trunc(Math.hypot(x2 - x1, y2 - y1)) / 2), mx = Math.trunc((x1 + x2) / 2), my = Math.trunc((y1 + y2) / 2);
+  let up = ok, dn = ok && back, b = a; if (a === 90 || a === 180) [up, dn] = [dn, up]; if (a === 180 || a === 270) b -= 180;
+  const turn = b === 90; if (turn) b = 0;
+  const P = [[1, L - 2], [1, 2 - L]];
+  if (up) P.push([12, 10 - L], [14, 8 - L], [0, -L], [-14, 8 - L], [-12, 10 - L]);
+  P.push([-1, 2 - L], [-1, L - 2]);
+  if (dn) P.push([-12, L - 10], [-14, L - 8], [0, L], [14, L - 8], [12, L - 10]);
+  const c = cos12(b), s = sin12(b), Q = P.map(([x, y]) => { const p = [Math.trunc((x * c - y * s) / 100), Math.trunc((x * s + y * c) / 100)]; return turn ? [p[1], p[0]] : p; });
+  // (where an edge crosses a row, as QuickDraw puts it into a region: by its slope's way and whether it is nearer upright or level)
+  const cross = (t, u, y) => { const dx = u[0] - t[0], dy = u[1] - t[1], m = dx / dy, j = y - t[1]; return t[0] + (dx > 0 && dx <= dy ? Math.floor((j + 1.5) * m + 0.499) : dx < 0 && -dx > dy ? Math.floor((j + 0.5) * m + 1.5 + 1e-9) : Math.floor((j + 0.5) * m + 0.5 + 1e-9)); };
+  const runs = [], ys = Q.map(p => p[1]);
+  for (let y = Math.min(...ys); y < Math.max(...ys); y++) {
+    const X = [];
+    Q.forEach((p, i) => { const r = Q[(i + 1) % Q.length], [t, u] = p[1] < r[1] ? [p, r] : [r, p]; if (y >= t[1] && y < u[1]) X.push(cross(t, u, y)); });
+    X.sort((g, h) => g - h);
+    for (let i = 0; i + 1 < X.length; i += 2) if (X[i + 1] > X[i]) runs.push([mx + X[i], my + y, X[i + 1] - X[i]]);
+  }
+  return { runs, a, mx, my };
+}
+// a star's cell on the map: its corner and the pixels it is wide (the program's four zooms), and k, the size of a pixel (the closer zooms, the remake's, in proportion)
+function cell12(x, y, u) { const z = u < 7.5 ? 6 : u < 10.5 ? 9 : u < 14.5 ? 12 : 17; return { z, k: z === 17 ? u / 17 : 1, h: Math.round(x - u / 2), v: Math.round(y - u / 2) }; }
+function starLine12(cx, d) {
+  const u = A().UI.view.s / LY, p = cell12(d.x1, d.y1, u), q = cell12(d.x2, d.y2, u), k = p.k, half = Math.trunc(p.z / 2), at = (c) => [Math.round(c.h / k) + half, Math.round(c.v / k) + half];
+  const [x1, y1] = at(p), [x2, y2] = at(q); if (x1 === x2 && y1 === y2) return true;
+  const r = legRegion12(x1, y1, x2, y2, !!d.ok, !!d.round);
+  const box = (x, y, w, h) => { const X = Math.round(x * k), Y = Math.round(y * k); cx.fillRect(X, Y, Math.round((x + w) * k) - X, Math.round((y + h) * k) - Y); };
+  cx.save(); cx.imageSmoothingEnabled = false;
+  const t = d.dist != null ? String(d.dist) : d.turns != null ? String(d.turns) : null; // (MapLine passes the leg's distance)
+  if (t != null) {
+    cx.font = G9; cx.textAlign = 'left'; cx.textBaseline = 'alphabetic'; cx.letterSpacing = '0px';
+    const [ox, oy] = LABEL12(r.a), x = r.mx + ox, y = r.my + oy;
+    cx.fillStyle = '#000'; box(x, y - 11, Math.round(cx.measureText(t).width) + 4, 11);
+    cx.fillStyle = '#fff'; cx.save(); cx.translate(Math.round((x + 3) * k), Math.round((y - 2) * k)); cx.scale(k, k); cx.fillText(t, 0, 0); cx.restore();
+  }
+  cx.fillStyle = d.ok ? '#fff' : '#000'; for (const [x, y, w] of r.runs) box(x, y, w, 1);
+  if (!d.ok) { cx.fillStyle = '#fff'; for (const [x, y, w] of r.runs) for (let i = 0; i < w; i++) if (!((x + i + y) & 1)) box(x + i, y, 1, 1); }
+  cx.restore();
+  return true;
+}
+// ---------- a star on the map (DrawOneBWStarSubProc @c38ce, DrawOneColorStarSubProc @c33a6; 2.0.1 @c391a, @c3414) ----------
+// From the corner of the star's cell: at 17 the 32 x 32 picture 7 up and left, and the ring round the selected star (PICT 502, 500 in colour) 12 left and 9 up of it; at 12 and 9 the program's own
+// 16 x 16 picture 1 up and left, and the small ring (503, 501) 5 out all round. A fleet of yours there: in black and white a 5 x 5 square of qd.gray, in colour the ship, icon 3114.
+// Satellites: FrameOval on the picture's square. The name in white Geneva 9, centred under the picture, condensed at 9. At 6 a star is a grey circle in its cell, the selected one in a grey frame 3 out
+// (2 in colour, where it is white and the star's own colour: SetPlanetTypesForStar @a2f92). The stars at all four zooms matched the running 1.2F and 2.0.1 in black and white to the pixel (one
+// pixel of one picture aside), 26 Dec 2026; the colour at 17 Jake's captures of 2.0.1; the colour at the smaller zooms is from the code. Until then the pictures were 44 pixels wide in place of 32.
+const RING32 = [[12, 0, 4, 1], [9, 1, 3, 1], [7, 2, 2, 1], [6, 3, 2, 1], [5, 4, 1, 1], [4, 5, 1, 1], [3, 6, 1, 1], [2, 7, 2, 1], [2, 8, 1, 1], [1, 9, 1, 3], [0, 12, 1, 4]];
+const RING16 = [[5, 0, 3, 1], [3, 1, 2, 1], [2, 2, 2, 1], [1, 3, 2, 1], [1, 4, 1, 1], [0, 5, 1, 3]]; // (the top left quarter; the others mirrored)
+const DOT6 = [[1, 4], [0, 6], [0, 6], [0, 6], [0, 6], [1, 4]];
+const STARRGB20 = [[0x1f21, 0xb793, 0x1431], [0xdd6b, 0x08c2, 0x06a2], [0x7ffe, 0, 0], [0x7fff, 0x8000, 0x7fff], [0, 0, 0xd400], [0, 0, 0]];
+const starIdx20 = (n) => (n >= 2000 ? 4 : n === 1007 || n === 1008 ? 5 : n === 1009 ? 4 : n >= 1004 && n <= 1006 ? 3 : n % 500 === 0 ? 0 : n % 500 === 1 ? 1 : 2);
+const star12 = () => !V3 && !window.HOMAC10 && own();
+function starRect12(x, y, u) { const c = cell12(x, y, u); return c.z === 17 ? { ...c, x: c.h - Math.round(7 * c.k), y: c.v - Math.round(7 * c.k), w: Math.round(32 * c.k), n: 32 } : c.z === 6 ? { ...c, x: c.h, y: c.v, w: 6, n: 6 } : { ...c, x: c.h - 1, y: c.v - 1, w: 16, n: 16 }; }
+function drawStar12(cx, i) {
+  const r = starRect12(i.x, i.y, i.view.s / LY), k = r.k, col = !!(V2 && window.HOMAC2_COLOUR), IMG = i.IMG, K = (n) => Math.round(n * k), base = String((i.look && i.look.base) || '');
+  const grey = (x, y, w, h, on, off) => { const X = Math.round(x / k), Y = Math.round(y / k); cx.fillStyle = off; cx.fillRect(x, y, K(w), K(h)); cx.fillStyle = on; for (let a = 0; a < w; a++) for (let b = 0; b < h; b++) if ((X + a + Y + b) & 1) cx.fillRect(x + K(a), y + K(b), K(a + 1) - K(a), K(b + 1) - K(b)); };
+  cx.save(); cx.imageSmoothingEnabled = false;
+  if (r.n === 6) {
+    const m = col && i.sel && /:i(\d+)$/.exec(base), on = m ? css8(STARRGB20[starIdx20(+m[1])]) : '#fff', off = m ? '#fff' : '#000', o = col ? 2 : 3;
+    DOT6.forEach(([x, w], y) => grey(r.x + x, r.y + y, w, 1, on, off));
+    if (i.sel) { const w = 6 + 2 * o, X = r.x - o, Y = r.y - o; grey(X, Y, w, 1, on, off); grey(X, Y + w - 1, w, 1, on, off); grey(X, Y + 1, 1, w - 2, on, off); grey(X + w - 1, Y + 1, 1, w - 2, on, off); }
+    cx.restore(); return 'all';
+  }
+  const big = r.n === 32, ring = i.sel && (IMG['dos:p' + (big ? 502 : 503)] || IMG['dos:d' + (big ? 500 : 501)]);
+  if (ring && ring.width) cx.drawImage(ring, r.x - (big ? K(12) : 5), r.y - (big ? K(9) : 5), big ? K(56) : 26, big ? K(51) : 26);
+  const small = !big && /:i\d+$/.test(base) && IMG[base.replace(/:i(\d+)$/, ':s$1')], im = small || (i.look && i.look.pic) || IMG[base];
+  if (small && !col) { cx.fillStyle = '#000'; cx.fillRect(r.x, r.y, 16, 16); } // (LoadDrawBWIcon @12848: the small picture's whole square is black where the picture isn't white, over the ring)
+  if (im && im.width) { if (im.width > r.w * 1.01 && im !== small) cx.imageSmoothingEnabled = true; cx.drawImage(im, r.x, r.y, r.w, r.w); cx.imageSmoothingEnabled = false; }
+  const mine = i.G.fleets.filter(f => f.star === i.s.id && f.to == null && f.owner === i.ME);
+  if (mine.some(f => !f.sat)) {
+    const ship = col && (IMG['dos:s3114'] || IMG['dos:i3114']);
+    if (ship && ship.width) cx.drawImage(ship, r.x + r.w - (big ? K(5) : 9), r.y - (big ? K(10) : 8), K(16), K(16));
+    else if (big) grey(r.x + r.w, r.y - K(5), 5, 5, '#fff', '#000'); else grey(r.x + 13, r.y - 2, 5, 5, '#fff', '#000');
+  }
+  cx.fillStyle = '#fff';
+  if (mine.some(f => f.sat)) for (const [x, y, w, h] of big ? RING32 : RING16) for (const [X, Y] of [[x, y], [r.n - x - w, y], [x, r.n - y - h], [r.n - x - w, r.n - y - h]]) cx.fillRect(r.x + K(X), r.y + K(Y), K(X + w) - K(X), K(Y + h) - K(Y));
+  cx.font = G9; cx.textAlign = 'left'; cx.textBaseline = 'alphabetic'; cx.letterSpacing = '0px';
+  const thin = r.z === 9, w = Math.round(cx.measureText(i.s.name).width) - (thin ? i.s.name.length : 0);
+  cx.letterSpacing = thin ? '-1px' : '0px'; cx.fillText(i.s.name, r.x + Math.round(r.w / 2) - Math.trunc(w / 2), r.y + r.w + 8);
+  cx.restore(); return 'all';
+}
+// (Mac 1.0's look, js/skins/mac10: the line as it was drawn for 1.2F until 26 Dec 2026, two of the map's pixels to one of the program's; its own program's not compared yet)
 function starLine(cx, d) {
+  if (!window.HOMAC10) return starLine12(cx, d);
   const k = LY, dx = d.x2 - d.x1, dy = d.y2 - d.y1, len = Math.hypot(dx, dy);
   if (len < 1) return true;
   const ux = dx / len, uy = dy / len, nx = -uy, ny = ux, mx = (d.x1 + d.x2) / 2, my = (d.y1 + d.y2) / 2, L = len / 2 / k, w = 1;
@@ -4071,13 +4163,14 @@ function lowBox12(B) {
   q.hline(0, 226, 0); // (the totals' rule, R)
   // DrawIconRect
   const prow = Math.trunc((FOOT - 2) / 18), early = g.year < 2010;
-  const order = early ? [a.ME] : g.players.map((pl, i) => i);
+  // (a player's row is their face's number, dealt when the game starts, not the order they joined in: DrawIconRect @c5452 in 1.2F and @c54c8 in 2.0.1, header +0x2d2, and both seen running, 26 Dec 2026)
+  const fc = (i) => (g.players[i].face == null ? 99 : g.players[i].face), order = early ? [a.ME] : g.players.map((pl, i) => i).sort((i, j) => fc(i) - fc(j) || i - j);
   LOW12.pTop = early ? 0 : Math.max(0, Math.min(LOW12.pTop, order.length - prow));
   x.save(); x.beginPath(); x.rect(0, 2, 67, FOOT - 2); x.clip();
   order.slice(LOW12.pTop, LOW12.pTop + prow).forEach((i, r) => {
     const pl = g.players[i], top = 2 + 18 * r;
     // (LoadDrawBWIcon: the icon's own pixels inside its mask and black outside it, so on the pane it reads as a black square: shot015)
-    const im = a.IMG['dos:s' + (i === a.ME ? 1000 : 2000 + (pl.face || 0))] || a.IMG[i === a.ME ? 'white0_0' : 'bad' + (pl.face || 0) + '_0'];
+    const im = a.IMG['dos:s' + ((i === a.ME ? 1000 : 2000 + (pl.face || 0)) + (pl.female ? 500 : 0))] || a.IMG[i === a.ME ? 'white0_0' : 'bad' + (pl.face || 0) + '_0'];
     q.rect(9, top + 3, 25, top + 19, '#000'); if (im && im.width) x.drawImage(im, 9, top + 3, 16, 16);
     if (later && i !== a.ME && pl.alive && H().isAllied(g, a.ME, i)) { // (the remake's ring for an ally, double for a best buddy)
       x.strokeStyle = '#000'; x.lineWidth = 1; x.beginPath(); x.arc(17, top + 11, 10.5, 0, Math.PI * 2); x.stroke();
@@ -6652,6 +6745,11 @@ window.HOMAC12 = {
   // the page's own fleet markers are not drawn (they boxed the selected fleet's ship in yellow): the selected fleet is picked up from its star by an
   // unseen handle, as FollowPathDrag does (3.0.1's markerAt); the program's one sign for "fleets of yours here" is starSigns', below
   // (getters: under a later version's rules this skin keeps the remake's markers)
+  planetPx: (s) => (star12() ? planetPx12(s) : Math.max(18, Math.min(52, s * 0.9))),
+  // (PickStar @c612c, 2.0.1 @c61a2: the first star whose cell is within one of the pointer's)
+  starAt: (px, py) => (star12() ? pick301(px, py) : undefined),
+  // (an ally's star, a later version's rules: the halo's picture round the star as the selection's ring is)
+  allyAt({ x, y, view }) { if (!star12()) { const p = Math.max(18, Math.min(52, view.s * 0.9)); return { x: x - p * 0.85, y: y - p * 0.85, w: p * 1.7, h: p * 1.7, small: p < 24 }; } const r = starRect12(x, y, view.s / LY); return r.n === 6 ? null : r.n === 32 ? { x: r.x - Math.round(12 * r.k), y: r.y - Math.round(9 * r.k), w: Math.round(56 * r.k), h: Math.round(51 * r.k), small: false } : { x: r.x - 5, y: r.y - 5, w: 26, h: 26, small: true }; },
   get marker() { return own() ? () => 'none' : undefined; },
   get markerAt() { return own() ? (f, i) => { if (!i.mine) return null; const a = A(), here = a.fleetOrder(a.G.fleets.filter(x => x.owner === a.ME && x.star === i.s.id && x.to == null)), cur = here.find(x => x.id === a.UI.selFleet) || here[0]; if (!cur || f.id !== cur.id) return null; const u = i.view.s / 2, d = u >= 17 ? 32 * Math.max(1, u / 17) : u < 7 ? u + 4 : 16; return { x: i.x - d / 2, y: i.y - d / 2, w: d, hidden: true }; } : undefined; },
   modernPan: () => barsOn(),
@@ -6709,7 +6807,7 @@ window.HOMAC12 = {
       if (i.fleets.some(f => f.sat)) { cx.strokeStyle = '#fff'; cx.lineWidth = 1; cx.beginPath(); cx.arc(i.x, i.y, i.ps / 2 - 0.5, 0, Math.PI * 2); cx.stroke(); }
     } : undefined;
   },
-  drawStar(cx, i) { if (!own() || zoomIdx(i.view.s) > 0) return false; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(i.x, i.y, 2.5, 0, Math.PI * 2); cx.fill(); return 'all'; },
+  drawStar(cx, i) { if (star12()) return drawStar12(cx, i); if (!own() || zoomIdx(i.view.s) > 0) return false; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(i.x, i.y, 2.5, 0, Math.PI * 2); cx.fill(); return 'all'; },
   lettersPickStars: true,
   // (the planet box without the remake's own additions: classic ui planetBox)
   ownPanel: true,

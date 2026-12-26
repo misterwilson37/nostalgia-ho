@@ -141,3 +141,17 @@ the computer plays for: 106 turns more, 272 in all, every one exact now. What th
 - **"Please Identify Yourself"** seen in the running 2.0.1: all as its code says (`docs/game-file-20.md`, "Who is playing"). The remake's box had a wider edge and its words 2 pixels lower; it is the running one's to the pixel now but for a few at the buttons' corners.
 
 - **The bars by keys alone, 25 Dec 2026:** as 1.2's look (`12-findings.md`, "The bars by keys alone").
+
+## The map's stars and lines (26 Dec 2026)
+
+The running 1.2F and 2.0.1 beside the remake with the same two games, in black and white at all four zooms (the private repo's `audit/mac-1.2F/drag-line-2026-12-26` and `audit/mac-2.0.1/drag-line-2026-12-26`). Put right in all three looks
+(`mac12`, `mac2`, `mac2c`; `drawStar12` and `starLine12` in `js/skins/mac12/ui.js`):
+- **The stars' pictures were 44 pixels wide at the largest zoom; the program's are 32** (`DrawOneBWStarSubProc @c391a`, 1.2F @c38ce; colour @c3414). At 12 and 9 the program has its own 16 x 16 pictures; the remake shrank the large ones.
+  At 6 a star is a grey circle, the selected one in a grey frame; the remake drew a white dot. The names, the ring, the mark of a fleet and the satellites' circle stand where the program puts them. A few white pixels
+  the pictures lacked (49 small and large ones) are in.
+- **The line's heads and number were twice their size**, and a line from a star without a fleet had no number. The shape is now the program's (`MakeArrowRegion @12d70`, the Mac's own rounding of an angle read in its ROM): of 23 lines all but two pixels.
+- **A star is picked** by the program's rule, the first whose cell is within one of the pointer's (`PickStar @c61a2`), not by a circle round the picture.
+- **The players' list** goes by the face's number each player was dealt, not by the order they joined in, and a woman has her own face there (`DrawIconRect @c54c8`, 1.2F @c5452).
+- **Dragging seen in the running 2.0.1**: the line stays on the last star over empty space; a short press on the fleet's own star changes nothing, a long one takes its orders away; at the edge the map scrolls while the pointer is still.
+
+The largest zoom in colour was checked against Jake's captures (picture, ring, ship and circle); **the smaller zooms in colour are from the code alone**: the emulated 2.0.1 shows black and white. The closer zooms and the one that fills a big window are the remake's, in proportion.

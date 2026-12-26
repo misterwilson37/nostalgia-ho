@@ -148,12 +148,12 @@ function dosStar(cx, o) {
     for (const [x, y, w, h] of b.big ? DRING32 : DRING16) for (const [X, Y] of [[x, y], [n - x - w, y], [x, n - y - h], [n - x - w, n - y - h]]) cx.fillRect(b.x + X * u, b.y + Y * u, w * u, h * u);
   }
   if (winOn()) { // (the names under the picture's middle at every zoom: FUN_1088_0fb5 @148e-1541, and the program's own map at each zoom, 26 Dec 2026)
-    if (!(z < 10.5 && window.HOWIN31 && window.HOWIN31.smallText)) { cx.font = '11px ' + WPANE; cx.textAlign = 'left'; cx.fillText(o.s.name, b.x + Math.round(b.w / 2) - Math.trunc(cx.measureText(o.s.name).width / 2), b.y + b.w + 8); }
+    if (!(z < 10.5 && window.HOWIN31 && window.HOWIN31.smallText)) { cx.font = '11px ' + WPANE; cx.textAlign = 'left'; cx.fillText(o.s.name, b.x + Math.round(b.w / 2) - Math.trunc(Math.round(cx.measureText(o.s.name).width) / 2), b.y + b.w + 8); }
     else window.HOWIN31.smallText(cx, o.s.name, b.x + 8, b.y + b.w + 5, '#fff', 'center');
     return true;
   }
   cx.font = F9; cx.textAlign = 'left'; cx.letterSpacing = '0px';
-  const tx = b.x + Math.round(b.w / 2) - Math.trunc(cx.measureText(o.s.name).width / 2); // (at 9 too it is centred by its full width, so it stands a little left)
+  const tx = b.x + Math.round(b.w / 2) - Math.trunc(Math.round(cx.measureText(o.s.name).width) / 2); // (at 9 too it is centred by its full width, so it stands a little left)
   if (z < 10.5) cx.letterSpacing = '-1px'; cx.fillText(o.s.name, tx, b.y + b.w + 7); cx.letterSpacing = '0px';
   return true;
 }
@@ -209,9 +209,9 @@ function winLeg(x1, y1, x2, y2, ok, back) {
   if (dn) P.push([-12, L - 10], [-14, L - 8], [0, L], [14, L - 8], [12, L - 10]);
   const c = legCos(b), s = legSin(b), Q = P.map(([x, y]) => { const p = [Math.trunc((x * c - y * s) / 100), Math.trunc((x * s + y * c) / 100)]; return turn ? [p[1], p[0]] : p; });
   const on = new Set(), ys = Q.map(p => p[1]);
-  for (let y = Math.min(...ys); y < Math.max(...ys); y++) { // (the region as Windows fills it, fitted to three captures: an edge nearer upright is the nearest pixel at the row, one nearer level its last at the row; the right edge is left out)
+  for (let y = Math.min(...ys); y < Math.max(...ys); y++) { // (the region as Windows fills it, exact in every capture, at all four zooms: an edge nearer upright is at the nearest pixel, a half going right; one nearer level starts at its corner and is then the last pixel its line has in the row; the right edge is left out)
     const X = [];
-    Q.forEach((p, i) => { const r = Q[(i + 1) % Q.length], [t, u] = p[1] < r[1] ? [p, r] : [r, p]; if (y >= t[1] && y < u[1]) { const flat = Math.abs(u[0] - t[0]) > u[1] - t[1]; X.push(Math.ceil(t[0] + (y + (flat ? 0.5 : 0) - t[1]) * (u[0] - t[0]) / (u[1] - t[1]) - (flat ? 1 : 0.5))); } });
+    Q.forEach((p, i) => { const r = Q[(i + 1) % Q.length], [t, u] = p[1] < r[1] ? [p, r] : [r, p]; if (y >= t[1] && y < u[1]) { const dx = u[0] - t[0], dy = u[1] - t[1], j = y - t[1], v = Math.abs(dx); X.push(t[0] + (v <= dy ? Math.floor((2 * j * dx + dy) / (2 * dy)) : j ? Math.sign(dx) * (Math.ceil((2 * j + 1) * v / (2 * dy)) - 1) : 0)); } });
     X.sort((g, h) => g - h);
     for (let i = 0; i + 1 < X.length; i += 2) for (let x = X[i]; x < X[i + 1]; x++) on.add((mx + x) + ',' + (my + y));
   }
@@ -696,7 +696,7 @@ const MENU_HOT = { 'About Ho!…': 0, 'New Game…': 0, 'Open Game…': 0, 'Clos
 // The Windows program's (MENU 1, the private repo's extracted/win-2.0/resources/menus.txt): its hot letters underlined, where they differ from the DOS program's
 // (the Ships menu's List Ship Types, Organize, Build Ships at, Scrap Current Fleet and No Battles here carry no underline in the running program, captured
 // win20-orig-vga16-shipsmenu.png: it sets them from its strings, 354-361, which have no "&"; menus.txt's "&L", "&O", "&B", "&S", "He&re" never show)
-const WIN_HOT = Object.assign({}, MENU_HOT, { 'Give Overspending Warnings': 5, 'End Turn & Switch Players': 'End Turn & Switch Players'.indexOf('Switch') + 2, 'List Ship Types…': -1, 'Organize Ships…': -1, 'Scrap Current Fleet': -1, 'No Battles Here…': -1, 'Review Battle at': -1, 'Save Game': 0, 'Revert To Saved': 0,
+const WIN_HOT = Object.assign({}, MENU_HOT, { 'Give Overspending Warnings': 5, 'End Turn & Switch Players': 'End Turn & Switch Players'.indexOf('Switch') + 1, 'List Ship Types…': -1, 'Organize Ships…': -1, 'Scrap Current Fleet': -1, 'No Battles Here…': -1, 'Review Battle at': -1, 'Save Game': 0, 'Revert To Saved': 0,
   'New…': 0, 'Open…': 0, 'Save…': 0, 'Revert to Saved…': 0, 'Close…': 0, 'Page Setup…': 7, 'Print Map…': 0, 'Tech Spending Window': 0, 'Report Window': 0, 'Clean Up Windows': 0, 'Help on Ho!': 0 });
 // The Windows program's End Turn in 2000 (WINHO.EXE 1050:0fcd-10b2, read in the disassembly: Ghidra's C of FUN_1050_0d02 lost it): when the year-2000 turn is
 // done and the header's +0xc is still -1, unless the galaxy has 20 players, one human is asked ALERT 3230 (kind 1, "&Wait", "&Continue": "%s, do you want to play
@@ -716,17 +716,10 @@ function hotMenus() {
   // (the Windows program's items end in three full stops, "Save...": menus.txt and every captured menu, win20-jake-vga16-shot0007-0011; MS Sans Serif and the
   // System font have no "…", which they drew as a block)
   const dots = (b) => { if (!winOn() && !frameOn()) return; // (both programs write three dots: the DOS menus too, v20dos-orig-menu-f.png)
-  const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) if (n.nodeValue.includes('…')) n.nodeValue = n.nodeValue.replace(/…/g, '...'); };
-  // (each Windows menu's key column and width as captured, from the words' left edge and between the borders: File, shot 7; Options 8; Ships 9; Galaxy 10;
-  // Window 11; Help 54. Windows' own rule did not come out of these five: the column is 9 past the widest words in File and Ships, but not in Galaxy or
-  // Window. A longer star name in "Build Ships at" widens the column, as Windows would.)
-  const WCOL = { File: [180, 252], Options: [0, 221], Ships: [168, 236], Galaxy: [175, 235], Window: [168, 229], Help: [144, 186] };
-  const cols = (dd) => {
-    const b = dd.previousElementSibling, k = b && WCOL[(b.textContent || '').trim()];
-    dd.style.gridTemplateColumns = winOn() && k && k[0] ? `minmax(calc(${k[0] + 16} * var(--du)), max-content) auto` : '';
-    dd.style.minWidth = winOn() && k ? `calc(${k[1] + 2} * var(--du))` : '';
-  };
-  const mark = (dd) => { cols(dd); dd.querySelectorAll('button[role=menuitem]').forEach(b => { mark1(b); dots(b); }); };
+  const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) if (n.nodeValue.includes('…')) n.nodeValue = n.nodeValue.replace(/…/g, '...'); else if (winOn() && n.nodeValue.includes('’')) n.nodeValue = n.nodeValue.replace(/’/g, "'"); }; // (its own words have the straight mark: "I'll Update Turns")
+  const mark = (dd) => { dd.querySelectorAll('button[role=menuitem]').forEach(b => { mark1(b); dots(b); });
+    // (the program's own words are "&Tech Spending Window  ", with two spaces before the tab: the Window menu's keys stand 8 further out for it)
+    if (winOn()) { const k = [...dd.querySelectorAll('.mkey')].find(x => x.textContent === 'Alt+1'), n = k && k.previousSibling; if (n && !k.dataset.wide) { k.dataset.wide = '1'; const w = document.createElement('span'); w.style.paddingRight = 'calc(8 * var(--du))'; n.before(w); w.append(n); } } };
   const mark1 = (b) => {
     if (b.dataset.hot || (b.disabled && !winOn()) || !frameOn()) return;
     const n = b.firstChild; if (!n || n.nodeType !== 3) return;
@@ -888,23 +881,30 @@ function vga16(r, g, b) {
   if (i == null) { const v = [r >> 2, g >> 2, b >> 2]; let e0 = 1e9; i = 0; VGA_DAC.forEach((d, k) => { const e = (v[0] - d[0]) ** 2 + (v[1] - d[1]) ** 2 + (v[2] - d[2]) ** 2; if (e < e0) { e0 = e; i = k; } }); VGA_MEMO.set(key, i); }
   return VGA_WIN[i];
 }
+// The pictures in 256 colours: Windows keeps 20 of the 256 for itself, and eight of those are the program's own too, so 12 of its 256 find no room (its greys but the
+// cube's, and the two darkest blues) and show as the nearest colour that did: Windows' own greys and cream, the cube's greys, the darkest red. Worked out from how Windows
+// fills the screen's palette, and as captured in every one the map has (26 Dec 2026, the running program with the S3 driver).
+const WIN256 = new Map([[0x000010, 0], [0x000020, 0x000030], [0x101010, 0x100000], [0x202020, 0x303030], [0x454545, 0x303030], [0x555555, 0x656565], [0x757575, 0x828282], [0x8a8a8a, 0x828282], [0xaaaaaa, 0xa2a2a6], [0xbababa, 0xc3c3c3], [0xdfdfdf, 0xcfcfcf], [0xefefef, 0xfffbf3]]);
+const win256 = (r, g, b) => { const c = (r << 16) | (g << 8) | b, t = WIN256.get(c); return t == null ? [r, g, b] : [t >> 16, (t >> 8) & 255, t & 255]; };
 const pics16 = { on: false, pending: 0 };
 function pictures16() {
   const a = window.HOAPI, de = document.documentElement; if (!a || !a.IMG) return;
-  const on = winOn() && !de.classList.contains('w31-256');
+  const on = winOn() ? de.classList.contains('w31-256') ? '256' : '16' : ''; // (which colours the pictures are to be in; none: as they are, the DOS look)
   let changed = false;
   // (the new picture takes the old one's place in the table when it has loaded: given to the old one, a draw meanwhile found nothing there, and the map came up without its planets for a moment)
-  const swap = (key, im, src, was) => { const n = new Image(), end = () => { im._swap = false; if (--pics16.pending === 0) redraw16(); }; im._swap = true; pics16.pending++; if (was) n._src256 = was;
+  const swap = (key, im, src, was) => { const n = new Image(), end = () => { im._swap = false; if (--pics16.pending === 0) { if (pictures16()) return; redraw16(); } }; im._swap = true; pics16.pending++; if (was) { n._src256 = was; n._cols = on; }
     n.onload = () => { if (a.IMG[key] === im) a.IMG[key] = n; end(); }; n.onerror = end; n.src = src; changed = true; };
   for (const [key, im] of Object.entries(a.IMG)) {
     const small = /^dos:d12[6-9]\d\d$/.test(key); // (a small ship part's own black is clear: HOWIN31.shipPic)
     if (!im || !im.src || typeof im.src !== 'string' || im._swap) continue;
-    if (on && !im._src256) {
+    if (on && im._src256 && im._cols !== on) swap(key, im, im._src256); // (from 16 to 256 colours or back: first as they are, then again)
+    else if (on && !im._src256) {
       if (!im.complete || !im.naturalWidth) continue; // (looked at again when it has loaded)
       try {
         const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
         const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
-        for (let k = 0; k < p.length; k += 4) { if (!p[k + 3]) continue; if (small && !(p[k] | p[k + 1] | p[k + 2])) { p[k + 3] = 0; continue; } const q = vga16(p[k], p[k + 1], p[k + 2]); p[k] = q[0]; p[k + 1] = q[1]; p[k + 2] = q[2]; }
+        for (let k = 0; k < p.length; k += 4) { if (!p[k + 3]) continue; if (small && on === '16' && !(p[k] | p[k + 1] | p[k + 2])) { p[k + 3] = 0; continue; } if (key === 'dos:s3114' && p[k] === 255 && p[k + 1] === 255 && p[k + 2] === 255) { p[k + 3] = 0; continue; } // (the fleet's mark: its white pixel doesn't show on the Windows program's map, seen at every zoom in both kinds of colour)
+          const q = (on === '16' ? vga16 : win256)(p[k], p[k + 1], p[k + 2]); p[k] = q[0]; p[k + 1] = q[1]; p[k + 2] = q[2]; }
         x.putImageData(d, 0, 0); swap(key, im, c.toDataURL(), im.src);
       } catch (e) { /* (a picture the page may not read stays as it is) */ }
     } else if (!on && im._src256) swap(key, im, im._src256);
@@ -1055,7 +1055,7 @@ function battleDos(b, k) {
     if (!win) { x.font = C12; x.letterSpacing = x.measureText(words).width > 120 ? '-1px' : '0px'; }
     // (the Windows program, FUN_1018_205f: Small Fonts when the words are over 120 in the window's System font, else the Arial of its panes, cut off at the 120)
     if (win) { x.save(); x.beginPath(); x.rect(sx0 - (one ? 40 : 0), gy + 40, 120, 14); x.clip(); x.font = "13px 'Win31 System', Arial"; if (x.measureText(words).width > 120) text(words, CAPC[gr.ci], gy + 49, false, true);
-      else { x.font = '11px ' + WPANE; x.fillStyle = '#fff'; x.textAlign = 'left'; x.fillText(words, Math.floor(CAPC[gr.ci] - x.measureText(words).width / 2), gy + 52); } x.restore(); }
+      else { x.font = '11px ' + WPANE; x.fillStyle = '#fff'; x.textAlign = 'left'; x.fillText(words, Math.floor(CAPC[gr.ci] - Math.round(x.measureText(words).width) / 2), gy + 52); } x.restore(); }
     else text(words, CAPC[gr.ci], gy + 51, false, true); if (!win) x.letterSpacing = '0px'; drawStars();
   };
   const paintHead = () => { x.fillStyle = '#000'; x.fillRect(0, 0, W, Hh); drawStars(); text(P0.head[0], win ? 219 : 220, win ? 35 : 34, true, true); text(P0.head[1], win ? 219 : 220, win ? 51 : 50, true, true); [0, 1].forEach(ci => { if (owners[ci] != null) face(owners[ci], ci); }); };
@@ -1371,7 +1371,7 @@ function dq(w, h, label) {
       if (room && w0 > room) { /* (a word of a language the program never had, too long for its place: narrowed) */ const k = room / w0; x.save(); x.textAlign = 'left'; x.translate(o.right != null ? o.right - room : o.center != null ? o.center - room / 2 : px, 0); x.scale(k, 1); x.fillText(t, 0, y); x.restore(); }
       else if (winOn()) { x.save(); x.translate(ax, 0); x.scale(WK, 1); x.fillText(t, 0, y); x.restore(); }
       // (centred on a whole pixel: an odd width put the bitmap face on a half pixel and blurred it, the planet's name, Jake 20 Nov)
-      else if (o.center != null) { x.textAlign = 'left'; x.fillText(t, Math.floor(ax - x.measureText(t).width / 2), y); } else x.fillText(t, ax, y);
+      else if (o.center != null) { x.textAlign = 'left'; x.fillText(t, Math.floor(ax - Math.round(x.measureText(t).width) / 2), y); } else x.fillText(t, ax, y);
     },
     small(t, px, y) { c.dataset.t = (c.dataset.t ? c.dataset.t + '\n' : '') + t; window.HOWIN31.smallText(x, t, px, y, '#000', 'left'); }, // (Windows' Small Fonts: the queue's lines, the budget's heading)
     width(t, font) { x.font = wf(font || F9); return x.measureText(t).width * (winOn() ? WK : 1); },
@@ -1432,8 +1432,8 @@ const kvText = (box, key) => { const r = box && box.querySelector(`.kv[data-help
 // DrawVBarControl: the bars of a colony (kind 1) and of the technologies (kind 2): a rule up the left with ticks, each bar 18 wide with 9 before it
 function vbars(q, x0, y0, vals, kind, names, toPix, geo) {
   const BW = (geo && geo.b) || 18, GP = (geo && geo.g) || 9, d5 = y0 + 50; q.vline(x0, y0, d5 + 1);
-  // (the Windows program's ticks are one pixel, its names 12 below the bars and the technologies' second row 14 lower: measured)
-  const w = winOn(), tk = w && kind !== 2 ? 1 : 2, LY = w ? 12 : kind === 2 ? 10 : 11, LZ = w ? 14 : 8;
+  // (the Windows program's ticks are one pixel in 16 colours and two in 256, its names 12 below the bars and the technologies' second row 14 lower: measured)
+  const w = winOn(), tk = w16() ? 1 : 2, LY = w ? 12 : kind === 2 ? 10 : 11, LZ = w ? 14 : 8;
   if (kind === 2) for (let v = 100; v <= 1000; v += 100) q.hline(x0 - tk, x0, d5 - toPix(v)); else for (let i = 1; i <= 10; i++) q.hline(x0 - tk, x0, d5 - Math.trunc(50 * i / 10));
   let d4 = x0;
   vals.forEach((v, i) => {
@@ -1522,7 +1522,8 @@ function planetBoxDos(old) {
   const a = window.HOAPI, H = window.HO, g = a.G, p = a.me(), s = a.UI.sel != null ? g.stars[a.UI.sel] : null, W = PWORDS(), G = PGEO[winOn() ? 'win' : 'dos'];
   const q = dq(240, G.h, s ? s.name : ''); let kb = null;
   if (s) {
-    q.text(s.name, 0, G.ny, C12, { center: G.cx });
+    if (winOn()) q.text(s.name, Math.floor((96 - Math.round(q.width(s.name, C12))) / 2), G.ny, C12); // (centred in the pane's first 96 pixels: FUN_1088_1b3f)
+    else q.text(s.name, 0, G.ny, C12, { center: G.cx });
     // (another's planet, the ruleset having no rows of its own for it: who has it, the year it was seen, its people, as DrawPlanetRect prints them)
     const k0 = H.know(g, p, s.id), own0 = s.owner === a.ME, D = WD(), alt = own0 || !k0.explored ? {} : { owner: k0.owner >= 0 ? g.players[k0.owner].name : D.noOne, infodate: String(2000 + Math.max(0, k0.seen) * 10), population: k0.owner >= 0 ? D.unknown : D.empty };
     if (!own0 && k0.explored) { const bs = a.lastBattles ? a.lastBattles(s.id) : []; if (bs.length) alt.battle = String(bs[bs.length - 1].year); }
@@ -1560,7 +1561,7 @@ function planetBoxDos(old) {
 // DrawFleetRect: 240 x 79. The Windows program's: 240 x 90, the list of four rows 14 apart from 28 (the chosen one 15 high), Windows' scroll bar at 223,
 // the double rule at 87 and 89 (measured)
 let FLEET_TOP = 0;
-const FGEO = { dos: { h: 79, y1: 10, y2: 22, top: 25, row: 12, hi: 12, base: 10, ny: 35, sel: 232, x3: 128, bar: 232, rule: [78] }, win: { h: 90, y1: 11, y2: 25, ny: 40, x3: 127, top: 28, row: 14, hi: 15, base: 12, sel: 223, bar: 223, rule: [87, 89] } };
+const FGEO = { dos: { h: 79, y1: 10, y2: 22, top: 25, row: 12, hi: 12, base: 10, ny: 35, sel: 232, x3: 128, bar: 232, rule: [78] }, win: { h: 90, y1: 11, y2: 25, ny: 40, x3: 128, top: 28, row: 14, hi: 15, base: 12, sel: 223, bar: 223, rule: [87, 89] } };
 function fleetBoxDos() {
   const a = window.HOAPI, H = window.HO, g = a.G, rs = H.rules(g), s = a.UI.sel != null ? g.stars[a.UI.sel] : null, W = PWORDS(), r12 = RS12(), G = FGEO[winOn() ? 'win' : 'dos'];
   const q = dq(240, G.h, 'Fleets');
@@ -1573,7 +1574,7 @@ function fleetBoxDos() {
   FLEET_TOP = Math.max(0, Math.min(FLEET_TOP, here.length - 4));
   if (sel && r12) {
     const L = (rs.fleetInfo || r12.fleetInfo)(enView(g), sel), first = L[0] || '', m = /^(.*?:) (.*)$/.exec(first);
-    if (m && !sel.scrap301 && !/ via /.test(first)) { const m2 = /^(.*?:) (.*)$/.exec(fl(first)) || m, lb = m2[1], h2 = winOn() ? (other() ? Math.max(70, 7 + Math.ceil(q.width(lb))) : 70) : 3 + Math.round(q.width(lb + ' ')); q.text(lb, 3, G.y1); q.text(m2[2], h2, G.y1, null, { max: 236 - h2 }); } else q.text(fl(first), 3, G.y1); // (DOS: the name after the label and a space, 64 in English: v20dos-orig-turn1, -turn2, -fleets)
+    if (m && !sel.scrap301 && !/ via /.test(first)) { const m2 = /^(.*?:) (.*)$/.exec(fl(first)) || m, lb = m2[1], h2 = 3 + Math.round(q.width(lb + ' ')); q.text(lb, 3, G.y1); q.text(m2[2], h2, G.y1, null, { max: 236 - h2 }); } else q.text(fl(first), 3, G.y1); // (both programs write the label, a space and the name as one: FUN_1088_26be; v20dos-orig-turn1, -turn2, -fleets)
     const F3 = L.slice(1, 4).map(x => (x ? fl(x) : '')), wd = F3.map(x => Math.ceil(q.width(x))), a2 = other() ? Math.max(70, 3 + wd[0] + 6) : 70, a3 = other() ? Math.max(G.x3, a2 + wd[1] + 6) : G.x3; // (French, Turkish, Spanish: moved on by a longer word before)
     if (L[1]) q.text(F3[0], 3, G.y2); if (L[2]) q.text(F3[1], a2, G.y2); if (L[3]) q.text(F3[2], a3, G.y2, null, { max: 238 - a3 });
   }
@@ -1585,7 +1586,7 @@ function fleetBoxDos() {
     if (sl) q.rect(0, top, G.sel, top + G.hi, '#000');
     q.text(t, 3, top + G.base, f.dest != null ? F9B : F9, { color: sl ? '#fff' : '#000' });
   });
-  if (winOn()) { q.rect(G.sel, G.top, 240, G.top + 4 * G.row, '#fff'); q.hline(0, 223, G.top); wBar(q, G.bar, G.top, 4 * G.row + 3, true, here.length > 4 ? FLEET_TOP / (here.length - 4) : 0); q.hline(0, 240, G.rule[0]); q.hline(0, 240, G.rule[1]); q.vline(239, 0, G.rule[0]); }
+  if (winOn()) { q.rect(G.sel, G.top, 240, G.top + 4 * G.row, '#fff'); q.hline(0, 223, G.top); wBar(q, G.bar, G.top, 4 * G.row + 3, true, here.length > 4 ? FLEET_TOP / (here.length - 4) : 0); q.hline(0, 240, G.rule[0]); q.hline(0, 240, G.rule[1]); q.vline(239, 0, G.rule[1]); }
   else {
   // (the list's top line and the program's own bar, 56 high from the line, its last row over the totals' first: 14-row arrow boxes, a fixed 13-row thumb, always there;
   // pixel for pixel as DOSBox shows it, 22 Dec 2026)
@@ -1710,7 +1711,7 @@ function panelDos(panel, B) {
       if (w) { // (Windows: the Small Fonts words, a rule with ticks above it: win20-orig-vga16-main.png and the running program in 256 colours)
         h.textContent = ''; h.classList.add('dosstrip'); const q = dq(132, 18, '0% ' + (sc.id === 'log' ? WD().log : WD().lin) + ' 100%');
         q.small('0%', 54, 11); q.small(sc.id === 'log' ? WD().log : WD().lin, 78, 11); q.small('100%', 113, 11); q.hline(53, 132, 15); q.vline(53, 16, 18);
-        for (let k = 1; k <= 10; k++) q.vline(54 + (sc.id === 'log' ? barPx20(k * 100, sc) : Math.trunc(77 * k / 10)), 13, 15);
+        for (let k = 1; k <= 10; k++) q.vline(54 + (sc.id === 'log' ? barPx20(k * 100, sc) : Math.trunc(77 * k / 10)), w16() ? 14 : 13, 15);
         h.append(q.c);
       } else {
       h.textContent = ''; h.classList.add('dosstrip'); ['0%', sc.id === 'log' ? WD().log : WD().lin, '100%'].forEach(t => h.append(a.el('span', { translate: 'no' }, t)));

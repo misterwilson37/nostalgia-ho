@@ -44,8 +44,8 @@ const COMBO = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="22" vi
   `<path fill="#fff" d="M1 0h14v1h-14zM1 1h1v19h-1z"/><path fill="#808080" d="M14 1h2v21h-2zM2 20h12v1h-12zM1 21h13v1h-13zM15 0h1v1h-1z"/><path d="M0 0h1v22h-1z` +
   `M7 6h3v3h-3zM5 9h7v1h-7zM6 10h5v1h-5zM7 11h3v1h-3zM8 12h1v1h-1zM5 14h7v1h-7z"/></svg>`;
 const CSS = `
-:root { --w31cap: #000080; --w31captext: #fff; --w31face: #c0c0c0; --w31shade: #808080; --w31hi: #000080; }
-html.w31-256 { --w31cap: #a6caf0; --w31captext: #000; }
+:root { --w31cap: #000080; --w31captext: #fff; --w31face: #c0c0c0; --w31shade: #808080; --w31hi: #000080; --w31hitext: #fff; }
+html.w31-256 { --w31cap: #a6caf0; --w31captext: #000; --w31hi: #a6caf0; --w31hitext: #000; } /* (the highlight too, menus, lists and marked words: seen running, 26 Dec 2026) */
 .win.w31dlg { background: none; border: 0; box-shadow: none; outline: 0; padding: 0; width: auto; max-width: none; min-width: 0; }
 .win.w31dlg .wtitle { display: none; }
 .win.w31dlg .wbody { padding: 0; overflow: visible; }
@@ -89,14 +89,15 @@ ${B}.def:disabled { border-width: ${U(1)}; } /* (a dimmed default button loses i
 /* (the edit fields and lists in the System font, bold, as the dialog's other words: measured on the File Open window, win20-orig-vga16-fileopen-sel.png) */
 .w31d .w31list { background: #fff; border: ${U(1)} solid #000; overflow: hidden auto; font-weight: bold; }
 .w31d .w31list .row { height: ${U(16)}; padding: 0 ${U(2)}; white-space: pre; overflow: hidden; cursor: pointer; }
-.w31d .w31list .row.sel { background: var(--w31hi); color: #fff; }
+.w31d input::selection, .w31d textarea::selection { background: var(--w31hi); color: var(--w31hitext); }
+.w31d .w31list .row.sel { background: var(--w31hi); color: var(--w31hitext); }
 .w31d .w31list:focus { outline: none; }
 .w31d .w31list:focus .row.sel { outline: ${U(1)} dotted #ff0; outline-offset: ${U(-1)}; } /* (the chosen row's focus frame: yellow dots on the blue, captured, win20-orig-vga16-fleets-sel.png) */
 /* (the fixed-pitch System font, SYSTEM_FIXED_FONT, 8 x 15, its strokes two pixels wide: the lists of explored stars and of skills; stand-in Courier New bold at 8 pixels a letter) */
 .w31d .w31list.fixed { font: ${U(12)}/${U(15)} "Win31 Fixedsys D", "Win31 Fixedsys", "Fixedsys", monospace; font-weight: normal; }
 .w31d .w31list.fixed .row { padding: 0 ${U(2)}; }
 :is(.w31d, .w31sbw) .w31sb { background: var(--w31face); border: ${U(1)} solid #000; cursor: pointer; touch-action: none; }
-:is(.w31d, .w31sbw) .w31sb .part { position: absolute; background: var(--w31face); box-shadow: inset ${U(-2)} ${U(-2)} 0 var(--w31shade), inset ${U(1)} ${U(1)} 0 #fff; } /* (the shade over the light at the corners: measured) */
+:is(.w31d, .w31sbw) .w31sb .part { position: absolute; background: linear-gradient(#fff, #fff) 0 0 / calc(100% - ${U(1)}) ${U(1)} no-repeat, linear-gradient(#fff, #fff) 0 0 / ${U(1)} calc(100% - ${U(1)}) no-repeat, linear-gradient(var(--w31shade), var(--w31shade)) 100% 0 / ${U(2)} 100% no-repeat, linear-gradient(var(--w31shade), var(--w31shade)) 0 100% / 100% ${U(2)} no-repeat, var(--w31face); } /* (the light reaches one pixel into the shade at the two far corners: measured on every box) */
 :is(.w31d, .w31sbw) .w31sb .sep { position: absolute; background: #000; }
 :is(.w31d, .w31sbw) .w31sb svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 :is(.w31d, .w31sbw) .w31sb:focus-visible { outline: none; }
@@ -117,7 +118,7 @@ function arrowSvg(dir, fw, fh) {
   const d = ARROW.map(([r, a, b]) => {
     let x = a, y = r, w = b - a + 1, h = 1;
     if (dir === 'r') x = 14 - b;
-    if (dir === 'u' || dir === 'd') { [x, y, w, h] = [r - 1, dir === 'u' ? a - 1 : 14 - b, 1, w]; }
+    if (dir === 'u' || dir === 'd') { [x, y, w, h] = [r - ox, (dir === 'u' ? a : 14 - b) - oy, 1, w]; } // (five pixels from the box's black edges, in every capture: 26 Dec 2026)
     return `M${x + ox} ${y + oy}h${w}v${h}h${-w}z`;
   }).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${fw} ${fh}" shape-rendering="crispEdges"><path d="${d}"/></svg>`;

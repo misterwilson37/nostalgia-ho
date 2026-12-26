@@ -434,3 +434,11 @@ of them. Measured on `win20-orig-256-panel-2450.png` (private repo); the changes
 ~~Open: the other windows that draw their own words~~ **Compared 23 December 2026**, each beside the running program in 16 colours (`win20-orig-vga16-*.png`, private repo): the report bubble, Reports and
 the battle window draw in Arial 11 too, and now do; every word of the bar, the menus, the captions, the dialogs and the battle window stands on the program's pixels (kept: a menu's shortcut keys are a pixel off at most). The dialogs' words were a pixel high
 and the buttons' on half pixels (`js/os/win31.css`, `js/skins/dos/win31/dialog.js`). A dimmed button's word is a black checker, a focused one has the grey dotted frame. A colony under its least share is in italics (`docs/dos20-findings.md`).
+
+## 26 December 2026: the main window in both depths
+
+The remake beside the running program (DOSBox, Windows 3.1 in 16 and in 256 colours, the same game in both; the private repo's `audit/win-2.0/drag-line-2026-12-26`), at one screen pixel to the program's:
+outside the map 8 of 307,200 pixels differ in 16 colours and 6 in 256, and the menus are the same but for the kept differences (what is greyed or ticked). At two screen pixels some panes stand one screen pixel off, by rounding. Put right:
+- **256 colours**: the system's own colours there (the light edge is #A6CAF0 with black letters on a selection, not the 16 colours' blue), the End Turn picture, the bars' ticks (2 pixels, 1 in 16 colours), the players' tick.
+- **Menus**: one rule for their widths in place of a table: the shortcut keys start 8 pixels past the longest words (Tech Spending Window's carries two spaces of its own).
+- **Small things**: the letters m and Q in Arial 11 (`tools/extract/win31-arial.py`), the notches in a sizing frame, captions on whole pixels, the scroll arrows' place, the boxes' corners, the budget's ruler.

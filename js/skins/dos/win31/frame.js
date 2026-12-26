@@ -34,30 +34,34 @@ const DN = svg(15, 16, [[0, 0, 15, 1, K], ...box(0, 1, 15), ...rows(0, 1, [[4, 6
 const TH = svg(15, 16, [...box(0, 0, 15), [0, 15, 15, 1, K]]);
 const FA = "'Win31 Arial 11', 'MS Sans Serif', Arial, sans-serif"; // (the program's own words: Arial, 11 pixels)
 const F = "'MS Sans Serif', 'Microsoft Sans Serif', Arial, sans-serif";
+const NOTCH = (() => { const n = 'linear-gradient(#000, #000)'; return [['left', 'top'], ['right', 'top'], ['left', 'bottom'], ['right', 'bottom']].flatMap(([x, y]) => [`${n} ${x} ${u(22)} ${y} ${u(1)} / ${u(1)} ${u(2)} no-repeat`, `${n} ${x} ${u(1)} ${y} ${u(22)} / ${u(2)} ${u(1)} no-repeat`]).join(', '); })(); // (a sizing frame's notches, 22 from each corner)
 const S = 'html.dosframe.os-win31';
 const CSS = `
 ${S} #app { height: ${u(480)}; margin-top: ${u(-240)}; background: var(--w31work); }
 ${S} #app::before { content: ""; position: absolute; left: 0; top: 0; width: ${u(640)}; height: ${u(356)}; box-sizing: border-box; border: ${u(1)} solid #000; box-shadow: inset 0 0 0 ${u(2)} ${FACE}, inset 0 0 0 ${u(3)} #000; background: #fff; }
+${S} #app::after, ${S} .w31pop.sz::after { content: ""; position: absolute; pointer-events: none; background: ${NOTCH}; }
+${S} #app::after { left: 0; top: 0; width: ${u(640)}; height: ${u(356)}; }
+${S} .w31pop.sz::after { inset: ${u(-1)}; }
 ${S} #menubar { left: ${u(4)}; top: ${u(4)}; width: ${u(632)}; height: ${u(38)}; box-sizing: border-box; padding: ${u(19)} 0 0 0; background: #fff; border-bottom: ${u(1)} solid #000; }
 ${S} #menubar #title { display: block; left: 0; top: 0; height: ${u(19)}; box-sizing: border-box; padding: 0 ${u(38)} 0 ${u(19)}; border-bottom: ${u(1)} solid #000; color: var(--w31captext);
   background: ${SYS} left top / ${u(19)} ${u(18)} no-repeat, ${MINMAX} right top / ${u(38)} ${u(18)} no-repeat, var(--w31cap); font: ${u(13)}/${u(18)} "Win31 System D", "Win31 System", ${F}; white-space: nowrap; text-indent: ${u(-1)}; }
 ${S}:not(.w31-act-main) #menubar #title { background-color: #fff; color: #000; }
 /* (a dialog open over it takes the activation: the main caption goes white, as in every capture with a dialog up, win20-jake-vga16-shot0012, 0017, 0037, 0061 ...) */
 ${S}:has(.scrim .win.w31dlg) #menubar #title { background-color: #fff; color: #000; } /* (not under an alert: the caption stays active in shots 5, 25, 26) */
-${S} #menubar .mbtn { font: ${u(13)}/${u(18)} "Win31 System", ${F}; height: ${u(18)}; padding: 0 ${u(8)}; color: #000; background: none; border: 0; border-radius: 0; }
-${S} #menubar .mbtn:hover, ${S} #menubar .mbtn[aria-expanded="true"] { background: var(--w31hi, #000080); color: #fff; }
+${S} #menubar .mbtn { font: ${u(13)}/${u(16)} "Win31 System D", "Win31 System", ${F}; height: ${u(18)}; box-sizing: border-box; padding: 0 ${u(8)} ${u(2)}; color: #000; background: none; border: 0; border-radius: 0; }
+${S} #menubar .mbtn:hover, ${S} #menubar .mbtn[aria-expanded="true"] { background: var(--w31hi, #000080); color: var(--w31hitext, #fff); }
 ${S} #menubar > .menu:first-child { top: ${u(19)}; }
 ${S} .dropdown { border: ${u(1)} solid #000; box-shadow: ${u(1)} ${u(1)} 0 ${FACE}; top: ${u(18)}; max-height: calc(100vh - ${u(42)} - 50vh + ${u(240)}); overflow-y: auto; }
 /* the menus' items 18 apart, their words 16 in, a separator 7 (measured on win20-orig-vga16-optionsmenu.png); a menu longer than the screen scrolls */
-${S} .dropdown button { font: ${u(13)}/${u(16)} "Win31 System", ${F}; padding: 0 ${u(12)} ${u(2)} ${u(15)}; } /* (its words where the program's are: win20-orig-vga16-shipsmenu.png, 23 Dec 2026) */
+${S} .dropdown button { font: ${u(13)}/${u(16)} "Win31 System", ${F}; padding: ${u(2)} ${u(14)} 0 ${u(15)}; } /* (its words where the program's are: win20-orig-vga16-shipsmenu.png, 23 Dec 2026) */
 /* the key text in a column, left aligned, as Windows tabs it (captured: win20-jake-vga16-shot0007.png); the words never wrap (the Ships menu's keys wrapped at 640 pixels); the Ho! button is not in the program (its commands are at the end of Help) */
-${S} .dropdown.open { display: grid; grid-template-columns: auto auto; width: max-content; }
+${S} .dropdown.open { display: grid; grid-template-columns: auto auto; width: max-content; min-width: 0; padding: 0; } /* (no space above or below, the keys 8 past the longest words, whichever row they are in, 14 after: five menus of the running program, 26 Dec 2026) */
 ${S} .dropdown.open > button { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; white-space: nowrap; align-items: center; text-align: left; }
 ${S} .dropdown.open > hr { grid-column: 1 / -1; width: 100%; box-sizing: border-box; }
-/* the check mark: Windows' own 8 x 10 bitmap, 4 in from the menu's edge, 2 below the item's top, its foot on the words' baseline (measured on
+/* the check mark: Windows' own 8 x 10 bitmap, 4 in from the menu's edge, 3 below the item's top, its foot on the words' baseline (measured on
    win20-jake-vga16-shot0008.png, the Options menu; it had been the classic skin's text tick, a grid cell of its own that pushed the words into the keys' column) */
 ${S} .dropdown button.check { position: relative; }
-${S} .dropdown button.check::before { content: ""; position: absolute; left: ${u(4)}; top: ${u(2)}; width: ${u(8)}; height: ${u(10)}; margin: 0;
+${S} .dropdown button.check::before { content: ""; position: absolute; left: ${u(4)}; top: ${u(3)}; width: ${u(8)}; height: ${u(10)}; margin: 0;
   background: ${svg(8, 10, [[7, 0, 1, 2, K], [6, 2, 2, 1, K], [6, 3, 1, 1, K], [5, 4, 2, 1, K], [0, 5, 2, 1, K], [5, 5, 1, 1, K], [1, 6, 2, 1, K], [4, 6, 2, 1, K], [2, 7, 1, 1, K], [4, 7, 1, 1, K], [2, 8, 3, 1, K], [3, 9, 1, 1, K]])} 0 0 / 100% 100% no-repeat; }
 ${S} .dropdown button.check:hover::before { filter: invert(1); }
 /* the system menu (the control-menu box's), as captured: Jake's win20-jake-vga16-shot0006.png (the main window's: a menu at 4, 22, 167 wide, items 18 apart, "Alt+F4"
@@ -66,7 +70,7 @@ ${S} .dropdown button.check:hover::before { filter: invert(1); }
   box-sizing: border-box; background: #fff; border: ${u(1)} solid #000; box-shadow: ${u(1)} ${u(1)} 0 ${FACE}; padding: 0; margin: 0; }
 html .w31sysm button { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; text-align: left; white-space: nowrap; border: 0; border-radius: 0; box-shadow: none; margin: 0;
   min-width: 0; min-height: 0; background: #fff; color: #000; font: ${u(13)}/${u(18)} "Win31 System", ${F}; padding: 0 ${u(12)} 0 ${u(15)}; cursor: default; text-shadow: none; }
-html .w31sysm button:hover, html .w31sysm button:focus-visible { background: var(--w31hi, #000080); color: #fff; outline: none; }
+html .w31sysm button:hover, html .w31sysm button:focus-visible { background: var(--w31hi, #000080); color: var(--w31hitext, #fff); outline: none; }
 html .w31sysm button[disabled], html .w31sysm button[disabled]:hover { background: #fff; color: ${SHADE}; }
 .w31sysm hr { grid-column: 1 / -1; width: 100%; border: 0; border-top: ${u(1)} solid #000; margin: ${u(3)} 0; }
 .w31sysm .k { white-space: nowrap; }
@@ -75,8 +79,11 @@ html .w31sysm button[disabled], html .w31sysm button[disabled]:hover { backgroun
 ${S} #w31sysbox { display: block; }
 #w31sysbox.on, .w31d .w31sys.on { background: ${svg(18, 18, [[0, 0, 18, 18, SHADE], [2, 7, 13, 3, WH], [3, 8, 11, 1, K], [3, 10, 13, 1, FACE], [15, 8, 1, 2, FACE]])} 0 0 / 100% 100% no-repeat; }
 .w31d .w31sys.on::before { display: none; }
-${S} .dropdown .mkey { margin-left: 0; white-space: nowrap; }
+${S} .dropdown button:hover:not(:disabled), ${S} .dropdown button:focus-visible:not(:disabled) { background: var(--w31hi, #000080); color: var(--w31hitext, #fff); }
+
+${S} .dropdown .mkey { margin-left: ${u(8)}; white-space: nowrap; }
 ${S} #menubar > .menu:has(> .logo) { display: none; }
+${S} #menubar > .menu:last-child > .mbtn { padding-left: ${u(12)}; padding-right: ${u(4)}; }
 ${S} #menubar > .menu:last-child { position: absolute; right: 0; top: ${u(19)}; }
 ${S} #menubar > .menu:last-child .dropdown { left: auto; right: 0; }
 ${S} .dropdown hr { margin: ${u(3)} 0; height: 0; border: 0; border-top: ${u(1)} solid #000; background: none; }
@@ -92,6 +99,10 @@ ${S} #msg .clock.pic { position: absolute; width: ${u(51)}; height: ${u(33)}; bo
   background: ${svg(51, 33, [[0, 0, 51, 33, '#c2c6ca'], [2, 4, 46, 25, '#55aaaa'], [2, 3, 46, 1, '#00ffff'], [3, 4, 44, 1, '#00ffff'], [3, 28, 44, 1, '#868a8e'], [2, 29, 46, 1, '#868a8e'], [1, 30, 48, 1, '#868a8e'], [0, 31, 50, 1, '#868a8e'], [0, 32, 51, 1, '#868a8e']])} 0 0 / 100% 100% no-repeat; }
 ${S} #msg .clock.pic img { visibility: hidden; }
 ${S} #msg .clock.pic::after { content: attr(aria-label) "\\A Ctrl+T"; text-transform: capitalize; position: absolute; left: ${u(2)}; top: ${u(5)}; width: ${u(46)}; height: ${u(23)}; display: flex; align-items: center; justify-content: center; text-align: center; white-space: pre; font: ${u(10)}/${u(10)} ${F}; color: #000; pointer-events: none; }
+/* in 256 colours the button is the game's own picture (the DOS look's), its one grey as Windows shows it: the running program, 26 Dec 2026 */
+${S}.w31-256 #msg .clock.pic { background: none; }
+${S}.w31-256 #msg .clock.pic img { visibility: visible; }
+${S}.w31-256 #msg .clock.pic::after, ${S}.w31-256:lang(en) #msg .clock.pic[aria-label="End Turn" i]::after { content: none; }
 /* the English words in the program's own small face, its pixels as captured (shots 4 and 6 agree; the face is not Small Fonts 7, whose E is a pixel wider, and not otherwise
    identified); another language keeps the words as text */
 ${S}:lang(en) #msg .clock.pic[aria-label="End Turn" i]::after { content: ""; left: 0; top: 0; width: 100%; height: 100%; background: ${svg(51, 33, [[6, 7, 4, 1, K], [19, 7, 1, 1, K], [24, 7, 5, 1, K], [6, 8, 1, 1, K], [19, 8, 1, 1, K], [26, 8, 1, 1, K], [6, 9, 1, 1, K], [11, 9, 3, 1, K], [17, 9, 3, 1, K], [26, 9, 1, 1, K], [30, 9, 1, 1, K], [33, 9, 1, 1, K], [35, 9, 1, 1, K], [37, 9, 2, 1, K], [40, 9, 3, 1, K], [6, 10, 3, 1, K], [11, 10, 1, 1, K], [14, 10, 1, 1, K], [16, 10, 1, 1, K], [19, 10, 1, 1, K], [26, 10, 1, 1, K], [30, 10, 1, 1, K], [33, 10, 1, 1, K], [35, 10, 2, 1, K], [40, 10, 1, 1, K], [43, 10, 1, 1, K], [6, 11, 1, 1, K], [11, 11, 1, 1, K], [14, 11, 1, 1, K], [16, 11, 1, 1, K], [19, 11, 1, 1, K], [26, 11, 1, 1, K], [30, 11, 1, 1, K], [33, 11, 1, 1, K], [35, 11, 1, 1, K], [40, 11, 1, 1, K], [43, 11, 1, 1, K], [6, 12, 1, 1, K], [11, 12, 1, 1, K], [14, 12, 1, 1, K], [16, 12, 1, 1, K], [19, 12, 1, 1, K], [26, 12, 1, 1, K], [30, 12, 1, 1, K], [33, 12, 1, 1, K], [35, 12, 1, 1, K], [40, 12, 1, 1, K], [43, 12, 1, 1, K], [6, 13, 4, 1, K], [11, 13, 1, 1, K], [14, 13, 1, 1, K], [17, 13, 3, 1, K], [26, 13, 1, 1, K], [31, 13, 3, 1, K], [35, 13, 1, 1, K], [40, 13, 1, 1, K], [43, 13, 1, 1, K], [11, 17, 3, 1, K], [26, 17, 2, 1, K], [36, 17, 5, 1, K], [10, 18, 1, 1, K], [14, 18, 1, 1, K], [17, 18, 1, 1, K], [27, 18, 1, 1, K], [38, 18, 1, 1, K], [9, 19, 1, 1, K], [15, 19, 1, 1, K], [17, 19, 2, 1, K], [21, 19, 1, 1, K], [23, 19, 2, 1, K], [27, 19, 1, 1, K], [31, 19, 1, 1, K], [38, 19, 1, 1, K], [9, 20, 1, 1, K], [17, 20, 1, 1, K], [21, 20, 2, 1, K], [27, 20, 1, 1, K], [31, 20, 1, 1, K], [38, 20, 1, 1, K], [9, 21, 1, 1, K], [17, 21, 1, 1, K], [21, 21, 1, 1, K], [27, 21, 1, 1, K], [29, 21, 5, 1, K], [38, 21, 1, 1, K], [9, 22, 1, 1, K], [15, 22, 1, 1, K], [17, 22, 1, 1, K], [21, 22, 1, 1, K], [27, 22, 1, 1, K], [31, 22, 1, 1, K], [38, 22, 1, 1, K], [10, 23, 1, 1, K], [14, 23, 1, 1, K], [17, 23, 1, 1, K], [21, 23, 1, 1, K], [27, 23, 1, 1, K], [31, 23, 1, 1, K], [38, 23, 1, 1, K], [11, 24, 3, 1, K], [18, 24, 2, 1, K], [21, 24, 1, 1, K], [27, 24, 1, 1, K], [38, 24, 1, 1, K]])} 0 0 / 100% 100% no-repeat; }
@@ -115,8 +126,10 @@ ${S} .dosroster { top: ${u(2)}; width: ${u(75)}; }
 ${S} .dosroster .rrow { gap: ${u(2)}; padding-left: ${u(9)}; height: ${u(18)}; position: relative; } /* (rows 18 apart: shot 39's four players) */
 /* an eliminated player (FUN_1088_2a6b): the face crossed out by a 2-pixel black pen, corner to corner of the face's rectangle grown by one, 18 x 18 (its pixels as
    shot 39 has them, the same over Elizabeth's, Sue's and Wendy's faces); the row is not dimmed */
+${S} .dosroster .rrow > img { clip-path: inset(0 ${u(1)} 0 0); } /* (the name's own white starts on the face's last column) */
 ${S} .dosroster .rname { position: relative; top: ${u(-2)}; }
-${S} .dosroster .rdone { left: ${u(1)}; top: ${u(4)}; width: ${u(7)}; height: ${u(9)}; font-size: 0; background: ${svg(7, 9, [[6, 0, 1, 1, K], [5, 1, 1, 2, K], [4, 3, 1, 3, K], [0, 4, 1, 1, K], [1, 5, 1, 3, K], [3, 6, 1, 1, K], [2, 7, 1, 2, K]])} 0 0 / 100% 100%; } /* (the tick, 7 x 9: seen in the program) */
+${S} .dosroster .rdone { left: ${u(1)}; top: ${u(5)}; width: ${u(7)}; height: ${u(9)}; font-size: 0; background: ${svg(7, 9, [[6, 0, 1, 1, K], [5, 1, 1, 2, K], [4, 3, 1, 2, K], [0, 4, 1, 2, K], [3, 5, 1, 2, K], [1, 6, 1, 2, K], [2, 7, 1, 2, K]])} 0 0 / 100% 100%; } /* (the tick, 7 x 9: seen in the program) */
+${S}:not(.w31-256) .dosroster .rdone { background-image: ${svg(7, 9, [[6, 1, 1, 1, K], [5, 2, 1, 2, K], [4, 4, 1, 2, K], [0, 4, 1, 2, K], [1, 6, 1, 2, K], [3, 6, 1, 2, K], [2, 8, 1, 1, K]])}; } /* (the VGA driver draws it a little differently from the 256-colour one: both seen running, 26 Dec 2026) */
 ${S} .dosroster .rrow.out { opacity: 1; }
 ${S} .dosroster .rx { position: absolute; left: ${u(8)}; top: 0; width: ${u(18)}; height: ${u(18)}; pointer-events: none; background: ${svg(18, 18, [[0, 0, 2, 1, K], [16, 0, 2, 1, K], [0, 1, 3, 1, K], [15, 1, 3, 1, K], [0, 2, 4, 1, K], [14, 2, 4, 1, K], [1, 3, 4, 1, K], [13, 3, 4, 1, K], [2, 4, 4, 1, K], [12, 4, 4, 1, K], [3, 5, 4, 1, K], [11, 5, 4, 1, K], [4, 6, 4, 1, K], [10, 6, 4, 1, K], [5, 7, 8, 1, K], [6, 8, 6, 1, K], [7, 9, 4, 1, K], [6, 10, 6, 1, K], [5, 11, 8, 1, K], [4, 12, 4, 1, K], [10, 12, 4, 1, K], [3, 13, 4, 1, K], [11, 13, 4, 1, K], [2, 14, 4, 1, K], [12, 14, 4, 1, K], [1, 15, 4, 1, K], [13, 15, 4, 1, K], [0, 16, 4, 1, K], [14, 16, 4, 1, K], [0, 17, 3, 1, K], [15, 17, 3, 1, K]])} 0 0 / 100% 100% no-repeat; }
 ${S} #panel .dosbudget { left: ${u(92)}; width: ${u(132)}; padding-bottom: ${u(11)}; box-sizing: border-box; }
@@ -130,7 +143,7 @@ ${S} #panel .dosbudget .barrow { height: ${u(14)}; flex: none; }
 ${S} #panel .dosbudget h3.dosstrip { margin-bottom: 0; flex: none; } /* (the 3 above the first row: the rows are put in order by style.order, so not :first-of-type) */
 ${S} #panel .dosbudget .blabel { font: ${u(11)}/${u(12)} ${FA}; padding-right: ${u(1)}; position: relative; top: ${u(-1)}; }
 ${S} #panel .dosbudget .track { margin-left: ${u(1)}; }
-${S} #panel .dosbudget .track > * { translate: 0 ${u(1)}; } /* (measured on five rows, 23 Dec 2026) */
+${S} #panel .dosbudget .track { align-self: start; margin-top: ${u(3)}; } /* (measured again, 26 Dec 2026) */
 /* the budget bars and the chosen star's name: green, in 16 colours as the VGA screen shows it (0, 170, 85), in 256 the game's own (48, 207, 0): measured */
 ${S} #panel .dosbudget .fill, ${S} #panel .dosbudget .fill.tbar { background: #00aa55; }
 ${S}.w31-256 #panel .dosbudget .fill, ${S}.w31-256 #panel .dosbudget .fill.tbar { background: #30cf00; }
@@ -145,7 +158,7 @@ ${S} .dd-vs .th { box-shadow: none; background: ${TH} center / 100% 100% no-repe
 ${S} .w31pop { display: block; position: absolute; box-sizing: border-box; background: #fff; border: ${u(1)} solid #000; z-index: 4; font: ${u(11)}/${u(14)} ${FA}; color: #000; }
 ${S} .w31pop.sz { box-shadow: inset 0 0 0 ${u(2)} ${FACE}, inset 0 0 0 ${u(3)} #000; }
 ${S} .w31pop .w31pcap { position: absolute; height: ${u(19)}; box-sizing: border-box; border-bottom: ${u(1)} solid #000; background: ${SYS} left top / ${u(19)} ${u(18)} no-repeat, #fff;
-  padding: ${u(1)} 0 0 ${u(19)}; text-align: center; text-indent: ${u(-1)}; font: ${u(13)}/${u(18)} "Win31 System", ${F}; white-space: nowrap; overflow: hidden; }
+  padding: 0 0 0 ${u(19)}; text-align: center; text-indent: ${u(-1)}; font: ${u(13)}/${u(18)} "Win31 System D", "Win31 System", ${F}; white-space: nowrap; overflow: hidden; }
 ${S} .w31pop.act .w31pcap { background-color: var(--w31cap); color: var(--w31captext); }
 ${S} .w31pop .w31pcl { position: absolute; overflow: hidden; }
 ${S} .w31pop canvas.dq { display: block; image-rendering: pixelated; }
@@ -170,7 +183,7 @@ ${S} .w31rep:focus-visible { outline: ${u(1)} dotted #000; outline-offset: ${u(-
    same scale, the windows where the program's Clean Up Windows puts them on a screen that size (the main window 0, 0 to the width, the height - 124; Tech
    Spending under it at the left, Reports at the right); the panes keep their size and the map window takes the rest */
 html.dosframe.os-win31.dosgrow #app { left: 0; top: 0; margin: 0; width: calc(var(--dw) * var(--du)); height: calc(var(--dh) * var(--du)); }
-html.dosframe.os-win31.dosgrow #app::before { width: calc(var(--dw) * var(--du)); height: calc((var(--dh) - 124) * var(--du)); }
+html.dosframe.os-win31.dosgrow #app::before, html.dosframe.os-win31.dosgrow #app::after { width: calc(var(--dw) * var(--du)); height: calc((var(--dh) - 124) * var(--du)); }
 html.dosframe.os-win31.dosgrow #menubar { width: calc((var(--dw) - 8) * var(--du)); }
 html.dosframe.os-win31.dosgrow #main { width: calc((var(--dw) - 8) * var(--du)); height: calc((var(--dh) - 170) * var(--du)); }
 html.dosframe.os-win31.dosgrow #mapwrap { width: calc((var(--dw) - 248) * var(--du)); }
@@ -203,6 +216,12 @@ function activate(which) {
   de.classList.toggle('w31-act-main', which === 'main');
   for (const id of ['w31tech', 'w31rep']) { const e = document.getElementById(id); if (e) e.classList.toggle('act', e.id === which); }
 }
+// A caption's words centred on whole pixels, the odd one to the right (a width that left them on a half blurred them): seen in the running program, 26 Dec 2026
+function sharp(e) {
+  if (!e) return; const du = parseFloat(getComputedStyle(e).fontSize) / 13 || 1, r = document.createRange();
+  e.style.textIndent = ''; r.selectNodeContents(e); const x = (r.getBoundingClientRect().left - e.getBoundingClientRect().left) / du;
+  if (Math.abs(x - Math.round(x)) > 0.25) e.style.textIndent = '0';
+}
 function pop(id, title, sizing) {
   let e = document.getElementById(id); if (e) return e;
   const app = document.getElementById('app'); if (!app) return null;
@@ -221,9 +240,11 @@ W.frame = {
     style(); sysBox();
     if (!wired) {
       wired = true; activate('main');
+      { const e = document.querySelector('#menubar #title'); if (e) new MutationObserver(() => sharp(e)).observe(e, { childList: true, characterData: true, subtree: true }); } // (its words are written after the panes)
       for (const id of ['menubar', 'main']) { const e = document.getElementById(id); if (e) e.addEventListener('pointerdown', () => activate('main')); }
     }
     const t = pop('w31tech', 'Tech Spending', false), r = pop('w31rep', 'Reports', true);
+    sharp(document.querySelector('#menubar #title')); for (const e of [t, r]) if (e) sharp(e.querySelector('.w31pcap'));
     if (t) { const cl = t.querySelector('.w31pcl'); cl.textContent = ''; cl.append(techCanvas); }
     if (r) {
       const cl = r.querySelector('.w31pcl'), keep = cl.scrollTop; cl.textContent = ''; cl.setAttribute('role', 'listbox'); cl.setAttribute('aria-label', 'Reports');
@@ -238,6 +259,7 @@ W.frame = {
         const rows = [...cl.children], tops = rows.map(e => e.offsetTop), need = cl.scrollHeight - cl.clientHeight, k = tops.findIndex(t => t >= need), max = k < 0 ? rows.length - 1 : k;
         const go = (p) => { cl.scrollTop = Math.min(tops[p] || 0, cl.scrollHeight - cl.clientHeight); };
         const now = cl.querySelector('[data-now]'), at = Math.min(max, now ? rows.indexOf(now) : Math.max(0, tops.findIndex(t => t >= keep)));
+        const gap = (tops[max] || 0) + cl.clientHeight - cl.scrollHeight; if (gap > 0) { const e = document.createElement('div'); e.setAttribute('aria-hidden', 'true'); e.style.height = gap + 'px'; cl.append(e); } // (the last step too shows its row whole, from the top: the running program, 26 Dec 2026)
         const box = document.createElement('div'); box.className = 'w31sbw w31rsb';
         const sb = W.scrollBar([0, 0, 17, 99], { min: 0, max, pos: at }, go, true); sb.tabIndex = -1; box.append(sb); r.append(box); go(at);
       } else { const now = cl.querySelector('[data-now]'); cl.scrollTop = now ? now.offsetTop : keep; }

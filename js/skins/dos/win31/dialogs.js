@@ -274,7 +274,7 @@ W.shipPic = function (d, small, dark) {
   const x = c.getContext('2d');
   if (parts.some(p => p && p.width) && ['scout', 'fighter', 'colony', 'satellite', 'decoy'].includes(d.type)) { 
     parts.forEach((p, i) => { if (p && p.width) x.drawImage(p, i * n, 0); });
-    if (small && !parts.some(p => p && p._src256)) { // (in 16 colours pictures16, ui.js, has cleared the black already: dark colours are black there too)
+    if (small && !parts.some(p => p && p._cols === '16')) { // (in 16 colours pictures16, ui.js, has cleared the black already: dark colours are black there too)
       const m = x.getImageData(0, 0, c.width, c.height), q = m.data;
       for (let i = 0; i < q.length; i += 4) { if (!q[i + 3]) continue; const v = q[i] + q[i + 1] + q[i + 2]; if (v === 0) q[i + 3] = 0; else if (v === 765 && !dark) q[i] = q[i + 1] = q[i + 2] = 0; }
       x.putImageData(m, 0, 0);

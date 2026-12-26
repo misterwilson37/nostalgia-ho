@@ -26,10 +26,12 @@ for src, dst, style in (('ARIAL.TTF', 'win31-arial11.ttf', 'Regular'), ('ARIALBD
         gi = face.get_char_index(ch); face.load_glyph(gi, freetype.FT_LOAD_RENDER | freetype.FT_LOAD_TARGET_MONO); g = face.glyph; b = g.bitmap
         adv = hd[order[gi]] if hd else round(g.advance.x / 64)
         ink = {(g.bitmap_left + c, g.bitmap_top - 1 - r) for r in range(b.rows) for c in range(b.width) if b.buffer[r * b.pitch + (c >> 3)] & (0x80 >> (c & 7))}
-        # where this FreeType and Windows 3.1 (seen on the running program) differ by a pixel: the a's foot, the n's shoulder, the closing bracket one to the right
+        # where this FreeType and Windows 3.1 (seen on the running program) differ by a pixel: the a's foot, the n's and m's shoulders, the Q's tail, the closing bracket one to the right
         L, T = g.bitmap_left, g.bitmap_top - 1
         if reg and ch == 'a': ink -= {(L, 0)}
         if reg and ch == 'n': ink = ink - {(L + 1, T)} | {(L + 1, T - 1)}
+        if reg and ch == 'm': ink = ink - {(L + 3, T), (L + 4, T)} | {(L + 4, T - 1)}
+        if reg and ch == 'Q': ink -= {(max(x for x, y in ink if y == 0) - 1, 0)}
         if reg and ch == ')': ink = {(x + 1, y) for x, y in ink}
         if style == 'Italic' and ch in 'aeo': row = sorted(x for x, y in ink if y == {'a': 2, 'e': 4, 'o': 1}[ch]); ink -= {(row[{'a': 0, 'e': 1, 'o': -1}[ch]], {'a': 2, 'e': 4, 'o': 1}[ch])} # (win20-orig-vga16-italic-names.png)
         pen = TTGlyphPen(None)
