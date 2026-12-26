@@ -3062,6 +3062,7 @@ function youWon405(kind, Y, done) {
 // (4, 4), the four programs a row each: ICN# 3105 (user items 7-10, DRAWRADICALICON @152d7a) and the words (3-6, DRAWLINEDTEXTITEM @152cb8: 3 in, the baseline 2 above the foot).
 // A click on either picks that program: its icon is 4023 and a line goes through its words, 6 wider than they are; the same again un-picks it. OK cancels the one picked, none
 // picked cancels nothing; five minutes answer OK. With fewer than four programs there is no window. (It had been the remake's own window until then.)
+// (Jake's captures 009 and 010, to the pixel, 26 Dec 2026. The Mac's STR# has no full stop after a program; Windows' has)
 function radical405() {
   const a = A(), el = a.el, g = G(), RH = H().rules(g).radicalHand; if (!RH || g.over) return false;
   const cards = RH.cards(g, a.me()); if (cards.length !== 4) return false;
@@ -3070,7 +3071,7 @@ function radical405() {
   const rows = cards.map((c, i) => {
     const y = 40 + 36 * i, hit = (e) => { e.preventDefault(); pick = pick === i ? -1 : i; paint(); };
     const pic = el('img', { src: src(3105), alt: '', style: at20([y - 8, 4, y + 24, 36]) + ';image-rendering:pixelated', onclick: hit });
-    const words = raw('span', H().say(g, c.text), { class: 'rad405', role: 'button', tabindex: '0', 'aria-pressed': 'false', style: `position:absolute;left:44px;top:${y}px;height:18px`, onclick: hit, onkeydown: (e) => { if (e.key === ' ') hit(e); } });
+    const words = raw('span', H().say(g, c.text).replace(/\.$/, ''), { class: 'rad405', role: 'button', tabindex: '0', 'aria-pressed': 'false', style: `position:absolute;left:44px;top:${y}px;height:18px`, onclick: hit, onkeydown: (e) => { if (e.key === ' ') hit(e); } });
     return { pic, words };
   });
   const paint = () => rows.forEach((r, i) => { r.pic.src = src(i === pick ? 4023 : 3105); r.words.classList.toggle('cut405', i === pick); r.words.setAttribute('aria-pressed', String(i === pick)); });
@@ -4611,7 +4612,7 @@ function gratuitousTick() {
 function planetBox405() {
   const a = A(), g = G(), p = a.me(), sid = a.UI.sel, s = sid != null ? g.stars[sid] : null, S = STR405(6070), S7 = STR405(6170), col = COL301();
   const q = qdCanvas(226, 68, s ? s.name : '');
-  const box = a.el('section', { class: 'box planet12 planet301 planet405' }, q.c);
+  let box = a.el('section', { class: 'box planet12 planet301 planet405' }, q.c);
   const yours = !!s && s.owner === a.ME, k = s ? H().know(g, p, sid) : null, info = !!s && (yours || !!(k && k.explored));
   const B = yours ? bars301(s) : null, slider = !!B && B[0] !== -1 && B[1] !== -1;
   const sh = { shadow: '#fff' }, T = (t, h0, v, o) => q.text(t, h0, v, (o && o.font) || G9M, Object.assign({}, sh, o));
@@ -4640,7 +4641,7 @@ function planetBox405() {
           const pt0 = q.at(ev); if (pt0.h < 98 || pt0.h >= 108) return;
           ev.preventDefault();
           if ((A().turnLock && A().turnLock('gauge'))) return; // (ClickVSliderControl's GiveTurnEndedWarning)
-          const move = (e) => { const v = q.at(e).v, t = Math.trunc(Math.max(0, Math.min(62, Math.trunc(v) - 2)) * 1000 / 62); if (t !== bars301(s)[0]) { setBars301(s, t, 1000 - t); const c = planetBox405(); box.replaceWith(c); } };
+          const move = (e) => { const v = q.at(e).v, t = Math.trunc(Math.max(0, Math.min(62, Math.trunc(v) - 2)) * 1000 / 62); if (t !== bars301(s)[0]) { setBars301(s, t, 1000 - t); const c = planetBox405(); box.replaceWith(c); box = c; } };
           const up = (e) => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); move(e); a.save(); a.renderPanel(); };
           window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); move(ev);
         });
@@ -4670,7 +4671,7 @@ function planetBox301() {
   if (V4) return planetBox405();
   const a = A(), g = G(), p = a.me(), rs = H().rules(g), sid = a.UI.sel, s = sid != null ? g.stars[sid] : null, S = STR301(1005), S4 = STR301(4000), col = COL301();
   const q = qdCanvas(226, 68, s ? s.name : '');
-  const box = a.el('section', { class: 'box planet12 planet301' }, q.c);
+  let box = a.el('section', { class: 'box planet12 planet301' }, q.c);
   const yours = !!s && s.owner === a.ME, B = yours ? bars301(s) : null, done = !!B && (B[0] === -1 || B[1] === -1);
   if (col) q.rect(0, 0, done ? 96 : 225, 68, RGB301.grey);
   if (done) q.rect(96, 0, 224, 65, '#000');
@@ -4713,7 +4714,7 @@ function planetBox301() {
         if (last < 20 && ang > 338 && moved) ang = 1; if (last > 339 && ang < 20 && moved) ang = 359;
         ang = Math.max(1, Math.min(359, ang));
         const t = Math.trunc((ang - 1) * 1000 / 358);
-        if (t !== bars301(s)[0]) { setBars301(s, t, 1000 - t); const c = planetBox301(); box.replaceWith(c); }
+        if (t !== bars301(s)[0]) { setBars301(s, t, 1000 - t); const c = planetBox301(); box.replaceWith(c); box = c; }
         last = ang; moved = true;
       };
       const up = (e) => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); move(e); a.save(); a.renderPanel(); };
@@ -5229,7 +5230,7 @@ function lowBox301(B) {
     if ((A().turnLock && A().turnLock('budget'))) return; // (online, after End Turn: rs.turnEnded, DoHBarClick's GiveTurnEndedWarning)
     const lk = rs.barLocked ? rs.barLocked(g, p, e.key) : null; if (lk) { a.beep(); return; }
     // (each move from the shares as the last move left them, as every original's drag loop does: DoHBarClick, FUN_1008a7a0, docs/fallbacks.md)
-    const set = (e2) => { put(e, Math.max(0, Math.min(1, (q.at(e2).h - x0) / 77))); const c = lowBox301(B); box.replaceWith(c); };
+    const set = (e2) => { put(e, Math.max(0, Math.min(1, (q.at(e2).h - x0) / 77))); const c = lowBox301(B); box.replaceWith(c); box = c; }; // (the box now on the page: until 26 Dec 2026 only the first move was drawn)
     // (a move redraws the whole pane: at most once a frame, the last position, so a drag keeps up with the pointer, Jake's report, Firefox, 18 Nov)
     let pend = null, raf = 0;
     const later = (e2) => { pend = e2; if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (pend) { const e3 = pend; pend = null; set(e3); } }); };
@@ -5237,7 +5238,7 @@ function lowBox301(B) {
     window.addEventListener('pointermove', later); window.addEventListener('pointerup', up); set(ev);
   });
   wheel12(q.c, (n, ev) => { const pt = q.at(ev); if (pt.h < BL) LOW301.pTop += n; else LOW301.bTop += n; a.renderPanel(); });
-  const box = a.el('section', { class: 'box low301' }, q.c);
+  let box = a.el('section', { class: 'box low301' }, q.c);
   keyBars301(box, q, 'low', (i, f) => { const e = shown[i]; if (!e || (a.turnLock && a.turnLock('budget'))) return false; if (rs.barLocked && rs.barLocked(g, p, e.key)) { a.beep(); return false; } put(e, f); },
     { share: (i) => shown[i].get(), page: (d) => { LOW301.bTop += d * Math.max(1, brow - (V4 ? 3 : 1)); } });
   return box;

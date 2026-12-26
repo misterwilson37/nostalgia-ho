@@ -20,7 +20,9 @@ The display audit (`docs/display/mac405.json`, begun 30 Nov 2026, finished 2 Dec
 
 Done 26 Dec 2026: the program's own windows in German, Spanish and Turkish, the Window menu's Tech Spending and Report windows shown and hidden (@83eec, @1a1304), "Let 'em Die" in 3.0.1's alert and "Why?": `docs/status-301.md`, "What is left", has them with 3.0.1's.
 
-Done 26 Dec 2026: Radical Research was still the remake's window; now the program's (DLOG 6170, DoRadicalChoiceDlg @1529e2, its icon and struck-out words @152d7a and @152cb8). **Read from the code and the resources, no capture of it on the Mac.** A fleet dragged past its fuel makes no sound (the remake's beep is gone), and by touch it has the program's alert as the mouse has. `tools/own-windows-check.js` holds them, modern conveniences on.
+Done 26 Dec 2026 (Jake's recording of 3.0.1): a spending bar, and the planet's slider, stood still while dragged and moved only when let go: each step replaced the pane's first box, by then off the page (since 32feb9d0 at the latest, 17 Dec). Now drawn at every step, as DoHBarClick's loop does. `tools/bar-live-check.js` holds it.
+
+Done 26 Dec 2026: Radical Research was still the remake's window; now the program's (DLOG 6170, DoRadicalChoiceDlg @1529e2, its icon and struck-out words @152d7a and @152cb8). Matches Jake's captures 009 and 010 to the pixel (this file said there was no capture: wrong, Jake put it right the same day); they showed the Mac has no full stop after a program's name, as Windows has, and the line through it one pixel longer. A fleet dragged past its fuel makes no sound (the remake's beep is gone), and by touch it has the program's alert as the mouse has. `tools/own-windows-check.js` holds them, modern conveniences on.
 
 Every row below is done or close, and every window and alert 4.0.5 shows has been checked against a capture (Jake's System 7 set and
 Claude's Mac OS 9 ones in SheepShaver); docs/missing-screenshots.md lists no whole screen for 4.0.5, only two smaller parts never seen in a

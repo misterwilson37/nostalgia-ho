@@ -35,7 +35,7 @@ function game(rules) { // (one in which you have fought, with a fleet standing a
       q = await run('HO.rules(a.G).organizeFleets ? a.openOrganize(f.star) : a.openSplit(f)'); say(own(q) && /Organize Fleets/.test(q.words), 'double tap on a fleet', q);
       q = await run('return T.quietRange() && T.outOfRangeAlert(f, 0)'); say(own(q) && /enough fuel/.test(q.words) && q.r === true && !q.snd, 'past its fuel', q);
       q = await run('return T.outOfRangeAlert(f, 0)'); say(!q.cls && q.r === true && !q.snd, 'past its fuel again', q);
-      if (rules !== '301') { q = await run('a.openRadicalHand()'); say(own(q) && /cancel one research program/.test(q.words), 'radical research', q); }
+      if (rules !== '301') { q = await run('a.openRadicalHand()'); say(own(q) && /cancel one research program/.test(q.words) && (skin === 'w95' || !/\./.test(q.words)), 'radical research', q); }
       say(!errs.length, 'no page errors', errs); await p.context().close();
     }
   } finally { await b.close(); process.kill(sv.pid); }

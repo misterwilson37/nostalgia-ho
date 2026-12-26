@@ -131,7 +131,7 @@ html.mac301 .tcard .tskin:not([hidden]) { display: block; margin-top: 12px; }
 .dl20 .ok20.def20 { outline: 3px solid #000; outline-offset: 1px; }
 .dl20 .dt20 { display: block; overflow: hidden; }
 .dl20 .rad405 { box-sizing: border-box; padding: 4px 3px 0; line-height: 16px; white-space: pre; cursor: default; }
-.dl20 .rad405.cut405::after { content: ''; position: absolute; left: 0; right: 0; top: 12px; height: 1px; background: #000; }
+.dl20 .rad405.cut405::after { content: ''; position: absolute; left: 0; right: -1px; top: 12px; height: 1px; background: #000; }
 .dl20 input[type=range] { margin: 0; }
 .cl20 .c20, .cl20 .n20 { cursor: default; font: 12px 'Mac Geneva 9', Geneva, Verdana, sans-serif; letter-spacing: 0; } /* (the bitmap Geneva 9 in 2.0.1 too: Jake's capture 006; 25 Dec 2026) */
 .cl20 .c20.sel { background: #000; color: #fff; }
