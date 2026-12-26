@@ -1422,6 +1422,8 @@ The side-by-side sheet is the session's `amiga-real.png`.
   ~~**Arrival** plays "Ya!" (sound 4001, "hyahh2"), as the later versions' do~~ **wrong, fixed 26 Dec 2026**: the Amiga plays "Ya!" (sound.pff's
   record 5, 4001) when a fleet is sent to another star and record 13 (4000) when one is dropped on its own star (`FUN_001191f4`), as the page
   does; an arrival's report plays the table's 1000.
+- **The battle window with modern conveniences on (26 Dec 2026, Crossover 58):** the Amiga's own Battle Report, as with them off (`battleWindowAlways`), not the
+  page's plain window; the written report has no place in it. Seen in both looks in Chromium with a battle played out.
 - **"Why?" (26 Dec 2026, Crossover 46):** the remake's "Why?" on a puzzling report and on the colonies-short question, a modern convenience
   (`js/why.js`). The Amiga's warnings are DOS 2.0's (every routine read against Windows 2.0, `docs/coverage-amiga20.md`), so it takes 2.0's answers
   (`WHY.amiga`, `WHY.amiga21`, `ASK` the same), and `node tools/why-check.js amiga` and `amiga21` pass. The page puts the button on the report card

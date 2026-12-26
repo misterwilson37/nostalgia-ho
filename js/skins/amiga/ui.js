@@ -3070,6 +3070,8 @@ window.HOTHEME_OVER = {
   // the DOS program's File / Options / Ships / Galaxy / Window and their "[Ctrl+S]" keys, would take the place of the Amiga's six menus)
   menuLayout: undefined, menuLayoutNow: undefined, hoIntoLast: undefined, leftoversIntoHo: undefined,
   battleWindow: (b, k) => battleAmiga(b, k), // (the Amiga's Battle Report, in place of the DOS program's window the DOS theme would bring)
+  // (and with modern conveniences on too: the program's own window, not the page's plain one; the written report has no place in it. Crossover 58)
+  battleWindowAlways: true,
   keyName: (k) => k, // (the item's key: the Amiga-key glyph before it is the stylesheet's, .mkey)
   menuName: (k) => (WORDS[k] ? W(k) : k), // the menus' names (menus above), in the language
   // the game lost (Jake's photos, 22 Nov): the alert with the vulture over the planet (d5050) and "You have just been eliminated from
