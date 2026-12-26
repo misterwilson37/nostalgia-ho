@@ -432,6 +432,8 @@ The optional ruleset flags the skins read (`rs.evacuateCommand`, `rs.barScale`, 
 - `tools/saved-once.js`: iOS's and Android's Saved Games and the game in play: each game in the browser's store once, and none lost
 - `tools/menu-keys-check.js`: the menus and the bars by keys alone, and the map in words for a screen reader, in every look (`--say` prints the words, `--height=640` a low window)
 - `tools/online-long.js`: a long online game of three people, one in Firefox, each in another look, with reloads, against the Firebase emulators
+- `tools/palm-words-check.js`: the Palm look's forms and menus in every language: words left in English, words over each other, off the 160-pixel screen or wider than their button
+- `tools/why-check-5.js`: "Why?" on the money warnings of 5.0.5, the Palm, iOS and Android
 - `tools/gauge-keys-check.js`: the terraform / mine bar by keys and by the mouse, and Tab through the other bars while they move, in the 5 family's looks and 3.0.1's and 4.0.5's
 - `tools/keys-check.js`: the originals' own keys on the map in 3.0.1's and both 4.0.5s' looks, and a turn without the mouse
 - `tools/autoplay-end.js`: what a win or a loss does to Auto Play in both 4.0.5s, in a browser (5.0.5 as the control)
