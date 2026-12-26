@@ -109,7 +109,8 @@ T.menus = (menus) => {
   for (const m in menus) for (const it of menus[m]) if (typeof it[0] === 'string' && KEYS[it[0]]) it[5] = KEYS[it[0]];
   // Ships' last item (shot 042): "Review Battle", or "No Battles here..." dimmed when the selected star has had none; Window's zooms
   // dimmed at their ends, Ctrl+I and Ctrl+J (menu 2)
-  for (const it of menus.Ships || []) if (it[0] === 'Review battle…') { it[0] = () => TL(battleHere() ? 'Review Battle' : 'No Battles here...'); it[4] = () => !battleHere(); it[5] = null; } // (shot 042: no key shown)
+  for (const it of menus.Ships || []) if (it[0] === 'Review battle…') { it[0] = () => TL(battleHere() ? 'Review Battle' : 'No Battles here...'); it[1] = () => { const a = HOAPI, bs = a.lastBattles(a.UI.sel); if (bs.length) a.openBattle(bs[bs.length - 1].id); }; it[4] = () => !battleHere(); it[5] = null; } // (the selected star's own battle: FUN_00425a2f with the star's number; until 26 Dec 2026 the remake's list of battles)
+  // (shot 042: no key shown)
   for (const it of menus.View || []) {
     if (it[0] === 'Zoom in') { it[0] = lab('Zoom In'); it[4] = () => noGame() || zoomIdx(HOAPI.UI.view.s) >= zooms().length - 1; it[5] = 'I'; }
     if (it[0] === 'Zoom out') { it[0] = lab('Zoom Out'); it[4] = () => noGame() || zoomIdx(HOAPI.UI.view.s) <= 0; it[5] = 'J'; }
@@ -791,7 +792,10 @@ T.afterMsg = (box, info) => {
   card.classList.add('bub95');
   const im = A().IMG['w95:b345']; if (im && im.src) card.style.backgroundImage = `url("${im.src}")`;
   const c = card.querySelector('.count'); if (c) c.textContent = TL('more...');
+  const y = card.querySelector('.whyb'); if (y) { y.textContent = TL('Why?'); card.append(y); } // (the remake's "Why?", js/why.js)
+  const w = card.querySelector('.mtext p'); if (w && w.offsetHeight > 54) w.style.lineHeight = '11px'; // (a report of five lines, in a language the program never had: clear of "more..." and the button)
 };
+T.why = () => ({ nofix: true }); // (4.0.5's menus have no Fix Spending)
 
 
 
@@ -1991,11 +1995,20 @@ T.confirm = (text, yes, labels) => {
   box.querySelector('p').textContent = t;
   const mk = (label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.addEventListener('click', fn); return b; };
   const ok = mk(L2 ? L2[0] : 'OK', () => { a.closeModal(); yes(); }), no = mk(L2 ? L2[1] : 'Cancel', () => a.closeModal());
-  box.querySelector('.mbtns').append(...(L2 && L2.length === 1 ? [ok] : [ok, no])); // (one button: the "saved" box, OK alone) box.querySelector('.x').addEventListener('click', () => a.closeModal());
+  box.querySelector('.mbtns').append(...(L2 && L2.length === 1 ? [ok] : [ok, no])); // (one button: the "saved" box, OK alone)
+  box.querySelector('.x').addEventListener('click', () => a.closeModal());
   const w = a.modal('', box, { cls: 'w95msgwin', label: 'V4.0.5' }); if (a.markYesNo) try { a.markYesNo(w, ok, no); } catch (e) {}
   ok.focus(); return true;
 };
-
+// The abandon warning at End Turn, which only older versions' rules ask (Windows 4.0.5 has no such question of its own): their words, in the program's message box. (Crossover 51, 26 Dec 2026)
+T.alert = (kind, text, yes, theirs) => {
+  if (kind !== 'underfunded' || !W95ON()) return false;
+  const ok = T.confirm(theirs ? text : TL('Warning! You are not spending enough money to support some of your colonies. Do you really want to abandon them?'), yes, [TL('Let ’em Die'), TL('Cancel')]);
+  // (the remake's "Why?", a modern convenience: js/why.js; the question comes back after it)
+  const a = A(), y = ok && !theirs && a.whyAsk ? a.whyAsk(TL('Let ’em Die'), TL('Cancel')) : null, row = y && document.querySelector('.win.w95msgwin .mbtns');
+  if (row) { const b = document.createElement('button'); b.type = 'button'; b.className = 'whyb'; b.textContent = TL('Why?'); b.addEventListener('click', () => a.showWhy(y, () => a.confirmBox(text, yes, kind))); row.append(b); }
+  return ok;
+};
 
 // Save Game: 4.0.5 writes the file and says so in its message box (Jake's capture of 26 Nov, 9.44.15: "V4.0.5", the warning sign,
 // "Game has been saved successfully", OK). The remake's Save Game is its export (the browser's download standing in for Windows' Save As

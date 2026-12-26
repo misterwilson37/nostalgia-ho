@@ -261,6 +261,7 @@ html.w95win #msg .card.bub95 > img.icon { position: absolute; left: 12px; top: 1
 html.w95win #msg .card.bub95 .mtext { position: absolute; left: 50px; top: 7px; right: 6px; bottom: 4px; margin: 0; padding: 0; overflow: hidden; }
 html.w95win #msg .card.bub95 .mtext p { margin: 0; font: 11px/13px "MS Sans Serif", "Microsoft Sans Serif", Arial, sans-serif; color: #000; }
 html.w95win #msg .card.bub95 .mbtns { display: none; }
+html.w95win #msg .card.bub95 > .whyb { position: absolute; right: 5px; bottom: 4px; height: 16px; min-height: 0; min-width: 0; margin: 0; padding: 0 6px; font: 11px/13px "MS Sans Serif", "Microsoft Sans Serif", Arial, sans-serif; }
 html.w95win #msg .card.bub95 .count { position: absolute; left: 0; top: 56px; margin: 0; font: 11px/13px "MS Sans Serif", "Microsoft Sans Serif", Arial, sans-serif; color: #000; opacity: 1; }
 /* Report Messages (screen.js reportWindow): 230 x 112, the reports on white, 32 a row */
 html.w95win #w95report { width: 230px; height: 112px; }
@@ -355,7 +356,7 @@ html.w95win .w95msg .mbody p { margin: 8px 0 0; max-width: 300px; }
 html.w95win .w95msg .warn { flex: none; width: 32px; height: 32px; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><path d='M16 2 31 29H1z' fill='%23ffff00' stroke='%23000' stroke-width='1.5'/><path d='M14.5 10h3l-.6 11h-1.8zM14.5 23h3v3h-3z'/></svg>") no-repeat; }
 html.w95win .w95msg .stop { flex: none; width: 32px; height: 32px; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><circle cx='17' cy='17' r='14.5' fill='%23808080'/><circle cx='15.5' cy='15.5' r='14.5' fill='%23ff0000' stroke='%23800000'/><path d='M10 10 21 21M21 10 10 21' stroke='%23fff' stroke-width='4'/></svg>") no-repeat; }
 html.w95win .w95msg .mbtns { display: flex; justify-content: center; gap: 6px; padding: 6px 12px 10px; }
-html.w95win .w95msg .mbtns button { width: 75px; height: 23px; min-width: 0 !important; }
+html.w95win .w95msg .mbtns button { width: auto; min-width: 75px !important; padding: 0 8px; white-space: nowrap; height: 23px; }
 /* Surrender To (screen.js surrenderDialog; shot 084): the faces in rows inside the group box, the name under each */
 html.w95win .w95dlg .gb.sbox { background: #fff; border: 2px solid; border-color: #808080 #fff #fff #808080; box-shadow: inset 1px 1px 0 #000; }
 html.w95win .w95dlg .gb .sgrid { position: absolute; inset: 4px 2px; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px 0; }

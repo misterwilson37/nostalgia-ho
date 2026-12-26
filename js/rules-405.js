@@ -2847,6 +2847,8 @@ E.registerRules('405', Object.assign({}, D, {
   // (pass2, run in the refuel slot)
   economy, graphStanding: true, planInPass1: true, pactsHeld, pacts405, holdPacts, economyForAll: true, surrenderInPass1: true, afterMovement: null, refuel: pass2, randomEvents: (G) => { if (G.meteors) G.meteors = {}; },
   disposable: O.disposable, projected, underfunded: undefined, battle, battleEverywhere: true,
+  // (js/why.js, "Why?": pass 1's steps as far as the colonies' own work, played on a copy of the game to see which warnings come)
+  payNow: (G, p) => { dipAndInterest(G, p); deductInterest(G, p); maintainKillStars(G, p); terraformMineStars(G, p); },
   // CONFIRMED (FUN_004357fc): arrivals as 3.0.1's (js/rules-301.js)
   fleetArrives: (G, f) => R301().fleetArrives(G, f), arrivalSays: () => false, exploresInPass2: true, joinKeepsFuel: true, comingFinal: 'live', battlesByStar: true, fleetsInOrder: (G) => order405(G).flatMap(p => fleetList(G, p)), canColonize: () => false, colonyShipUsedUp: false,
   mineMetal, mineMoney, terraCost, terraStep, incomeU, idleTech,

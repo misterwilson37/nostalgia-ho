@@ -4531,11 +4531,11 @@ function openCompare() {
   const line = (a, b, c2, d) => { x.beginPath(); x.moveTo(a + 0.5, b + 0.5); x.lineTo(c2 + 0.5, d + 0.5); x.stroke(); };
   line(x0, top, x0, y0); line(x0, y0, right, y0);
   // the axis: Best 16 below the top, Average halfway, Worst 16 above the bottom; each a 2-pixel tick and its word to the left
-  const side = (y, t) => { line(x0 - 1, y, x0 + 1, y); x.textAlign = 'right'; x.fillText(t, x0 - 3, y + 4); };
+  const side = (y, t) => { line(x0 - 1, y, x0 + 1, y); x.textAlign = 'right'; x.fillText(t, x0 - 3, y + 4, x0 - left - 4); }; // (the widths: a word of another language, longer than its place, is drawn narrower)
   side(top + 16, word(9)); side(Math.trunc((top + y0) / 2), word(10)); side(y0 - 16, word(11));
   // the rows along the bottom, each under a tick, then the icons
   x.textAlign = 'center';
-  for (let k = 1; k < 10; k++) { const xx = x0 + step * k; line(xx, y0 - 1, xx, y0 + 1); x.fillText(word(k - 1), xx, y0 + (mac ? 10 : 12)); }
+  for (let k = 1; k < 10; k++) { const xx = x0 + step * k; line(xx, y0 - 1, xx, y0 + 1); x.fillText(word(k - 1), xx, y0 + (mac ? 10 : 12), step - 2); }
   for (let k = 0; k < 9; k++) {
     const ix = x0 + step * (k + 1) - 16, iy = top + Math.trunc(unit * info.scores[k] / 10);
     const im = C.own ? (IMG['white0_' + (me0.female ? 1 : 0)] || skinPic(me0.female ? 'i1500' : 'i1000')) : (skinPic('i' + CMP_ICONS[k]) || skinPic('b' + CMP_ICONS[k]));
@@ -6142,7 +6142,7 @@ const menuDim = (k) => { const D = G && HO.rules(G).menuDimmed; return !!(D && G
 // ----- the Ho menu: this version, skin, sounds, modern conveniences -----
 // Each version plays as it was released; the conveniences a player may add
 // are choices here, and can be changed in the middle of a game.
-const MODERN_TEXT = 'Modern conveniences: automatic routes, fleet route lines kept on the map after you let go, the map follows the news, written battle reports, a Why? button on the spending warnings of 1.2 and 2.0, Game Info in the DOS and Windows 3.1 Window menu, answering a question by typing yes or no, playing a game on by another version’s rules, the page darkened behind a window, no name or password asked for when a game is opened or passed on, smooth zoom (the map glides between its zoom steps, and a trackpad or a pinch zooms freely), the iOS and Android fleets list scrolled by the mouse wheel or a trackpad, a New type… button in the Amiga’s Ship Building window, a Chat line tick in the Ho! menu that puts 5.0.5’s chat line away when people share one computer, and in the games with map scroll bars dragging the map with the mouse and the wheel zoom (not in the original games)';
+const MODERN_TEXT = 'Modern conveniences: automatic routes, fleet route lines kept on the map after you let go, the map follows the news, written battle reports, a Why? button on the spending warnings of 1.2, 2.0, 3.0.1 and 4.0.5, Game Info in the DOS and Windows 3.1 Window menu, answering a question by typing yes or no, playing a game on by another version’s rules, the page darkened behind a window, no name or password asked for when a game is opened or passed on, smooth zoom (the map glides between its zoom steps, and a trackpad or a pinch zooms freely), the iOS and Android fleets list scrolled by the mouse wheel or a trackpad, a New type… button in the Amiga’s Ship Building window, a Chat line tick in the Ho! menu that puts 5.0.5’s chat line away when people share one computer, and in the games with map scroll bars dragging the map with the mouse and the wheel zoom (not in the original games)';
 function setModern(on) { if (!G) return; G.opts.modern = !!on; save(); renderPanel(); draw(); dimPops(); }
 // Full Hoedown (G.opts.hoedown, js/hoedown.js): Delta Tao's own jokes at
 // their most, never the play; chosen at New Game ("ho5.hoedown") and in the
