@@ -2,8 +2,8 @@
 //
 // HOWHY(G, p, m, F) says why a report came, from the game's own numbers as they stand now, and what can be done about it, or null for a report with nothing to explain.
 //   { say: [[words, ...fillings]], can: [[words, ...]], over: true when it won't come back as things stand, tip: a key of js/help.js's DOS 2.0 manual, quoted under it }
-// F: { money(n), num(n), grav(g), tr(words) } write a number, and a menu's name, as the page does; line: the look draws a losing colony's least share as a line in its bar. The words are rows of js/ui-text.js ("Why?").
-// Begun with 1.2's spending warnings (js/rules-dos.js economy20, terraMine20, shipyard; each routine's address is there). A version is in WHY only once its own rules have been read for it.
+// F: { money(n), num(n), grav(g), tr(words) } write a number, and a menu's name, as the page does; line: the look draws a losing colony's least share as a line in its bar; anytime: its Fix Spending isn't dimmed while reports are unread. The words are rows of js/ui-text.js ("Why?").
+// Begun with 1.2's spending warnings, then 2.0's (js/rules-dos.js economy20, terraMine20, shipyard; each routine's address is there). A version is in WHY only once its own rules have been read for it.
 (function (root) {
 'use strict';
 const trunc = Math.trunc, share = (M, pm) => !(pm > 0) ? 0 : M < 2000000 ? trunc(M * pm / 1000) : trunc(M / 1000) * pm; // (share20)
@@ -19,7 +19,7 @@ function why12(G, p, m, F) {
   const [T, X, S] = rs.colonyBars3(G, p, s), q = (s.queue || []).filter(it => it.n > 0), kept = s.yard || 0, ship = left > 0 && S > 0 ? share(left, S) + kept : 0, // (kept: what was set aside for a ship since taken out of the queue; it comes back this turn, whatever the bars)
     limit = Math.max(500, trunc(M / 100));
   const needs = [F.line ? '%1$s loses money, so it needs %2$s a turn to survive. That is the black line in its bar.' : '%1$s loses money, so it needs %2$s a turn to survive.', s.name, F.money(loss)], pays = ['%s makes money, so it needs nothing from you to survive.', s.name];
-  const fix = ['Choose %1$s in the %2$s menu, once you have read your reports.', F.tr('Fix Spending'), F.tr('Galaxy')];
+  const fix = [F.anytime ? 'Choose %1$s in the %2$s menu.' : 'Choose %1$s in the %2$s menu, once you have read your reports.', F.tr('Fix Spending'), F.tr('Galaxy')];
   if (/^You are spending money on shipbuilding at .* but have no ships queued\.$/.test(t)) {
     if (q.length || ship <= limit || G.opts.overspendWarnings === false) return { say: [loss ? needs : pays, ['As things stand now, this warning won’t come back.']], can: [], over: true, tip: 'interest' };
     const busy = T > 0 || X > 0;
@@ -51,7 +51,9 @@ function why12(G, p, m, F) {
   if (/^Warning: you are terraforming .*, a planet that will never become profitable\.$/.test(t)) {
     const say = [['The gravity of %1$s is %2$s, and your people’s own is %3$s. With gravity this far off, a colony loses money even at the perfect temperature.', s.name, F.grav(s.g), F.grav(p.homeG)]];
     if (s.cls20 !== 2 || !(share(left, T) > 50)) return { say: [...say, ['As things stand now, this warning won’t come back.']], can: [], over: true, tip: 'gravity' };
-    return { say, can: [['Drag its Terra bar down to nothing.'], ...(s.metal > 0 ? [['Mine its metal: it has %s left.', F.num(Math.floor(s.metal))]] : [])], tip: 'gravity' };
+    // (with Terra its only bar, DOS's and Windows' one step a move leaves it full: rs.dragColonyBar on a copy; the Ship bar all the way up takes its place)
+    const H = JSON.parse(JSON.stringify(G)), z = H.stars[s.id], stuck = rs.dragColonyBar && rs.dragColonyBar(H, H.players[p.id], z, 0, 0)[0] > 0;
+    return { say, can: [...(stuck ? [['Drag its Ship bar all the way up.'], ...(q.length ? [] : [['Queue some ships there.']])] : [['Drag its Terra bar down to nothing.']]), ...(s.metal > 0 ? [['Mine its metal: it has %s left.', F.num(Math.floor(s.metal))]] : [])], tip: 'gravity' };
   }
   return null;
 }
@@ -67,7 +69,9 @@ function ask12(G, p, stars, F) {
   return { say: [...top.map(each), ...(more ? [['And %s more.', String(more)]] : []), ['“%s” ends the turn with your spending as it is.', F.yes]], head: ['To save them, choose “%s”, and then:', F.no],
     can: [F.line ? ['Drag each one’s bar up to the line, or past it.'] : ['Give each one at least what it needs.'], ...(all ? [['Or choose %1$s in the %2$s menu.', F.tr('Fix Spending'), F.tr('Galaxy')]] : [])], any: true, tip: null };
 }
-const WHY = { 12: why12 }, ASK = { 12: ask12 };
+// 2.0 plays the same routines (js/rules-dos.js shipyard, terraMine20, economy20 are its own, which 1.2 takes; every turn of the kept saves of Mac 2.0.1, DOS and Windows 2.0 is exact), so the same words hold for the Mac 2.0.1's
+// rules and for DOS's and Windows' ('dos'); node tools/why-check.js mac20 and dos (26 Dec 2026)
+const WHY = { 12: why12, mac20: why12, dos: why12 }, ASK = { 12: ask12, mac20: ask12, dos: ask12 };
 root.HOWHYASK = (G, p, stars, F) => { const f = G && ASK[root.HO.rules(G).id]; return f && stars && stars.length ? f(G, p, stars, F) : null; };
 root.HOWHY = (G, p, m, F) => { const f = G && WHY[root.HO.rules(G).id]; return f ? f(G, p, m, F) : null; };
 })(typeof window !== 'undefined' ? window : globalThis);

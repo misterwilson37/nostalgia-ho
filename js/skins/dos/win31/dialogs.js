@@ -656,7 +656,8 @@ W.alert = function (paras, btns, o) {
   const CW = 421, H0 = 128 + Math.max(0, 16 * n - 18) + 4, CH = H0 + (/\n\n/.test(text) ? 1 : 0); // (a pixel taller with a blank line: measured, the fuel and wait alerts)
   // (the default button the rightmost, 201, as the program's resources have it; the others to its left in their order)
   const order = btns.filter(b => !b.def).concat(btns.filter(b => b.def)).slice(-3), k = order.length;
-  const bw = Math.max(...order.map(b => (String(b.label).length + 1 + 4) * 8)), step = bw + 16, xr = Math.floor((88 + CW) / 2) + Math.floor(k * step / 2) - step;
+  // (two buttons no wider than the room beside the picture: the French "Qu'elles meurent!" ran out of the box and over the picture, 26 Dec 2026; no English label is so long)
+  const bw = Math.min(k === 2 ? 144 : 999, Math.max(...order.map(b => (String(b.label).length + 1 + 4) * 8))), step = bw + 16, xr = Math.floor((88 + CW) / 2) + Math.floor(k * step / 2) - step;
   const rects = { 100: [14, 12, 387, 16 * n], 999: [16, CH - 87, 74, 74] }, text0 = { 100: text }, on = {};
   let back = null; const done = () => { if (back) back.remove(); };
   // (the resource's "&OK", "&Cancel", "&Yes", "&No": the first letter is the access letter, captured under the wait alert's Wait and Continue)

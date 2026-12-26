@@ -235,6 +235,18 @@ html.dosframe #msg .card .icon, html.dosframe #msg .card .bigicon { width: calc(
 html.dosframe #msg .card .mtext p { margin: 0; font: inherit; }
 html.dosframe #msg .card .count { font: calc(14 * var(--du))/calc(14 * var(--du)) "DOS Bios", monospace; color: #000; margin-top: calc(6 * var(--du)); }
 html.dosframe #msg .card .mbtns { margin-top: calc(4 * var(--du)); }
+/* "Why?" (the remake's own, js/why.js): on the bubble at its bottom right, and in the End Turn question over its last button */
+html.dosframe #msg .card .mbtns:has(.whyb) { position: absolute; right: calc(7 * var(--du)); bottom: calc(6 * var(--du)); margin: 0; }
+html.dosframe #msg .card:has(.whyb) { padding-bottom: calc(24 * var(--du)); }
+html.os-dos.dosframe #msg .card .mbtns:has(.whyb) { bottom: calc(14 * var(--du)); } /* (the bubble's foot lies under the map's scroll bar) */
+html.os-dos.dosframe #msg .card:has(.whyb) { padding-bottom: calc(32 * var(--du)); }
+html.dosframe #msg .card .whyb, html.dosframe .dd-alertscrim [role=alertdialog] button.whydos.whydos.whydos.whydos.whydos.whydos { min-width: 0; min-height: 0; width: auto; height: calc(16 * var(--du)); box-sizing: border-box; margin: 0; padding: 0 calc(6 * var(--du)); background: #aaa; color: #000; border: calc(1 * var(--du)) solid #000; border-radius: 0; box-shadow: inset calc(1 * var(--du)) calc(1 * var(--du)) 0 #fff; font: calc(12 * var(--du))/calc(13 * var(--du)) "DOS Geneva 9", sans-serif; text-shadow: none; }
+html.dosframe .dd-alertscrim [role=alertdialog] button.whydos.whydos.whydos.whydos.whydos.whydos { position: absolute; margin-bottom: calc(5 * var(--du)); z-index: 4; }
+html.dosframe #msg .card .whyb:is(:active, :focus-visible), html.dosframe .dd-alertscrim [role=alertdialog] button.whydos.whydos.whydos.whydos.whydos.whydos:is(:active, :focus-visible) { background: #000; color: #fff; outline: 0; }
+/* (the page's own count line, in the languages whose program had no "--more--", takes the foot: the button goes a line up) */
+html.os-win31.dosframe:not(:lang(en), :lang(de)) #msg .card:has(.count) .mbtns:has(.whyb) { bottom: calc(20 * var(--du)); }
+html.os-win31.dosframe:not(:lang(en), :lang(de)) #msg .card:has(.count):has(.whyb) { padding-bottom: calc(40 * var(--du)); }
+html.os-win31.dosframe #msg .card .whyb, html.os-win31.dosframe .dd-alertscrim [role=alertdialog] button.whydos.whydos.whydos.whydos.whydos.whydos { font: calc(11 * var(--du))/calc(13 * var(--du)) "MS Sans Serif", "Microsoft Sans Serif", Arial, sans-serif; }
 html.dosframe .dosroster .rdone { margin-left: 0; padding: 0; position: absolute; left: calc(1 * var(--du)); }
 
 .dd-pile { cursor: pointer; }

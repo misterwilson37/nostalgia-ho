@@ -4947,14 +4947,17 @@ function openScrapTypes() {
     // dialog 31 item 400 / DITL 6000 item 17)
     const flip = (d) => { HO.rules(G).flagScrapDesign(G, p, d, 'command'); save(); closeModal(); openScrapTypes(); };
     const check = !!(HO.rules(G).scrapWords || {}).typeCheck;
+    // (1.2 and the 2.0 programs' own window, List Ship Types, also says what a type costs and its levels; this table stands for it where a look has no drawn one, 1.2's and 2.0.1's in German, Spanish and Turkish. Jake, 26 Dec 2026)
+    const money = (d) => { if (!check) return []; const c = HO.designCost(G, d); return ['$' + fmt(c.protoTotal != null ? c.protoTotal : c.money + (c.proto || 0)), '$' + fmt(c.money), fmt(c.metal)].map(t => el('td', null, t)); };
+    const levels = (d) => check ? el('div', { class: 'sub', style: 'margin:0' }, ...[['Range', d.R], ['Speed', d.V], ['Weapons', d.W], ['Shields', d.S], ['Mini', d.M]].map(([w, n]) => el('span', { style: 'display:inline-block;margin-right:.7em' }, el('span', null, w), ' ' + n))) : null;
     const rows = live.map(d => el('tr', { class: d.scrap301 ? 'scrap' : null },
-      el('td', null, shipImgEl(d, 18), ' ', d.name), el('td', null, HO.TYPES[d.type].name), el('td', null, String(count[d.id] || 0)),
+      el('td', null, shipImgEl(d, 18), ' ', d.name, check ? el('div', { class: 'sub', style: 'margin:0' }, HO.TYPES[d.type].name) : null, levels(d)), check ? null : el('td', null, HO.TYPES[d.type].name), ...money(d), el('td', null, String(count[d.id] || 0)),
       el('td', null, check ? el('label', { class: 'chk' }, el('input', { type: 'checkbox', checked: d.scrap301 ? 'checked' : false, onchange: () => flip(d) }), el('span', null, scrapWords('type')[0]))
         : el('button', { class: 'quiet', onclick: () => flip(d) }, scrapWords('type')[d.scrap301 ? 1 : 0]))));
     // 5.0.5's Scrap Ship Types (PPob 165): its title and its two lines
     const W = winWords('scrapTypes');
     modal(W ? W.title : 'Scrap ship types', el('div', null, ...(W ? W.lines.map(t => el('p', { class: 'sub' }, t)) : [el('p', { class: 'sub' }, `A type marked here is scrapped at the end of the turn, with every ship of it, and frees an assembly line${HO.rules(G).maxDesigns ? ` (you can have ${HO.rules(G).maxDesigns})` : ''}. Until then you can take the mark off.`)]),
-      table(['Type', 'Class', 'Ships', ''], rows)), { cls: 'mid' });
+      table(['Type', ...(check ? ['Development Cost', 'Production Cost', 'Metal Cost'] : ['Class']), 'Ships', ''], rows)), { cls: 'mid' });
     return;
   }
   const picked = new Set();
@@ -6129,7 +6132,7 @@ const menuDim = (k) => { const D = G && HO.rules(G).menuDimmed; return !!(D && G
 // ----- the Ho menu: this version, skin, sounds, modern conveniences -----
 // Each version plays as it was released; the conveniences a player may add
 // are choices here, and can be changed in the middle of a game.
-const MODERN_TEXT = 'Modern conveniences: automatic routes, fleet route lines kept on the map after you let go, the map follows the news, written battle reports, a Why? button on 1.2’s spending warnings, Game Info in the DOS and Windows 3.1 Window menu, answering a question by typing yes or no, playing a game on by another version’s rules, the page darkened behind a window, no name or password asked for when a game is opened or passed on, smooth zoom (the map glides between its zoom steps, and a trackpad or a pinch zooms freely), the iOS and Android fleets list scrolled by the mouse wheel or a trackpad, a New type… button in the Amiga’s Ship Building window, a Chat line tick in the Ho! menu that puts 5.0.5’s chat line away when people share one computer, and in the games with map scroll bars dragging the map with the mouse and the wheel zoom (not in the original games)';
+const MODERN_TEXT = 'Modern conveniences: automatic routes, fleet route lines kept on the map after you let go, the map follows the news, written battle reports, a Why? button on the spending warnings of 1.2 and 2.0, Game Info in the DOS and Windows 3.1 Window menu, answering a question by typing yes or no, playing a game on by another version’s rules, the page darkened behind a window, no name or password asked for when a game is opened or passed on, smooth zoom (the map glides between its zoom steps, and a trackpad or a pinch zooms freely), the iOS and Android fleets list scrolled by the mouse wheel or a trackpad, a New type… button in the Amiga’s Ship Building window, a Chat line tick in the Ho! menu that puts 5.0.5’s chat line away when people share one computer, and in the games with map scroll bars dragging the map with the mouse and the wheel zoom (not in the original games)';
 function setModern(on) { if (!G) return; G.opts.modern = !!on; save(); renderPanel(); draw(); dimPops(); }
 // Full Hoedown (G.opts.hoedown, js/hoedown.js): Delta Tao's own jokes at
 // their most, never the play; chosen at New Game ("ho5.hoedown") and in the

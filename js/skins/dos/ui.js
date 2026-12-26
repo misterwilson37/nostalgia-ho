@@ -411,11 +411,12 @@ window.HOTHEME = {
     const W5060 = own ? [String(text)] : [tx('Warning! You are not spending enough money to support some of your colonies.  Do you really want to abandon them?')]; // (own: Full Hoedown's Let 'em Die joke in its place)
     // (End Turn with colonies left short: the program's box 5060, its words and its buttons Cancel and Let 'em Die, captured (Jake's image0056, 0087; DOSBox 6 Dec 2026,
     // v20dos-orig-alert-abandon.png: the D underlined, the label "Let 'em ~Die" in the program; the English only, as no other build's label is known)
-    if (kind === 'underfunded' && !winOn()) return !!alertDos(W5060, [{ label: tx('Cancel') }, { label: tx('Let ’em Die'), hot: tx('Let ’em Die') === 'Let ’em Die' ? 8 : -1, fn: yes }]);
+    if (kind === 'underfunded' && !winOn()) return whyOn(own, yes, alertDos(W5060, [{ label: tx('Cancel') }, { label: tx('Let ’em Die'), hot: tx('Let ’em Die') === 'Let ’em Die' ? 8 : -1, fn: yes }]));
     // (the Windows program's the same box, its words and Cancel, Let 'em Die with a straight quote: Jake's win20-jake-vga16-shot0025.png, 0029)
-    if (kind === 'underfunded') return !!alertDos(W5060, [{ label: tx('Cancel') }, { label: tx('Let ’em Die').replace(/’/g, "'"), def: true, fn: yes }]);
+    if (kind === 'underfunded') return whyOn(own, yes, alertDos(W5060, [{ label: tx('Cancel') }, { label: tx('Let ’em Die').replace(/’/g, "'"), def: true, fn: yes }]));
     return !!alertDos([typeof text === 'string' ? text : (text.textContent || '')], winOn() ? [{ label: 'OK', def: true, fn: yes }, { label: 'Cancel' }] : [{ label: 'Cancel' }, { label: 'OK', fn: yes }]); // (DOS: Cancel first, as in its captured questions)
   },
+  get why() { return frameOn() ? () => ({ line: true, anytime: true }) : null; }, // ("Why?" on a report, js/why.js: both programs' budget panes draw the least share, and Fix Spending can always be chosen)
   plainAlert(text) { return frameOn() && !winOn() ? !!alertDos([text], [{ label: 'OK', def: true }], { plain: true }) : false; }, // (the box without the mascot: MsgBox)
   window(name) { if (name === 'fixspending' && window.HOAPI.G) { fixStepDos(); return true; } // (Fix Spending in the report bubble: fixStepDos below)
     if (name === 'saved' && winOn() && window.HOWIN31 && window.HOWIN31.show('fileOpen', arguments[1])) return true; // (the Windows program's File Open window, template 12)
@@ -2230,6 +2231,14 @@ function skillsDos(under) {
 // the text at 22, the buttons 23 below the picture's top. Without it (MsgBox; "Sorry, you can only send ten messages per turn."): a grey box, the text from cell (1, 1),
 // the buttons a row under it. The buttons are all as wide as the widest (a one-word label is padded with a space each side: " OK " 8 cells at least, " Cancel " 9,
 // "Let 'em Die" 12; 8 x cells + 8 pixels) and spaced evenly between cell 11 (1 without the mascot) and 4 cells from the right edge, a cell's spare left over.
+// "Why?" in the End Turn question's box (the remake's own, a modern convenience: js/why.js), over its rightmost button; when its window closes the keyboard comes back to it, not to a button that answers
+function whyOn(own, yes, back) {
+  const a = window.HOAPI, y = back && !own && a.whyAsk ? a.whyAsk(tx('Let ’em Die'), tx('Cancel')) : null, d = y && back.querySelector('[role=alertdialog]'); if (!d) return !!back;
+  const bs = [...d.querySelectorAll('button')].filter(b => b.offsetWidth && b.textContent.trim()), D = d.getBoundingClientRect(), R = bs.map(b => b.getBoundingClientRect()).sort((p, q) => q.right - p.right)[0]; if (!R) return true;
+  const pc = (v, n) => (100 * v / n).toFixed(2) + '%', b = a.el('button', { type: 'button', class: 'whyb whydos', style: `right:${pc(D.right - R.right, D.width)};bottom:${pc(D.bottom - R.top, D.height)}`, onclick: () => a.showWhy(y, () => { if (back.isConnected) b.focus(); }) }, 'Why?');
+  d.append(b); back.addEventListener('keydown', (e) => { if (e.key === '?') { e.preventDefault(); e.stopPropagation(); b.click(); } });
+  return true;
+}
 function alertDos(paras, btns, o) {
   if (winOn() && window.HOWIN31 && window.HOWIN31.alert) { const w = window.HOWIN31.alert(paras, btns, o); if (w) return w; } // (the Windows program's alert box, template 4: js/skins/dos/win31/dialogs.js)
   const a = window.HOAPI, plain = !!(o && o.plain), wrap = (t) => { const out = []; String(t).split('\n').forEach(par => { let line = ''; par.split(' ').forEach(w => { if (line && (line + ' ' + w).length > 40) { out.push(line); line = w; } else line = line ? line + ' ' + w : w; }); out.push(line); }); return out; };
