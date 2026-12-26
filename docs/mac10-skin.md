@@ -324,3 +324,13 @@ mouse in whole pixels, so the drag now asks for whole pixels' shares, 10 per mil
 `HO.barDragPm` in `ten.js` and in the classic look; Mac 1.0's rules had taken 1.2's 77 before). Checked with a slow mouse drag of Savings from
 7% to 32% in quarter pixels: 152 moves, every share asked for a multiple of 10. (`tools/bar-drag-check.js` does not yet find this look's bar:
 its pane is not `canvas.low12`, and the tool counts 77 pixels; on the private repo's CROSSOVER for its owner.)
+
+## The Spending Warnings question (26 Dec 2026, Crossover 51)
+
+The question at End Turn when colonies are left short ("Spending Warnings", p. 38) came in the remake's "Are you sure?" box, with 1.0's words
+in it. It now comes in this look's own alert (`ask10` in `ten.js`: `alert10`'s 1.0 dialog frame and Chicago, the size the remake's), with 1.2's
+two buttons as ALRT 5060 places them: "Let 'em Die", the default, at the right, "Cancel" to its left. Return lets them die, Escape cancels. The
+words are the rules' (`rs.alertWords.spend`: 1.0's rules take 1.2's), or 1.2's for a ruleset with none of its own (DOS 2.0's), as 1.2's and
+2.0.1's looks do. **The manual shows neither the box nor its words**, so both are 1.2's, not 1.0's known own. English only, as this look's other
+windows; in another language 1.2's box. Full Hoedown's jokes keep the plain box. Seen in Chromium with 1.0's and DOS 2.0's rules (the rules made to
+report one colony short); 3.0.1's rules ask nothing in any look (the rules', not this look's).
