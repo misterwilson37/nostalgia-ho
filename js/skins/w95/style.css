@@ -550,6 +550,7 @@ html.w95win .scrim > .win.w95dlgwin.w95nf:not(.w95msgwin):not(.w95helpwin):not(.
 /* buttons: no browser focus ring (Windows 95 has none); a focused button, like the default one, takes the black border of the Hall of Fame's
    OK (Jake, 23 Nov: "fine for now"; the 3-D edges of every button are a later job) */
 html.w95win button:focus, html.w95win button:focus-visible { outline: none; }
+html.w95win .w95dlg input:focus { outline: none; } /* (an edit field has its caret, no ring round it) */
 html.w95win .scrim button:not([role=menuitem]):not(.mbtn):not(.close):not(.htab):focus-visible, html.w95win .w95dlg button.pb.def { outline: 1px solid #000; outline-offset: 0; }
 /* Help Topics' tabs as Windows 95 draws a tab control (shot 284): raised tabs with white top and left, black and dark grey right, cut
    corners, no bottom edge; the chosen one 2 pixels taller and wider, standing on the page and hiding the page's edge under it */

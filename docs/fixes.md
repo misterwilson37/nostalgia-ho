@@ -660,6 +660,9 @@ that first entry it changes nothing.)
    `js/rules-405.js`).
 12. **`longPassword`: Preferences takes a password nobody can log in with** (24 Dec 2026, seen in the running program).
    Your Password takes 8 letters, Please Identify Yourself 7 (the Mac's takes 7 in both). *Fix:* Preferences takes 7 (`rs.login.prefs`, js/rules-405.js).
+13. **`starNameCheck`: Name a Star checks nothing** (26 Dec 2026, read in the EXE). Dialog 378 says 2 to 7 letters and
+   string 513 is there for a taken name, but its class (vtable 0057c0a8) has the framework's own OnOK and `FUN_00456047` keeps
+   whatever isn't blank. *Fix:* both are checked, as the Mac's `NameAStar` does (`rs.nameAStar.free`).
 
 The Hall of Fame, Hall of Shame and Master Point List are kept across games; the three
 hall fixes apply while the game being played has the patch on.

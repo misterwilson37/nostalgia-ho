@@ -2730,6 +2730,8 @@ E.registerRules('405', Object.assign({}, D, {
       text: 'In a network game File > Save could be chosen as soon as your own computer had worked out the new year. A slower one then never did, and the game hung: End Turn went on saying that not all of the players had updated. When such a file is opened, the remake says what happened, and the patch gets the game going from the new year. The orders of the players left behind are carried out one turn late.' },
     { id: 'keptStarNames', title: 'Every star a winner named is in the next galaxies',
       text: 'The names winners gave stars were numbered one place late when a new galaxy was made: the first became “Hope”, the program’s own 191st name, and the last one named was never used. The patch puts every kept name in.' },
+    { id: 'starNameCheck', title: 'A star’s name is checked',
+      text: 'Name a Star says a name has 2 to 7 letters, and the program has words for a name that is taken, but it never looked: a single letter was kept, and so was the name of a star there is already. The patch checks both, as the Mac version does.' },
     { id: 'poorestOut', title: 'Players who are out don’t count as the poorest',
       text: 'A computer looking for the poorest and richest players skipped players who were out by a mark they no longer had, so an out player (with no money) usually counted as the poorest, and a computer was seldom “far the poorest”. The patch leaves out players who are out, as 3.0.1 and 5.0.5 do.' },
     { id: 'designs30', title: 'With 30 designs, the computers keep last turn’s designs',
@@ -2952,9 +2954,12 @@ E.registerRules('405', Object.assign({}, D, {
   giveWindow: { style: 'grid', to: 'Give Stuff To:', money: 'Give How Much Money?', metal: 'Give How Much Metal?', cancel: 'Cancel', ok: 'Give',
     remember: 'giveTo', cols: 5, rows: 4, cell: 60, order: order405, limit: 'Sorry, you can only give three gifts per turn.' },
   giftNewsAtEnd: true,
-  // CONFIRMED (FUN_00456047, dialog 378; string 513): the winner names a star,
-  // 2 to 7 letters (the dialog says so; blank names none), not one there is
-  // already. The program keeps four (the application's CStringArray +0xcc):
+  // CONFIRMED (FUN_00456047, dialog 378): the winner names a star, 7 letters at
+  // most (DDV_MaxChars), blank for none. The dialog says 2 to 7, and string 513
+  // that a name is taken, but nothing looks: its class (vtable 0057c0a8) has the
+  // framework's OnOK and one message of its own, WM_PAINT, and FUN_00456047 keeps
+  // any name that isn't blank (read in the EXE, 26 Dec 2026). The patch (fix
+  // 'starNameCheck') looks, as the Mac's NameAStar does. The program keeps four (the application's CStringArray +0xcc):
   // a name is added at the end while there are fewer, else the fourth is
   // removed and the new one put first (RemoveAt(3), InsertAt(0)). The New
   // Game record takes all of them (FUN_00409170: count +0x14, names +0x16),
@@ -2965,6 +2970,7 @@ E.registerRules('405', Object.assign({}, D, {
   // kept name is never used (keptNames405). The patch (fix 'keptStarNames')
   // puts every kept name in.
   nameAStar: { when: 'win', text: 'You won the game, so you get to name a star.', keep: 4, use: 'put', put: 4, max: 7, min: 2,
+    free: (G) => !E.fixed(G, 'starNameCheck'),
     add: (list, name) => list.length < 4 ? list.concat([name]) : [name].concat(list.slice(0, 3)),
     slots: (G, put) => keptNames405(G, put),
     taken: 'Sorry, there’s already a star named “%s.”  Please pick another name.' },

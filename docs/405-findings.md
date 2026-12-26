@@ -393,7 +393,8 @@ picture control) is given no picture by the summary; the remake leaves it empty.
 dialogs have no caption bar.
 
 **Built since:** naming a star after a win (dialog 378, `FUN_00456047`: "You won the game,
-so you get to name a star", kept in a list of four for later galaxies; `rs.nameAStar`) and
+so you get to name a star", kept in a list of four for later galaxies; `rs.nameAStar`; **corrected 26 Dec 2026:** the program checks nothing here, neither the 2 letters nor a name
+that is taken, though string 513 has the words: the class (vtable 0057c0a8) has only WM_PAINT of its own; the patch's `starNameCheck` looks) and
 the "You have conquered the galaxy!" window with its picture (dialog 377, `FUN_0044bf5a`;
 `rs.youWon`), opened as the winner's report comes up; the radical card window
 (`rs.radicalHand`, strings 821-837) and the auto play settings (`rs.autoPlaySettings`).

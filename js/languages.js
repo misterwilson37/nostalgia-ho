@@ -1667,6 +1667,13 @@ function buildText(lang, rs, o) {
 }
 const armageddon301F = () => [[3240, 3241, 3242, 3243, 3244], [3250, 3251, 3252, 3253, 3254, 3255]].map(l => l.map(id => F301.DITL[id].filter(it => it[0] === 'button').map(it => lineOf301(it[1]))));
 const LANG_KEYS405 = LANG_KEYS.concat(['conquered', 'armageddonAsk']);
+// (iOS's Turkish has its own "Normal" with a stray "!", which its game keeps; these versions, which have no Turkish of their own, show the word)
+const NORMAL_TR = [['Normal', 'Normal']];
+// (Name a Star: DOS's German says "(4 - 7 Buchstaben)", but these take 2 to 7; and the button is named as it reads in the language)
+const nameHere = (out, lang) => {
+  const N = out.nameAStar, B = { tr: 'Tamam', es: 'Aceptar' }[lang]; if (!N) return;
+  out.nameAStar = Object.assign({}, N, N.text ? { text: N.text.replace(/\s*\(4 - 7 Buchstaben\)\.?$/, '') } : {}, N.hint && B ? { hint: N.hint.replace('“OK”', '“' + B + '”') } : {});
+};
 const W405 = E.RULESETS['405'], M405 = E.RULESETS.mac405;
 function welcomeLines(rs) { return [].concat(rs.welcome({ opts: {} }), rs.welcome({ opts: { hints: false } })).map(x => x[0]); }
 if (W405) {
@@ -1680,6 +1687,8 @@ if (W405) {
     // French: 3.0.1F's windows' words over the interface's, for what 4.0.5 shares with 3.0.1
     // (the same English), as in a 3.0.1 game (rule 4; HO.windowWords)
     if (lang === 'fr' && F301 && E301) out.officialWindows = windows301();
+    else if (lang === 'tr') out.officialWindows = NORMAL_TR;
+    nameHere(out, lang);
     // (Mac 4.0.1 and 4.0.5: Armageddon's buttons, the same alerts as 3.0.1's)
     if (lang === 'fr' && F301 && E301 && rs.armageddonButtons) out.armageddonButtons = armageddon301F();
     return out;
@@ -1795,6 +1804,8 @@ if (R301) {
   }
   const make = (lang) => lazyLang(() => {
     const out = buildText(lang, R301, { lines, nearest: '301', fleet: true, battlePanel: (w) => w ? DOS.battlePanel20({ dots: '…', cols: 'mac', shade: true, words: w }) : R301.battlePanel });
+    if (lang === 'tr') out.officialWindows = NORMAL_TR;
+    nameHere(out, lang);
     // 3.0.1's French is the official one, 3.0.1F's (not the remake's beside it): its
     // lines are 3.0.1F's, and the lines it has none for (the remake's engine
     // messages) are iOS's or 1.2F's, adapted, or the remake's; its windows' words

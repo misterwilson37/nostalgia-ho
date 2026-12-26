@@ -5815,8 +5815,11 @@ function openNameStar(done, cancelled) {
     const n = inp.value.trim().slice(0, NS.max || 7);
     if (!n) { inp.focus(); return; }
     // NS.min: a shorter name names no star (the Mac versions)
-    if (NS.min && n.length < NS.min) { finish(); return; }
-    if (starTaken(NS, id, n)) { if (!(T.notice && T.notice(NS.taken.replace('%s', n), null, true))) { err.textContent = NS.taken.replace('%s', n); Sound.play(4000); } inp.select(); return; }
+    // (NS.free: a version whose window checks nothing, Windows 4.0.5's: any name of a letter or more is kept, taken or not)
+    const free = NS.free && NS.free(G);
+    if (!free && NS.min && n.length < NS.min) { finish(); return; }
+    // (T.starTaken(words, again): the skin's own alert once the window is shut, and the window again, empty, as the Macs' NameAStar does it)
+    if (!free && starTaken(NS, id, n)) { if (T.starTaken) { closeModal(); if (T.starTaken(NS.taken.replace('%s', n), () => openNameStar(done, cancelled))) return; openNameStar(done, cancelled); return; } if (!(T.notice && T.notice(NS.taken.replace('%s', n), null, true))) { err.textContent = NS.taken.replace('%s', n); Sound.play(4000); } inp.select(); return; }
     keepStar(NS, id, n);
     // (NS.fixedNote: the version kept no names, and the remake says it does: the Amiga's)
     // (UIL.t fills the template in the language: a string that opens with “%s” can't be taken apart afterwards)

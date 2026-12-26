@@ -368,7 +368,7 @@ E.registerRules('mac405', Object.assign({}, W, {
   // a row from aSynchRand(0, kept - 4) (all when there are four or fewer) and
   // GiveStarsValues @81a0a numbers them one place late as Windows does
   // ("Hope", STR# 6060.191; the patch's 'keptStarNames').
-  nameAStar: Object.assign({}, W.nameAStar, { keep: 0, add: null, pick: 'run', match: 'munger' }),
+  nameAStar: Object.assign({}, W.nameAStar, { keep: 0, add: null, free: null, pick: 'run', match: 'munger' }),
   // CONFIRMED (DoMessageAction @1523c2 on report 0x432): SimpleOKDialog with
   // DLOG 5050 "You Lose Color" (a screen of 16 colours or more; 5051 "You
   // Lose", PICT 3540, on fewer: the same words), no title, "Unfortunately, you

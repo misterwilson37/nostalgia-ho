@@ -12,6 +12,8 @@ Sources (private repo `nostalgia-ho-sources`):
 - Decompile: `decompiled/mac-3.0.1/` (`all.c`, `c/<segment>/<address>-<routine>.c`, `asm/`, `index.tsv`; remade 16 Nov 2026).
   Mac 2.0.1's is `decompiled/mac-2.0.1/`, for side-by-side reading of a routine that changed.
 
+**26 Dec 2026, Firefox:** the windows' frames and buttons came out smeared there on a page the Mac's screen is enlarged on (Firefox scales a border picture's slices wrongly on a zoomed element); it now gets the same pixels as background pieces (`tools/mac-frames-firefox.py`, the end of `js/skins/mac12/panel.css`), 4.0.5's and 2.0.1's too.
+
 **25 Dec 2026, the keys on the map:** typing a planet's name picks it (KeyPlanet @1504a0: seven letters, a new start after two seconds), Tab and the arrows go through your fleets there (TabThroughFleets @15102e), Return and Space turn the reports (KeyTheHo @180fcc). Read in the code, not tried in the running program; the remake had only 2.0.1's, and none here. The remake's own: the spending bars can be reached and moved from the keyboard. `tools/keys-check.js`.
 
 **25 Dec 2026, Compare Players and Show Skills in black and white:** in the plain double-lined box now, as Auto Play: DLOG 6050 and 6100 are procID 1 in the program's resources. They had a thin line and a shadow.
@@ -476,7 +478,7 @@ another version.
 |---|---|---|---|---|
 | A player eliminated (report bubble) | 149, 194 | code | same | **done**: the report bubble with the player's crossed-out face (checked 23 Nov) |
 | You won | 150 | ALRT 5040, 5041 | window differs, items same | **done** (23 Nov): 2.0.1's `alertById20` 5041 (colour) / 5040: the plain alert, the two lines at the top left, PICT 3530 / 3030, OK; it had been the classic window with a close box |
-| Name a Star | 151 | DLOG 4050 | window same, items differ | **done** (23 Nov): 4.0.5's `nameStarLayout` (the same DLOG 4050 in both, audit dialogs-301.tsv): no title bar, Chicago, PICT 3500, OK only |
+| Name a Star | 151 | DLOG 4050 | window same, items differ | **done** (23 Nov): 4.0.5's `nameStarLayout` (the same DLOG 4050 in both, audit dialogs-301.tsv): no title bar, Chicago, PICT 3500, OK only; 26 Dec 2026: a taken name shuts the window, says so in the standard alert (4001.18) and asks again with an empty field (@1424b2); its words fit in German, Turkish and Spanish |
 | Armageddon questions | 152, 153 | ALRT 3240-3255 | mostly new | **done** (23 Nov): 4.0.5's `armAsk405` (the same ALRTs), now with each second question's own buttons ("That’s It!" / "Never mind", rs.armageddonButtons), in 4.0.5 too, whose second question had fallen to the classic box |
 | Armageddon on the map | 154-163 | code | new | **close** (23 Nov): 4.0.5's `beforeCard405` (the shake, the stars red, the supernova icons and flash: 3.0.1's DoArmageddonGraphic and DoSupernovaGraphic take the same steps, a few bytes apart) |
 | You lost | 195 | ALRT 5050, 5051 | same | **done** (23 Nov): as You won, 5051 / 5050 with "Oh, well…" |

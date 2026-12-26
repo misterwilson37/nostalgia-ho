@@ -3626,9 +3626,9 @@ function nameStarLayout(f, o) {
   f.innerHTML = '';
   f.setAttribute('style', 'position:relative;width:281px;height:217px');
   // (4.0.5's DITL 4050 words: its rules give none of their own)
-  const T4 = V4 ? ['You won the game, so you get to name a star.', 'Star names must be 2 to 7 characters long. ', '(If you’d rather not name a star, click “OK” with the name blank.)', 'New Star Name:'] : null;
+  const T4 = V4 || (V3 && LOC()) ? ['You won the game, so you get to name a star.', 'Star names must be 2 to 7 characters long. ', '(If you’d rather not name a star, click “OK” with the name blank.)', 'New Star Name:'] : null;
   f.classList.add('dl20'); // (3.0.1's DLOG 4050 is 4.0.5's: Jake's 3.0.1 shot 151; 1.2F's and 2.0.1's the same box: until 26 Dec 2026 they had the page's own window, with a close box and room to spare)
-  f.append(raw('p', T4 ? T4[0] : NS.text, { style: at(9, 6, 265, 35) + ';margin:0' }), raw('p', T4 ? T4[1] : NS.rule || '', { style: at(9, 45, 263, 34) + ';margin:0' }),
+  f.append(raw('p', T4 ? T4[0] : NS.text, { style: at(9, 6, 265, 35) + ';margin:0' }), raw('p', T4 && (NS.min === 2 || !NS.rule) ? T4[1] : NS.rule || '', { style: at(9, 45, 263, 34) + ';margin:0' }),
     raw('p', T4 ? T4[2] : NS.hint || '', { style: at(9, 82, 263, 34) + ';margin:0' }),
     V2 || V3 || V4 ? el('img', { src: V4 || V3 ? (a.IMG['dos:p3500'] || {}).src : window.HOMAC2_COLOUR ? 'assets/skins/mac2/sprites/p3500.png' : (a.IMG['dos:p3500'] || {}).src, // (4.0.5: PICT 3500 drawn by DRAWBWCOLORGOODGUY, shot 164) // (the colour game shows the black and white sketch too: the colour pictures' file has no 3500, shot105)
        alt: '', style: at(10, 118, 74, 74) + ';image-rendering:pixelated' }) : null, // (2.0.1's DITL 4050 item 4: PICT 3500 at (118, 10, 192, 84))
@@ -5151,7 +5151,7 @@ function lowBox301(B) {
     const name = e.key === 'savings' ? (S5[25] || 'Ships') : e.key === 'tech' ? (S5[24] || 'Tech') : st.name;
     tb.push({ x: x0, y: y + 3, w: 77, h: 13, vert: false, frac: len / 77, label: name });
     const lc = !col ? '#000' : !st || inc >= 0 ? css8(CT301[5]) : css8(ratio <= 256 ? CT301[1] : CT301[2]);
-    const w = q.text(name, 0, y + 14, G9, Object.assign({ right: L + 43, color: lc }, SH));
+    const w = q.text(name, 0, y + 14, G9, Object.assign({ right: L + 43, color: lc }, !st && LOC() ? { max: 41 } : {}, SH));
     if (st && a.UI.sel === st.id) q.rect(L + 43 - w, y + 15, L + 43, y + 16, lc);
     if (abandoning) q.text('Abandoning', L + 48, y + 14, G9, { color: lc });
     else if (st) { const bb = bars301(st); if (bb[0] === -1 && bb[1] === -1) q.text('$' + H().niceNum(Math.round(inc)), L + 48, y + 14, G9, { color: lc }); }
@@ -6297,7 +6297,7 @@ function mapUnder301(cx, i) {
     const mx = Math.trunc(i.mapW / 2), my = Math.trunc(i.mapH / 2), R = 4 * u;
     if (col) { const steps = Math.trunc(2 * R / 4); for (let k = 0; k < steps; k++) { cx.strokeStyle = 'rgba(0,0,0,' + (k / steps) + ')'; cx.beginPath(); cx.ellipse(mx, my, R - k - 0.5, R - k - 0.5, 0, 0, Math.PI * 2); cx.stroke(); } }
     cx.fillStyle = '#000'; cx.beginPath(); cx.ellipse(mx, my, R - (col ? Math.trunc(2 * R / 4) : 0), R - (col ? Math.trunc(2 * R / 4) : 0), 0, 0, Math.PI * 2); cx.fill();
-    const t = STR301(1005)[26] || 'Map will be created in 2010.';
+    const t0 = STR301(1005)[26] || 'Map will be created in 2010.', t = window.HOUI ? window.HOUI.tr(t0) : t0;
     cx.font = G9; cx.textAlign = 'left'; const w = cx.measureText(t).width, tx = Math.trunc((i.mapW - w) / 2);
     if (!col) { cx.fillStyle = '#000'; cx.fillRect(tx - 2, i.mapH - 24, w, 12); }
     cx.fillStyle = '#fff'; cx.fillText(t, tx, i.mapH - 15);
@@ -6595,6 +6595,8 @@ if (V3) {
     // You Won and You Lost 2.0.1's ALRT 5040 / 5050 and their colour twins (Jake's shots 149-195))
     ...(V3 && !V4 ? { youWonLayout: (kind, Y, done) => { if (!own() || !G()) return false; const id = String((kind === 'won' ? 5040 : 5050) + (COLOUR3 ? 0 : 1)) /* (3.0.1 @161f7c, @161faa: one more on a screen of fewer than 16 colours) */, F = lang() === 'fr' && ALERTS301FEND[id]; alertById20(id, [F ? F[2].find(x => x[0] === 't')[2] : tr12(Y.text)], F ? F[2][0][2] : tr12(Y.ok), done, F).querySelector('button').dataset.ends = 1; return true; } } : {}),
     ...(V3 ? { nameStarLayout,
+      // (a taken name: NameAStar @1424b2, 4.0.5's @10244c, shuts its window, says so in the standard alert (4001.18), then starts over with an empty field)
+      starTaken: (words, again) => { if (!own() || !G()) return false; std301(words, () => setTimeout(again, 0)); return true; /* (after the Return that shut it: else it would press the new window’s OK too) */ },
       // the page's own alerts (a battle whose record is gone, a turn already ended) are the program's StandardAlert, picture and all; in the game's language; words too long for its text take 3.0.1F's taller one (std301), and only what that can't hold keeps the plain window
       alertBox: (paras) => { if (!G()) return null; const b = std301(paras.join('\n')); if (tooLong301(b)) { b.remove(); return null; } b.setAttribute('translate', 'no'); return b; },
       // (3.0.1's FollowPathDrag, before @151aa0: ALRT 3330 the first time in a session a fleet is dragged out of its reach, the flag DAT_00eff3c8; after that the
