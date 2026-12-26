@@ -2236,9 +2236,12 @@ function page(doc) {
   new MutationObserver(() => { if (!ghostQ) ghostQ = requestAnimationFrame(ghostPhase); }).observe(doc.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['disabled'] });
   // Optionen > Kämpfe zeigen starts checked, as on the Amiga (the classic page's "review battles as they happen")
   if (optGet('battles', null) == null) { optSet('battles', true); a.Prefs.review = true; a.savePrefs(); }
-  // a fleet's arrival plays "Ya!" (sound 4001, "hyahh2"), as the later versions' do
+  // A report's sound is the DOS table's (FUN_0010e1e6, 2.0: by the report's number, sound.pff's records as tools/extract/amiga.py names them),
+  // played only when the card is stepped to (its one caller, FUN_0010e670): the card the bubble opens with is silent. "Ya!" (4001) is a fleet
+  // sent to another star (FUN_001191f4), not its arrival, which plays the table's 1000: it had been given 4001, from the later versions
+  // (Crossover 22, 26 Dec 2026)
   const base = TH().messageLook;
-  if (base) TH().messageLook = (m, cur, x) => { const r = base.call(TH(), m, cur, x); if (r && /has arrived at|ist angekommen|a atteint/.test(String(m.text || ''))) r.sound = 4001; return r; };
+  if (base) TH().messageLook = (m, cur, x) => { const r = base.call(TH(), m, cur, x); return r && x && x.first ? Object.assign({}, r, { sound: null, silent: true }) : r; };
   stringCursor();
   void a;
 }

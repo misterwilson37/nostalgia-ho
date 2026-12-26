@@ -1414,7 +1414,17 @@ The side-by-side sheet is the session's `amiga-real.png`.
   and the gadget gets the dark-red frame under the pointer.
 - **Routes** (from a real Amiga): drawn only while a fleet is dragged (no lines for fleets in flight); the double
   white line, its turns beside the middle, open chevrons at both ends when the star is in range, none when not.
-  **Arrival** plays "Ya!" (sound 4001, "hyahh2"), as the later versions' do.
+  ~~**Arrival** plays "Ya!" (sound 4001, "hyahh2"), as the later versions' do~~ **wrong, fixed 26 Dec 2026**: the Amiga plays "Ya!" (sound.pff's
+  record 5, 4001) when a fleet is sent to another star and record 13 (4000) when one is dropped on its own star (`FUN_001191f4`), as the page
+  does; an arrival's report plays the table's 1000.
+- **Sounds, read 26 Dec 2026 (Crossover 22)**: a report's sound is chosen by `FUN_0010e1e6` (the German 2.0; the English 2.1's the same) from its
+  number, and is DOS's table exactly once sound.pff's records are named as `tools/extract/amiga.py` names them: none for 0, 1, 33-35; 2000
+  for 2-6, 10, 28, 32, 54, 57; 2001 for 9, 55, 56; 3002 for 11; a star explored 6000, 6002 or 6001 by its quality; 1000 for the rest. Its
+  one caller, `FUN_0010e670`, steps to the next card, so the card the bubble opens with is silent: the look had played it, fixed the same
+  day. `tools/sounds-check-amiga.js` checks all of it in both looks (54 reports, the three kinds of star, the first card: ok in Chromium).
+  The poll that finds a newer year in the file plays record 9 (7000, `FUN_0010950e`, from the idle loop `FUN_00119b8e`); what a lone
+  player's End Turn plays is not settled (not traced through `FUN_00109d00`). Not checked against the original's audio: FS-UAE runs
+  without sound here.
 - **The players' list** (from a real Amiga): a "√" before the hat of each player who has ended the turn (hot seat).
 - **The active window** (from a real Amiga): its title bar is cyan (click Nachrichten or Technik Ausgaben), the
   others grey. **Technik Ausgaben** can be dragged over the map; Fenster aufräumen puts the windows back.
