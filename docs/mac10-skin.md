@@ -338,3 +338,11 @@ words are the rules' (`rs.alertWords.spend`: 1.0's rules take 1.2's), or 1.2's f
 2.0.1's looks do. **The manual shows neither the box nor its words**, so both are 1.2's, not 1.0's known own. English only, as this look's other
 windows; in another language 1.2's box. Full Hoedown's jokes keep the plain box. Seen in Chromium with 1.0's and DOS 2.0's rules (the rules made to
 report one colony short); 3.0.1's rules ask nothing in any look (the rules', not this look's).
+
+## "Why?" (26 Dec 2026, Crossover 46)
+
+The remake's "Why?" on a puzzling report and on the Spending Warnings question, a modern convenience (`js/why.js`), as 1.2's look has it: Mac 1.0's
+rules are 1.2's, warnings included, so it takes 1.2's answers (`WHY[10]`, `ASK[10]`), and `node tools/why-check.js 10` passes (every "will
+come / won't come" and each piece of advice against real turns). The reports pass by unseen into the Report Window here, so the button is at
+the end of the report's line there; in the question's alert it is at the bottom left, clear of Cancel and Let 'em Die. The Budget Window draws
+the black line, so the answers speak of it (`why: { line: true }`). Seen in Chromium with a starving colony.

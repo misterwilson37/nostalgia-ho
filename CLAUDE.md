@@ -43,7 +43,7 @@ those out: about 2 GB to download, a minute (25 Dec 2026: all 3,359 turns of `to
   decides looks. When nothing settles a question, say so and ask; don't fill the gap.
 - **Unpatched is the original**, bugs and all. The unofficial patch (`rs.fixes`) holds the fixes for obvious bugs and
   nothing else.
-- Anything not in the original goes under the modern conveniences (`G.opts.modern`, `MODERN_TEXT` in
+- Anything not in the original goes under the modern conveniences (`G.opts.modern`, a line in the list `MODERN_TEXT` in
   `js/skins/classic/ui.js`, in all five languages).
 - Interface text goes through `js/ui-text.js` (en, fr, de, tr, es). A version note or patch fix needs its rows
   (`node tools/notes-check.js`).

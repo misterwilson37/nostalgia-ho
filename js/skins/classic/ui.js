@@ -6160,7 +6160,24 @@ const menuDim = (k) => { const D = G && HO.rules(G).menuDimmed; return !!(D && G
 // ----- the Ho menu: this version, skin, sounds, modern conveniences -----
 // Each version plays as it was released; the conveniences a player may add
 // are choices here, and can be changed in the middle of a game.
-const MODERN_TEXT = 'Modern conveniences: automatic routes, fleet route lines kept on the map after you let go, the map follows the news, written battle reports, a Why? button on the spending warnings of 1.2 to 5.0.5, the Palm, iOS and Android, Game Info in the DOS and Windows 3.1 Window menu, answering a question by typing yes or no, playing a game on by another version’s rules, the page darkened behind a window, no name or password asked for when a game is opened or passed on, smooth zoom (the map glides between its zoom steps, and a trackpad or a pinch zooms freely), the iOS and Android fleets list scrolled by the mouse wheel or a trackpad, a New type… button in the Amiga’s Ship Building window, a Chat line tick in the Ho! menu that puts 5.0.5’s chat line away when people share one computer, and in the games with map scroll bars dragging the map with the mouse and the wheel zoom (not in the original games)';
+// (what they are, one to a line: New Game lists them folded under its check box, as it does the patch's fixes; Jake, 26 Dec 2026)
+const MODERN_TEXT = [
+  'Automatic routes',
+  'Fleet route lines kept on the map after you let go',
+  'The map follows the news',
+  'Written battle reports',
+  'A Why? button on the spending warnings of 1.0 to 5.0.5, the Amiga, the Palm, iOS and Android',
+  'Game Info in the DOS and Windows 3.1 Window menu',
+  'Answering a question by typing yes or no',
+  'Playing a game on by another version’s rules',
+  'The page darkened behind a window',
+  'No name or password asked for when a game is opened or passed on',
+  'Smooth zoom: the map glides between its zoom steps, and a trackpad or a pinch zooms freely',
+  'In the games with map scroll bars, dragging the map with the mouse and the wheel zoom',
+  'The iOS and Android fleets list scrolled by the mouse wheel or a trackpad',
+  'A New type… button in the Amiga’s Ship Building window',
+  'A Chat line tick in the Ho! menu that puts 5.0.5’s chat line away when people share one computer',
+];
 function setModern(on) { if (!G) return; G.opts.modern = !!on; save(); renderPanel(); draw(); dimPops(); }
 // Full Hoedown (G.opts.hoedown, js/hoedown.js): Delta Tao's own jokes at
 // their most, never the play; chosen at New Game ("ho5.hoedown") and in the
@@ -8026,8 +8043,10 @@ function newGameDialog() {
       langNote,
       lookRow,
       patchBox,
-      el('label', { class: 'chk modern' }, el('input', { type: 'checkbox', name: 'modern', checked: localStorage.getItem('ho5.modern') === '1' ? 'checked' : false }),
-        el('span', null, MODERN_TEXT)),
+      el('div', { class: 'patch' },
+        el('label', { class: 'chk modern' }, el('input', { type: 'checkbox', name: 'modern', checked: localStorage.getItem('ho5.modern') === '1' ? 'checked' : false }),
+          el('span', null, 'Modern conveniences')),
+        el('details', null, el('summary', null, `What the modern conveniences add (${MODERN_TEXT.length})`), el('ul', null, ...MODERN_TEXT.map(t => el('li', null, t))))),
       hoBox,
       hoAllBox,
       sounds));
@@ -8423,7 +8442,7 @@ function setupMenus(again) {
     // compare windows stay in its look's menus)
     ['Players and history', () => G && openPlayers(), () => !!G], ['-'],
     ['Skin and OS look…', openSkin], ['Shift + key runs commands', () => { Prefs.shiftKeys = !Prefs.shiftKeys; savePrefs(); if (Prefs.shiftKeys) chatShiftNote(true); }, () => !!G, () => Prefs.shiftKeys], ['Sounds…', () => openSounds()], ['Language…', openLanguage, () => !!(G && !G.online && HO.languages(HO.ownRules(G)).length)], ['Temperatures…', openTemperature],
-    [MODERN_TEXT.replace(/:.*/, ''), () => { if (G) setModern(!modern()); else toast('Modern conveniences are chosen for each game: start or continue one first.'); }, null, () => modern()],
+    ['Modern conveniences', () => { if (G) setModern(!modern()); else toast('Modern conveniences are chosen for each game: start or continue one first.'); }, null, () => modern()],
     // (any version's auto play for this game, the only one for a version that had none: modern conveniences; Jake, 5 Dec 2026)
     ['Auto play, any version…', () => openAutoPlayPicker(), () => !!(G && !G.over && modern())],
     // (this game under another version's rules, where one has the same ships and features: js/switch-rules.js; Jake, 24 Dec 2026)
