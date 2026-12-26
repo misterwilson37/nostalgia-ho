@@ -6688,7 +6688,8 @@ window.HOMAC12 = {
   confirm: (text, yes, labels) => ask12(text, yes, labels),
   // the abandon warning at End Turn (ALRT 5060, a question with a kind; until 23 Dec 2026 it came in the plain question box, where Return cancelled: in the
   // program Return is "Qu'elles meurent!"); Full Hoedown's jokes there (theirs) keep the plain box
-  alert: (kind, text, yes, theirs) => kind === 'underfunded' && !theirs && own() && own12Rules() && ask12alert(V2 ? ALERTS20[5060][2].find(x => x[0] === 't')[2] : text, yes, kind),
+  // (whatever version's rules are played: until 27 Dec 2026 only under the program's own, and 2.0.1's look with DOS 2.0's rules asked in the remake's box: Jake)
+  alert: (kind, text, yes, theirs) => kind === 'underfunded' && !theirs && own() && (own12Rules() || ALL5) && ask12alert(V2 || !own12Rules() ? alertTables()[0][5060][2].find(x => x[0] === 't')[2] : text, yes, kind),
   window(name, ...x) {
     if (G() && name === 'players') return playersWindow();
     if (G() && name === 'ranks') return ranksWindow();

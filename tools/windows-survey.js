@@ -1,5 +1,5 @@
 // Whose windows does a look show, and in which words? (Jake, 26 Dec 2026: "Where else are there remake windows? It should all be original all the time.")
-//   NODE_PATH=$(npm root -g) node tools/windows-survey.js [--skins=mac12,mac2c,...] [--langs=en,de,tr,es,fr] [--shots=folder] [--show]
+//   NODE_PATH=$(npm root -g) node tools/windows-survey.js [--skins=mac12,mac2c,...] [--langs=en,de,tr,es,fr] [--shots=folder]      (mac2c:dos: a look with another version's rules)
 // For each look and language every window of a game is opened. "own": the look drew it itself (its theme's window(), js/skins/classic/ui.js skinWindow); "remake": the page's general window, in the look's colours.
 // And the words left in English: a text the look shows just the same in English and in the other language, with a word of English in it (js/ui-text.js's English column), names left out; the words drawn on
 // a canvas too (its data-t). A list to read, not a verdict: a window the original never had can only be the remake's.
@@ -17,7 +17,7 @@ const WIN = { main: '', colony: 'a.UI.sel=a.me().homeStar;a.renderPanel()', buil
   await new Promise(r => setTimeout(r, 700)); const b = await chromium.launch(), out = {};
   const looks = arg('skins', 'mac12,mac2,mac2c,dos,win31').split(','), langs = arg('langs', 'en,fr,de,tr,es').split(','); if (!langs.includes('en')) langs.unshift('en');
   async function one(k, L) {
-    const [skin, rules, os] = LOOKS[k], p = await (await b.newContext({ viewport: { width: 1000, height: 700 } })).newPage(), R = out[k + ' ' + L] = {}; p.setDefaultTimeout(8000); p.on('dialog', d => d.dismiss());
+    const [k0, r1] = k.split(':'), [skin, r0, os] = LOOKS[k0], rules = r1 || r0, p = await (await b.newContext({ viewport: { width: 1000, height: 700 } })).newPage(), R = out[k + ' ' + L] = {}; p.setDefaultTimeout(8000); p.on('dialog', d => d.dismiss());
     try {
       await p.goto(`http://127.0.0.1:${port}/?skin=${skin}${os ? '&os=' + os : ''}`, { timeout: 25000 }); await p.waitForFunction(() => window.HOAPI && !document.querySelector('#titlescreen').classList.contains('loading'), null, { timeout: 20000 });
       const g = HO.newGame({ name: 'Ann', seed: 7, computers: 3, rules }), q = g.players[0]; for (let i = 0; i < 8; i++) { q.auto = true; HO.endTurn(g); } q.auto = false; g.opts.lang = L; if (L === HO.ownLanguage(HO.ownRules(g))) delete g.opts.lang; /* (as the page keeps it: 1.2's own is French) */
@@ -39,7 +39,7 @@ const WIN = { main: '', colony: 'a.UI.sel=a.me().homeStar;a.renderPanel()', buil
           const N = new Set(); for (const s of a.G.stars) N.add(s.name); for (const x of a.G.players) { N.add(x.name); x.designs.forEach(d => N.add(d.name)); }
           return { err, own: window.__own, any: !!root, title: root && (root.getAttribute('aria-label') || (root.querySelector('h2, .title') || {}).textContent) || '', dead, t: [...T].filter(t => !N.has(t)) };
         }, WIN[id]).catch(e => ({ err: e.message, t: [] }));
-        R[id] = r; if (arg('shots', '')) await p.screenshot({ path: `${arg('shots', '')}/${k}-${L}-${id}.png` });
+        R[id] = r; if (arg('shots', '')) await p.screenshot({ path: `${arg('shots', '')}/${k.replace(':', '-')}-${L}-${id}.png` });
       }
     } catch (e) { console.log('FAIL', k, L, e.message.split('\n')[0]); }
     await p.context().close();

@@ -3399,7 +3399,7 @@ window.addEventListener('keydown', (e) => {
 // a version's own alert box (rs.alertWords[key][lang]: the program's ALRT/DITL, by the game's language: [text, ...buttons], 1.2's)
 function alertWords(key) {
   const A = G && HO.rules(G).alertWords, w = A && A[key];
-  return w ? w[(G.opts && G.opts.lang) || HO.ownLanguage(HO.ownRules(G))] || null : null;
+  return w ? w[(G.opts && G.opts.lang) || HO.ownLanguage(HO.ownRules(G))] || (T.allLangs && w.en) || null : null; // (a look whose own windows are in every language puts the English into it itself)
 }
 function confirmBox(text, yes, kind, labels, own) {
   // a skin's own alert for a kind of question ('underfunded': the colonies left short at End Turn): T.alert(kind, text, yes, own)
