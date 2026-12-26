@@ -1568,6 +1568,18 @@ ones of the English program to be compared. Put side by side with the remake at 
   until "Thanks" is chosen) and Galaxy > Send Message (202bb6: the To / What column of four cells and the 5 x 4 grid of choices: whom,
   i like / i don`t like / i own, Star or Player, which; the ruleset's canned messages, as the DOS skin's chatDos). They were the
   remake's Preferences and its own chat window. Sliders are proportional gadgets with arrows (propSlider), as Construction's.
+- **Read in the program, 26 Dec 2026 (Crossover 62):**
+  - *The battle's pace.* After each shot the battle's loop waits Delay(the Battle Speed setting) in 50ths of a second (@11edc4: data+0x7254,
+    copied from prefs +0x4c by the Battle Speed window, `thunk_FUN_00124f50`; skipped once the battle is skipped), 16 at first. The bolt before it is
+    five strokes, each followed by Delay(prefs +0x50), 1 when the prefs are made (`FUN_00120084`, @120302-12030a). The look waited 30 60ths a shot
+    and drew the bolt in 8 strokes of 2 60ths; it now waits the setting in 50ths (under another version's rules, 16 times that version's setting over
+    its default) and draws 5 strokes of a 50th. Not timed against the emulator: read from the code; the page's battle was run to its end.
+  - *Send Message's stars* (`FUN_00124aa0`): every star of the galaxy, sorted by name (`FUN_00124a60`: the library's sort with `FUN_00124a18`,
+    the names as signed bytes, the difference cut to a byte, as the star list compares them), five to a row under a scroll bar, each with its picture
+    as you know it (`FUN_00124708` case 3, `LAB_00124364`). Not the 20 nearest the selected star, as DOS's and Windows' are; "I own" is still your
+    colonies (`LAB_0012444e`). The same comparator and sort are in the 2.1 (German 1.02, @124bd4). The rules' `cannedChat.list` (`js/rules-amiga.js`).
+  - *List of stars* (`FUN_00123294`): a star is listed when its record's year (+0) or its battle's year (+0x10) is from 2000 on, so a star known
+    only from a battle there is listed, as the classic list now has it; the look's own fallback (without `exploredList`) now says the same.
 
 - **About** (Info > About Spaceward Ho!; ks204 shot 642): 460 x 185, the 74 x 74 picture, the text panel 348 x 121 with its lines
   13 apart, Ok, ok 68 x 20. The alert's rules (the colony warning's) share its classes and had squeezed its text panel; its own rules

@@ -1543,7 +1543,9 @@ function openTypes() {
 // ruleset's battle (b.rounds), played as the DOS skin's battleDos plays them.
 function battleAmiga(b, k) {
   const a = api(), G = a.G, H = HO, rs = H.rules(G), ME = a.ME, IMG = a.IMG;
-  const VB = k.verBattle(), TICK = 1000 / 60, speed = Math.max(1, Math.round(30 * VB.f));
+  // (the pace, the program's: after each shot Delay(the Battle Speed setting) in 50ths of a second, @11edc4, 16 at first; the bolt five strokes,
+  // each followed by Delay(prefs +0x50), 1, @120302-12030a. It waited 30 60ths a shot and drew the bolt in 8 strokes of 2 60ths until 26 Dec 2026, Crossover 62)
+  const VB = k.verBattle(), TICK = 1000 / 60, DTICK = 1000 / 50, setting = Math.max(1, Math.round(16 * VB.f)); // (under the Amiga's rules VB.f is the setting over 16; another version's: its own over its default)
   const alive = b.start.map(() => true), hurt = []; let seq = 0, pop = b.pop0;
   const P0 = rs.battlePanel(G, b, { alive, hurt, pop, over: false, won: false }, ME);
   const fAlive = b.start.map(() => true); let fPop = b.pop0;
@@ -1620,11 +1622,11 @@ function battleAmiga(b, k) {
   async function bolt(s, t) {
     const [x1, y1] = mid(s), [x2, y2] = mid(t), sx = x1 + (x2 > x1 ? 62 : -62), ex = x2 + (x2 > x1 ? -62 : 62);
     const save = x.getImageData(0, 0, W, Hh);
-    for (let i = 0; i < 8 && !stop && !skip; i++) {
-      const t0 = performance.now(), f0 = i / 8, f1 = (i + 1) / 8;
+    for (let i = 0; i < 5 && !stop && !skip; i++) {
+      const t0 = performance.now(), f0 = i / 5, f1 = (i + 1) / 5;
       x.putImageData(save, 0, 0); x.strokeStyle = '#ffdd33'; x.lineWidth = 1.5; x.beginPath();
       x.moveTo(sx + (ex - sx) * f0, y1 + (y2 - y1) * f0); x.lineTo(sx + (ex - sx) * f1, y1 + (y2 - y1) * f1); x.stroke();
-      await wait(t0 + TICK * 2);
+      await wait(t0 + DTICK);
     }
     x.putImageData(save, 0, 0);
   }
@@ -1676,7 +1678,6 @@ function battleAmiga(b, k) {
     if (stop) return;
     paint(0);
     if (hidden[0] || hidden[1]) { finish(); return; }
-    let deadline = performance.now() + speed * TICK;
     for (let r = 0; r < b.rounds.length && !stop && !skip; r++) {
       turnLabel(r + 1); const R = b.rounds[r];
       for (let e = 0; e < R.length && !stop && !skip;) {
@@ -1688,7 +1689,7 @@ function battleAmiga(b, k) {
           a.Sound.play(k.shotSnd(ev, 3000)); apply(ev); spark(t, ev);
           if ((ev.k && !ev.p && !t.units.some(i => alive[i])) || (ev.p && t.planet && pop <= 0.0005)) { await rings(t); ringed.add(t); } // (a planet that falls gets the rings too: Jake's photos)
           busy = false;
-          drawGroup(t); drawStars(); deadline += speed * TICK; await wait(deadline);
+          drawGroup(t); drawStars(); await wait(performance.now() + setting * DTICK);
         } else apply(ev);
         e += n;
       }
@@ -1979,8 +1980,8 @@ function openFleetListAm() {
 }
 // "Liste der erforschten Planeten" (FUN_001239ac, table data+0x33fc, 456 x
 // 182): the order FUN_00123294's (read 22 Dec 2026), the stars whose record
-// has a date from 2000 on (explored, or seen owned: the classic exploredData's
-// list), nobody's first by quality (FUN_0011468c, -1 unexplored), best first,
+// has a date from 2000 on, or its battle's date, +0x10 (explored, seen owned, or
+// a battle there: the classic exploredData's list; Crossover 62, 26 Dec 2026), nobody's first by quality (FUN_0011468c, -1 unexplored), best first,
 // other players' by name and then by quality, then yours by name, each a swap
 // sort, as DOS 2.0 and Windows sort theirs; the names compared as signed bytes,
 // the difference cut to a byte (so a letter above 127, "ü", goes before the
@@ -1992,7 +1993,7 @@ function openStarListAm() {
   const a = api(), G = a.G, ME = a.ME, p = a.me();
   const X = a.exploredData && HO.rules(G).exploredList ? a.exploredData() : null;
   const rec = X ? X.rec : (s) => (s.owner === ME ? Object.assign({ explored: true, owner: ME }, s) : HO.know(G, p, s.id));
-  const seen = X ? X.seen : G.stars.filter(s => { const k = rec(s); return k.explored || k.owner >= 0; });
+  const seen = X ? X.seen : G.stars.filter(s => { const k = rec(s); return k.explored || k.owner >= 0 || k.battleOnly; });
   const ownerOf = (s) => rec(s).owner, q = (s) => { const k = rec(s); return k.explored && X ? X.L.quality(p, k) : -1; };
   const sb = (c) => { const b = c & 0xff; return b > 127 ? b - 256 : b; };
   const cmpName = (x, y) => { const A = x.name, B = y.name; for (let i = 0; ; i++) { const ca = i < A.length ? sb(A.charCodeAt(i)) : 0, cb = i < B.length ? sb(B.charCodeAt(i)) : 0;

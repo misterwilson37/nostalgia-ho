@@ -100,7 +100,7 @@ E.registerRules('10', Object.assign({}, R12, {
   // MANUAL: English (an American program: 72.0°F in the Planet Window figure, p. 17); 1.2F's French words and °C don't apply
   languages: ['en'], ownLanguage: undefined, lang: {}, ownFix: undefined, celsius: false,
   fmtNum: E.niceNum, fmtMoney: E.moneyNice, maleNames: D.maleNames, femaleNames: D.femaleNames, shipNames: D.shipNames, starNames: D.starNames,
-  youLost: EN.youLost, youWon: EN.youWon, options: Object.assign({}, EN.options, { reviewDefault: undefined }), /* (1.2's review starts on; 1.0's own start isn't known, so it stays off) */ exploredList: EN.exploredList, scrapWords: EN.scrapWords,
+  youLost: EN.youLost, youWon: EN.youWon, options: Object.assign({}, EN.options, { reviewDefault: undefined }), /* (1.2's review starts on; 1.0's own start isn't known, so it stays off: no 1.0 program survives, the manual's Options figure, p. 38, ticks every item, Scouts in New Fleets and Spend On New Stars too, so it is a menu in use, and pp. 39-40 don't say what each starts as. Read again 26 Dec 2026, Crossover 62) */ exploredList: EN.exploredList, scrapWords: EN.scrapWords,
   // the battle window's lines for a side wiped out in the first round, as the 1.2 skin's battle window draws them: MANUAL "If you get a
   // message like, 'You were destroyed immediately,' that means there was a big, bad fleet there" (p. 11); GUESS: its partner, "You have no
   // information.", 2.0's (the DOS program's strings 74 and 75, where the 1.2 rules' English takes them: js/languages.js)

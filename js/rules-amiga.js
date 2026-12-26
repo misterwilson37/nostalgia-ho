@@ -319,6 +319,13 @@ function checkEliminationA(G) {
   for (const [b, m] of held) { m.enter20 = true; b.push(m); }
 }
 
+// FUN_00124a18: strcmp on signed bytes, the difference cut to a byte (so "ü", 252, is -4 and goes before the plain letters)
+function starsByNameAm(G) {
+  const sb = (c) => { const b = c & 0xff; return b > 127 ? b - 256 : b; };
+  const cmp = (x, y) => { const A = x.name || '', B = y.name || ''; for (let i = 0; ; i++) { const ca = i < A.length ? sb(A.charCodeAt(i)) : 0, cb = i < B.length ? sb(B.charCodeAt(i)) : 0;
+    if (ca !== cb || !ca) { const d = (ca - cb) & 0xff; return (d > 127 ? d - 256 : d) || x.id - y.id; } } };
+  return G.stars.slice().sort(cmp);
+}
 const AMIGA20 = Object.assign({}, D, {
   checkElimination: checkEliminationA,
   computerReports: true, // (every player's list: rules-dos told20)
@@ -375,9 +382,19 @@ const AMIGA20 = Object.assign({}, D, {
   // CONFIRMED (22 Dec 2026): Battle Speed is the prefs' +0x4c (16 when the
   // prefs are made, @100d26-100d28; Animated Battle +0x46 = 1), shown on a
   // slider of 1 to 50 (table 202ffc: kind 6, 50, min 1) and spent as
-  // dos.library Delay(that many 50ths of a second) between a battle's steps
-  // (@120064-12006c); the emulator and Jake's ks204 shot 049 both show 16.
-  // The remake's pace is the setting over the default, as for the others.
+  // dos.library Delay(that many 50ths of a second) after each shot (@11edc4,
+  // data+0x7254, copied from +0x4c, the battle's loop; skipped once Skip Battle
+  // is pressed); the emulator and Jake's ks204 shot 049 both show 16. The bolt
+  // before it is five strokes, each followed by Delay(+0x50), 1 when the prefs
+  // are made (@120302-12030a): the Amiga look's battle window (26 Dec 2026).
+  // Send Message's stars (FUN_00124aa0, Crossover 62, read 26 Dec 2026): every
+  // star of the galaxy, sorted by name (FUN_00124a60, the library's sort with
+  // FUN_00124a18: the names as signed bytes, the difference cut to a byte, as
+  // its star list compares them), five to a row under a scroll bar
+  // (FUN_00124708 case 3, LAB_00124364: each with its picture as you know it).
+  // Not the 20 nearest the selected star, DOS's and Windows'; "I own" is still
+  // your colonies (LAB_0012444e).
+  cannedChat: Object.assign({}, D.cannedChat, { list: (G, pid, kind, sel) => (kind === 'nearby' ? starsByNameAm(G).map(s => [s.id, s.name]) : E.cannedList(G, pid, kind, sel)) }),
   options: Object.assign({}, D.options, { battleSpeed: Object.assign({}, D.options.battleSpeed, { min: 1, max: 50, def: 16, shot: null }) }),
   fixes: FIXES,
   patchVersion: null,                     // 2.0.1, as engine.js names a version's patch
