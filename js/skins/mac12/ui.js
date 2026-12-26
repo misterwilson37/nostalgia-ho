@@ -377,16 +377,27 @@ function menuLayout12() {
 // the game's language: the one chosen at New Game, else the ruleset's own (1.2's is French, 5.0.5's English). Only a game with its language
 // unset in a later ruleset used to read French here (docs/mac12-remake-controls/FINDINGS.md, "Remake-only controls"); 1.2's own rules are as before.
 const lang = () => (G() && G().opts && G().opts.lang) || (G() && H().ownLanguage && H().ownRules ? H().ownLanguage(H().ownRules(G())) : null) || 'fr';
-const own = () => lang() === 'en' || lang() === 'fr';
+// The program's own panes and windows are for every language in 1.2 and 2.0.1 (Jake, 26 Dec 2026: "It should all be original all the time"); until then German, Turkish and Spanish, which these versions
+// never had, got the remake's general ones. Their words come from js/ui-text.js (loc), put in where they are written (raw, qdCanvas), never a name in the game, and made to fit their DITL places (fitWords).
+// (1.0, 3.0.1 and 4.0.5 still as before: the private repo's CROSSOVER.md)
+const ALL5 = !V3 && !window.HOMAC10;
+const own = () => ALL5 || lang() === 'en' || lang() === 'fr';
+const LOC = () => ALL5 && lang() !== 'en' && lang() !== 'fr';
+// (French: 1.2F's own words where it had them, which are French already; the lines it lacks, 2.0.1's windows most of all, stood in English: 26 Dec 2026. "Mine" and "Fuel:" are 1.2F's own)
+const LOCT = () => ALL5 && lang() !== 'en', FR_OWN = /^(Mine|Fuel: ?[\d/]*|Mini|Tech|Pop:|Temp:)$/;
+let NAMES = null;
+const isName = (t) => { const g = G(); if (!g) return false; if (!NAMES || NAMES.g !== g || NAMES.n !== g.players.reduce((n, p) => n + p.designs.length, 0)) NAMES = { g, n: g.players.reduce((n, p) => n + p.designs.length, 0), s: new Set([...g.stars.map(x => x.name), ...g.players.map(x => x.name)]) }; return NAMES.s.has(t) || g.players.some(p => p.designs.some(d => d.name === t)); };
+const loc = (t) => { if (!LOCT() || typeof t !== 'string' || (lang() === 'fr' && FR_OWN.test(t)) || !/[A-Za-z]{2}/.test(t) || isName(t)) return t; const w = H().fleetIn(lang(), t, H().fixed(G(), 'translations')) || A().tl(t); if (window.HOMISS && w === t) window.HOMISS.add(t); return w.indexOf('{') >= 0 ? H().trSuffixes(w) : w; };
+const pickW = (d) => d[lang()] || d.en; // (a table of the program's words: English where it has no words in the language, for loc)
 // 1.2F's four classes; the later ones are not in 1.2F or 3.0.1F, so iOS's French (docs/glossary-fr.md): Epouvante, Tanker, Biologique, Leurre
 const CLASS_FR = { scout: 'Eclaireur', fighter: 'Croiseur', colony: 'Transport', satellite: 'Satellite', dread: 'Epouvante', tanker: 'Tanker', bio: 'Biologique', decoy: 'Leurre' };
 // the classes a ruleset lets you build, 1.2's four first (MENU 6015), then the later ones in the order the classic Build window lists them
 const CLASSES = () => ['scout', 'fighter', 'colony', 'satellite', 'tanker', 'dread', 'bio', 'decoy'].filter(t => H().canBuildType(G(), A().me(), t));
-const cls = (t) => (lang() === 'fr' ? CLASS_FR[t] : (H().TYPES[t] || { name: t }).name);
+const cls = (t) => (lang() === 'fr' ? CLASS_FR[t] : LOC() ? A().tl((H().TYPES[t] || { name: t }).name) : (H().TYPES[t] || { name: t }).name);
 const nice = (n) => (H().rules(G()).fmtNum || H().niceNum)(Math.round(n));
 const fill = (t, ...a) => { let i = 0; return t.replace(/%(\.\*)?[sd]/g, () => String(a[i++])).replace(/%%/g, '%'); };
 // a text the interface must not translate (the program's own words, already in the language, or names)
-const raw = (tag, t, attrs) => { const e = A().el(tag, attrs || null); e.append(document.createTextNode(t)); e.setAttribute('translate', 'no'); return e; };
+const raw = (tag, t, attrs) => { const e = A().el(tag, attrs || null); e.append(document.createTextNode(loc(t))); e.setAttribute('translate', 'no'); return e; };
 // MakeFleetDescription with no count (the lists of designs): "Columbus (1/1) Scout" / "Eclaireur Columbus (1/1)"
 const desc0 = (d) => (lang() === 'fr' ? `${cls(d.type)} ${d.name} (${d.W}/${d.S})` : `${d.name} (${d.W}/${d.S}) ${cls(d.type)}`).slice(0, 40);
 // (a ruleset without shipsDesc, a later one: the same English form, 1.2's shipsDesc12)
@@ -536,16 +547,16 @@ function stuck(f) {
   return !G().stars.some(s => s.id !== f.star && H().starDist(G(), f.star, s.id) <= f.fuel + 1e-9);
 }
 function fleetsStatus() {
-  const a = A(), W = FLEET_LINES[lang()], g = G();
+  const a = A(), W = pickW(FLEET_LINES), g = G();
   const fs = a.fleetOrder(g.fleets.filter(f => f.owner === a.ME && !f.sat));
   const order = fs.filter(f => !stuck(f)).concat(fs.filter(stuck));
   const turns = (f) => Math.ceil((f.dist - (f.prog || 0)) / H().fleetSpeed(g, f) - 1e-9);
   const line = (f) => {
-    const d = H().fleetText(g, f), st = (i) => g.stars[i].name;
-    if (stuck(f)) return fill(W.stuck, d, st(f.star));
-    if (f.to != null) return fill(W.fly, d, st(f.to), H().arrivalYear(g, turns(f)));
-    if (f.dest != null) return fill(W.leave, d, st(f.star), st(f.dest), H().arrivalYear(g, Math.ceil(H().starDist(g, f.star, f.dest) / H().fleetSpeed(g, f) - 1e-9)));
-    return fill(W.at, d, st(f.star));
+    const d = loc(H().fleetText(g, f)), st = (i) => g.stars[i].name, T = (k) => loc(W[k]);
+    if (stuck(f)) return fill(T('stuck'), d, st(f.star));
+    if (f.to != null) return fill(T('fly'), d, st(f.to), H().arrivalYear(g, turns(f)));
+    if (f.dest != null) return fill(T('leave'), d, st(f.star), st(f.dest), H().arrivalYear(g, Math.ceil(H().starDist(g, f.star, f.dest) / H().fleetSpeed(g, f) - 1e-9)));
+    return fill(T('at'), d, st(f.star));
   };
   let cur = order[0] || null;
   function go() {
@@ -598,7 +609,7 @@ function list6030(title, rows, goWord, onGo, o) {
     lb.innerHTML = '';
     rows.slice(top, top + n).forEach((r, i) => {
       const y = 1 + 16 * i;
-      r.cells.forEach(([cx, t]) => lq.text(t, 1 + cx, y + 13, SYS12));
+      r.cells.forEach(([cx, t]) => lq.text(t, 1 + cx, y + 13, SYS12, r.cells.length === 1 ? { max: LW - 20 } : undefined));
       if (top + i === pick) { lq.x.globalCompositeOperation = 'difference'; lq.rect(1, y, LW - 16, y + 16, '#fff'); lq.x.globalCompositeOperation = 'source-over'; }
       const k = top + i;
       lb.append(el('div', { class: 'li', role: 'option', tabindex: 0, 'aria-selected': k === pick ? 'true' : 'false', 'aria-label': r.cells.map(c => c[1]).join(' '),
@@ -793,7 +804,7 @@ function build6020(sid, before) {
       const c = H().designCost(g, first), never = first.built === 0 && !first.free;
       devT = fill(never ? '$%s (D)' : '$%s (P)', nice(never ? (c.protoTotal != null ? c.protoTotal : c.money) : c.money));
       const yp = H().rules(g).yardProgress ? H().rules(g).yardProgress(g, p, s) : null, pct = yp ? Math.max(0, Math.min(100, Math.round(yp.pct))) : 0;
-      pctT = fill(DONE[lang()], pct);
+      pctT = fill(loc(pickW(DONE)), pct);
       // (the part not yet built: the right (100 - done)% of the box, drawn over in white every other pixel, so it shows as a dotted sketch:
       // Jake's captures at 0, 44, 67 and 89%; the asm moves the rect's left to right - (100 - done) x width / 100)
       const left = Math.round((pw - 1) - (100 - pct) * (pw - 2) / 100);
@@ -1272,7 +1283,7 @@ function dlgBar(L, get, set) {
   return { el, paint };
 }
 function createType() {
-  const a = A(), el = a.el, g = G(), p = a.me(), W = ALERT_TYPES[lang()];
+  const a = A(), el = a.el, g = G(), p = a.me(), W = pickW(ALERT_TYPES);
   if (p.designs.filter(d => !d.scrapped).length >= (H().rules(g).maxDesigns || 20)) { alertBox(W.full); return; }
   const types = CLASSES(), D = DITL6010[V2 || lang() !== 'fr' ? 20 : 12], /* (English has no 1.2 of its own: 2.0.1's English dialog) */ Wd = WORDS6010[lang()] || WORDS6010.en, K = ['R', 'V', 'W', 'S', 'M'];
   const st = { type: types[0] || 'scout', R: 0, V: 0, W: 0, S: 0, M: 0, name: '' };
@@ -1358,7 +1369,7 @@ function status20(text, max) {
   st.value = 0; return st;
 }
 function turnProgress(g, go) {
-  const a = A(), el = a.el, W = PASSES[lang()], n = g.players.length;
+  const a = A(), el = a.el, W = pickW(PASSES), n = g.players.length;
   const steps = [W[0]];
   if (V4) { // (4.0.5: PerformEndTurn @c000c, DoOneTurn: "Processing Year %d..." for each ten years of the turn, then "Seeing What Happened...": shots 194-201)
     steps.length = 0; const yp = (g.opts && +g.opts.yearsPerTurn) || 10;
@@ -1375,7 +1386,7 @@ function turnProgress(g, go) {
   let i = 0;
   const step = () => {
     if (++i >= steps.length) { a.closeModal(); go(); return; }
-    txt.textContent = steps[i]; bar.value = i;
+    txt.textContent = loc(steps[i]); bar.value = i;
     setTimeout(step, 40);
   };
   setTimeout(step, 40);
@@ -1389,7 +1400,7 @@ function turnProgress(g, go) {
 const BAR_WORDS = { fr: { lin: 'Lin', log: 'Log', tech: 'Tech', sav: 'Epargne', head: 'Technologie', levels: 'Niveaux actuels' },
   en: { lin: 'Linear', log: 'Log', tech: 'Tech', sav: 'Savings', head: 'Tech Spending', levels: 'Current Levels:' } };
 function bars(panel, B) {
-  const a = A(), el = a.el, g = G(), W = BAR_WORDS[lang()], rs = H().rules(g), p = a.me();
+  const a = A(), el = a.el, g = G(), W = pickW(BAR_WORDS), rs = H().rules(g), p = a.me();
   if (B.budget) {
     const h = B.budget.querySelector('h3');
     if (h) {
@@ -1401,8 +1412,8 @@ function bars(panel, B) {
     (B.ents || []).forEach((e, i) => {
       const r = rows[i]; if (!r) return;
       const lab = r.querySelector('.blabel');
-      if (lab && e.key === 'tech') { lab.textContent = W.tech; lab.setAttribute('translate', 'no'); }
-      if (lab && e.key === 'savings') { lab.textContent = W.sav; lab.setAttribute('translate', 'no'); }
+      if (lab && e.key === 'tech') { lab.textContent = loc(W.tech); lab.setAttribute('translate', 'no'); }
+      if (lab && e.key === 'savings') { lab.textContent = loc(W.sav); lab.setAttribute('translate', 'no'); }
       if (e.star != null && lab) {
         lab.style.fontStyle = low.has(e.star) ? 'italic' : '';
         lab.style.textDecoration = a.UI.sel === e.star ? 'underline' : '';
@@ -1416,7 +1427,7 @@ function bars(panel, B) {
   }
   if (B.tech) {
     const h = B.tech.querySelector('h3');
-    if (h) { h.textContent = W.head; h.setAttribute('translate', 'no'); h.after(raw('p', W.levels, { class: 'sub' })); }
+    if (h) { h.textContent = loc(W.head); h.setAttribute('translate', 'no'); h.after(raw('p', W.levels, { class: 'sub' })); }
   }
 }
 
@@ -1618,7 +1629,7 @@ function fixStep() {
   if (clk && box.parentElement) { const h = el('div', { class: 'fixclk12' }); h.append(clk); box.parentElement.append(h); }
   box.innerHTML = '';
   const card = el('div', { class: 'card', tabindex: 0, role: 'button', onclick: fixStep });
-  card.append(im ? el('img', { src: im.src, alt: '', class: 'micon' }) : el('span'), el('div', { class: 'mtext' }, raw('p', r.text.indexOf('{') >= 0 ? H().trSuffixes(r.text) : r.text), more ? raw('div', H().rules(g).bubbleMore[lang()] || '', { class: 'count' }) : null));
+  card.append(im ? el('img', { src: im.src, alt: '', class: 'micon' }) : el('span'), el('div', { class: 'mtext' }, raw('p', r.text.indexOf('{') >= 0 ? H().trSuffixes(r.text) : r.text), more ? raw('div', H().rules(g).bubbleMore[lang()] || (LOC() && A().tl(H().rules(g).bubbleMore.en || 'more…')) || '', { class: 'count' }) : null));
   box.append(card); bubble12(box); card.focus({ preventScroll: true });
 }
 
@@ -1629,7 +1640,39 @@ function fixStep() {
 function wheel12(el, step, can) { const a = A(); if (a && a.wheelList) a.wheelList(el, step, can); return el; }
 // a dialog's item at its DITL rectangle (top, left, bottom, right), in the DLOG's pixels
 const at20 = (r) => `position:absolute;left:${r[1]}px;top:${r[0]}px;width:${r[3] - r[1]}px;height:${r[2] - r[0]}px`;
-const dlog20 = (w, h, ...items) => { const d = A().el('div', { class: 'dl20', style: `position:relative;width:${w}px;height:${h}px` }, ...items); if (V3) french301(d, w, h); return d; };
+const dlog20 = (w, h, ...items) => { const d = A().el('div', { class: 'dl20', style: `position:relative;width:${w}px;height:${h}px` }, ...items); if (V3) french301(d, w, h); else if (LOC() || (V2 && LOCT())) fitWords(d, w, h); return d; };
+// A window's words in a language the program never had, made to fit their places: a label or a button first takes the free room beside it (as 3.0.1F's own dialogs were widened), then its letters go a pixel
+// closer, as the program condenses a list's line, and last it is narrowed
+function fitWords(d, W, Hh) {
+  const go = () => {
+    if (!d.isConnected) return;
+    const D = d.getBoundingClientRect(), z = D.width / W || 1, R = (n) => { const q = n.getBoundingClientRect(); return { l: (q.left - D.left) / z, t: (q.top - D.top) / z, r: (q.right - D.left) / z, b: (q.bottom - D.top) / z }; };
+    const items = [...d.querySelectorAll('.dt20, button, input, select, canvas, img, label, [role=listbox], .dbar12')].filter(n => n.offsetWidth && !(n.matches('.dt20, input') && n.closest('button, label')));
+    const words = (n) => { const g = document.createRange(); g.selectNodeContents(n); const q = g.getBoundingClientRect(); return { w: q.width / z, h: q.height / z }; };
+    for (const n of items) {
+      if (!n.matches('.dt20, button, label') || n.dataset.fit || !n.textContent.trim() || !/absolute/.test(getComputedStyle(n).position)) continue;
+      n.dataset.fit = '1';
+      const b = R(n), btn = n.matches('button'), pad = btn ? 10 : 0, one = b.b - b.t < 30 || btn, others = items.filter(x => x !== n && !x.contains(n) && !n.contains(x)).map(R);
+      if (one) {
+        n.style.whiteSpace = 'nowrap'; let need = words(n).w + pad, has = b.r - b.l;
+        if (need <= has + 0.5) continue;
+        const row = others.filter(o => o.t < b.b - 2 && o.b > b.t + 2), right = Math.min(W - 6, ...row.filter(o => o.l >= b.r - 1).map(o => o.l - (btn ? 8 : 2))), left = Math.max(6, ...row.filter(o => o.r <= b.l + 1).map(o => o.r + (btn ? 8 : 2)));
+        let l = b.l, rr = b.r; const g = need - has;
+        if (btn) { const a = Math.min(g / 2, b.l - left), c = Math.min(g - a, right - b.r); l -= Math.max(0, Math.min(g - Math.max(0, c), b.l - left)); rr += Math.max(0, c); }
+        else if (getComputedStyle(n).textAlign === 'right') l = Math.max(left, b.l - g); else rr = Math.max(b.r, Math.min(right, b.r + g));
+        n.style.left = Math.round(l) + 'px'; n.style.width = Math.round(rr - l) + 'px'; has = Math.round(rr - l);
+        if (need > has + 0.5) { n.style.letterSpacing = '-1px'; need = words(n).w + pad; }
+        if (need > has + 0.5) { const t = btn && n.firstElementChild ? n.firstElementChild : n; t.style.display = btn ? 'inline-block' : t.style.display; t.style.transformOrigin = btn ? 'center' : 'left'; t.style.transform = `scaleX(${((has - pad) / (need - pad)).toFixed(3)})`; if (!btn) n.style.width = Math.ceil(need) + 'px'; if (btn) t.style.margin = `0 ${-Math.ceil((need - has) / 2) - 2}px`; }
+      } else {
+        const need = words(n).h, has = b.b - b.t; if (need <= has + 1) continue;
+        const under = Math.min(Hh - 4, ...others.filter(o => o.l < b.r - 2 && o.r > b.l + 2 && o.t >= b.t + 8).map(o => o.t - 2)), room = Math.max(has, under - b.t);
+        n.style.height = Math.round(Math.min(room, need)) + 'px';
+        if (need > room + 1) { n.style.letterSpacing = '-1px'; const k = words(n).h; if (k > room + 1) { const q = Math.max(0.6, room / k); n.style.width = Math.round((b.r - b.l) / q) + 'px'; n.style.transformOrigin = 'top left'; let f = q; for (let i = 0; i < 6 && words(n).h > room + 1; i++) { f -= 0.04; n.style.transform = `scale(${f.toFixed(3)})`; n.style.width = Math.round((b.r - b.l) / f) + 'px'; } n.style.transform = `scale(${f.toFixed(3)})`; } }
+      }
+    }
+  };
+  requestAnimationFrame(go);
+}
 // The French 3.0.1's windows (3.0.1F: read from its DLOG, ALRT and DITL resources beside the English program's, 25 Dec 2026). They have the English ones' sizes and items; the words are French
 // (HOLANG.mac301Fr) and some items stand elsewhere, or are wider, to hold them. id: [width, height, DITL, { item from 0: [the English place, the French one] }], [top, left, bottom, right]; the
 // default button's ring goes with its button. A French game's window is drawn from the English one: each item found by its words (or, a field, a list or a pop-up, by its place), given the French
@@ -1839,7 +1882,7 @@ function chat20() {
     return C.list(g, ME, kind, a.UI.sel).map(o => ({ id: String(o[0]), name: o[1], icon: kind === 'players' ? (pl(o[0]) ? hat(pl(o[0])) : null) : look(o[0]), off: !!o[2] }));
   };
   const refresh = () => {
-    prompt.textContent = PR[Math.min(step, 3)];
+    prompt.textContent = loc(PR[Math.min(step, 3)]);
     left.set(ch.map(c => c ? { name: c.name, icon: c.icon } : { name: '' }), null);
     right.set(step > 3 ? [] : choices(), null);
     right.el.querySelectorAll('.c20').forEach((d, i) => { const c = step > 3 ? null : choices()[i]; if (c) d.onclick = () => { if (c.off) return; ch[step] = { id: c.id, i: c.i, name: c.name, icon: c.icon, kind: c.kind }; step = ch[1] && ch[1].i === 2 && step === 1 ? 2 : step + 1; if (step === 2 && ch[1].i === 2) { /* "I Own": the planet is the one choice */ } refresh(); }; });
@@ -3660,8 +3703,8 @@ function qdCanvas(w, h, label) { // a box drawn at twice its pixels, as wide as 
   x.textBaseline = 'alphabetic'; x.fillStyle = '#000'; x.strokeStyle = '#000'; x.lineWidth = 1;
   const api = {
     c, x,
-    text(t, h0, v, font, o) { c.dataset.t = (c.dataset.t ? c.dataset.t + '\n' : '') + t; /* (what the box says, for a reader or a test: the canvas has no text of its own) */ x.font = font || G9; x.letterSpacing = o && o.cond ? '-1px' : '0px'; x.fillStyle = (o && o.color) || '#000'; const w0 = x.measureText(t).width; const at = o && o.right != null ? o.right - w0 : o && o.center != null ? o.center - Math.trunc(w0 / 2) : h0; if (o && o.shadow) { /* (drawn first one pixel down and right in the shadow's colour, then in its own: 4.0.5's panes) */ x.fillStyle = o.shadow; x.fillText(t, at + 1, v + 1); x.fillStyle = o.color || '#000'; } x.fillText(t, at, v); x.letterSpacing = '0px'; return w0; },
-    width(t, font) { x.font = font || G9; return x.measureText(t).width; },
+    text(t, h0, v, font, o) { t = loc(t); c.dataset.t = (c.dataset.t ? c.dataset.t + '\n' : '') + t; /* (what the box says, for a reader or a test: the canvas has no text of its own) */ x.font = font || G9; x.letterSpacing = o && o.cond ? '-1px' : '0px'; x.fillStyle = (o && o.color) || '#000'; const w0 = x.measureText(t).width; const room = LOC() && o ? o.max || (o.right != null ? o.right : 0) : 0; if (room && w0 > room) { /* (a word of the languages the program never had, too long for its place: its letters closer, as the program condenses a list's line, then narrower) */ x.letterSpacing = '-1px'; const k = Math.min(1, room / x.measureText(t).width); x.save(); x.translate(Math.round(o.right != null ? o.right - x.measureText(t).width * k : o.center != null ? o.center - x.measureText(t).width * k / 2 : h0), 0); x.scale(k, 1); x.fillText(t, 0, v); x.restore(); x.letterSpacing = '0px'; return room; } const at = o && o.right != null ? o.right - w0 : o && o.center != null ? o.center - Math.trunc(w0 / 2) : h0; if (o && o.shadow) { /* (drawn first one pixel down and right in the shadow's colour, then in its own: 4.0.5's panes) */ x.fillStyle = o.shadow; x.fillText(t, at + 1, v + 1); x.fillStyle = o.color || '#000'; } x.fillText(t, at, v); x.letterSpacing = '0px'; return w0; },
+    width(t, font) { x.font = font || G9; return x.measureText(loc(t)).width; },
     hline(h0, h1, v) { x.fillStyle = '#000'; x.fillRect(h0, v, h1 - h0, 1); },
     vline(h0, v0, v1) { x.fillStyle = '#000'; x.fillRect(h0, v0, 1, v1 - v0); },
     rect(l, t, r, b, col) { x.fillStyle = col; x.fillRect(l, t, r - l, b - t); },
@@ -3685,7 +3728,7 @@ function vbars(q, x0, y0, vals, kind, names, toPix, geo) {
     const hpx = v <= 0 ? 0 : kind === 2 ? toPix(v) : Math.trunc(50 * v / 1000);
     q.rect(d4, d5 - hpx, d4 + BW, d5, '#000'); q.rect(d4, y0, d4 + BW, d5 - hpx, '#fff');
     const w = q.width(names[i]);
-    q.text(names[i], d4 + Math.trunc((BW - w) / 2), d5 + 10 + (kind === 2 ? 10 * (i % 2) : 0));
+    q.text(names[i], d4 + Math.trunc((BW - w) / 2), d5 + 10 + (kind === 2 ? 10 * (i % 2) : 0), null, LOC() ? { center: d4 + BW / 2, max: (GP + BW) * (kind === 2 ? 2 : 1) - 3 } : undefined);
     d4 += BW;
   });
   q.hline(d4, d4 + GP, d5 + 1);
@@ -3784,12 +3827,12 @@ function planetBox12(old) {
     else {
       const L = (t, v) => q.text(t, 0, v, G9, { right: 40 });
       const own = s.owner === a.ME;
-      if (own) { const r = R('planetIncome'); if (r) { q.text(r.label, 5, 22); q.text(r.value, 45, 22); } }
+      if (own) { const r = R('planetIncome'); if (r) { LOC() ? L(r.label, 22) : q.text(r.label, 5, 22); q.text(r.value, 45, 22); } }
       else {
         const o = R('owner'), d = R('infodate');
         if (o) { L(o.label, 22); q.text(o.value, 45, 22); }
-        if (d) { q.text(d.label, 100, 22); q.text(d.value, 155, 22); }
-        const bt = R('battle'); if (bt) { q.text(bt.label, 100, 32); q.text(bt.value, 155, 32); }
+        if (d) { q.text(d.label, 100, 22, G9, { max: 53 }); q.text(d.value, 155, 22); }
+        const bt = R('battle'); if (bt) { q.text(bt.label, 100, 32, G9, { max: 53 }); q.text(bt.value, 155, 32); }
       }
       [['population', 32], ['temp', 42], ['gravity', 52], ['planetMetal', 62]].forEach(([k, v]) => { const r = R(k); if (r) { L(r.label, v); q.text(r.value, 45, v); } });
       if (own) {
@@ -3825,8 +3868,8 @@ let FLEET_TOP = 0;
 // planet box had no words. They read G.opts.lang and say French when it is unset (a ruleset played in its own language), so they are handed the game as
 // the player's language sees it: a view of it, not a change to it.
 const RS12 = () => (H().RULESETS || {})['12'] || null;
-const langView = (g) => Object.assign(Object.create(g), { opts: Object.assign({}, g.opts, { lang: lang() }) });
-const planetWords = (g) => { const rs = H().rules(g), r12 = RS12(); return ((rs.planetInfo || (r12 && r12.planetInfo)) || {})[lang()] || {}; };
+const langView = (g) => Object.assign(Object.create(g), { opts: Object.assign({}, g.opts, { lang: LOC() ? 'en' : lang() }) });
+const planetWords = (g) => { const rs = H().rules(g), r12 = RS12(); const I = ((rs.planetInfo || (r12 && r12.planetInfo)) || {}); return I[lang()] || I.en || {}; };
 function fleetBox12() {
   const a = A(), g = G(), rs = H().rules(g), s = a.UI.sel != null ? g.stars[a.UI.sel] : null, W = planetWords(g), r12 = RS12();
   const q = qdCanvas(226, 64, 'Fleets'); // (the window's 68 to 132: the fleet rect starts two rows under the planet's, Jake's shot015)
@@ -3839,10 +3882,11 @@ function fleetBox12() {
   else if (aw) a.UI.away201 = null;
   FLEET_TOP = Math.max(0, Math.min(FLEET_TOP, here.length - 4));
   if (sel) {
-    const L = rs.fleetInfo ? rs.fleetInfo(g, sel) : r12 ? r12.fleetInfo(langView(g), sel) : [];
+    const L = rs.fleetInfo ? rs.fleetInfo(LOC() ? langView(g) : g, sel) : r12 ? r12.fleetInfo(langView(g), sel) : [];
     const first = L[0] || '', m = /^(.*?:) (.*)$/.exec(first);
-    if (m && !sel.scrap301 && !/ via /.test(first)) { q.text(m[1], 3, 8); q.text(m[2], 70, 8); } else q.text(first, 3, 8);
-    if (L[1]) q.text(L[1], 3, 18); if (L[2]) q.text(L[2], 70, 18); if (L[3]) q.text(L[3], 125, 18);
+    if (m && !sel.scrap301 && !/ via /.test(first)) { const w = LOC() ? q.width(m[1]) : 0, h = Math.max(70, 7 + Math.ceil(w)); q.text(m[1], 3, 8); q.text(m[2], h, 8, G9, { max: 211 - h }); } else q.text(first, 3, 8);
+    const at = LOC() ? (() => { const w = [1, 2, 3].map(i => L[i] ? Math.ceil(q.width(L[i])) : 0), a2 = Math.max(70, 3 + w[0] + 5), a3 = Math.max(125, a2 + w[1] + 5), over = a3 + w[2] - 222; return over <= 0 ? [a2, a3] : [Math.max(3 + w[0] + 4, a2 - over), Math.max(3 + w[0] + 4 + w[1] + 4, a3 - over)]; })() : [70, 125];
+    if (L[1]) q.text(L[1], 3, 18); if (L[2]) q.text(L[2], at[0], 18); if (L[3]) q.text(L[3], at[1], 18, G9, { max: 224 - at[1] });
   }
   q.hline(0, 214, 20);
   if (!here.length) q.text(W.noFleets || '', 3, 30);
@@ -3892,10 +3936,10 @@ const TECH_NAMES12 = { fr: ['Distance', 'Vitesse', 'Armes', 'Boucliers', 'Mini']
 // "Radical" is the word of every version that has it, French included; the bar is one more of the same vertical bars, and the box a little
 // same size, the bars 14 wide with 8 before them (not 18 and 9) so the six fit where the five did; the levels are the five's, Radical has none)
 function techBox12() {
-  const a = A(), g = G(), p = a.me(), W = BAR_WORDS[lang()];
+  const a = A(), g = G(), p = a.me(), W = pickW(BAR_WORDS);
   // (1.2F's own French reads "Bouclier" here, not STR# 1001.4's "Boucliers": LoadMiscStrings @1502c6 keeps the five names in slots of 9 bytes, a length and 8 letters, so the next
   // name's length falls on the 9th letter. Seen in the running program, 23 Dec 2026. The dialogs' words are DITL text, and whole.)
-  const names0 = TECH_NAMES12[lang()].map(n => !V2 && lang() === 'fr' ? n.slice(0, 8) : n);
+  const names0 = pickW(TECH_NAMES12).map(n => !V2 && lang() === 'fr' ? n.slice(0, 8) : n);
   const rad = !H().feature(g, 'noRadical') && H().TECHS.includes('radical');
   const keys = rad ? TECH12.concat('radical') : TECH12, names = rad ? names0.concat('Radical') : names0;
   const bw = 228, x0 = 80, geo = rad ? { b: 14, g: 8 } : null;
@@ -3905,7 +3949,7 @@ function techBox12() {
   const draw = () => {
     q.rect(0, 0, bw, 96, '#fff');
     q.text(W.head, 3, 10); q.text(W.levels, 3, 25);
-    TECH12.forEach((k, i) => { q.text(names[i], 5, 35 + 10 * i); q.text(String(p.tech[k]), 50, 35 + 10 * i); });
+    TECH12.forEach((k, i) => { q.text(names[i], 5, 35 + 10 * i, null, { max: 43 }); q.text(String(p.tech[k]), 50, 35 + 10 * i); });
     vbars(q, x0, 15, vals(), 2, names, toPix, geo);
   };
   draw();
@@ -4015,7 +4059,7 @@ function reportsBox12() {
 // The remake's own, for a later ruleset: a ring round an ally's icon (double for a best buddy), and a click on the players opens the Players window.
 const LOW12 = { pTop: 0, bTop: 0, g: null, sel: null };
 function lowBox12(B) {
-  const a = A(), g = G(), p = a.me(), rs = H().rules(g), Wd = BAR_WORDS[lang()], later = rs.id !== (V2 ? 'mac20' : '12');
+  const a = A(), g = G(), p = a.me(), rs = H().rules(g), Wd = pickW(BAR_WORDS), later = rs.id !== (V2 ? 'mac20' : '12');
   const HT = 167, q = qdCanvas(226, HT, ''), x = q.x, FOOT = HT - 1;
   q.hline(0, 226, 0); // (the totals' rule, R)
   // DrawIconRect
@@ -4072,7 +4116,7 @@ function lowBox12(B) {
     const name = e.key === 'savings' ? Wd.sav : e.key === 'tech' ? Wd.tech : st.name;
     tb.push({ x: x0, y: y + 3, w: 77, h: 12, vert: false, frac: len / 77, label: name });
     const font = st && low.has(st.id) ? 'italic ' + G9 : G9;
-    const w = q.text(name, 0, y + 13, font, { right: 122 });
+    const w = q.text(name, 0, y + 13, font, st ? { right: 122 } : { right: 122, max: 38 });
     if (st && a.UI.sel === st.id) q.hline(122 - Math.ceil(w), 122, y + 14);
     y += 14;
   });
@@ -4182,7 +4226,7 @@ function keyBars301(box, q, id, put, o) {
 const VLOG = Array.from({ length: 51 }, (_, x) => x === 50 ? 1000 : Math.trunc(10 * (Math.exp(2.302 + x / 20.85) - 10)));
 const vPercBar = (pm) => { for (let x = 0; x < 51; x++) if (VLOG[x] >= pm) return Math.max(0, x - 1); return 50; };
 function techBox301() {
-  const a = A(), p = a.me(), W = BAR_WORDS[lang()], names = TECH_NAMES12[lang()], S1 = STR301(1001), col = COL301();
+  const a = A(), p = a.me(), W = pickW(BAR_WORDS), names = pickW(TECH_NAMES12), S1 = STR301(1001), col = COL301();
   const keys = ['range', 'speed', 'weapons', 'shields', 'mini', 'radical'];
   const q = qdCanvas(228, 96, W.head), x = q.x, bg = col ? (V4 ? '#cccccc' /* (4.0.5's window grey, shot 008) */ : RGB301.grey) : '#fff';
   const vals = () => { const t = keys.reduce((s0, k) => s0 + (p.talloc[k] || 0), 0) || 1; return keys.map(k => Math.round(1000 * (p.talloc[k] || 0) / t)); };
@@ -6663,6 +6707,7 @@ window.HOMAC12 = {
     return false;
   },
   menus: (M, ho) => menus12(M, ho),
+  allLangs: ALL5, // (its own panes in every language: the version's words for them through js/ui-text.js, js/skins/classic/ui.js PW)
   leftoverMenu: 'Options', // (as 3.0.1's theme above)
   get menuLayout() { return menuLayout(); },
   // (the menus laid out again when the OS look changes ask for this: without it they took the DOS skin's, js/skins/dos/ui.js, with no New and no Edit

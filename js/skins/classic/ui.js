@@ -1888,7 +1888,7 @@ function drawPanel() {
   const chg = (which) => { const c = HO.totalChange(G, p, which); return c ? [' ', el('span', { class: 'chg' }, HO.sumText(G, tl(c[0], c[1])))] : []; };
   // (rs.panelInfo: a version's own order and words for the three totals; 1.2's DrawIncomeRect draws the metal reserve first, then the
   // total money and the total income, each with its own label, STR# 1005.4, .2 and .3)
-  const PI = HO.rules(G).panelInfo, piw = PI && PI.words && PI.words[G.opts.lang || HO.ownLanguage(HO.ownRules(G)) || 'en'] || {};
+  const PI = HO.rules(G).panelInfo, piw = PI && PI.words && (PI.words[G.opts.lang || HO.ownLanguage(HO.ownRules(G)) || 'en'] || (T.allLangs && PI.words.en && Object.fromEntries(Object.entries(PI.words.en).map(([k, v]) => [k, tl(v)])))) || {};
   const IR = {}, ri = (k, label, ...rest) => { IR[k] = row(piw[k] || label, ...rest); return IR[k]; };
   const infoOrder = (PI && PI.order) || ['savings', 'income', 'interest', 'metal'];
   const infoRows = [
@@ -1972,7 +1972,8 @@ function row(k, v, cls, help) { return el('div', { class: 'kv ' + (cls || ''), '
 // a version's own words for the planet box (rs.planetInfo[language][key]; 1.2's STR# 1005, the English DOS 2.0's strings 396 and 403-405)
 function PW(key, dflt) {
   const I = G && HO.rules(G).planetInfo;
-  const w = I && I[(G.opts && G.opts.lang) || HO.ownLanguage(HO.ownRules(G))];
+  const L = (G.opts && G.opts.lang) || HO.ownLanguage(HO.ownRules(G)), w = I && I[L];
+  if (I && !w && I.en && I.en[key] && T.allLangs) return tl(I.en[key]); // (a look whose own panes are in every language: the version's English in this one)
   return (w && w[key]) || dflt;
 }
 // the same as a text node the interface leaves alone when it is the version's own word (sp: a space after it, or before when before)
@@ -2361,7 +2362,7 @@ function renderMsg0() {
     // "Why?" (js/why.js), a modern convenience: on a report it can explain
     if (whyOf(m)) extra.append(el('button', { class: 'quiet whyb', onclick: (e) => { e.stopPropagation(); openWhy(m); } }, 'Why?'));
     // (rs.bubbleMore: 1.2's DrawAnnounceBubble writes "Suite…" (STR# 4000.22; Mac 2.0.1 "more…") only while more reports follow)
-    const BM = HO.rules(G).bubbleMore, bm = BM && BM[(G.opts && G.opts.lang) || HO.ownLanguage(HO.ownRules(G))];
+    const BM = HO.rules(G).bubbleMore, bm = BM && (BM[(G.opts && G.opts.lang) || HO.ownLanguage(HO.ownRules(G))] || (T.allLangs && BM.en ? tl(BM.en) : null));
     if (bm) { const c = el('div', { class: 'count' }); if (UI.msgIdx + 1 < UI.inbox.length) { c.append(document.createTextNode(bm)); c.setAttribute('translate', 'no'); } body.append(extra, c); }
     else body.append(extra, el('div', { class: 'count' }, `${UI.msgIdx + 1} of ${UI.inbox.length} · click to continue`));
     card.append(body);

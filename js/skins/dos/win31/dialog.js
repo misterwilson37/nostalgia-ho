@@ -344,7 +344,18 @@ W.centre = function (d) {
       if (btn) b.style.paddingLeft = U(at - (b.classList.contains('def') && !b.disabled ? 2 : 1)); else b.style.textIndent = U(at);
     }
   };
-  go(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(go);
+  // (a check box's words in another language, longer than the program's room for them: narrowed up to what stands to the right of them in its line; 26 Dec 2026)
+  const fitCk = () => { const G = root.HOAPI && root.HOAPI.G; if (!G || !G.opts || !G.opts.lang || G.opts.lang === 'en' || !d.isConnected) return; const D = d.getBoundingClientRect(), wu = parseFloat(d.style.getPropertyValue('--wu')) || 1;
+    // (and a label of one line that wraps or runs out of its box: on one line, narrowed up to its neighbour)
+    for (const c of d.querySelectorAll('.w31s')) { if (!/[^\d\s]{3}/.test(c.textContent) || c.dataset.fit === c.textContent || c.offsetHeight > 26 * wu || !(c.scrollHeight > c.clientHeight + 4 * wu || c.scrollWidth > c.clientWidth + 1)) continue;
+      const w = c.textContent, r = c.getBoundingClientRect(); let lim = D.right - 6;
+      for (const x of d.querySelectorAll('.w31c')) { const q = x.getBoundingClientRect(); if (x !== c && q.width && q.left > r.left + 8 && q.top < r.bottom - 3 && q.bottom > r.top + 3 && x.textContent) lim = Math.min(lim, q.left - 3 * wu); }
+      const sp = document.createElement('span'); sp.textContent = w; sp.style.cssText = 'display:inline-block;white-space:pre;transform-origin:left'; c.textContent = ''; c.append(sp); c.dataset.fit = w; if (!c.classList.contains('right')) c.style.width = Math.max(r.width, lim - r.left) + 'px';
+      const have = c.classList.contains('right') ? r.width : lim - r.left, need = sp.getBoundingClientRect().width; if (need > have) sp.style.transform = `scaleX(${Math.max(.5, have / need)})`; }
+    for (const c of d.querySelectorAll('.w31chk')) { const t = c.querySelector('.t') || c.lastElementChild; if (!t) continue; t.style.transform = ''; t.style.display = 'inline-block'; t.style.whiteSpace = 'nowrap'; const r = t.getBoundingClientRect(); let lim = D.right - 6;
+      for (const x of d.querySelectorAll('.w31c, button.w31b')) { const q = x.getBoundingClientRect(); if (x !== c && !c.contains(x) && q.width && q.left > r.left + 8 && q.top < r.bottom - 2 && q.bottom > r.top + 2) lim = Math.min(lim, q.left - 4); }
+      if (r.right > lim) { t.style.transformOrigin = 'left'; t.style.transform = `scaleX(${Math.max(.5, (lim - r.left) / r.width)})`; } } };
+  go(); fitCk(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { go(); fitCk(); });
   if (!d.w31centre) { d.w31centre = new MutationObserver(go); for (const b of d.querySelectorAll('button.w31b')) d.w31centre.observe(b, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['disabled'] }); }
 };
 // Where the program's dialogs open (measured on every capture of one opened from the menus: About 120, 56; Battle Speed 152, 141; Auto Play 112, 97; Polling Time

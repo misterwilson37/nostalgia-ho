@@ -369,7 +369,7 @@ window.HOTHEME = {
   fleetList() { return fleetList(); },
   // the words of a ship type and of a number of ships, as the panes and the DOS look's windows write them (for the Windows look's dialogs, js/skins/dos/win31/dialogs.js):
   // caption "Patton (2/2) Fighter"; ships "one Patton (2/2) Fighter", "2 Patton (2/2) Fighters" (the program's fleet rows and its queue cells, captured)
-  shipWords: { caption: (d) => caption(d), ships: (d, n) => { const g = window.HOAPI.G, r12 = RS12(); return wl() === 'de' ? deRow(d, n) : r12 ? r12.shipsDesc(enView(g), d, n) : `${n} ${d.name}`; }, className: (d) => className(d) },
+  shipWords: { caption: (d) => caption(d), ships: (d, n) => { const g = window.HOAPI.G, r12 = RS12(); return wl() === 'de' ? deRow(d, n) : r12 ? flIn(r12.shipsDesc(enView(g), d, n)) : `${n} ${d.name}`; }, className: (d) => className(d) },
   panel(panel, B) { panelDos(panel, B); },
   mapPixel() { return frameOn() ? [U, U] : null; },
   battleWindow(b, k) { battleDos(b, k); },
@@ -418,6 +418,7 @@ window.HOTHEME = {
   },
   get why() { return frameOn() ? () => ({ line: true, anytime: true }) : null; }, // ("Why?" on a report, js/why.js: both programs' budget panes draw the least share, and Fix Spending can always be chosen)
   plainAlert(text) { return frameOn() && !winOn() ? !!alertDos([text], [{ label: 'OK', def: true }], { plain: true }) : false; }, // (the box without the mascot: MsgBox)
+  allLangs: true, // (its own panes in every language: js/skins/classic/ui.js PW)
   window(name) { if (name === 'fixspending' && window.HOAPI.G) { fixStepDos(); return true; } // (Fix Spending in the report bubble: fixStepDos below)
     if (name === 'saved' && winOn() && window.HOWIN31 && window.HOWIN31.show('fileOpen', arguments[1])) return true; // (the Windows program's File Open window, template 12)
     if (winOn() && window.HOAPI.G && window.HOWIN31 && W31WIN[name] && window.HOWIN31.show(W31WIN[name], arguments[1])) return true; // (the Windows program's own windows: js/skins/dos/win31/dialogs.js)
@@ -1231,7 +1232,9 @@ function dq(w, h, label) {
       const ax = o.right != null ? o.right : o.center != null ? o.center : px;
       // (Arial, standing in for the Windows program's MS Sans Serif, is about a tenth wider: narrowed to its widths)
       if ('letterSpacing' in x) x.letterSpacing = (o.sp || 0) + 'px'; // (the DOS queue's lines: every letter a pixel closer)
-      if (winOn()) { x.save(); x.translate(ax, 0); x.scale(WK, 1); x.fillText(t, 0, y); x.restore(); }
+      const room = other() && (o.max || (o.right != null ? o.right : 0)), w0 = room ? x.measureText(t).width : 0;
+      if (room && w0 > room) { /* (a word of a language the program never had, too long for its place: narrowed) */ const k = room / w0; x.save(); x.textAlign = 'left'; x.translate(o.right != null ? o.right - room : o.center != null ? o.center - room / 2 : px, 0); x.scale(k, 1); x.fillText(t, 0, y); x.restore(); }
+      else if (winOn()) { x.save(); x.translate(ax, 0); x.scale(WK, 1); x.fillText(t, 0, y); x.restore(); }
       // (centred on a whole pixel: an odd width put the bitmap face on a half pixel and blurred it, the planet's name, Jake 20 Nov)
       else if (o.center != null) { x.textAlign = 'left'; x.fillText(t, Math.floor(ax - x.measureText(t).width / 2), y); } else x.fillText(t, ax, y);
     },
@@ -1271,7 +1274,13 @@ const DOSW = {
     noInfo: 'Sie haben keine Info über diesen Planeten.', noFleets: 'Keine Flotten auf diesem Planeten.', totals: ['Metall übrig:', 'Geld total:', 'Profit total:'], head: 'Tech Ausgaben', levels: 'Akt. Stufen:',
     tech: ['Weite', 'Tempo', 'Waffen', 'Schilder', 'Mini'], lin: 'Linear', log: 'Log', techBar: 'Tech', sav: 'Sparen' } };
 const wl = () => { const a = window.HOAPI; return a && a.G && a.G.opts && a.G.opts.lang === 'de' ? 'de' : 'en'; };
-const WD = () => DOSW[wl()];
+// (French, Turkish and Spanish: the English words through js/ui-text.js, which has 1.2F's French; they saw the English until 26 Dec 2026)
+const lng = () => { const a = window.HOAPI; return (a && a.G && a.G.opts && a.G.opts.lang) || 'en'; };
+const WDX = {};
+const WD = () => { const l = lng(); if (l === 'en' || l === 'de') return DOSW[l]; const a = window.HOAPI, k = l + (window.HO.fixed(a.G, 'translations') ? '+' : ''); return WDX[k] || (WDX[k] = Object.fromEntries(Object.entries(DOSW.en).map(([n, t]) => [n, n === 'mine' && l === 'fr' ? 'Mine' /* (1.2F's bar; the button of the later versions is "Extraire") */ : Array.isArray(t) ? t.map(x => a.tl(x)) : a.tl(t)]))); };
+const other = () => { const l = lng(); return l !== 'en' && l !== 'de'; };
+// a fleet's line (the English the rules write) in one of those languages
+const flIn = (t) => (other() && window.HO.fleetIn && window.HO.fleetIn(lng(), t, window.HO.fixed(window.HOAPI.G, 'translations'))) || t;
 // the fleet lines the program builds (English, from the ruleset's own text) in the German build's formats
 const DE_FLEET = [[/^Stationed at: (.*)$/, 'Stationiert auf: $1'], [/^Departing to: (.*?) \(Dist (\d+); Time (\d+)\)$/, 'Zielort: $1 (Entf. $2; Dauer $3)'], [/^Going to (.*?) \(D (\d+); T (\d+)\) via (.*)$/, 'Unterwegs nach $1 (E $2; D $3) via $4'],
   [/^Fuel: (.*)$/, 'Tank: $1'], [/^Speed: (.*)$/, 'Tempo: $1'], [/^Full$/, 'Voll'], [/^Empty$/, 'Leer'], [/^Scrap: (.*)$/, 'Schrott: $1'], [/^Fleet to be scrapped for metal\.$/, 'Flotte zum Verschrotten.']];
@@ -1280,7 +1289,7 @@ const DE_FLEET = [[/^Stationed at: (.*)$/, 'Stationiert auf: $1'], [/^Departing 
 const W31WIN = { chat: 'sendMsg', autoplay: 'autoPlay', build: 'build', types: 'types', group: 'group', fleets: 'fleets', stars: 'stars', compare: 'compare' };
 const DE_CLASS = { scout: 'Späher', fighter: 'Kampfschiff', colony: 'Kolonieschiff', satellite: 'Satellit' };
 const deRow = (d, n) => `${n === 1 ? 'Ein' : n} ${d.name} (${d.W}/${d.S}) ${DE_CLASS[d.type] || d.type}`;
-const fl = (t) => { if (wl() !== 'de') return t; for (const [re, to] of DE_FLEET) if (re.test(t)) return t.replace(re, to); return t; };
+const fl = (t) => { if (other()) { const x = window.HOAPI.tl(t); return x.indexOf('{') >= 0 ? window.HO.trSuffixes(x) : x; } if (wl() !== 'de') return t; for (const [re, to] of DE_FLEET) if (re.test(t)) return t.replace(re, to); return t; };
 const RS12 = () => (window.HO.RULESETS || {})['12'] || null;
 const enView = (g) => Object.assign(Object.create(g), { opts: Object.assign({}, g.opts, { lang: 'en' }) });
 const PWORDS = () => { const w = WD(); return { income: w.income, pop: w.pop, temp: w.temp, grav: w.grav, metal: w.metal, terra: w.terra, mine: w.mine, prod: w.ship, owner: w.owner, infoDate: w.info, queued: w.queued, none: w.none, noInfo: w.noInfo, noFleets: w.noFleets }; };
@@ -1296,7 +1305,7 @@ function vbars(q, x0, y0, vals, kind, names, toPix, geo) {
     q.hline(d4, d4 + GP + BW, d5 + 1); d4 += GP;
     const hpx = v <= 0 ? 0 : kind === 2 ? toPix(v) : Math.trunc(50 * v / 1000);
     q.rect(d4, d5 - hpx, d4 + BW, d5, vbarColour(hpx));
-    q.text(names[i], d4 + Math[w ? 'floor' : 'trunc']((BW - q.width(names[i])) / 2), d5 + LY + (kind === 2 ? LZ * (i % 2) : 0));
+    q.text(names[i], d4 + Math[w ? 'floor' : 'trunc']((BW - q.width(names[i])) / 2), d5 + LY + (kind === 2 ? LZ * (i % 2) : 0), null, other() && q.width(names[i]) > (GP + BW) * (kind === 2 ? 2 : 1) - 3 ? { center: d4 + BW / 2, max: (GP + BW) * (kind === 2 ? 2 : 1) - 3 } : undefined);
     d4 += BW;
   });
   q.hline(d4, d4 + GP + 1, d5 + 1);
@@ -1373,7 +1382,7 @@ const w16 = () => winOn() && !document.documentElement.classList.contains('w31-2
 // ending at 38, the double rule at 86 and 88); the bars where the DOS program has them
 const PGEO = { dos: { h: 74, cx: 49, lr: 40, y: [27, 37, 47, 57, 67], oy: 26, py: 36, ix: 120, by: 36, rule: [71, 73], q: [26, 37, 10], ny: 13, qk: -1 }, win: { h: 89, cx: 47, lr: 40, y: [28, 42, 56, 70, 84], by: 42, rule: [86, 88], q: [27, 39, 14], ny: 14, qk: 0, oy: 28, py: 42, ix: 0 } };
 // a line of ships, as the fleet list and the queue both print it: "2 Slasher (6/6) Fighters"
-const shipRow = (g, rs, d, n) => { const r12 = RS12(); return wl() === 'de' ? deRow(d, n) : rs.shipsText ? rs.shipsText(g, d, n) : r12 ? r12.shipsText(enView(g), d, n) : n + ' ' + d.name; };
+const shipRow = (g, rs, d, n) => { const r12 = RS12(); return wl() === 'de' ? deRow(d, n) : rs.shipsText ? flIn(rs.shipsText(g, d, n)) : r12 ? flIn(r12.shipsText(enView(g), d, n)) : n + ' ' + d.name; };
 function planetBoxDos(old) {
   const a = window.HOAPI, H = window.HO, g = a.G, p = a.me(), s = a.UI.sel != null ? g.stars[a.UI.sel] : null, W = PWORDS(), G = PGEO[winOn() ? 'win' : 'dos'];
   const q = dq(240, G.h, s ? s.name : ''); let kb = null;
@@ -1429,13 +1438,14 @@ function fleetBoxDos() {
   FLEET_TOP = Math.max(0, Math.min(FLEET_TOP, here.length - 4));
   if (sel && r12) {
     const L = (rs.fleetInfo || r12.fleetInfo)(enView(g), sel), first = L[0] || '', m = /^(.*?:) (.*)$/.exec(first);
-    if (m && !sel.scrap301 && !/ via /.test(first)) { const lb = fl(m[1] + ' x').replace(/ x$/, ''); q.text(lb, 3, G.y1); q.text(m[2], winOn() ? 70 : 3 + Math.round(q.width(lb + ' ')), G.y1); } else q.text(fl(first), 3, G.y1); // (DOS: the name after the label and a space, 64 in English: v20dos-orig-turn1, -turn2, -fleets)
-    if (L[1]) q.text(fl(L[1]), 3, G.y2); if (L[2]) q.text(fl(L[2]), 70, G.y2); if (L[3]) q.text(fl(L[3]), G.x3, G.y2);
+    if (m && !sel.scrap301 && !/ via /.test(first)) { const m2 = /^(.*?:) (.*)$/.exec(fl(first)) || m, lb = m2[1], h2 = winOn() ? (other() ? Math.max(70, 7 + Math.ceil(q.width(lb))) : 70) : 3 + Math.round(q.width(lb + ' ')); q.text(lb, 3, G.y1); q.text(m2[2], h2, G.y1, null, { max: 236 - h2 }); } else q.text(fl(first), 3, G.y1); // (DOS: the name after the label and a space, 64 in English: v20dos-orig-turn1, -turn2, -fleets)
+    const F3 = L.slice(1, 4).map(x => (x ? fl(x) : '')), wd = F3.map(x => Math.ceil(q.width(x))), a2 = other() ? Math.max(70, 3 + wd[0] + 6) : 70, a3 = other() ? Math.max(G.x3, a2 + wd[1] + 6) : G.x3; // (French, Turkish, Spanish: moved on by a longer word before)
+    if (L[1]) q.text(F3[0], 3, G.y2); if (L[2]) q.text(F3[1], a2, G.y2); if (L[3]) q.text(F3[2], a3, G.y2, null, { max: 238 - a3 });
   }
   if (!here.length) q.text(W.noFleets || 'There are no fleets at this planet.', 3, G.ny);
   here.slice(FLEET_TOP, FLEET_TOP + 4).forEach((f, i) => {
     const top = G.top + G.row * i, ds = H.fleetDesigns(g, f), d = ds[0], n = H.fleetCount ? H.fleetCount(f) : Object.values(f.ships).reduce((x, y) => x + y, 0);
-    const t = wl() === 'de' && d ? deRow(d, n) : rs.shipsText ? (d ? rs.shipsText(g, d, n) : '') : ds.length === 1 && r12 ? r12.shipsText(enView(g), d, n) : H.fleetLabel(g, f);
+    const t = wl() === 'de' && d ? deRow(d, n) : rs.shipsText ? (d ? flIn(rs.shipsText(g, d, n)) : '') : ds.length === 1 && r12 ? flIn(r12.shipsText(enView(g), d, n)) : H.fleetLabel(g, f);
     const sl = f.id === a.UI.selFleet;
     if (sl) q.rect(0, top, G.sel, top + G.hi, '#000');
     q.text(t, 3, top + G.base, f.dest != null ? F9B : F9, { color: sl ? '#fff' : '#000' });
@@ -1664,7 +1674,7 @@ function fixStepDos() {
   const box = document.querySelector('#msg');
   if (r.text == null || !box) { FIXD.cur = null; a.renderMsg(); return; }
   const im = a.IMG['dos:i3110'], slots = 2 + H.colonies(g, a.ME).length, more = FIXD.cur < slots - 1, el = a.el;
-  const L = (g.opts && g.opts.lang) || 'en', word = (H.rules(g).bubbleMore || {})[L] || (H.rules(g).bubbleMore || {}).en || '';
+  const L = (g.opts && g.opts.lang) || 'en', word = (H.rules(g).bubbleMore || {})[L] || tx((H.rules(g).bubbleMore || {}).en || '');
   box.innerHTML = '';
   const card = el('div', { class: 'card', tabindex: 0, role: 'button', onclick: fixStepDos, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fixStepDos(); } } },
     im ? el('img', { src: im.src, alt: '', class: 'micon' }) : el('span'),
@@ -1682,7 +1692,9 @@ function dText(txt, l, t, o) {
   if (hot >= 0) { e.append(w.slice(0, hot)); const h = a.el('span', { class: 'hot' }, w[hot]); e.append(h, w.slice(hot + 1)); } else e.textContent = w;
   dAt(e, l, t, o && o.w, 14); if (o && o.w) e.style.overflow = 'hidden'; if (o && o.color) e.style.color = o.color; return e;
 }
-function dButton(txt, l, t, w, h, fn, o) {
+// (the buttons' words in the page's language, the hot letter its first; the two spaces round some words are the templates'. They were English in every language until 26 Dec 2026)
+function dButton(en, l, t, w, h, fn, o) {
+  const txt = tx(en); if (txt !== en && o && o.hot > 0) o = Object.assign({}, o, { hot: 0 });
   const a = window.HOAPI, b = a.el('button', { type: 'button', class: 'dd-btn' + (o && o.def ? ' def' : ''), onclick: fn });
   const hot = o && o.hot != null ? o.hot : -1, sp = a.el('span', { translate: 'no' });
   if (hot >= 0) { sp.append(txt.slice(0, hot), a.el('span', { class: 'hotu' }, txt[hot]), txt.slice(hot + 1)); } else sp.textContent = txt;
@@ -1693,10 +1705,11 @@ function dButton(txt, l, t, w, h, fn, o) {
   // further left, floor((button - label) / 2) (o.lead 0: "Open Game" 15 in from 96 (66), "New Game" 12 from 88 (63), v20dos-orig-startup.png); why they differ
   // the captures don't say, and the code that draws them has not been read)
   const place = () => { if (!b.isConnected) return; const r = b.getBoundingClientRect(), s = sp.getBoundingClientRect(), u = r.width / w; if (!(u > 0)) return;
+    sp.style.display = ''; sp.style.transform = ''; if (txt !== en && s.width > r.width - 10 * u) { sp.style.display = 'inline-block'; sp.style.whiteSpace = 'nowrap'; sp.style.margin = '0'; const w0 = sp.getBoundingClientRect().width, k = Math.min(1, (r.width - 10 * u) / w0); sp.style.position = 'relative'; sp.style.left = '0'; sp.style.transformOrigin = 'left'; sp.style.left = (r.left + 5 * u - sp.getBoundingClientRect().left) + 'px'; sp.style.transform = `scaleX(${k})`; return; } // (a longer word of another language: narrowed to its button)
     const n = Math.round((r.width - s.width) / u), x = Math.round(r.left + (Math.floor(n / 2) + (o && o.lead != null ? o.lead : 1)) * u), d = x - (s.left - (parseFloat(sp.style.left) || 0));
     sp.style.position = 'relative'; sp.style.left = d + 'px'; };
-  b.relabel = (t) => { sp.textContent = t; place(); }; // (a label that changes, the battle's Skip to OK, is put in again by the same rule)
-  requestAnimationFrame(place);
+  b.dataset.en = en; b.relabel = (t) => { sp.textContent = tx(t); b.dataset.en = t; place(); }; // (a label that changes, the battle's Skip to OK, is put in again by the same rule)
+  requestAnimationFrame(place); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(place));
   return dAt(b, l, t, w, h);
 }
 // a scroll-bar slider (the control the program calls a scroll bar: an arrow at each end, a small thumb): min..max, value; the arrows step by one, a click on the track by a tenth
@@ -1723,7 +1736,15 @@ function dDialog(w, h, title, kids, label) {
   d.style.width = du(w); d.style.height = du(h);
   if (title) d.append(dAt(a.el('div', { class: 'dd-title', translate: 'no' }, title), 5, 5, w - 10, 20)); // (19 grey rows and a black line under them: v20dos-orig-about.png; the teal Reports bar sets its own)
   kids.forEach(k => k && d.append(k));
-  const bs = [...d.querySelectorAll('.dd-btn')], cb = bs.find(b => /^cancel$/i.test(b.textContent.trim())); if (cb && !d.querySelector('[data-esc-close]')) cb.setAttribute('data-esc-close', '1'); // (a window of the program closes by its Cancel)
+  // (another language's words, too long for their place before the next thing in their row or the window's edge: narrowed to it; again when a pane is drawn anew)
+  if (window.HOUI && window.HOUI.lang && window.HOUI.lang !== 'en') {
+    let on = false; const fit = () => { on = false; if (!d.isConnected) return; const D = d.getBoundingClientRect(), k = D.width / w, ch = [...d.children].filter(e => e.offsetWidth && !e.classList.contains('dd-title')), box = ch.map(e => e.getBoundingClientRect());
+      ch.forEach((e, i) => { if (!e.classList.contains('dd-t') || e.dataset.fit === e.textContent || e.style.whiteSpace === 'normal') return; e.dataset.fit = e.textContent; e.style.transform = ''; const q = e.getBoundingClientRect(), W = Math.max(q.width, e.scrollWidth * (q.width / (e.offsetWidth || 1)));
+        let R = D.right - 6 * k; box.forEach((o, j) => { if (j !== i && (ch[j].textContent !== '' || !ch[j].classList.contains('dd-t')) && o.left > q.left + 4 * k && o.top < q.bottom - 2 * k && o.bottom > q.top + 2 * k) R = Math.min(R, o.left - 4 * k); });
+        if (W > R - q.left) { e.style.whiteSpace = 'pre'; e.style.overflow = 'visible'; e.style.transformOrigin = 'left'; e.style.transform = `scaleX(${((R - q.left) / W).toFixed(3)})`; } }); };
+    const ask = () => { if (!on) { on = true; requestAnimationFrame(fit); } }; new MutationObserver(ask).observe(d, { childList: true, subtree: true, characterData: true }); ask();
+  }
+  const bs = [...d.querySelectorAll('.dd-btn')], cb = bs.find(b => /^cancel$/i.test((b.dataset.en || b.textContent).trim())); if (cb && !d.querySelector('[data-esc-close]')) cb.setAttribute('data-esc-close', '1'); // (a window of the program closes by its Cancel)
   const win = a.modal('', d, { cls: 'dosw', label: label || title || 'Spaceward Ho!' });
   // --du is the DOS frame's scale (html.dosframe, js/skins/dos/style.css). Outside that frame (the Mac 3.0.1 skins use this window from their Ships menu)
   // nothing defines it, every size computed to 0 and the window was an invisible 0 x 0 box under a scrim that nothing could close: the window's own scale,
@@ -1758,7 +1779,7 @@ const tx = (t) => (window.HOAPI && window.HOAPI.tl ? window.HOAPI.tl(t) : t);
 function battleSpeedDos() {
   const a = window.HOAPI, H = window.HO, g = a.G, P = a.Prefs, O = (g && H.rules(g).options || {}).battleSpeed || { min: 10, max: 60, def: 30 };
   let v = P.battleSpeed != null && P.battleSpeed >= O.min && P.battleSpeed <= O.max ? P.battleSpeed : O.def, full = P.fullAnim !== false;
-  const cb = dText(full ? '[x] Fully Animated Battles' : '[ ] Fully Animated Battles', 16, 98, { hot: 4 }); cb.style.cursor = 'pointer'; cb.setAttribute('role', 'checkbox'); cb.tabIndex = 0;
+  const cb = dText((full ? '[x] ' : '[ ] ') + tx('Fully Animated Battles'), 16, 98, { hot: 4 }); cb.style.cursor = 'pointer'; cb.setAttribute('role', 'checkbox'); cb.tabIndex = 0;
   const flip = () => { full = !full; cb.textContent = ''; const t = (full ? '[x] ' : '[ ] ') + 'Fully Animated Battles'; cb.append(t.slice(0, 4), a.el('span', { class: 'hot' }, 'F'), t.slice(5)); cb.setAttribute('aria-checked', String(full)); };
   cb.setAttribute('aria-checked', String(full)); cb.addEventListener('click', flip); cb.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } });
   flip(); flip();
@@ -1803,7 +1824,7 @@ function aboutDos() {
   const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 376, 111); x.fillStyle = '#fff'; x.fillRect(0, 111, 376, 124); if (top) x.drawImage(top, 0, -1); if (bot) x.drawImage(bot, 0, 111);
   dAt(c, 8, 29, 376, 235);
   const L = licensee();
-  dDialog(392, 364, 'About Spaceward Ho!', [c, dText('Licensed to:', 8, 267), dText(L.name, 112, 267), dText(L.org, 112, 281), dText('Spaceward Ho! Version 2.0', 112, 295), dButton('OK', 152, 322, 72, 28, () => a.closeModal(), { hot: 0, def: true })], 'About Spaceward Ho!');
+  dDialog(392, 364, 'About Spaceward Ho!', [c, dText(tx('Licensed to:'), 8, 267), dText(L.name, 112, 267), dText(L.org, 112, 281), dText(tx('Spaceward Ho! Version 2.0'), 112, 295), dButton('OK', 152, 322, 72, 28, () => a.closeModal(), { hot: 0, def: true })], 'About Spaceward Ho!');
   return true;
 }
 
@@ -1868,7 +1889,7 @@ function dTextList(o) {
 // the rows of List of All Fleets (DOS and Windows: the program's sentences, the German build's in German), and the hyperspace alert: fleetList().line(f), .stuck(f), .hyper
 function fleetList() {
   const a = window.HOAPI, H = window.HO, g = a.G, W = Object.assign({ at: '%s stationed at %s.', leave: '%s leaving %s for %s to arrive in %d.', fly: '%s to arrive at %s in %d.', stuck: '%s marooned at %s.',
-    hyper: 'Sorry, but that fleet is currently in hyperspace and can’t be contacted until it arrives at its next location.' }, wl() === 'de' ? { at: '%s stationiert auf %s.', leave: '%s fliegt von %s nach %s. Ankunft: %d.', fly: '%s fliegt nach %s. Ankunft: %d.', stuck: '%s hängt auf %s fest.' } : {});
+    hyper: 'Sorry, but that fleet is currently in hyperspace and can’t be contacted until it arrives at its next location.' }, wl() === 'de' ? { at: '%s stationiert auf %s.', leave: '%s fliegt von %s nach %s. Ankunft: %d.', fly: '%s fliegt nach %s. Ankunft: %d.', stuck: '%s hängt auf %s fest.' } : other() ? Object.fromEntries(Object.entries({ at: '%s stationed at %s.', leave: '%s leaving %s for %s to arrive in %d.', fly: '%s to arrive at %s in %d.', stuck: '%s marooned at %s.', hyper: 'Sorry, but that fleet is currently in hyperspace and can’t be contacted until it arrives at its next location.' }).map(([k, t]) => [k, a.tl(t)])) : {});
   const fill = (t, ...v) => { let i = 0; return t.replace(/%[sd]/g, () => String(v[i++])); };
   const stuck = (f) => f.star != null && g.stars[f.star].owner !== a.ME && !g.stars.some(s => s.id !== f.star && H.starDist(g, f.star, s.id) <= f.fuel + 1e-9);
   const turns = (f) => Math.ceil((f.dist - (f.prog || 0)) / H.fleetSpeed(g, f) - 1e-9);
@@ -2013,7 +2034,7 @@ function blockCaret(i) {
   const put = () => { const k = i.selectionStart == null ? i.value.length : i.selectionStart; i.style.backgroundPosition = `calc(${8 * k} * var(--du) - ${i.scrollLeft}px) 0`; };
   i.classList.add('dd-caret'); ['input', 'keyup', 'keydown', 'click', 'select', 'focus', 'scroll'].forEach(ev => i.addEventListener(ev, () => requestAnimationFrame(put))); put();
 }
-const className = (d) => (wl() === 'de' ? DE_CLASS[d.type] : window.HO.TYPES[d.type].name) || d.type;
+const className = (d) => (wl() === 'de' ? DE_CLASS[d.type] : window.HOAPI.tl(window.HO.TYPES[d.type].name)) || d.type;
 const caption = (d) => `${d.name} (${d.W}/${d.S}) ${className(d)}`;
 const nf = (n) => (window.HO.rules(window.HOAPI.G).fmtNum || window.HO.niceNum)(Math.round(n));
 // The small ship picture of the program's lists (the parts 12600 on, 40 x 40 each, 120 x 40: FUN_10f0_0066's small cells, js/skins/dos/win31/dialogs.js shipPic), at its own size
@@ -2061,9 +2082,9 @@ function shipTypesDos(selId) {
     T(tx('Name:'), 232, 113); T(cur.name, 376, 113, 93); T(tx('Class:'), 232, 127); T(className(cur), 376, 127, 93);
     T(tx('Development Cost:'), 232, 141); T('$' + nf(c.protoTotal != null ? c.protoTotal : c.money + (c.proto || 0)), 376, 141); T(tx('Production Cost:'), 232, 155); T('$' + nf(c.money), 376, 155); T(tx('Metal Cost:'), 232, 169); T(nf(c.metal), 376, 169);
     T(tx('Range') + ':', 232, 197); T(String(cur.R), 304, 197); T(tx('Speed') + ':', 232, 211); T(String(cur.V), 304, 211); T(tx('Weapons') + ':', 232, 225); T(String(cur.W), 304, 225); T(tx('Shields') + ':', 376, 197); T(String(cur.S), 448, 197); T(tx('Mini') + ':', 376, 211); T(String(cur.M), 448, 211);
-    T('# Built:', 24, 267); T(nf(cur.built || 0), 120, 267); T('# Existing:', 24, 281); T(nf(shipCount(cur.id)), 120, 281);
-    const on = !!cur.scrap301, ck = dText((on ? '[x]  ' : '[ ]  ') + 'Scrap This Type', 24, 309, { hot: 5 }); ck.style.cursor = 'pointer'; ck.setAttribute('role', 'checkbox'); ck.setAttribute('aria-checked', String(on)); ck.tabIndex = 0;
-    ck.textContent = ''; ck.append(on ? '[x]  ' : '[ ]  ', a.el('span', { class: 'hot' }, 'S'), 'crap This Type');
+    T(tx('# Built:'), 24, 267); T(nf(cur.built || 0), 120, 267); T(tx('# Existing:'), 24, 281); T(nf(shipCount(cur.id)), 120, 281);
+    const on = !!cur.scrap301, ck = dText((on ? '[x]  ' : '[ ]  ') + tx('Scrap This Type'), 24, 309, { hot: 5 }); ck.style.cursor = 'pointer'; ck.setAttribute('role', 'checkbox'); ck.setAttribute('aria-checked', String(on)); ck.tabIndex = 0;
+    ck.textContent = ''; ck.append(on ? '[x]  ' : '[ ]  ', a.el('span', { class: 'hot', translate: 'no' }, tx('Scrap This Type')[0]), tx('Scrap This Type').slice(1));
     const flip = () => { if (rs.flagScrapDesign) { rs.flagScrapDesign(g, p, cur, 'command'); a.save(); draw(); } else { const n = shipCount(cur.id); a.confirmBox(`Scrap this ship type and all ${n} existing ship${n === 1 ? '' : 's'} of it?`, () => { H.scrapDesign(g, a.ME, cur.id); a.closeModal(); a.renderPanel(); a.draw(); }); } };
     ck.addEventListener('click', flip); ck.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } }); pane.push(ck); dlg.append(ck);
   };
@@ -2167,7 +2188,7 @@ function buildDos(sid) {
     for (let i = cur().length - 1; i >= 0; i--) { const w = q.find(x => x.did === cur()[i].did); let have = cur()[i].n, want = w ? w.n : 0; while (have-- > want) H.unqueueShip(g, a.ME, sid, i); }
     for (const w of q) { const have = ((s.queue || []).find(x => x.did === w.did) || { n: 0 }).n; if (w.n > have) H.queueShips(g, a.ME, sid, w.did, w.n - have); }
     a.save(); a.renderPanel(); a.draw(); };
-  const dlg = dDialog(496, 336, null, [dText('Shipbuilding queue at ' + s.name, 16, 15), top, cost, done, dText(tx('In The Queue:'), 48, 155, { hot: 7 }), ...cells, dText(tx('Available Types'), 312, 29), lst,
+  const dlg = dDialog(496, 336, null, [dText(tx('Shipbuilding queue at %s').replace('%s', s.name), 16, 15), top, cost, done, dText(tx('In The Queue:'), 48, 155, { hot: 7 }), ...cells, dText(tx('Available Types'), 312, 29), lst,
     tplButton('Cancel', 37, 20, 8, () => a.closeModal(), { hot: 0 }), tplButton('OK', 47, 20, 8, () => { commit(); a.closeModal(); }, { hot: 0 })], 'Shipbuilding queue');
   cost.setAttribute('translate', 'no'); done.setAttribute('translate', 'no');
   dlg.append(pickedBar(dlg, vScroll(lst, 432, 42, 225))); fill(); draw(); return true;
@@ -2256,7 +2277,7 @@ function alertDos(paras, btns, o) {
   // (the thick border: on the first button, the one the program gives the focus: Cancel in its questions, a lone OK (images 0165, 0190, the fuel alert; the
   // hyperspace alert, opened over the fleet list, left the focus there, image 0159))
   btns.forEach((b, i) => d.append(dButton(b.label, 8 + 8 * (L0 + gap * (i + 1) + bw * i), by, 8 * bw + 8, 28, () => { done(); if (b.fn) b.fn(); }, { hot: b.hot != null ? b.hot : /^Revert$/.test(b.label) ? 0 : -1, def: i === 0 }))); // (an underlined letter only where the program's label has one: Revert, Let 'em Die (D), Wait, Continue; " OK " and " Cancel " none)
-  const cb = [...d.querySelectorAll('.dd-btn')].find(x => /cancel/i.test(x.textContent)) || [...d.querySelectorAll('.dd-btn')].pop(); if (cb) cb.setAttribute('data-esc-close', '1');
+  const cb = [...d.querySelectorAll('.dd-btn')].find(x => /cancel/i.test(x.dataset.en || x.textContent)) || [...d.querySelectorAll('.dd-btn')].pop(); if (cb) cb.setAttribute('data-esc-close', '1');
   const bs = d.querySelectorAll('.dd-btn');
   const yi = btns.findIndex(b => b.fn), ni = btns.findIndex(b => !b.fn);
   if (btns.length >= 2 && a.markYesNo && yi >= 0 && ni >= 0) a.markYesNo(d, bs[yi], bs[ni], !!(o && o.yesNo));
@@ -2630,7 +2651,7 @@ function entryDos(nameMax, pwMax, name, pw, cancel, go, info) {
   ok.disabled = !name.trim(); inf.disabled = !info;
   const nf = dField(40, 70, 216, 14, name, nameMax, (v) => { name = v; ok.disabled = !v.trim(); }, 'Player Name'), pf = dField(40, 112, 216, 14, pw, pwMax, (v) => { pw = v; }, 'Player Password');
   [nf, pf].forEach(i => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); if (!ok.disabled) ok.click(); } }));
-  return { name: nf, kids: [dText(tx('Please Identify Yourself:'), 40, 29), dText('Player Name:', 40, 57, { hot: 7 }), nf, dText('Player Password:', 40, 99, { hot: 7 }), pf, dButton('Cancel', 24, 140, 72, 28, cancel, { hot: 0 }), ok, inf] };
+  return { name: nf, kids: [dText(tx('Please Identify Yourself:'), 40, 29), dText(tx('Player Name:'), 40, 57, { hot: tx('Player Name:') === 'Player Name:' ? 7 : 0 }), nf, dText(tx('Player Password:'), 40, 99, { hot: tx('Player Password:') === 'Player Password:' ? 7 : 0 }), pf, dButton('Cancel', 24, 140, 72, 28, cancel, { hot: 0 }), ok, inf] };
 }
 // The Game Info window (DOS GameInfoDlgBox, FUN_b000_562b; Windows template 13 GAMEINFO, GAMEINFODLGPROC 1108:1dda), opened in both programs by the Player Entry
 // window's Info... button. Both build the sentence the same way (read in the code): the galaxy's size, density and style (string ids 0x415, 0x40b, 0x40d plus the

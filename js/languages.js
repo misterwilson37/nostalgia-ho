@@ -1611,6 +1611,17 @@ function fleetSay(W, opt) {
     return inSentence && !(opt && opt.asIs) && n === 1 && !W.desc && W.one && W.one !== W.one.toLowerCase() && t.startsWith(W.one) ? W.one.toLowerCase() + t.slice(W.one.length) : t;
   };
 }
+// a fleet's or a ship type's line, as the rules write it in English, in the language's order and class words; null when the line is no such one (the looks' own panes, js/skins/mac12/ui.js and
+// js/skins/dos/ui.js; 26 Dec 2026)
+const FLEET_IN = {};
+E.fleetIn = (lang, label, patched) => {
+  if (lang === 'en') return null;
+  const t = String(label), m = FLEET_EN.exec(t), k = lang + (patched ? '+' : ''), f = FLEET_IN[k] || (FLEET_IN[k] = fleetSay(words20(lang, patched)));
+  if (m) return f(t);
+  const z = /^(.*) \((-?\d+)\/(-?\d+)\) (Scout|Dreadnought|Fighter|Tanker|Colony Ship|Satellite|Biological|Decoy)$/.exec(t); // (DescribeFleet of none: the type by itself)
+  if (z) { const one = f('one ' + t); return one == null ? null : one.replace(/^(Ein|Une?|Bir|Una?|1|one) /i, ''); }
+  return null;
+};
 function buildText(lang, rs, o) {
   const T = translator(lang, officialFor(lang, o.nearest));
   const reports = [];
@@ -2004,4 +2015,15 @@ if (O505 && AI_TXT) for (const id of ['claude', 'gemini']) {
 // the Amiga 2.1 (js/rules-amiga.js 'amiga21', the 2.0's rules but for the end of the game): the same languages and words as the 2.0's,
 // set above on 'amiga' after the two were registered (25 Dec 2026)
 if (AMIGA && E.RULESETS.amiga21) Object.assign(E.RULESETS.amiga21, { languages: AMIGA.languages, lang: AMIGA.lang });
+// a ship's or a fleet's words inside a report ("Built 4 Weasel (1/1) Scouts at Colma."), where a version's own text of the language had none: the class stayed English there, in the languages the
+// 1.x and 2.0 programs never had (26 Dec 2026)
+for (const id in E.RULESETS) for (const l of ['fr', 'de', 'tr', 'es']) {
+  const L = E.RULESETS[id].lang && E.RULESETS[id].lang[l], d = L && Object.getOwnPropertyDescriptor(L, 'say'); if (!d || !d.configurable || !/^(10|12|mac20|dos|win20|amiga|amiga21)$/.test(id)) continue;
+  const read = () => d.get ? d.get.call(L) : d.value; let v = null; // (read when first asked for, as the languages themselves: lazyLang)
+  Object.defineProperty(L, 'say', { enumerable: true, configurable: true, get() { if (v) return v; const o = read(); return v = !o || o.fleet ? o : Object.assign({}, o, { fleet: fleetSay(words20(l), l === 'de' ? { asIs: true } : null) }); } });
+  // (the patch's Turkish counts in the singular, "4 Weasel (1/1) İzci": patchesLists)
+  const f = l === 'tr' && Object.getOwnPropertyDescriptor(L, 'fix'); let w = null; if (!f || !f.configurable) continue;
+  Object.defineProperty(L, 'fix', { enumerable: true, configurable: true, get() { if (w) return w; const o = f.get ? f.get.call(L) : f.value, t = o && o.translations; if (!t || (t.say && t.say.fleet)) return w = o;
+    return w = Object.assign({}, o, { translations: Object.assign({}, t, { say: Object.assign({}, t.say, { fleet: fleetSay(words20(l, true)) }) }) }); } });
+}
 })(this);

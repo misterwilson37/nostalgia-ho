@@ -29,15 +29,9 @@ const RULES = { mac2: 'mac20', mac2c: 'mac20', mac12: '12', dos: 'dos', win31: '
         const now = await p.evaluate(() => { const e = [...document.querySelectorAll('[role=dialog] [role=option][aria-selected=true]')].pop(); return e && (e.getAttribute('aria-label') || e.textContent).trim(); });
         if (now !== name) no.push(`a click on "${name}" left "${now}"`); else seen.add(name);
       }
-      // the remake's own table (1.2's and 2.0.1's looks in German, Spanish and Turkish): it says every type's costs, and a click marks the one it is on
-      const rows = await list.locator('tr').count() - 1;
-      if (!n && rows > 0) {
-        const txt = (await list.innerText()).replace(/(\d)[\s\u00a0\u202f.](?=\d{3})/g, '$1,'), want = await p.evaluate(() => HOAPI.me().designs.map(d => HO.designCost(HOAPI.G, d).money.toLocaleString('en-US')));
-        for (const w of want) if (!txt.includes('$' + w)) no.push('no cost $' + w);
-        for (let i = 0; i < rows; i++) { await list.locator('tr').nth(i + 1).locator('label').click(); await p.waitForTimeout(80); const m = await p.evaluate(() => HOAPI.me().designs.map(d => +!!d.scrap301).join('')); if (m !== '0'.repeat(i) + '1' + '0'.repeat(rows - i - 1)) no.push(`row ${i + 1} marked ${m}`); else seen.add(i); await list.locator('tr').nth(i + 1).locator('label').click(); await p.waitForTimeout(80); }
-      } else if (!n) no.push('no list');
+      if (!n) no.push('no list'); // (until 26 Dec 2026 German, Spanish and Turkish had the remake's own table here)
       const box = p.locator('[role=dialog] input[type=checkbox]').last(); if (await box.count()) { await box.click().catch(() => no.push('the check box takes no click')); }
-      console.log((no.length ? 'FAIL ' : 'ok   ') + sk + ' ' + L + ': ' + seen.size + ' of ' + (n || rows) + ' types' + (no.length ? '\n     ' + no.slice(0, 5).join('\n     ') : '')); bad += no.length; await p.context().close();
+      console.log((no.length ? 'FAIL ' : 'ok   ') + sk + ' ' + L + ': ' + seen.size + ' of ' + n + ' types' + (no.length ? '\n     ' + no.slice(0, 5).join('\n     ') : '')); bad += no.length; await p.context().close();
     }
   } finally { await b.close(); sv.kill(); }
   process.exit(bad ? 1 : 0);

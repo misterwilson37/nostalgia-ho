@@ -2,6 +2,7 @@
    DOS version's art (teal End Turn button, black space, navy headings).
    Its windows, menus and controls are the "DOS" OS look (js/os/dos.css). */
 @import url("../classic/style.css");
+@import url("../../os/pixel-fonts.css"); /* (the faces with their Turkish letters and accented capitals: declared here again without them, they had lost them; 26 Dec 2026) */
 :root {
   --hat: #000080; --gold: #ffff00; --space: #000; --neg: #a00000;
   --west: "MS Sans Serif", Arial, sans-serif;
@@ -59,9 +60,6 @@ html.os-dos .dropdown.open > hr { grid-column: 1 / -1; }
 html.os-dos .dropdown .mkey { margin-left: 8px; float: none; } /* (8 past the widest words: v20dos-orig-menu-f.png) */
 
 /* ---- the original's screen: a 640 x 476 frame in the unit --u (js/skins/dos/ui.js, "The original's screen") ---- */
-@font-face { font-family: "DOS Geneva 9"; src: url("../../../assets/skins/dos/fonts/geneva9.ttf") format("truetype"); font-display: block; }
-@font-face { font-family: "DOS Geneva 9 Bold"; src: url("../../../assets/skins/dos/fonts/geneva9bold.ttf") format("truetype"); font-display: block; }
-@font-face { font-family: "DOS Chicago 12"; src: url("../../../assets/skins/dos/fonts/chicago12.ttf") format("truetype"); font-display: block; }
 html.dosframe { --u: 1; --du: calc(1px * var(--u)); }
 html.dosframe body { background: #000; }
 html.dosframe #app { position: fixed; display: block; left: 50%; top: 50%; width: calc(640 * var(--du)); height: calc(476 * var(--du)); margin-left: calc(-320 * var(--du)); margin-top: calc(-238 * var(--du)); background: #000; overflow: visible; }
