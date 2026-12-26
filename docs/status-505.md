@@ -390,6 +390,10 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
     136's, 115 for the budget and 133 for research (`rs.barPixels`, `HO.barDragPm`), and a step is taken only when the mouse has gone to another pixel, across or down. The Palm's `FUN_00049496` is the same with 84 for both;
     iOS's `-[HoBarLayer handleTouch]` 0x10000a734 (and Android's) with whole points of the screen's own bar length, a step at every touch event. The programs' own rounding still leaves the smallest bars behind in a slow drag;
     that is theirs. `node tools/bar-drag-check.js --rules=original --skins=mac5` (and palm, ios, android), Chromium, and Firefox for 5.0.5 and the Palm. Not tested against the running originals.
+57. **"Why?" on the money warnings (26 Dec 2026, crossover 46; a modern convenience)**, in this look, the Palm's (Message History, this turn's reports only), iOS's and Android's: `js/why.js` `why50`, from `interest505`,
+    `colonySupport505`, `terraMine505`, `research505` and `income505`. It gives the turn's money beside what the losing colonies need, what can be done (evacuate, buy no ships, Dip Into Savings when some will be left) and, when
+    the colonies will outgrow it, about how many turns that takes (played on a copy with other dice). `node tools/why-check-5.js [original|palm|ios|android]` sets each forecast and each piece of advice against real turns; looked at
+    in English and French in Chromium at 1180 x 820; German, Turkish, Spanish and a phone's size not looked at. These versions ask nothing at End Turn about colonies short of money, so there is no "Why?" there.
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 

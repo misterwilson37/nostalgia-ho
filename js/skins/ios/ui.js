@@ -3846,6 +3846,7 @@ window.HOTHEME = {
   battleBg: null,
   endTurnKey: null,
   // +[SimpleServer endTurn] 0x10008ff3c: Sounds item 15 (7000) only while Auto Play is on, item 22 (7007) when it stops itself; a turn of your own ends in silence. (The app has no hot seat and no online play: there the page's own)
+  why: () => ({ nofix: true }), // ("Why?" on a report, js/why.js; the app has no menus to name)
   barPoints: () => barGeom().mw, // (the bars' length in points on this screen, mBarWidth: a drag goes by whole ones, rs.barPixels)
   turnSound: (kind, o) => (kind === 'stopped' ? 7007 : o.auto ? 7000 : o.people > 1 ? 11111 : 0),
   wonQuiet: true, // (+[EndGameLayer youWon] 0x10009cd18 plays none: the report's own is the one)

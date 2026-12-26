@@ -3409,6 +3409,8 @@ Object.defineProperties(E.RULESETS.original, Object.fromEntries(Object.entries({
   // for 'TBAR'): both kinds of bar are dragged by whole pixels, one step each time the mouse moves (TrackMouseLocation) (HO.barDragPm; crossover 44)
   barPixels: { budget: 115, tech: 133 },
   bars: bars505, setBars: setBars505, slots301: slots505, colSlots: colSlots505, keyPm, setKeyPm, giveBarPercent: giveBar505, share505,
+  // (for js/why.js, on a copy of the game: a turn's money for one player as pass 1 spends it, and the people and the income after it)
+  payNow: (G, p) => { p.refund505 = 0; interest505(G, p); colonySupport505(G, p); terraMine505(G, p); for (const sid of colSlots505(G, p)) restoreBars505(G, p, G.stars[sid]); }, growNow: (G, p) => { G.meteors = {}; G.battleAt505 = {}; income505(G, p); },
   terraLeft: (G, p, s) => bars505(s)[0] !== -1,
   // the windows (the skin builds them; docs/coverage-505.md)
   // the Auto Play window (PPob 159, FUN_1005ec40; above): the settings on it,

@@ -113,9 +113,57 @@ function why30(G, p, m, F) {
   return { say: [first, ...(!none ? [over] : [...now, ['Nothing is left for your bars, whatever they show.']])], can: none ? [...(need > 0 ? [leaveAny] : []), ships] : [], over: !none };
 }
 const grav30 = (s, p, F) => ['The gravity of %1$s is %2$s, and your people’s own is %3$s. With gravity this far off, a colony loses money even at the perfect temperature.', s.name, F.grav(s.g), F.grav(p.homeG)];
+// 5.0.x, the Palm, iOS and Android (26 Dec 2026): js/rules-original.js interest505, colonySupport505, terraMine505, research505, income505 (each with its routine's address). As in 3.0.1 the interest and the losing colonies are paid
+// before any bar; the reserve is Savings, a new colony costs $7,500 a turn until its people are enough, and Dip Into Savings makes part of the reserve money to spend, from the turn after this one (income505).
+// F.evac and F.dip: [the menu item, its menu] where the look has them in a menu. rs.payNow plays the next turn's money on a copy, rs.growNow the people and the income after it.
+function why50(G, p, m, F) {
+  const t = String(m.text || '').replace(/\r/g, ''), /* (one of the apps' star names ends in a return: "Seti Alpha") */ is = (re) => re.test(t), rs = root.HO.rules(G);
+  const K = is(/^Your colony at .* is not receiving sufficient funds to support itself\.$/) ? 'starve' : is(/^Warning! +Savings is being used to support .*\.$/) ? 'used' : is(/^Uh-oh! +Having to borrow more to pay all your interest!/) ? 'borrow'
+    : is(/^You don['’]t have enough money! +You['’]re neglecting your planets!/) ? 'warming' : is(/^Due to a lack of funds, one of your fleets can['’]t be maintained\./) ? 'fleet' : is(/^Warning: you are terraforming .*, a planet that will never become profitable\.$/) ? 'terra'
+    : is(/^Warning! +After supporting your planets and paying your interest, you have no money to spend!$/) ? 'none' : is(/ has run out of metal\. +You should probably evacuate it\.$/) ? 'metal' : is(/^You are not spending any money on technology research\.$/) ? 'tech' : null;
+  if (!K) return null;
+  const s = m.star != null ? G.stars[m.star] : null, here = K === 'starve' || K === 'used' || K === 'terra' || K === 'metal'; if (here && (!s || s.owner !== p.id)) return null;
+  const at = (x) => [F.tr(x[0]), F.tr(x[1])], mark = here && s.abandon301, over = ['As things stand now, this warning won’t come back.'], leave = F.evac ? ['Evacuate it: %1$s in the %2$s menu.', ...at(F.evac)] : ['Evacuate it.'],
+    leaveAny = F.evac ? ['Evacuate colonies that lose money: %1$s in the %2$s menu.', ...at(F.evac)] : ['Evacuate colonies that lose money.'], ships = ['Buy no more ships until you have the money.'], save = ['Give Savings a bigger share when there is money left over.'];
+  if (K === 'metal') return { say: [grav30(s, p, F), ['Its metal was all it was good for.']], can: mark ? [] : [leave] };
+  const copy = () => { const H = JSON.parse(JSON.stringify(G)), q = H.players[p.id]; q.inbox = []; return [H, q]; }, [H, q] = copy(); rs.payNow(H, q);
+  const comes = q.inbox.some(x => String(x.text) === String(m.text) && (m.star == null || x.star === m.star)), I = p.oInterest || 0, money = (p.tm || 0) + Math.max(0, I), /* (interest earned is this turn's money too: interest505) */ most = Math.max(0, -rs.borrowLimit(G, p));
+  const cols = root.HO.colonies(G, p.id).filter(c => !c.abandon301 && (c.oInc || 0) < 0), need = cols.reduce((a, c) => a - c.oInc, 0);
+  const first = ['Losing colonies and interest are paid before any of your bars get money.'], owe = I < 0 ? [['You owe %1$s, and a turn’s interest on that is %2$s.', F.money(-p.savings), F.money(-I)]] : [], debt = p.savings < 0 ? [save] : [];
+  const now = [...owe, ...(need > 0 ? [[cols.length > 1 ? 'You have %1$s this turn. Your losing colonies need %2$s.' : 'You have %1$s this turn. Your losing colony needs %2$s.', F.money(money), F.money(need)]] : [['You have %s this turn.', F.money(money)]])];
+  // waiting: the money and the people played on with nothing changed, until a turn's money covers every colony (its dice are not the game's own, so "about"); not said if people would leave on the way
+  const wait = () => {
+    const [W, w] = copy(); if (W.die5 != null) W.die5 = (W.die5 + 1777) % 5000; W.rs = (W.rs ^ 0x5f3759df) >>> 0;
+    for (let n = 1; n <= 40; n++) { w.inbox = []; rs.payNow(W, w); if (w.inbox.some(x => /not receiving sufficient|You have evacuated|neglecting your/.test(x.text))) return []; if (!w.inbox.some(x => /Savings is being used/.test(x.text)) && w.tm > 0) return n > 2 ? [['Or wait: colonies cost less as they grow. In about %s turns your money should cover them.', String(n - 1)]] : [['Or wait: colonies cost less as they grow. Your money should cover them soon.']]; rs.growNow(W, w); }
+    return [];
+  };
+  const dip = q.savings > 100 && !(p.dip > 0) && root.HO.feature(G, 'dip') ? [F.dip ? ['Choose %1$s in the %2$s menu. From next turn on, part of your savings is then money to spend.', ...at(F.dip)] : ['Dip into your savings. From next turn on, part of them is then money to spend.']] : [];
+  if (K === 'terra') {
+    const say = [grav30(s, p, F)], X = rs.bars(s)[1]; if (!comes) return { say: [...say, over], can: [], over: true, tip: 'gravity' };
+    return { say, can: [X >= 0 ? ['Move its slider from %1$s to %2$s.', F.tr('Terraform'), F.tr('Mine')] : ['Drag its bar down to nothing.'], leave], any: true, tip: 'gravity' };
+  }
+  if (K === 'starve' || K === 'used') {
+    const say = [(s.oInc || 0) < 0 ? ['%1$s loses money, so it needs %2$s a turn to survive.', s.name, F.money(-s.oInc)] : ['%s makes money, so it needs nothing from you to survive.', s.name], first];
+    if (!comes) { const gone = !mark && !(H.stars[s.id].owner === p.id), other = q.inbox.some(x => x.star === s.id && /not receiving sufficient|Savings is being used/.test(x.text)); return { say: [...say, ...(gone ? [...now, ['Next turn nobody will be left there.']] : other ? [...now, ['Next turn there will be another warning about it.']] : [over])], can: gone || other ? [ships, leaveAny] : [], over: true }; }
+    if (K === 'used') return { say: [...say, ...now, ['Savings pays the rest, and your bars get nothing.']], can: [leave, ships, ...dip, ...wait()] };
+    return { say: [...say, ...now, ['Savings pays the rest, but you can’t owe more than five times your income, %s.', F.money(most)], ['That isn’t enough, so people are leaving. When none are left, the colony is abandoned.']], can: [leave, ships] };
+  }
+  if (K === 'borrow') return { say: [['The interest on your debt was more than your income, so you had to borrow the rest too.'], ...(comes ? [...owe, ['You have %s this turn.', F.money(money)]] : [over])], can: comes ? [ships, save] : [], over: !comes };
+  if (K === 'warming' || K === 'fleet') { // (with the patch only: interest505)
+    const say = [['The interest on your debt was more than your income and all you could still borrow.'], K === 'warming' ? ['When that happens, the temperature of every planet of yours moves away from what your people like.'] : ['When that happens, one of your fleets is picked at random. If it is at a planet, it is scrapped.']], again = q.inbox.some(x => /neglecting your planets/.test(x.text));
+    return { say: [...say, ...(again ? [...owe, ['You have %1$s this turn, and you can’t owe more than five times your income, %2$s.', F.money(money), F.money(most)]] : [over])], can: again ? [ships, save, leaveAny] : [], over: !again };
+  }
+  if (K === 'none') {
+    const short = money + Math.min(0, I) - need < 0; return { say: [first, ...now, ...(short ? [['That is more than you have, so your bars get nothing.']] : [over])], can: short ? [...(need > 0 ? [leaveAny] : []), ships, ...debt, ...dip, ...wait()] : [], over: !short };
+  }
+  // (as in 3.0.1: a bar at nothing says it all by itself)
+  if (!(rs.keyPm(p, 'tech') > 0)) return null;
+  const none = !rs.share505(q.tm || 0, rs.keyPm(p, 'tech'));
+  return { say: [first, ...(!none ? [over] : [...now, ['Nothing is left for your bars, whatever they show.']])], can: none ? [...(need > 0 ? [leaveAny] : []), ships, ...dip] : [], over: !none };
+}
 // 2.0 plays the same routines (js/rules-dos.js shipyard, terraMine20, economy20 are its own, which 1.2 takes; every turn of the kept saves of Mac 2.0.1, DOS and Windows 2.0 is exact), so the same words hold for the Mac 2.0.1's
 // rules and for DOS's and Windows' ('dos'); node tools/why-check.js mac20 and dos (26 Dec 2026)
-const WHY = { 12: why12, mac20: why12, dos: why12, 301: why30, mac405: why30, 405: why30 }, ASK = { 12: ask12, mac20: ask12, dos: ask12 };
+const WHY = { 12: why12, mac20: why12, dos: why12, 301: why30, mac405: why30, 405: why30, original: why50, palm: why50, ios: why50, android: why50 }, ASK = { 12: ask12, mac20: ask12, dos: ask12 };
 root.HOWHYASK = (G, p, stars, F) => { const f = G && ASK[root.HO.rules(G).id]; return f && stars && stars.length ? f(G, p, stars, F) : null; };
 root.HOWHY = (G, p, m, F) => { const f = G && WHY[root.HO.rules(G).id]; return f ? f(G, p, m, F) : null; };
 })(typeof window !== 'undefined' ? window : globalThis);
