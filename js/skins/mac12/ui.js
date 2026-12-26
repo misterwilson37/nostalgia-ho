@@ -379,8 +379,8 @@ function menuLayout12() {
 const lang = () => (G() && G().opts && G().opts.lang) || (G() && H().ownLanguage && H().ownRules ? H().ownLanguage(H().ownRules(G())) : null) || 'fr';
 // The program's own panes and windows are for every language in 1.2 and 2.0.1 (Jake, 26 Dec 2026: "It should all be original all the time"); until then German, Turkish and Spanish, which these versions
 // never had, got the remake's general ones. Their words come from js/ui-text.js (loc), put in where they are written (raw, qdCanvas), never a name in the game, and made to fit their DITL places (fitWords).
-// (3.0.1 and 4.0.5 too since 26 Dec 2026, Crossover 48; in French they keep 3.0.1F's own words and places, french301. 1.0 still as before)
-const ALL5 = !window.HOMAC10;
+// (3.0.1 and 4.0.5 too since 26 Dec 2026, Crossover 48; in French they keep 3.0.1F's own words and places, french301. Mac 1.0's look too, the same day: js/skins/mac10/ten.js)
+const ALL5 = true;
 const own = () => ALL5 || lang() === 'en' || lang() === 'fr';
 const uiLang = () => (V3 && window.HOUI && HOUI.lang) || lang(); // (3.0.1's and 4.0.5's windows open from the title too, with no game to ask)
 const LOC = () => ALL5 && uiLang() !== 'en' && uiLang() !== 'fr';

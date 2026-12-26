@@ -251,10 +251,14 @@ Any ruleset can be played in this skin. What 1.0 never had, it draws as follows.
 
 ## Languages
 
-1.0 was English only. Its own windows and dialogs show in an English game; in another language the 1.2 skin's stand in (in French
-1.2F's own words, in German, Turkish and Spanish the remake's), as the 1.2 skin keeps its own windows to 1.2's languages. The map's
-pictures and the menus are 1.0's in every language, the menus' words through `js/ui-text.js` (the remake's own translations: no 1.0
-was translated).
+1.0 was English only. ~~Its own windows and dialogs show in an English game; in another language the 1.2 skin's stand in~~ **Since 26 Dec 2026
+(Crossover 48) its own windows, panes and dialogs show in every language**, as 1.2's and 2.0.1's looks do (`ALL5` in `js/skins/mac12/ui.js`, on
+for this look too; `L10` in `ten.js` for the sentences with a number in them, and `loc()` in its pictures for the rest). No 1.0 was translated,
+so the words are the remake's (the block "the Mac 1.0 look's own windows" in `js/ui-text.js`), taking 1.2F's French and DOS 2.0's German where
+they have the same thing (Terra, Extraire / Met., and 1.2's shorter title for the Tech Spending Window). Checked with
+`tools/windows-survey.js --skins=mac10` in all five languages: the same windows "own" as in English, nothing left in English but the game's
+name and words that are the same in that language ("Type", "Start", "Metal"); the German and French screens looked at. The Report Window's text
+now stops at its scroll bar (it ran under it, in every language). The map's pictures and the menus are 1.0's in every language.
 
 ## Checked (25 November 2026)
 
