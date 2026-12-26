@@ -6703,7 +6703,7 @@ window.HOMAC12 = {
     if (!G() || !own()) return false;
     if (name === 'types') return V2 ? shipTypes20() : shipTypes();
     if (name === 'fleets') return fleetsStatus();
-    if (name === 'stars' && H().rules(G()).exploredList && H().rules(G()).exploredList.layout === 'mac') return stars6040();
+    if (name === 'stars' && H().rules(G()).exploredList && /^(mac|text)$/.test(H().rules(G()).exploredList.layout)) return stars6040(); // ('text': DOS and Windows 2.0's rules, the same list in rows of text)
     if (name === 'build') return buildShips(x[0]);
     return false;
   },

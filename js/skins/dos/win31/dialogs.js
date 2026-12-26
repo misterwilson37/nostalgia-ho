@@ -805,7 +805,7 @@ D.fleets = function () {
 // players' by quality, then the player's own by name (the ruleset's exploredList; js/skins/classic/ui.js exploredText).
 D.stars = function () {
   const a = root.HOAPI, H = root.HO, g = a.G; if (!g || !a.exploredText) return false;
-  const L = H.rules(g).exploredList; if (!L || L.layout !== 'text' || !L.cols) return false; // (a ruleset with another list: its own window)
+  const L = H.rules(g).exploredList; if (!L || !/^(mac|text)$/.test(L.layout) || !L.cols) return false; // (a ruleset with another list: its own window)
   const cols = L.cols.win, rows = a.exploredText(cols);
   let sel = -1, dlg = null;
   const go = (d) => { const r = rows[sel]; if (!r) return; d.close(); a.UI.sel = r.id; a.centerOn(r.id); a.renderPanel(); a.draw(); };

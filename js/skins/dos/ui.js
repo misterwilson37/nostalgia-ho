@@ -1922,7 +1922,7 @@ function fleetsDos() {
 // columns), the first picked on opening (v20dos-orig-stars.png). Until 15 Dec 2026 this was the classic window restyled (another place, another face, no hot letters).
 function starsDos() {
   const a = window.HOAPI, H = window.HO, g = a.G, L = H.rules(g).exploredList;
-  if (!L || L.layout !== 'text' || !L.cols || !a.exploredText) return false;
+  if (!L || !/^(mac|text)$/.test(L.layout) /* (1.2's and 2.0.1's rules give the same list) */ || !L.cols || !a.exploredText) return false;
   const rows = a.exploredText(L.cols.dos); let cur = rows[0] || null;
   const go = () => { if (!cur) return; a.closeModal(); a.UI.sel = cur.id; a.centerOn(cur.id); a.renderPanel(); a.draw(); };
   const box = dTextList({ label: 'List of All Explored Stars', cols: 60, items: rows, line: (r) => r.line, pick: (r) => { cur = r; }, go });
