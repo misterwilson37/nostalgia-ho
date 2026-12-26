@@ -6684,12 +6684,13 @@ function saveSlot() {
 }
 // a copy of the game as it stands, kept beside the saved games of its ruleset (Open… lists it; Download there makes a file of it): the Mac
 // versions' File > Save, which wrote a game file. The game in play still saves itself at every change; this is a copy to come back to.
-function saveCopy() {
-  if (!G || G.online) return;
+// (quiet: no word of its own, for a look whose program has one; true when kept)
+function saveCopy(quiet) {
+  if (!G || G.online) return false;
   const L = savedGames(G.rules), p = G.players[ME] || G.players[0], galaxy = (G.opts && G.opts.galaxy) || 'Milky Way';
   L.unshift({ id: Date.now(), galaxy, player: p ? p.name : '', year: G.year, over: !!G.over, when: Date.now(), data: HO.save(G) });
-  try { keepGames(G.rules, L); toast(`Saved a copy of the game in ${galaxy} (${G.year}).`); }
-  catch (e) { toast('There’s no room left in this browser for another saved game. Delete one in Saved Games.'); }
+  try { keepGames(G.rules, L); if (quiet !== true) toast(`Saved a copy of the game in ${galaxy} (${G.year}).`); return true; }
+  catch (e) { toast('There’s no room left in this browser for another saved game. Delete one in Saved Games.'); return false; }
 }
 function screen(title, body, opts) {
   opts = opts || {};
