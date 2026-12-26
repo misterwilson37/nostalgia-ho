@@ -18,6 +18,7 @@ const MAC = { turn: 7000, first: false, stay: 4000, go: 4001, mark: null, evac: 
 const LOOKS = {
   mac12: Object.assign({ rules: '12', want: T12 }, MAC), mac2: Object.assign({ rules: 'mac20', want: T201 }, MAC), mac2c: Object.assign({ rules: 'mac20', want: T201 }, MAC),
   dos: Object.assign({ rules: 'dos', want: T20 }, MAC, { turn: null }), 'dos:win31': Object.assign({ rules: 'dos', want: T20 }, MAC),
+  mac10: Object.assign({ rules: '10', want: T12 }, MAC, { about: false }), // (Mac 1.0, amiga's: no program to read, so 1.2's sounds by design, docs/mac10-skin.md; its Report Window is the manual's plain text, no credits row: about false)
 };
 const args = process.argv.slice(2), br = (args.find(a => a.startsWith('--browser=')) || '=chromium').split('=')[1];
 const looks = args.filter(a => !a.startsWith('--')), PORT = 8900 + (process.pid % 90);
@@ -89,7 +90,7 @@ const looks = args.filter(a => !a.startsWith('--')), PORT = 8900 + (process.pid 
     line('the first report (1010)', L.first ? 2000 : null, got.first);
     for (const [k, pl] of Object.entries(got.clicks)) line('a click on ' + k, L.want(1007), pl);
     for (const k of ['quiet', 'rowQuiet']) if (got[k]) line(k === 'quiet' ? 'a click in the fleet pane' : "another report's row", null, got[k]);
-    if (!got.aboutOpened) out.push(`the credits' row opens "${got.about}", not About`);
+    if (L.about !== false && !got.aboutOpened) out.push(`the credits' row opens "${got.about}", not About`);
     if (got.mark) line('mark a fleet for scrap', L.mark, got.mark);
     const t0 = got.turn; line('End Turn', L.turn, t0);
     console.log(`${out.length ? 'FAIL' : 'ok  '} ${look} (${got.rules}, ${(got.os || []).join(' ')}): ${n} reports, ${Object.keys(got.explore).length} kinds of star, ${Object.keys(got.clicks).length} clicks, About "${got.about}"; a turn: ${JSON.stringify(t0)} with "${(got.turnInbox[0] || '').slice(0, 50)}"`);

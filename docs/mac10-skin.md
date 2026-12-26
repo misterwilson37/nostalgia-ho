@@ -45,7 +45,7 @@ skins never set the flag, and nothing of theirs changed.
 
 The rules: New Game opens on the **1.0 reconstruction** (`js/rules-10.js`, below), with 1.0's own Create New Galaxy over the remake's
 New Game form; the 1.2 rules also keep this skin (`keepRules: '12'` in `js/skins.js`), and any other ruleset can be picked as with
-every skin. Its sounds are 1.2's (the manual only says there were sounds: the Options menu's Sound); its tab icon is 1.2's.
+every skin. Its sounds are 1.2's (the manual only says there were sounds: the Options menu's Sound; checked 26 Dec 2026 by `tools/sounds-check.js mac10`, its row there: every report, the three kinds of star and End Turn play 1.2's table, Chromium and Firefox); its tab icon is 1.2's.
 
 ## Measuring the figures
 
