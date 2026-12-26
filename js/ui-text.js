@@ -2207,6 +2207,7 @@ root.HOUI.add([
 ['Erase', 'Effacer', 'Löschen', 'Sil', 'Borrar', { fr: '3.0.1F' }],
 ['Message Text:', 'Texte du message:', 'Text des Funkspruchs:', 'Mesaj metni:', 'Texto del mensaje:'],
 ['Surrender To:', 'Rendre les armes à:', 'Kapitulieren vor:', 'Kime teslim:', 'Rendirse ante:', { fr: '3.0.1F' }],
+['You currently have $%s in savings. You can take out up to $%s. How much would you like?', 'Vous avez $%s d’épargne. Vous pouvez retirer jusqu’à $%s. Combien en voulez-vous ?', 'Sie haben $%s gespart. Sie können bis zu $%s abheben. Wie viel möchten Sie?', 'Birikimin $%s. En çok $%s çekebilirsin. Ne kadar istersin?', 'Tienes $%s ahorrados. Puedes sacar hasta $%s. ¿Cuánto quieres?'],
 ['You currently have $%s in ship money. You can take out up to $%s. How much would you like?', 'Vous disposez de %s galacto-dollars en réserve. Vous pouvez en obtenir jusqu\'à %s. Combien en voulez-vous?', 'Sie haben $%s Schiffsgeld. Sie können bis zu $%s abheben. Wie viel möchten Sie?', 'Gemi paran $%s. En çok $%s çekebilirsin. Ne kadar istersin?', 'Tienes $%s para naves. Puedes sacar hasta $%s. ¿Cuánto quieres?', { fr: '3.0.1F' }],
 ['After Every Turn Update:', 'Après chaque fin de tour:', 'Nach jedem Zug:', 'Her turdan sonra:', 'Después de cada turno:', { fr: '3.0.1F' }],
 ['On The Star Map:', 'Sur la carte galactique:', 'Auf der Sternkarte:', 'Yıldız haritasında:', 'En el mapa estelar:', { fr: '3.0.1F' }],

@@ -825,6 +825,27 @@ function shipPicClean(d, IMG) { return edgeClear(T.shipPic ? T.shipPic(d, IMG) :
 // scroll bars (an <input type=range>); hidden controls left out. Returns the dialog's element and its controls by id (a STATIC's by its
 // words). It opens through the remake's own window (A().modal), so Escape and the remake's window rules hold.
 const DU = (x, y) => [x * 1.5, y * 1.625];
+// (a STATIC's words in the page's language; the template's own line breaks and double spaces aren't in the table's row)
+const TW = (t) => { const w = TL(t); if (w !== t) return w; const f = t.replace(/\s+/g, ' ').trim(), x = TL(f); return x !== f ? x : t; };
+// The program was English alone (26 Dec 2026, Crossover 47): in another language a label or a button's words that would run into the next control, or out of the button, are drawn narrower.
+const pageLang = () => (window.HOUI && HOUI.lang) || 'en';
+function fitW95(win) {
+  if (pageLang() === 'en') return;
+  const squeeze = (e, room) => { // room: in the page's pixels, as the rectangles are
+    const g = document.createRange(); g.selectNodeContents(e); const w = g.getBoundingClientRect().width; if (!(room > 8) || w <= room + 0.5 || !e.textContent.trim()) return;
+    const k = Math.max(0.5, room / w), i = document.createElement('span'); i.textContent = e.textContent; i.style.cssText = `display:inline-block;white-space:pre;transform:scaleX(${k.toFixed(3)});transform-origin:${e.matches('button') ? 'center' : 'left'}`; if (e.matches('button')) i.style.margin = '0 -200px'; e.replaceChildren(i);
+  };
+  for (const b of win.querySelectorAll('.w95dlg > button.pb, .origdlg button, button.bw95b')) { if (b.children.length) continue; b.style.whiteSpace = 'nowrap'; if (b.matches('.bw95b')) b.style.padding = '0'; squeeze(b, b.getBoundingClientRect().width * (1 - 8 / Math.max(b.offsetWidth, 9))); }
+  for (const d of win.querySelectorAll('.w95dlg')) {
+    const all = [...d.children].filter(x => x.offsetWidth).map(x => [x, x.getBoundingClientRect()]);
+    for (const [e, q] of all) {
+      if (!e.matches('.st') || e.classList.contains('ml') || e.children.length) continue;
+      let right = d.getBoundingClientRect().right - 4; for (const [x, z] of all) if (x !== e && z.left > q.left + 4 && z.left < right && z.top < q.bottom - 2 && z.bottom > q.top + 2 && (x.textContent.trim() || !x.matches('.st'))) right = z.left - 2;
+      squeeze(e, right - q.left);
+    }
+  }
+}
+new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && n.querySelector && n.querySelector('.w95dlg, .origdlg, .bw95b')) requestAnimationFrame(() => fitW95(n)); }).observe(document.body || document.documentElement, { childList: true, subtree: true });
 function W95DLG(id) {
   const D = (window.W95DLGS || {})[id]; if (!D) return null;
   // (a dialog unit is a quarter of the font's average width and an eighth of its height: MS Sans Serif 8, 13 pixels, 1.5 x 1.625; Arial 8,
@@ -841,7 +862,7 @@ function W95DLG(id) {
   for (const [cid, kind, text, x, y, w, h, flags] of D.c) {
     if (/hidden/.test(flags)) continue;
     const [l, t] = DU(x, y).map(Math.round), [ww, hh] = DU(w, h).map(Math.round); let e; // (whole pixels, as Windows' MulDiv rounds each: shot 041's ship list)
-    if (kind === 'STATIC') { e = document.createElement('div'); e.className = 'st' + (/\n/.test(text) || h > 10 ? ' ml' : ''); e.textContent = text ? TL(text) : ''; }
+    if (kind === 'STATIC') { e = document.createElement('div'); e.className = 'st' + (/\n/.test(text) || h > 10 ? ' ml' : ''); e.textContent = text ? TW(text) : ''; }
     else if (/push/.test(kind)) { e = document.createElement('button'); e.type = 'button'; e.className = 'pb' + (/default/.test(kind) ? ' def' : ''); e.textContent = TL(text.replace(/&/g, '')); }
     else if (kind === 'LISTBOX') { e = document.createElement('div'); e.className = 'lbx'; e.setAttribute('role', 'listbox'); e.tabIndex = 0;
       // (its scroll bar Windows 95's, from the template's style: always, greyed while nothing scrolls, with LBS_DISABLENOSCROLL (Build's
@@ -939,6 +960,9 @@ function statsDialog() {
   const a = A(), st = a.me() && a.me().st405; if (!st) return false;
   const dl = W95DLG(355); if (!dl) return false;
   [st.g, st.k, st.ek, st.b, st.d, st.ed].forEach((v, i) => { const e = dl.by[1120 + i]; if (e) e.textContent = H().niceNum(Math.max(0, Math.round(v || 0))); });
+  // (the last label is two STATICs, "Total # of Enemy Ships" and "Destroyed:"; another language's one row goes in the first)
+  const T2 = 'Total # of Enemy Ships Destroyed:', t2 = TL(T2);
+  if (t2 !== T2) for (const e of dl.el ? dl.el.querySelectorAll('.st') : []) { if (e.textContent === 'Total # of Enemy Ships') e.textContent = t2; else if (e.textContent === TL('Destroyed:')) e.textContent = ''; }
   dl.by[1].addEventListener('click', () => a.closeModal());
   showDlg(dl, 'Statistics');
   return true;
@@ -1553,7 +1577,7 @@ function sendDialog() {
     if (!whole) items(k).slice(0, 20).forEach(it => big.append(cell(it, () => { if (k === 0) to = it.v; else if (k === 1) act = it.v; else parts.push(it.v); draw(); })));
     chosen().forEach((it, j) => col.append(cell(it, () => back(j))));
     const P = k === 0 ? C.prompts[0] : k === 1 ? C.prompts[1] : !whole && act != null ? C.actions[act].parts[k - 2][0] : '';
-    head.textContent = TL(P).replace(/\n/g, '');
+    head.textContent = pageLang() !== 'en' && P === 'Send Message\nTo Whom?' ? TL('Send Message To Whom?') : TL(P).replace(/\n/g, '');
     const t = whole && isText(); txt.style.visibility = t ? 'visible' : 'hidden'; txtL.classList.toggle('dim', !t);
     dl.by[1151].disabled = k === 0; dl.by[1150].disabled = !whole;
     if (t) txt.focus();
