@@ -683,3 +683,10 @@ html.fleetdrag #panel .planet > .btns, html.fleetdrag.fleetdrag-pad #panel .plan
 .bk-dock i { color: #26406b; }
 .bk-win31 .bk-ic i { color: #000080; }
 /* The command that has the keyboard, in the 5.0.5 look (its own rules mark only the one under the mouse; js/skins/classic/ui.js, "The menus without a mouse") */
+/* "Why?" on a report (js/why.js) */
+.whywin .whybox p { margin: 0 0 .6em; }
+.whywin .whycan { font-weight: bold; margin-top: 1em !important; }
+.whywin ul { margin: 0 0 .8em; padding-left: 1.5em; }
+.whywin li { margin: 0 0 .25em; }
+.whywin .whyman { margin: 1em 0 .8em; padding: .8em 0 0; border-top: 1px solid currentColor; }
+.whywin .whyman p { margin: 0 0 .4em; }

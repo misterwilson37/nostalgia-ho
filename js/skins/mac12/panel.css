@@ -85,6 +85,9 @@ html.macfam.bars12 #msg:has(.bub12) { bottom: 19px; }
 #msg .card.bub12 .mtext p { margin: 0; font: 12px/10px 'Mac Geneva 9', Geneva, Verdana, sans-serif; color: #000; }
 #msg .card.bub12 .mbtns { display: none; }
 #msg .card.bub12 .count { position: absolute; left: 58px; bottom: 3px; margin: 0; font: 12px/10px 'Mac Geneva 9', Geneva, Verdana, sans-serif; color: #000; opacity: 1; }
+/* "Why?" on a report (the remake's own, js/why.js): a small button in the bubble's type, level with "more..." */
+#msg .card.bub12 > .whyb { position: absolute; right: 9px; bottom: 5px; height: 13px; min-height: 0; min-width: 0; margin: 0; padding: 0 6px; box-sizing: border-box; border: 1px solid #000; border-radius: 4px; box-shadow: none; background: #fff; color: #000; font: 12px/11px 'Mac Geneva 9', Geneva, Verdana, sans-serif; text-shadow: none; }
+#msg .card.bub12 > .whyb:is(:active, :focus-visible) { background: #000; color: #fff; outline: 0; }
 /* End Turn at the map's top left, 52 x 33 of the Mac's pixels, hard-edged, in 1.2, 2.0.1 and 3.0.1 alike (GrowMapWin: the map's left + 3, its top
    + 2, to + 55, + 35; DrawGalaxyMap draws PICT 5500 there: 1.2F's @c31d6, 2.0.1's and 3.0.1's the same) */
 html.macfam #msg.et301, .fixclk12 { top: 2px; left: 3px; bottom: auto; }

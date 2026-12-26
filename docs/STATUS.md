@@ -92,6 +92,12 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
 
 ## Across every version
 
+- **"Why?" on a report, begun with 1.2's spending warnings: 26 Dec 2026** (Jake, playing 1.2: why "spending money on shipbuilding at Kessel" when it is only being kept alive?). With modern conveniences, a small button on the
+  bubble (or the ? key) opens the reason from the game's own numbers, what to do about it, and the DOS 2.0 manual's words where they fit: no ships queued, no metal, no money for the queue, a starving colony, terraforming in vain.
+  In the 1.2 and 2.0.1 looks with 1.2's rules (`js/why.js`; `node tools/why-check.js`: what it foretells and each piece of advice about a bar, the queue or Fix Spending, against the rules in random games; the no-metal words
+  are not tried there). **Left, if Jake likes it:** the other versions' warnings and looks; the hover help on the 1.x and 2.0.1 looks' own panes (they carry none); a word on why a menu item is dimmed.
+- **Space, Return and Enter on the reports: fixed 26 Dec 2026** (Jake). They worked only while the report had the keyboard, and any window that opened took it (Shift+L, a menu); the 1.x and 2.0.1 looks' Fix Spending bubble took no
+  keys at all. Now they go to the next report, and the next Fix Spending step, in every look that shows the bubble (not Palm, which draws its own screens), as 1.2F's `KeyTheHo` @150b2e does with Return and Enter (`node tools/report-keys-check.js`).
 - **The New Game window, every look with every version's rules: done 26 Dec 2026** (Jake's recording: no margins and far too wide in every look but 5.0.5's own). Margins and a sensible width everywhere; the version,
   edition, language, skin, OS look, patch, conveniences and sounds are folded away under "Version, skin and options", whose heading says what is chosen (the looks with their own window have their own button for it, or
   the iOS and Android line). Also found and fixed: a look's own window stayed up over another version's fields when only the version was changed; 1.0's rules said "Not rated with Claude rules"; … – “ ” œ € drew as blocks in the

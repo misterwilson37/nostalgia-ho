@@ -1616,7 +1616,7 @@ function fixStep() {
   box.innerHTML = '';
   const card = el('div', { class: 'card', tabindex: 0, role: 'button', onclick: fixStep });
   card.append(im ? el('img', { src: im.src, alt: '', class: 'micon' }) : el('span'), el('div', { class: 'mtext' }, raw('p', r.text.indexOf('{') >= 0 ? H().trSuffixes(r.text) : r.text), more ? raw('div', H().rules(g).bubbleMore[lang()] || '', { class: 'count' }) : null));
-  box.append(card); bubble12(box);
+  box.append(card); bubble12(box); card.focus({ preventScroll: true });
 }
 
 // ---------- Mac 2.0.1's own dialogs (the DLOGs it added; read in audit/mac-2.0.1 of the private repo) ----------
@@ -6349,6 +6349,7 @@ function bubble12(box) {
   card.classList.add('bub12');
   const bg = A().IMG['dos:p5530']; if (bg && bg.src) card.style.backgroundImage = `url("${bg.src}")`;
   const c = card.querySelector('.count'); if (c) card.append(c);
+  const y = card.querySelector('.whyb'); if (y) card.append(y); // (the remake's "Why?", at the bubble's right, level with "more…")
   rawIcon12(card.querySelector('img'));
 }
 function menuName12(name) {
@@ -6628,6 +6629,7 @@ window.HOMAC12 = {
   // End Turn at the map's top left (as the 3.0.1 skins: html.macfam #msg.et301)
   // (DrawAnnounceBubble, 1.2F @131134, 2.0.1 @13109c: PICT 5530, 185 x 79, at the map's bottom left; the icon 18 in, the sentence wrapped beside it
   // from 58 to the right edge less 10, "Suite…" / "more…" under the sentence, 5 above the foot; seen in the running 1.2F, 23 Dec 2026)
+  ...(V3 || window.HOMAC10 ? {} : { why: () => ({ line: own() }) }), // ("Why?" on a report, js/why.js: the program's own panes, English and French, draw the least share)
   afterMsg: (box) => { document.querySelectorAll('.fixclk12').forEach(e => e.remove()); bubble12(box); },
   // the program's own windows, in English and French (another language keeps the remake's)
   confirm: (text, yes, labels) => ask12(text, yes, labels),

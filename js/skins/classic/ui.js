@@ -2350,6 +2350,8 @@ function renderMsg0() {
     // rs.messageEvacuate (the Palm's Message History): a message about one of your colonies has an Evacuate button
     const ME2 = HO.rules(G).messageEvacuate;
     if (ME2 && m.star != null && !G.over && G.stars[m.star].owner === ME) extra.append(el('button', { class: 'quiet', style: 'float:right', onclick: (e) => { e.stopPropagation(); evacuateClick(m.star, ME2); renderMsg(); } }, ME2.words[ME2.marked(G, m.star) ? 1 : 0]));
+    // "Why?" (js/why.js), a modern convenience: on a report it can explain
+    if (whyOf(m)) extra.append(el('button', { class: 'quiet whyb', onclick: (e) => { e.stopPropagation(); openWhy(m); } }, 'Why?'));
     // (rs.bubbleMore: 1.2's DrawAnnounceBubble writes "Suite…" (STR# 4000.22; Mac 2.0.1 "more…") only while more reports follow)
     const BM = HO.rules(G).bubbleMore, bm = BM && BM[(G.opts && G.opts.lang) || HO.ownLanguage(HO.ownRules(G))];
     if (bm) { const c = el('div', { class: 'count' }); if (UI.msgIdx + 1 < UI.inbox.length) { c.append(document.createTextNode(bm)); c.setAttribute('translate', 'no'); } body.append(extra, c); }
@@ -2366,7 +2368,7 @@ function renderMsg0() {
       next0();
     };
     card.addEventListener('click', guard(next));
-    card.addEventListener('keydown', guard((e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); } }));
+    card.addEventListener('keydown', guard((e) => { if (e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); next(); } })); // (a button on it that has the keyboard keeps its own)
     if (m.star != null) { UI.sel = m.star; if (modern()) centerOn(m.star); renderPanel(); draw(); }
     box.append(card);
     card.focus({ preventScroll: true });
@@ -2409,6 +2411,17 @@ function renderMsg0() {
     el('span', { class: 'face', html: '<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#fffef6" stroke="#222" stroke-width="2.5"/><path d="M20 20V8M20 20l8 5" stroke="#222" stroke-width="3" stroke-linecap="round"/></svg>' }),
     el('span', null, 'End turn'));
   box.append(clock); clockTime(); maybeHallOffer();
+}
+// ---------- "Why?" on a report ----------
+// What js/why.js says of it, from the numbers as they stand, with the DOS 2.0 manual's own words under it where they fit. A modern convenience (Jake, 26 Dec 2026).
+const WHY_F = { money, num: fmt, grav: (g) => gravF(g, me().homeG), tr: (w) => tl(w) };
+// (T.why: { line } in a look that has it, begun with 1.2's and 2.0.1's: line, that it draws a losing colony's least share in its bar)
+const whyOf = (m) => (modern() && window.HOWHY && T.why && !G.over ? window.HOWHY(G, me(), m, Object.assign({}, WHY_F, T.why())) : null);
+function openWhy(m) {
+  const w = whyOf(m); if (!w) return;
+  const line = ([s, ...a]) => { const x = a.length ? tl(s, ...a) : tl(s); return x.indexOf('{') >= 0 ? HO.trSuffixes(x) : x; }, h = w.tip && ((window.HOHELP_RULES || {}).dos || {})[w.tip];
+  const box = el('div', { class: 'whybox', translate: 'no' }, ...w.say.map(x => el('p', null, line(x))), w.can.length ? el('p', { class: 'whycan' }, tl(w.any ? 'Do any one of these:' : 'What you can do:')) : null, w.can.length ? el('ul', null, ...w.can.map(x => el('li', null, line(x)))) : null);
+  modal('Why?', el('div', null, box, h ? el('blockquote', { class: 'whyman' }, el('p', null, h[0]), el('small', null, `Adapted from the ${manualFor('dos')[1]}: ${h[1]}`)) : null, el('div', { class: 'btns right' }, el('button', { onclick: closeModal }, 'OK'))), { cls: 'small whywin', onClose: () => {} });
 }
 // ---------- ranks and master points ----------
 // The original keeps a record of your wins. Each win in an Original-rules
@@ -6112,7 +6125,7 @@ const menuDim = (k) => { const D = G && HO.rules(G).menuDimmed; return !!(D && G
 // ----- the Ho menu: this version, skin, sounds, modern conveniences -----
 // Each version plays as it was released; the conveniences a player may add
 // are choices here, and can be changed in the middle of a game.
-const MODERN_TEXT = 'Modern conveniences: automatic routes, fleet route lines kept on the map after you let go, the map follows the news, written battle reports, Game Info in the DOS and Windows 3.1 Window menu, answering a question by typing yes or no, playing a game on by another version’s rules, the page darkened behind a window, no name or password asked for when a game is opened or passed on, smooth zoom (the map glides between its zoom steps, and a trackpad or a pinch zooms freely), the iOS and Android fleets list scrolled by the mouse wheel or a trackpad, a New type… button in the Amiga’s Ship Building window, a Chat line tick in the Ho! menu that puts 5.0.5’s chat line away when people share one computer, and in the games with map scroll bars dragging the map with the mouse and the wheel zoom (not in the original games)';
+const MODERN_TEXT = 'Modern conveniences: automatic routes, fleet route lines kept on the map after you let go, the map follows the news, written battle reports, a Why? button on 1.2’s spending warnings, Game Info in the DOS and Windows 3.1 Window menu, answering a question by typing yes or no, playing a game on by another version’s rules, the page darkened behind a window, no name or password asked for when a game is opened or passed on, smooth zoom (the map glides between its zoom steps, and a trackpad or a pinch zooms freely), the iOS and Android fleets list scrolled by the mouse wheel or a trackpad, a New type… button in the Amiga’s Ship Building window, a Chat line tick in the Ho! menu that puts 5.0.5’s chat line away when people share one computer, and in the games with map scroll bars dragging the map with the mouse and the wheel zoom (not in the original games)';
 function setModern(on) { if (!G) return; G.opts.modern = !!on; save(); renderPanel(); draw(); dimPops(); }
 // Full Hoedown (G.opts.hoedown, js/hoedown.js): Delta Tao's own jokes at
 // their most, never the play; chosen at New Game ("ho5.hoedown") and in the
@@ -8637,6 +8650,16 @@ function shiftItem(e) {
 window.addEventListener('keydown', guard((e) => { // (the window, in the bubbling phase: after the skins' own handlers, which may have taken the key)
   if (e.defaultPrevented) return;
   const fn = shiftItem(e); if (fn) { e.preventDefault(); fn(); }
+}));
+// (a report that can be seen: the Palm look draws its own screens over the page's bubble, and its keys are its own)
+const inSight = (c) => { const r = c.getBoundingClientRect(); if (!r.width || !r.height) return false; const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!at && c.contains(at); };
+// Return, Enter and Space take the next report, and the next step of Fix Spending, whatever had the keyboard last (KeyTheHo: 1.2F @150b2e, 3.0.1 @180fcc; Jake, 26 Dec 2026). The card takes them itself
+// while it has the keyboard; it loses it to any window that opens (Shift+L, the menus), and nothing gave it back. A field, a bar or a button the keyboard is on keeps its own keys. "?" asks a report why.
+window.addEventListener('keydown', guard((e) => {
+  if (e.defaultPrevented || !G || e.metaKey || e.ctrlKey || e.altKey || e.isComposing || !(e.key === 'Enter' || e.key === ' ' || e.key === '?')) return;
+  if (UI.modal || UI.screen || document.querySelector('.scrim, .ios-gscrim, .dropdown.open, #handover:not([hidden]), #titlescreen:not([hidden])')) return;
+  const t = e.target, c = document.querySelector('#msg .card[role=button]:not(.end):not(.waiting)'); if (!c || !inSight(c) || !(t === document.body || t === c || e.key === '?' && !(t && (t.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))))) return;
+  const b = e.key === '?' ? c.querySelector('.whyb') : c; if (b) { e.preventDefault(); b.click(); }
 }));
 // End Turn from the keyboard: Shift+T in every skin (the original's key shown after it); the menu items above run it where the skin has the key. Plain T is not
 // the original's, so it does nothing (removed 9 Dec 2026, Jake). Tab, the next fleet, is the remake's own.
