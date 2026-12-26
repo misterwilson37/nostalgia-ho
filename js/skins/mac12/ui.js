@@ -3597,7 +3597,7 @@ function nameStarLayout(f, o) {
 // A region from star centre to star centre, 2 pixels wide, with an open arrow head at an end the fleet can reach (the far
 // end when it can get there, the near one too when it can come back): the tip on the centre, the barbs 13 pixels out and 9
 // back, 11 out and 11 back on the inside; painted white (PaintRgn after ForeColor 30), in qd.gray when the fleet can't
-// reach; the turns in white on a black box at the middle (left at the midpoint, 11 high, the number 3 in and 2 up). Drawn
+// reach; the distance in white on a black box at the middle (left at the midpoint, 11 high, the number 3 in and 2 up). Drawn
 // at the map's pixel size (two of the page's to one of the program's).
 function starLine(cx, d) {
   const k = LY, dx = d.x2 - d.x1, dy = d.y2 - d.y1, len = Math.hypot(dx, dy);
@@ -3610,7 +3610,7 @@ function starLine(cx, d) {
   // (a region is whole pixels: the shape is filled at the program's own pixel size, each pixel on or off, the grey one every other pixel, then
   // laid on the map two of the page's to one of the program's with no smoothing; filled at the page's size the browser softened its edges)
   const P = pts.map(([h, v]) => [(mx + k * (h * nx - v * ux)) / k, (my + k * (h * ny - v * uy)) / k]);
-  const t = d.turns != null ? String(V2 && d.dist != null ? d.dist : d.turns) : null; // (the label is the leg's distance: Mac 2.0.1 captures, "Dist 5; Time 3" under a line marked 5)
+  const t = d.turns != null ? String(!window.HOMAC10 && d.dist != null ? d.dist : d.turns) : null; // (the label is the leg's distance: Mac 2.0.1 captures, "Dist 5; Time 3" under a line marked 5; 1.2F's MapLine, StarLine and DeterminePath are the same code)
   const X0 = Math.floor(Math.min(...P.map(p => p[0]))) - 1, Y0 = Math.floor(Math.min(my / k - 12, ...P.map(p => p[1]))) - 1;
   const X1 = Math.ceil(Math.max(mx / k + 40, ...P.map(p => p[0]))) + 1, Y1 = Math.ceil(Math.max(...P.map(p => p[1]))) + 1;
   const W = X1 - X0, Hh = Y1 - Y0, c = document.createElement('canvas'); c.width = W; c.height = Hh;
@@ -6587,7 +6587,13 @@ window.HOMAC12 = {
   routesOver: true,
   // MapLine @c6f7e is called only from FollowPathDrag @c69d6 (the same code in 1.2F and 2.0.1): a route line shows only while a fleet is dragged, and every capture of one has the pointer at its tip; a line that stays is a modern convenience
   routesDragOnly: true,
-  dragRoute(cx, d) { if (!own()) return false; if (!d.star) return true; return starLine(cx, { x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2, ok: d.ok, round: d.round, turns: d.turns, dist: d.dist }); },
+  // (MapLine: one StarLine for every leg of the way DeterminePath found, each with its own distance, and heads at both ends of each when the fleet can come back or the star is yours. Until
+  // 26 Dec 2026 a way through your colonies was one straight arrow with the straight distance, as if it could be flown: Jake)
+  dragRoute(cx, d) {
+    if (!own()) return false; if (!d.star) return true;
+    if (d.legs && d.legs.length > 2) { for (let i = 1; i < d.legs.length; i++) { const p = d.legs[i - 1], q = d.legs[i]; starLine(cx, { x1: p.x, y1: p.y, x2: q.x, y2: q.y, ok: true, round: d.back, turns: q.turns, dist: q.dist }); } return true; }
+    return starLine(cx, { x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2, ok: d.ok, round: window.HOMAC10 ? d.round : d.back, turns: d.turns, dist: d.dist });
+  },
   routeLine(cx, d) { if (!own()) return false; return starLine(cx, { x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2, ok: true, round: d.round, turns: d.turns, dist: d.dist }); },
   nameStarLayout,
   // (ALRT 5040 / 5041: "Congratulations! You have conquered the galaxy!" with PICT 3030 / 3530 and OK; ALRT 5050 / 5051: "Unfortunately, you have been

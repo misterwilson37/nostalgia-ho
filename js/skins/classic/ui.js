@@ -796,6 +796,8 @@ function draw0() {
   if (T.appPaths) appFleetPaths();
   for (const f of T.routes === false || T.appPaths || (T.routesDragOnly && !modern()) ? [] : G.fleets) { // (T.routes false: the Amiga draws a route only while it is dragged)
     if (f.owner !== ME) continue;
+    // (the looks whose program draws a route only while it is dragged: the orders being changed don't stay under the new line. Jake, 26 Dec 2026)
+    if (T.routesDragOnly && UI.drag && UI.drag.fleet === f.id && UI.drag.moved) continue;
     if (f.to != null) {
       const a = G.stars[f.from], b = G.stars[f.to];
       drawRoute(a, b, HO.fleetSpeed(G, f), '#7fd0ff', f.prog / f.dist);
@@ -917,6 +919,10 @@ function draw0() {
       x2 = sx(G.stars[tgt].x); y2 = sy(G.stars[tgt].y);
       const d = HO.starDist(G, f.star, tgt); ok = d <= f.fuel + 1e-9; round = 2 * d <= f.fuel + 1e-9;
     }
+    // the way the drop would take when it is too far to go straight: the ruleset's own (rs.route, as HO.orderMove takes it, modern conveniences or not; a copy, as route() marks the fleet), else the remake's (autoRoute)
+    const RS = HO.rules(G);
+    const wayTo = () => { if (ok || f.sat || tgt == null || tgt === f.star) return null; const w = RS.route ? RS.route(G, Object.assign({}, f), tgt) : null; return w && w.length ? w : modern() && HO.feature(G, 'waypoints') ? findRoute(f, tgt) : null; };
+    const way = wayTo();
     // T.dragRoute(cx, { x1, y1, x2, y2, ok, turns }): a skin's own line for a fleet being dragged
     // (the Amiga's double white line, its turns and its open chevrons)
     if (T.dragRoute) {
@@ -924,13 +930,15 @@ function draw0() {
       // (a ruleset that routes a fleet through its colonies, rs.route: the line follows that route while dragging and is drawn as reachable,
       // as 3.0.1's FollowPathDrag @15118e does, calling DeterminePath for each new star; a copy of the fleet, as route() marks the fleet)
       let legs = null;
-      const RS = HO.rules(G);
-      if (inReach && !ok && RS.route && !f.sat) { const pth = RS.route(G, Object.assign({}, f), tgt); if (pth && pth.length) { ok = true; legs = [[sx(a.x), sy(a.y), f.star]].concat(pth.map(i => [sx(G.stars[i].x), sy(G.stars[i].y), i])); } }
-      if (T.dragRoute(cx, { x1: sx(a.x), y1: sy(a.y), x2, y2, ok: inReach && ok, turns: inReach ? Math.ceil(HO.starDist(G, f.star, tgt) / HO.fleetSpeed(G, f) - 1e-9) : null, dist: inReach ? Math.round(HO.starDist(G, f.star, tgt)) : null, round: inReach && ok && round, star: inReach, legs: legs && legs.map((L, i) => i ? { x: L[0], y: L[1], dist: Math.round(HO.starDist(G, legs[i - 1][2], L[2])) } : { x: L[0], y: L[1] }) }) !== false) return;
+      const mine = inReach && G.stars[tgt].owner === ME;
+      if (way) { ok = true; legs = [[sx(a.x), sy(a.y), f.star]].concat(way.map(i => [sx(G.stars[i].x), sy(G.stars[i].y), i])); }
+      // (back: DeterminePath's second flag, +0x62: the fleet can come back, or the star is yours; of a longer way, its last leg within half the Range)
+      const back = inReach && ok && (mine || (legs ? 2 * Math.round(HO.starDist(G, legs[legs.length - 2][2], tgt)) <= HO.fleetMaxRange(G, f) : round));
+      if (T.dragRoute(cx, { x1: sx(a.x), y1: sy(a.y), x2, y2, ok: inReach && ok, turns: inReach ? Math.ceil(HO.starDist(G, f.star, tgt) / HO.fleetSpeed(G, f) - 1e-9) : null, dist: inReach ? Math.round(HO.starDist(G, f.star, tgt)) : null, round: inReach && ok && round, back, star: inReach, legs: legs && legs.map((L, i) => i ? { x: L[0], y: L[1], dist: Math.round(HO.starDist(G, legs[i - 1][2], L[2])), turns: Math.ceil(HO.starDist(G, legs[i - 1][2], L[2]) / HO.fleetSpeed(G, f) - 1e-9) } : { x: L[0], y: L[1] }) }) !== false) return;
     }
     cx.save();
     // too far, but a route through your colonies exists (modern): show it
-    const route = !ok && tgt != null && tgt !== f.star && modern() && HO.feature(G, 'waypoints') && !f.sat ? findRoute(f, tgt) : null;
+    const route = way;
     if (route) {
       let p0 = a;
       for (const sid of route) { const b = G.stars[sid]; cx.strokeStyle = '#ffe066'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(sx(p0.x), sy(p0.y)); cx.lineTo(sx(b.x), sy(b.y)); cx.stroke(); arrowHead(sx(p0.x), sy(p0.y), sx(b.x), sy(b.y), '#ffe066'); p0 = b; }
@@ -945,7 +953,7 @@ function draw0() {
     if (tgt != null && tgt !== f.star) {
       const d = HO.starDist(G, f.star, tgt);
       const turns = Math.ceil(d / HO.fleetSpeed(G, f) - 1e-9);
-      const via = !ok && modern() && HO.feature(G, 'waypoints') && !f.sat ? findRoute(f, tgt) : null;
+      const via = way;
       const label = ok ? tl(turns === 1 ? '%s away · %s turn' : '%s away · %s turns', HO.plainNum(d), turns) : via ? tl(via.length === 2 ? 'Too far to fly straight: will go via %s stop' : 'Too far to fly straight: will go via %s stops', via.length - 1) : tl('Too far: %s away, fuel %s', HO.plainNum(d), HO.plainNum(f.fuel));
       cx.font = mapFont(12); cx.textAlign = 'left';
       const tw = cx.measureText(label).width;
