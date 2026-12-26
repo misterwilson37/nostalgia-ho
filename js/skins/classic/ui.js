@@ -266,7 +266,8 @@ function verBattle() {
   // 5.0.5's Battle Review Speed (0 Slow to 30 Fast, the version's first setting the remake's pace):
   // each step is a quarter of an octave
   if (PW && PW.range && !BS) { const v = Prefs.reviewSpeed != null ? Prefs.reviewSpeed : PW.def; return { f: Math.pow(2, (PW.def - v) / 7.5), full: true }; }
-  return BS ? { f: optVal(BS, 'battleSpeed') / BS.def, full: Prefs.fullAnim !== false } : { f: 1, full: true };
+  // (ticks: the time a shot takes, in 60ths of a second, where the version's own is known: the battle windows' own pace)
+  return BS ? { f: optVal(BS, 'battleSpeed') / BS.def, ticks: BS.shot ? optVal(BS, 'battleSpeed') * BS.shot : 0, full: Prefs.fullAnim !== false } : { f: 1, full: true };
 }
 
 // ---------- state ----------
@@ -4543,14 +4544,15 @@ function openCompare() {
   if (C.deflate) { left += C.deflate[0]; right -= C.deflate[0]; top += C.deflate[1]; bottom -= C.deflate[1]; }
   const mac = C.style === 'mac', x0 = mac ? left + 50 : left, y0 = mac ? bottom - 14 : bottom, n = info.n;
   const unit = n >= 2 ? Math.trunc((y0 - top - 32) / (n - 1)) : Math.trunc((y0 - top) / 2) - 16, step = Math.trunc((right - x0) / 10);
-  const line = (a, b, c2, d) => { x.beginPath(); x.moveTo(a + 0.5, b + 0.5); x.lineTo(c2 + 0.5, d + 0.5); x.stroke(); };
+  // (the Macs' LineTo draws both its ends: whole pixels, the running 2.0.1, 26 Dec 2026)
+  const line = (a, b, c2, d) => { if (mac) { x.fillRect(a, b, c2 - a + 1, d - b + 1); return; } x.beginPath(); x.moveTo(a + 0.5, b + 0.5); x.lineTo(c2 + 0.5, d + 0.5); x.stroke(); };
   line(x0, top, x0, y0); line(x0, y0, right, y0);
   // the axis: Best 16 below the top, Average halfway, Worst 16 above the bottom; each a 2-pixel tick and its word to the left
   const side = (y, t) => { line(x0 - 1, y, x0 + 1, y); x.textAlign = 'right'; x.fillText(t, x0 - 3, y + 4, x0 - left - 4); }; // (the widths: a word of another language, longer than its place, is drawn narrower)
   side(top + 16, word(9)); side(Math.trunc((top + y0) / 2), word(10)); side(y0 - 16, word(11));
   // the rows along the bottom, each under a tick, then the icons
   x.textAlign = 'center';
-  for (let k = 1; k < 10; k++) { const xx = x0 + step * k; line(xx, y0 - 1, xx, y0 + 1); x.fillText(word(k - 1), xx, y0 + (mac ? 10 : 12), step - 2); }
+  for (let k = 1; k < 10; k++) { const xx = x0 + step * k; line(xx, y0 - 1, xx, y0 + 1); const t = word(k - 1), tw = Math.min(step - 2, Math.round(x.measureText(t).width)); if (mac) x.textAlign = 'left'; x.fillText(t, mac ? xx - Math.trunc(tw / 2) : xx, y0 + (mac ? 10 : 12), step - 2); }
   for (let k = 0; k < 9; k++) {
     const ix = x0 + step * (k + 1) - 16, iy = top + Math.trunc(unit * info.scores[k] / 10);
     const im = C.own ? (IMG['white0_' + (me0.female ? 1 : 0)] || skinPic(me0.female ? 'i1500' : 'i1000')) : (skinPic('i' + CMP_ICONS[k]) || skinPic('b' + CMP_ICONS[k]));
@@ -4580,6 +4582,7 @@ function openSkills() {
     if (!Array.isArray(G.deal318) || G.deal318.length !== n) { const d = G.players.map((q, i) => i); for (let i = 0; i < n; i++) { const j = Math.floor(Math.random() * n), t = d[i]; d[i] = d[j]; d[j] = t; } G.deal318 = d; save(); }
     rows = G.players.slice().sort((x, y) => G.deal318[x.id] - G.deal318[y.id]);
   }
+  if (C.seats) rows = G.players.slice().sort((x, y) => (x.face == null ? 99 : x.face) - (y.face == null ? 99 : y.face) || x.id - y.id); // (Mac 2.0.1's InitSkillsList: row galaxy +0x2d2[i], the face's number; the running program, 26 Dec 2026)
   const list = el('div', { class: 'skillist', role: 'list' }, ...rows.map(q => el('div', { class: 'skillrow', role: 'listitem' }, el('span', { translate: 'no' }, q.name), el('span', { translate: 'no' }, skillName(q.skill)))));
   const S = C.skillsLayout, U = C.units;
   const box = origDialog(S.w, S.h, U, [[S.title, el('div', { class: 'cmptitle' }, tl('List of all players and their skill levels:'))], [S.list, list],
@@ -5056,7 +5059,9 @@ function newGameSort() { const L = HO.rules(G).exploredList; if (L && L.sortRese
 function exploredData() {
   const R = HO.rules(G), L = R.exploredList, p = me();
   const rec = (s) => s.owner === ME ? { explored: true, owner: ME, g: s.g, t: s.t, metal: s.metal, seen: G.turn } : HO.know(G, p, s.id);
-  const seen = G.stars.filter(s => { const k = rec(s); return k.explored || k.owner >= 0; });
+  // (and a star where you only lost a battle: every program tests the battle's year, +$10, beside the record's own: InitStarsList 1.2F, 2.0.1 @120136, 3.0.1 @140192, 4.0.5
+  // @1001a2, Windows' FUN_1070_0033 and FUN_004540a8, the Amiga's FUN_00123294; left out until 26 Dec 2026)
+  const seen = G.stars.filter(s => { const k = rec(s); return k.explored || k.owner >= 0 || k.battleOnly; });
   const ownerOf = (s) => rec(s).owner;
   const q = (s) => { const k = rec(s); return k.explored ? L.quality(p, k) : 0; };
   // the original's sort: for each place, swap in any later one that should go first
@@ -6684,12 +6689,13 @@ function saveSlot() {
 }
 // a copy of the game as it stands, kept beside the saved games of its ruleset (Open… lists it; Download there makes a file of it): the Mac
 // versions' File > Save, which wrote a game file. The game in play still saves itself at every change; this is a copy to come back to.
-function saveCopy() {
-  if (!G || G.online) return;
+// (quiet: no word of its own, for a look whose program has one; true when kept)
+function saveCopy(quiet) {
+  if (!G || G.online) return false;
   const L = savedGames(G.rules), p = G.players[ME] || G.players[0], galaxy = (G.opts && G.opts.galaxy) || 'Milky Way';
   L.unshift({ id: Date.now(), galaxy, player: p ? p.name : '', year: G.year, over: !!G.over, when: Date.now(), data: HO.save(G) });
-  try { keepGames(G.rules, L); toast(`Saved a copy of the game in ${galaxy} (${G.year}).`); }
-  catch (e) { toast('There’s no room left in this browser for another saved game. Delete one in Saved Games.'); }
+  try { keepGames(G.rules, L); if (quiet !== true) toast(`Saved a copy of the game in ${galaxy} (${G.year}).`); return true; }
+  catch (e) { toast('There’s no room left in this browser for another saved game. Delete one in Saved Games.'); return false; }
 }
 function screen(title, body, opts) {
   opts = opts || {};

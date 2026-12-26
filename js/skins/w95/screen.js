@@ -44,9 +44,12 @@ const infoOff = () => de.classList.contains('w95noinfo');
 const setInfo = (on) => { de.classList.toggle('w95noinfo', !on); const a = window.HOAPI; if (a && a.G) { a.resize(); a.draw(); } };
 // (each item's words a function: the menus follow a change of language)
 const lab = (w) => Object.assign(() => TL(w), { en: w }); // (en: the English words, by which the page's commands know the item: layoutMenus)
+// Save Game: a copy of the game kept beside the saved games, which Open Game lists, as the Mac looks' Save (Jake, 26 Dec 2026: it opened the remake's export window, which is
+// the Ho! menu's), and the account's copy, if there is one, sent now; then the program's box, "Game has been saved successfully" (T.exported)
+const saveGame95 = () => { const a = HOAPI; if (!a.G || a.G.online || !a.saveCopy(true)) return; a.save(true); if (T.exported) T.exported(); };
 T.menuLayout = {
   File: [[lab('New Game'), () => askFirst('Are you sure you want to start a new game?', () => HOAPI.newGameDialog()), null, null, null, 'N'], [lab('Open Game...'), () => askFirst('Are you sure you want to open a game?', () => HOAPI.openSavedGames()), null, null, null, 'O'], '-',
-    [lab('Save Game'), 'Game/Export this game…'], '-',
+    [lab('Save Game'), saveGame95, null, null, () => noGame() || !!HOAPI.G.online, 'S'], '-',
     [lab('End Turn'), clickEndTurn, null, null, () => !(window.HOAPI && HOAPI.G), 'T'], '-',
     [lab('Recent File'), () => {}, null, null, dim], '-',
     [lab('Exit'), () => askFirst('Are you sure you want to leave Spaceward Ho?', () => HOAPI.quitToTitle()), null, null, null, 'Ctrl-Q']], // ("Ctrl-Q" with a hyphen: menu 2's own, shot 032)
@@ -103,7 +106,7 @@ function abandonAsk(text, go) {
   return true;
 }
 // the key equivalents the captures show, by the remake's item (its English label)
-const KEYS = { 'New game…': 'N', 'Saved games…': 'O', 'Export this game…': 'S', 'Quit to title': 'Q', 'Build ships at selected colony…': 'B', 'List all fleets…': 'L',
+const KEYS = { 'New game…': 'N', 'Saved games…': 'O', 'Quit to title': 'Q', 'Build ships at selected colony…': 'B', 'List all fleets…': 'L',
   'Compare players…': 'Y', 'Players and history': 'H', 'Dip into savings…': 'D', 'Send a message…': 'M' };
 T.menus = (menus) => {
   for (const m in menus) for (const it of menus[m]) if (typeof it[0] === 'string' && KEYS[it[0]]) it[5] = KEYS[it[0]];
@@ -997,7 +1000,7 @@ function starsDialog() {
   const q = (st) => ex(st) && L.quality ? L.quality(p, rec(st)) : 0;
   const swapSort = (arr, before) => { for (let i = 0; i < arr.length - 1; i++) for (let j = i + 1; j < arr.length; j++) if (before(arr[j], arr[i])) { const t = arr[i]; arr[i] = arr[j]; arr[j] = t; } return arr; };
   const order = () => {
-    const seen = g.stars.filter(st => { const k = rec(st); return (k.explored || k.owner >= 0) && !st.nova; });
+    const seen = g.stars.filter(st => { const k = rec(st); return (k.explored || k.owner >= 0 || k.battleOnly) && !st.nova; });
     const arr = swapSort(seen, (x, y) => x.name < y.name), m = EXS.mode;
     const val = [(st) => ex(st) ? Math.max(0, rec(st).metal || 0) : -1, (st) => ex(st) ? q(st) : -1, (st) => ex(st) ? Math.round(rec(st).g * 100) : 0x7fff, (st) => ownerOf(st) < 0 ? 0x15 : ownerOf(st)][m];
     return swapSort(arr, m >= 2 ? (x, y) => val(x) < val(y) : (x, y) => val(x) > val(y));
@@ -2060,8 +2063,8 @@ T.alert = (kind, text, yes, theirs) => {
 };
 
 // Save Game: 4.0.5 writes the file and says so in its message box (Jake's capture of 26 Nov, 9.44.15: "V4.0.5", the warning sign,
-// "Game has been saved successfully", OK). The remake's Save Game is its export (the browser's download standing in for Windows' Save As
-// window), and the box follows it.
+// "Game has been saved successfully", OK). The remake's keeps a copy and shows the box
+// (saveGame95); the Ho! menu's export shows it too.
 T.exported = () => W95ON() && T.confirm(TL('Game has been saved successfully'), () => {}, [TL('OK')]);
 
 // a button's words with its first letter underlined, as Windows draws an access letter (English only: the words of other languages are the remake's)

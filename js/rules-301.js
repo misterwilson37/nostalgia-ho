@@ -2321,7 +2321,7 @@ E.registerRules('301', Object.assign({}, D, {
   // CONFIRMED (doPreferencesDialog @1443f6: CNTL 4040 from 4 to 60, 'Stup' +0x52 = 10, the ticks a drawn shot; CNTL 4060 from 1 to 30 seconds,
   // +0x40 = 480 ticks, 8 seconds): the Preferences' Battle Speed and Polling Time
   options: Object.assign({}, D.options || {}, { reviewDefault: true,
-    battleSpeed: Object.assign({}, (D.options || {}).battleSpeed, { min: 4, max: 60, def: 10 }), poll: Object.assign({}, (D.options || {}).poll, { max: 30, def: 8 }) }),
+    battleSpeed: Object.assign({}, (D.options || {}).battleSpeed, { min: 4, max: 60, def: 10, shot: 1 }), poll: Object.assign({}, (D.options || {}).poll, { max: 30, def: 8 }) }),
   // Dip Into Savings (DipIntoSavings @f41cc, DLOG 4070): the amount the window asks for, up to Ship Savings less the borrowing limit
   dipLimit: (G, p) => dipMax(G, p), dipAmount: (G, p, n) => { const v = Math.max(0, trunc(n || 0)); if (v) p.dipAmt = v; else delete p.dipAmt; p.dip = 0; },
   // the Graph History's technologies (SaveGraphInfo @a6732): where the player stands, kept with each turn's record (engine recordHistory)

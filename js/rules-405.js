@@ -2677,7 +2677,7 @@ E.registerRules('405', Object.assign({}, D, {
   organizeFleets: '505', organizeWord: 'Organize Ships…',
   newGameDefaults: { computers: 3, w_iq: 'dumb', w_shape: 'circle', w_density: 'dense', w_size: 'medium', w_years: 10, w_skill: 'novice', alliances: true, luck: true, autoend: true, timelimit: 0 },
   options: Object.assign({}, D.options || {}, { reviewDefault: true,
-    battleSpeed: Object.assign({}, (D.options || {}).battleSpeed, { min: 4, max: 60, def: 10 }), poll: Object.assign({}, (D.options || {}).poll, { def: 1 }) }),
+    battleSpeed: Object.assign({}, (D.options || {}).battleSpeed, { min: 4, max: 60, def: 10, shot: 1 }), poll: Object.assign({}, (D.options || {}).poll, { def: 1 }) }),
   label: 'Windows 95 4.0.5 (1996)',
   // CONFIRMED (Windows FUN_004540a8 / FUN_0045470f, the dialog 356 "List of All Explored Stars:" with the Sort By box; Mac ListExploredStars,
   // InitStarsList @1001a2, MakeOneListedStar; MENU 6040): 3.0.1's list again (js/rules-301.js): Sort By Metal, Quality, Gravity or

@@ -378,7 +378,7 @@ const AMIGA20 = Object.assign({}, D, {
   // dos.library Delay(that many 50ths of a second) between a battle's steps
   // (@120064-12006c); the emulator and Jake's ks204 shot 049 both show 16.
   // The remake's pace is the setting over the default, as for the others.
-  options: Object.assign({}, D.options, { battleSpeed: Object.assign({}, D.options.battleSpeed, { min: 1, max: 50, def: 16 }) }),
+  options: Object.assign({}, D.options, { battleSpeed: Object.assign({}, D.options.battleSpeed, { min: 1, max: 50, def: 16, shot: null }) }),
   fixes: FIXES,
   patchVersion: null,                     // 2.0.1, as engine.js names a version's patch
 });

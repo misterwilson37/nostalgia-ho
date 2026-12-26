@@ -526,9 +526,9 @@ function renameType(d, back) {
   const W = fr ? ['Entrez le nouveau nom du vaisseau ou cliquez sur Idée:', 'Idée', 'Annuler', 'OK'] : ['Type your new ship name or click on “Name It” for a suggestion:', 'Name It', 'Cancel', 'OK'];
   // (OK takes what the field holds, blank too: pStrCopy at the end of doRenameTypeDialog; a nameless "Croiseur (9/8)" in the running 1.2F, 23 Dec 2026)
   const close = (ok) => { if (ok) { d.name = inp.value.slice(0, 15); a.save(); a.renderPanel(); } scr.remove(); if (back) back(); };
-  const inp = el('input', { type: 'text', maxlength: 15, value: d.name, 'aria-label': W[0], style: at20([65, 13, 91, 224]) + ';padding-bottom:6px',
+  const inp = el('input', { type: 'text', maxlength: 15, value: d.name, 'aria-label': W[0], style: at20([65, 13, 91, 224]) + ';padding-bottom:' + (V2 ? 8 : 6) + 'px',
     onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); close(true); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(false); } else if (e.key.length === 1 && inp.value.length >= 15 && inp.selectionStart === inp.selectionEnd && a.beep) a.beep(); } });
-  inp.setAttribute('translate', 'no');
+  inp.setAttribute('translate', 'no'); if (V2) inp.classList.add('ren201');
   const B = (t, r, fn, def) => put20(el('button', { type: 'button', class: 'ok20' + (def ? ' def20' : ''), onclick: fn }, raw('span', t)), r);
   const txt = txt20(W[0], [13, 13, 61, 224]); txt.style.whiteSpace = 'normal';
   const scr = el('div', { class: 'scrim' }, el('div', { class: 'win small notitle mac12 dl20w dlg6010 ct6010', role: 'dialog', 'aria-modal': 'true', 'aria-label': W[0] },
@@ -592,8 +592,8 @@ function fleetsStatus() {
     a.renderPanel(); a.draw();
   }
   const fr = lang() === 'fr';
-  return list6030(fr ? 'Statut des flottes:' : 'List of All Fleets:', order.map(f => ({ id: f, cells: [[0, line(f)]] })), fr ? 'Rejoindre flotte' : 'Go To Fleet',
-    (f) => { cur = f; go(); }, { head: fr ? [5, 12, 24, 210] : [2, 13, 18, 200], go: fr ? [264, 238, 283, 352] : [264, 255, 284, 352], first: true }); // (the first fleet chosen when it opens: Jake's capture)
+  return list6030(fr ? 'Statut des flottes:' : 'List of All Fleets:', order.map(f => ({ id: f, cells: [[4, line(f)]] })), fr ? 'Rejoindre flotte' : 'Go To Fleet',
+    (f) => { cur = f; go(); }, { head: fr ? [5, 12, 24, 210] : [2, 13, 18, 200], go: fr ? [264, 238, 283, 352] : [264, 260, 284, 342], first: true, h: 225, base: 12 }); // (the first fleet chosen when it opens: Jake's capture)
 }
 // DLOG 6030 and 6040 (ListAllFleets @1120dc, ListExploredStars @120004; 486 x 296, DITL 6030 / 6040: the line at (12, 5) / (13, 2), the list user item
 // (13, 26, 455 x 225), "Rejoindre flotte" (238, 264, 114 x 19) / "Rejoindre planète" (229, 264, 124 x 19), OK (364, 264, 82 x 20) with the default ring):
@@ -601,7 +601,7 @@ function fleetsStatus() {
 // pixel by pixel: the frame at the window's 90, 60), its 16-pixel scroll bar inside the frame at the right, the chosen row inverted (the explored
 // stars open with the first chosen, shot078); a double click is the button. rows: [{ id, cells: [[x, text]] }]
 function list6030(title, rows, goWord, onGo, o) {
-  const a = A(), el = a.el, LW = 455, LH = 226, n = Math.floor((LH - 2) / 16);
+  const a = A(), el = a.el, LW = 455, LH = o.h || 226, n = Math.floor((LH - 2) / 16), base = o.base || 13; // (n: the whole rows. The fleets' list is a pixel lower than 14 rows, DITL 6030's 251 to DITL 6040's 252, so it scrolls from 14 fleets on)
   let pick = o.first && rows.length ? 0 : -1, top = 0;
   const lq = qdCanvas(LW, LH, title), lb = el('div', { role: 'listbox', 'aria-label': title, style: at20([27, 14, 25 + LH, 13 + LW - 16]) });
   const draw = () => {
@@ -609,9 +609,9 @@ function list6030(title, rows, goWord, onGo, o) {
     lq.rect(0, 0, LW, LH, '#fff'); lq.x.strokeStyle = '#000'; lq.x.lineWidth = 1; lq.x.strokeRect(0.5, 0.5, LW - 1, LH - 1);
     lq.x.save(); lq.x.beginPath(); lq.x.rect(1, 1, LW - 17, LH - 2); lq.x.clip();
     lb.innerHTML = '';
-    rows.slice(top, top + n).forEach((r, i) => {
+    rows.slice(top, top + Math.ceil((LH - 2) / 16)).forEach((r, i) => {
       const y = 1 + 16 * i;
-      r.cells.forEach(([cx, t]) => lq.text(t, 1 + cx, y + 13, SYS12, r.cells.length === 1 ? { max: LW - 20 } : undefined));
+      r.cells.forEach(([cx, t]) => lq.text(t, 1 + cx, y + base, SYS12, r.cells.length === 1 ? { max: LW - 20 } : undefined));
       if (top + i === pick) { lq.x.globalCompositeOperation = 'difference'; lq.rect(1, y, LW - 16, y + 16, '#fff'); lq.x.globalCompositeOperation = 'source-over'; }
       const k = top + i;
       lb.append(el('div', { class: 'li', role: 'option', tabindex: 0, 'aria-selected': k === pick ? 'true' : 'false', 'aria-label': r.cells.map(c => c[1]).join(' '),
@@ -619,7 +619,7 @@ function list6030(title, rows, goWord, onGo, o) {
         onclick: dbl12('l' + k, () => { pick = k; draw(); }, () => { pick = k; onGo(rows[k].id); }), onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); pick = k; onGo(rows[k].id); } } }));
     });
     lq.x.restore();
-    drawBar(lq.x, LW - 16, 0, true, LH, 16, { on: true, value: top, max: Math.max(0, rows.length - n) });
+    drawBar(lq.x, LW - 16, 0, true, LH, 16, { on: true, value: top, max: Math.max(0, rows.length - n), at: [13, 26] });
   };
   lq.c.style.cssText = at20([26, 13, 26 + LH, 13 + LW]);
   lq.c.addEventListener('click', (ev) => { const pt = lq.at(ev); if (pt.h < LW - 16 || rows.length <= n) return; top += pt.v < 16 ? -1 : pt.v >= LH - 16 ? 1 : pt.v < LH / 2 ? -(n - 1) : n - 1; draw(); });
@@ -638,7 +638,7 @@ function stars6040() {
     cells.push([325, X.status(s)]); return { id: s.id, cells }; });
   const fr = lang() === 'fr';
   return list6030(L.title, rows, L.go, (sid) => { a.closeModal(); a.UI.sel = sid; a.centerOn(sid); a.renderPanel(); a.draw(); },
-    { head: fr ? [2, 13, 22, 299] : [2, 13, 18, 300], go: fr ? [264, 229, 283, 353] : [264, 255, 284, 352], first: true });
+    { head: fr ? [2, 13, 22, 299] : [2, 13, 18, 300], go: fr ? [264, 229, 283, 353] : [264, 260, 284, 342], first: true });
 }
 // 4.0.5's List All Explored Stars (ListExploredStars @10000c, InitStarsList @1001a2, MakeOneListedStar @1005d0; DLOG / DITL 6040, 424 x 303):
 // "List of All Explored Stars:" (13, 2); the list (user item 4, (13, 26)-(375, 248), framed; inset a pixel, its scroll bar 15 in from the
@@ -708,6 +708,9 @@ function stars405() {
 // the words being the paragraphs the page gives (the same lines) in the order of the DITL's text items
 if (V2) document.documentElement.classList.add('mac201'); // (2.0.1's dialogs: panel.css)
 else if (!V3) document.documentElement.classList.add('mac12f'); // (1.2's and 1.0's)
+if (!V3 && !window.HOMAC10) document.documentElement.classList.add('ctl7'); // (1.2's and 2.0.1's dialogs have the System's own buttons, check boxes and radio buttons to the pixel, as 3.0.1's: panel.css; both programs running, 26 Dec 2026)
+// 2.0.1's colour look on System 7: the System's colour scroll bars wherever it has one, as Jake's captures 022 and 047 and the running program show
+const C20S7 = () => !!window.HOMAC2_COLOUR && !V3 && document.documentElement.dataset.os === 'system7';
 if (window.HOMAC2_COLOUR || (V3 && COLOUR3)) document.documentElement.classList.add('col20'); // (the colour Mac's bevelled dialog frame: panel.css, html.col20; 3.0.1's too, Jake's captures 015, 018)
 const ALERTS20 = {"128":[432,160,[["b",[123,312,143,402],"OK"],["t",[13,84,45,406],"Sorry ^0 requires the follow things to be able to run:"],["t",[58,110,74,380],"• ^1 CPU or better"],["t",[74,110,90,380],"• System Software ^2 or later"],["t",[90,110,106,380],"• ^3"]]],"2000":[230,172,[["b",[143,91,163,220],"Return To Finder"],["t",[26,26,128,224],"Sorry, but this is a development version of Spaceward Ho! 2.0 that's past it's prime. To get a newer copy, call Delta Tao Software, Inc. at (408) 730-9336."]]],"2010":[282,200,[["b",[169,156,189,253],"Play in B/W"],["p",[117,26,191,100],3010],["t",[13,13,48,279],"Sorry, but Spaceward Ho! 2.0 requires 32-bit Color Quickdraw to run in color."],["t",[52,13,106,278],"You can obtain Color Quickdraw from any Apple dealer for a nominal charge."]]],"3000":[240,228,[["b",[195,169,215,227],"OK"],["t",[39,26,71,227],"^0"],["t",[117,26,149,226],"File: ^1"],["t",[78,26,110,227],"Error Type: ^2"],["t",[156,26,172,225],"Error Code: ^3"],["t",[13,91,29,166],"File Error"]]],"3001":[237,210,[["b",[182,169,202,227],"OK"],["t",[39,26,71,227],"^0"],["t",[78,26,110,227],"Error Type: ^2"],["t",[117,26,133,225],"Error Code: ^3"],["t",[13,78,30,200],"Memory Error"],["t",[143,26,175,226],"Please quit Spaceward Ho! and start again."]]],"3010":[235,159,[["b",[130,169,150,227],"OK"],["p",[78,13,152,87],3020],["t",[13,13,65,229],"Sorry, but that is not the correct password for “^0”. Please try again."]]],"3020":[240,149,[["b",[117,169,137,227],"OK"],["t",[13,13,48,236],"Sorry, but this galaxy is already full. No more players can join."],["p",[65,13,139,87],3020]]],"3030":[232,180,[["b",[143,156,163,214],"OK"],["p",[91,26,165,100],3010],["t",[13,26,77,223],"Sorry, but Spaceward Ho! 2.0 can't read galaxy files created with versions 1.0 - 1.1.2."]]],"3040":[218,150,[["b",[110,150,130,208],"OK"],["t",[10,10,49,212],"Please name your new ship type."],["p",[60,10,134,84],3020]]],"3050":[218,150,[["b",[110,150,130,208],"OK"],["t",[10,10,49,212],"Please set your new ship type’s tech levels."],["p",[60,10,134,84],3020]]],"3060":[301,206,[["b",[162,207,182,265],"OK"],["t",[13,13,80,290],"Sorry, but the name you just typed in doesn’t match any of those in this game. And since the game has  progressed past the year 2000, it’s too late to join…"],["p",[120,17,194,91],3020],["t",[92,13,112,284],"Maybe you typed your name in wrong?"]]],"3070":[335,210,[["b",[143,223,163,292],"Continue"],["b",[143,117,163,186],"Wait"],["p",[117,13,191,87],3020],["t",[13,13,46,327],"^0, all of the ^1 currently registered players have finished their first turn. "],["t",[52,13,92,328],"Should we continue with the game, or wait for more human players to join?"]]],"3080":[240,200,[["b",[156,169,176,227],"OK"],["p",[104,26,178,100],3020],["t",[13,26,98,232],"All currently registered players have ended their first turn. We’re waiting for the game administrator to give his okay to continue…"]]],"3090":[236,132,[["t",[10,14,74,223],"^0’s Star System “^1” has had a revolution, and is now under your control."],["b",[100,157,120,215],"OK"]]],"3100":[236,132,[["t",[10,14,74,223],"^0 has offerred ^1 units of metal for ^2 dollars."],["b",[100,157,120,215],"OK"]]],"3110":[236,132,[["t",[10,14,74,223],"You have found an additional ^0 units of metal on ^0."],["b",[100,157,120,215],"OK"]]],"3120":[236,132,[["t",[10,14,74,223],"Your fleet of ^0 ^1 unexpectedly disappeared in hyperspace on their way to ^2."],["b",[100,157,120,215],"OK"]]],"3130":[236,132,[["t",[10,14,74,223],"^0 has gone nova.  Everything there has been destroyed."],["b",[100,157,120,215],"OK"]]],"3140":[236,132,[["t",[10,14,74,223],"Your Terraforming Technology has reached level ^0."],["b",[100,157,120,215],"OK"]]],"3150":[236,132,[["t",[10,14,74,223],"^0 has turned all his planets over to your control.  "],["b",[100,157,120,215],"OK"]]],"3160":[236,132,[["t",[10,14,74,223],"You have destroyed the Star System ^0, previously owned by ^1."],["b",[100,157,120,215],"OK"]]],"3170":[236,132,[["t",[10,14,74,223],"You have stolen ^0 Technology from ^1.  Your Tech level is now ^2."],["b",[100,157,120,215],"OK"]]],"3180":[233,177,[["b",[143,143,163,210],"OK"],["t",[13,13,84,224],"Sorry, your turn can’t be saved. Although you are in the year ^0, the game has already been updated to ^1…"],["p",[91,13,165,87],3020]]],"3190":[237,161,[["b",[104,156,124,214],"OK"],["p",[65,26,139,100],3020],["t",[13,26,66,224],"The game has been updated to the year ^0. Click “OK” to go to the next turn…"]]],"3200":[234,185,[["b",[143,156,163,214],"OK"],["t",[13,13,93,232],"Sorry, but the file was busy and your new auto play setting was not changed. Please try again shortly."],["p",[104,13,178,87],3020]]],"3210":[335,210,[["b",[143,222,163,299],"Force End"],["b",[143,117,163,194],"Wait"],["p",[117,13,191,87],3020],["t",[13,13,46,327],"^0, ^1 of the ^2 players haven’t finished their turn yet. "],["t",[52,13,92,328],"Do you really want to force an end of turn, or do you want to wait for them to finish?"]]],"3220":[238,201,[["b",[154,156,174,214],"OK"],["p",[102,26,176,100],3020],["t",[13,26,84,230],"Sorry, but the file way busy and the turn could not be marked “done”. Please try again in a moment."]]],"3230":[286,190,[["b",[145,188,165,257],"Continue"],["b",[145,110,165,168],"Wait"],["p",[99,13,173,87],3020],["t",[13,13,52,268],"^0, do you want to play alone, or wait for more humans to join?"],["t",[64,13,84,264],"(Computer Opponents: ^1)"]]],"3240":[230,182,[["b",[125,156,145,214],"OK"],["t",[13,13,80,220],"Auto play has been turned off, but your current turn has already been marked “done.” Update may occur at any time."],["p",[86,13,160,87],3020]]],"3250":[216,137,[["b",[78,143,98,201],"OK"],["t",[13,26,45,211],"Please unlock this disk and try again."],["p",[52,26,126,100],3020]]],"3260":[228,159,[["b",[117,156,137,214],"OK"],["t",[13,13,65,222],"Please enter both your name and a company name or address."],["p",[65,13,139,87],3020]]],"3270":[227,184,[["b",[156,156,176,214],"OK"],["t",[13,13,102,223],"The game has been updated to the next turn. You made some changes since ending your turn that you didn’t save. These changes have now been lost."],["p",[104,13,178,87],3020]]],"3280":[329,258,[["b",[208,182,228,240],"OK"],["p",[182,26,256,100],3020],["t",[13,26,49,320],"Sorry, but Spaceward Ho! allows you to have only 20 ship types at one time. "],["t",[52,26,119,320],"If you would like to create another ship type, scrap an old type by checking the “Scrap” box for it in the “List Ship Types…” Dialog."],["t",[130,26,178,325],"The ship will be scrapped during the turn update and you can create a new type next turn…"]]],"3290":[231,174,[["b",[143,156,163,214],"OK"],["t",[13,13,81,227],"Sorry, but that fleet is currently in hyperspace and can’t be contacted until it arrives at its next location."],["p",[91,13,165,87],3020]]],"3300":[240,200,[["b",[156,156,176,214],"OK"],["t",[13,13,46,223],"There are no colonists aboard that colony ship."],["p",[117,26,191,100],3020],["t",[56,14,106,223],"To refill it, you must either wait one turn or abandon the colony."]]],"3310":[259,249,[["b",[192,156,212,214],"OK"],["t",[14,13,68,252],"Sorry, but the battle information on that battle is no longer available."],["p",[140,13,214,87],3020],["t",[70,13,134,251],"Battle reports that are more that 500 years old are automatically deleted to keep the game file size small."]]],"3320":[235,192,[["b",[156,156,176,214],"OK"],["t",[13,13,98,224],"Sorry, but the game file was busy, and the battle information could not be read for this battle. Please try again in a moment."],["p",[104,13,178,87],3020]]],"3330":[240,200,[["b",[171,156,191,214],"OK"],["p",[119,13,193,87],3020],["t",[13,13,61,234],"Sorry, but that fleet doesn’t have enough fuel to reach the selected destination. "],["t",[67,13,117,234],"You can tell this because there are no arrows on either end of the dragged line."]]],"3340":[240,200,[["b",[156,169,176,227],"OK"],["p",[104,26,178,100],3020],["t",[13,26,82,228],"Sorry, there’s already a star named  “^0.” Please pick another name."]]],"5000":[325,140,[["b",[104,247,124,305],"Save"],["b",[104,26,124,98],"Don't Save"],["b",[104,156,124,214],"Cancel"],["t",[13,78,86,306],"^0, do you want to save the changes you've made before closing the current game?"]]],"5010":[240,200,[["b",[156,156,176,214],"OK"],["p",[117,13,191,87],3020],["t",[13,13,107,230],"^0^1^2^3"]]],"5020":[325,140,[["b",[104,247,124,305],"Save"],["b",[104,78,124,150],"Don't Save"],["b",[200,200,220,258],"Cancel"],["t",[13,78,86,306],"^0, do you want to save the changes you've made before updating the turn?"]]],"5030":[305,234,[["b",[195,234,215,292],"OK"],["t",[13,13,99,297],"Oops! Something kinda funny has happened in TheHo 2.0. Please write down the following problem with as much information as you can on what you think led up to it. Then let us know. Thanks."],["t",[104,13,185,295],"^0^1^2^3"]]],"5040":[227,249,[["b",[216,91,236,149],"OK"],["t",[13,13,49,215],"Congratulations! You have conquered the galaxy!"],["p",[52,39,203,188],3030]]],"5041":[227,249,[["b",[216,91,236,149],"OK"],["t",[13,13,49,215],"Congratulations! You have conquered the galaxy!"],["p",[52,39,203,188],3530]]],"5050":[235,244,[["b",[212,78,232,149],"Oh, well…"],["p",[52,39,203,188],3040],["t",[13,13,47,222],"Unfortunately, you have been eliminated from the game…"]]],"5051":[235,244,[["b",[212,78,232,149],"Oh, well…"],["p",[52,39,204,188],3540],["t",[13,13,47,222],"Unfortunately, you have been eliminated from the game…"]]],"5060":[282,177,[["b",[143,193,163,272],"Let ’em Die"],["b",[143,104,163,181],"Cancel"],["p",[91,13,165,87],3020],["t",[13,13,83,263],"Warning! You are not spending enough money to support some of your colonies. Do you really want to abandon them?"]]],"5070":[232,153,[["b",[104,156,124,214],"OK"],["t",[13,13,64,224],"Sorry, but the file was busy. Please try again in a few seconds."],["p",[65,13,139,87],3020]]],"5080":[262,153,[["b",[104,182,124,240],"Revert"],["b",[104,117,124,175],"Cancel"],["p",[65,13,139,87],3020],["t",[13,13,62,254],"Do you really want to revert to the saved version of the game? All changes will be lost…"]]],"5090":[228,191,[["b",[143,143,163,201],"OK"],["p",[104,13,178,87],3020],["t",[13,13,72,219],"Sorry, but this game was created with a newer version of Spaceward Ho! "]]]};
 // 1.2F's own alerts (ALRT and DITL from its resource fork: size, items' rectangles, French words, pictures), for the 1.2 skin in French: the
@@ -759,7 +762,7 @@ function alertBox(paras) { const b = ((V2 || own12Rules()) && alert20(paras)) ||
 // DLOG 6020 "Build Ships at …" (BuildShips @112946): "Shipbuilding Queue at:" the star; "Available Types" (the designs);
 // "In The Queue:" (each line MakeFleetDescription of the design and its count); for the type picked, "$%s (D)" its development and
 // "$%s (P)" its production cost (STR# 4000.28-29), and "%d%% Done" of the first ship queued (4000.30). A double click on a type adds one
-// (AddTypeToQueue: a beep when it can't), on a queued line takes one off (RemoveTypeFromQueue). OK keeps the queue, Cancel puts it back.
+// (AddTypeToQueue: a beep when it can't), on a queued line takes one off (RemoveTypeFromQueue). (One click, not two, and the type isn't left chosen: LClick, then AddTypeToQueue, then LSetSelect off, 1.2F @112c4a and 2.0.1 @112bc4; the running 2.0.1, 26 Dec 2026.) OK keeps the queue, Cancel puts it back.
 const DONE = { en: '%d%% Done', fr: '%d%% finition' };
 function buildShips(sid) {
   const a = A(), g = G(), s = g.stars[sid];
@@ -808,9 +811,9 @@ function build6020(sid, before) {
       const yp = H().rules(g).yardProgress ? H().rules(g).yardProgress(g, p, s) : null, pct = yp ? Math.max(0, Math.min(100, Math.round(yp.pct))) : 0;
       pctT = fill(loc(pickW(DONE)), pct);
       // (the part not yet built: the right (100 - done)% of the box, drawn over in white every other pixel, so it shows as a dotted sketch:
-      // Jake's captures at 0, 44, 67 and 89%; the asm moves the rect's left to right - (100 - done) x width / 100)
+      // Jake's captures at 0, 44, 67 and 89%; the asm moves the rect's left to right - (100 - done) x width / 100; the grey goes by the window's corner, not the box's: the running 2.0.1)
       const left = Math.round((pw - 1) - (100 - pct) * (pw - 2) / 100);
-      for (let y = 1; y < ph - 1; y++) for (let x = left; x < pw - 1; x++) if ((x + y) % 2 === 0) q.rect(x, y, x + 1, y + 1, '#fff');
+      for (let y = 1; y < ph - 1; y++) for (let x = left; x < pw - 1; x++) if ((x + y + pr[0] + pr[1]) % 2 === 0) q.rect(x, y, x + 1, y + 1, '#fff');
     }
     q.c.setAttribute('aria-label', first ? descN(first, Q[0].n) : '');
     const lab = (t, r) => { const n = txt20(t, r); n.style.overflow = 'visible'; n.style.whiteSpace = 'nowrap'; return n; }; // (a static text item draws past its rectangle: TextBox wraps, it doesn't clip a word that fits the line)
@@ -832,7 +835,7 @@ function build6020(sid, before) {
       const t = 1 + 53 * i; lq.x.drawImage(smallShip(d), 1, t, 120, 40); centre(lq, desc0(d), lw - 16, t + 50);
       if (d === pick) { lq.x.globalCompositeOperation = 'difference'; lq.rect(1, t, lw - 16, t + 53, '#fff'); lq.x.globalCompositeOperation = 'source-over'; if (window.HOMAC2_COLOUR) lq.x.drawImage(smallShip(d, true), 1, t, 120, 40); } // (in colour the hilite swaps only black and white: capture 022's list)
     });
-    drawBar(lq.x, lw - 16, 0, true, lh, 16, { on: true, value: B6020.top, max: maxTop });
+    drawBar(lq.x, lw - 16, 0, true, lh, 16, { on: true, value: B6020.top, max: maxTop, at: [L[1], L[0]] });
     lq.c.addEventListener('click', (ev) => {
       const pt = lq.at(ev);
       if (pt.h >= lw - 16) { if (maxTop) { B6020.top += pt.v < 16 ? -1 : pt.v >= lh - 16 ? 1 : pt.v < lh / 2 ? -rows : rows; draw(); } return; }
@@ -840,9 +843,9 @@ function build6020(sid, before) {
     // each cell an option over the picture (a reader, the keyboard and the test tools have something to click; the drawing is the canvas's)
     const lb = el('div', { role: 'listbox', 'aria-label': Wd.avail, style: at20([L[0] + 1, L[1] + 1, L[2] - 1, L[3] - 16]) });
     ds.slice(B6020.top, B6020.top + rows).forEach((d, i) => {
-      const queueOne = () => { pick = d; if (d.scrap301 || !H().canBuildType(g, p, d.type) || !H().queueShips(g, a.ME, sid, d.id, 1)) { if (a.beep) a.beep(); } draw(); };
+      const queueOne = () => { if (d.scrap301 || !H().canBuildType(g, p, d.type) || !H().queueShips(g, a.ME, sid, d.id, 1)) { if (a.beep) a.beep(); } draw(); };
       lb.append(el('div', { class: 'li', role: 'option', tabindex: 0, 'aria-selected': d === pick ? 'true' : 'false', 'aria-label': desc0(d), style: `position:absolute;left:0;right:0;top:${53 * i}px;height:53px;cursor:default`,
-        onclick: dbl12('b' + d.id, () => { pick = d; draw(); }, queueOne), onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); queueOne(); } } }));
+        onclick: queueOne, onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); queueOne(); } } }));
     });
     wheel12(lq.c, (n) => { B6020.top += n; draw(); }, () => !!maxTop);
     box.append(lq.c, lb);
@@ -1253,12 +1256,12 @@ const WORDS6010 = {
 };
 // a dialog's scroll bar (the standard control, drawn as the map's: paintBar), horizontal, L long; arrows a step, the grey a step towards the
 // pointer, the thumb dragged and let go; the keyboard's arrows (the remake's)
-function dlgBar(L, get, set) {
+function dlgBar(L, get, set, at) {
   const a = A(), c = a.el('canvas', { class: 'cv12' }), b = { c, L };
   const el = a.el('div', { class: 'dbar12', role: 'scrollbar', tabindex: 0, 'aria-orientation': 'horizontal' }, c);
   let press = null, ghost = null;
   const paint = () => { const g = get(), span = g.max - g.min; el.setAttribute('aria-valuemin', g.min); el.setAttribute('aria-valuemax', g.max); el.setAttribute('aria-valuenow', g.v);
-    el.setAttribute('aria-disabled', span > 0 ? 'false' : 'true'); paintBar(b, false, L, { on: true, value: g.v - g.min, max: span, press, ghost }); };
+    el.setAttribute('aria-disabled', span > 0 ? 'false' : 'true'); paintBar(b, false, L, { on: true, value: g.v - g.min, max: span, press, ghost, at }); };
   const pos = (e) => { const r = c.getBoundingClientRect(); return (e.clientX - r.left) / r.width * L; };
   const thumbAt = () => { const g = get(); return 15 + Math.round((L - 46) * (g.v - g.min) / Math.max(1, g.max - g.min)); };
   const step = (d) => { const g = get(), n = Math.max(g.min, Math.min(g.max, g.v + d)); if (n !== g.v) set(n); paint(); };
@@ -1305,7 +1308,7 @@ function createType() {
     const y = D.rows[i];
     parts.push(txt20(Wd.rows[i], [y, D.lab[0], y + 16, D.lab[0] + D.lab[1]]));
     const n = raw('span', '', { class: 'dt20', style: at20([y, D.num, y + 16, D.num + 43]) }); nums.push(n); parts.push(n);
-    const b = dlgBar(70, () => Object.assign({ v: st[k] }, lim(k)), (v) => { st[k] = v; moved = true; show(); });
+    const b = dlgBar(70, () => Object.assign({ v: st[k] }, lim(k)), (v) => { st[k] = v; moved = true; show(); }, [D.bar, y]);
     b.el.setAttribute('aria-label', Wd.rows[i]); b.el.setAttribute('style', at20([y, D.bar, y + 16, D.bar + 70])); bars.push(b); parts.push(b.el);
   });
   // the Class pop-up (CNTL 6015, the standard pop-up menu control): its title, then the box with its shadow and the black triangle; the menu the system's
@@ -1325,7 +1328,7 @@ function createType() {
     a.closeModal(); a.save(); a.renderPanel();
   };
   const B = (t, r, fn, def) => put20(el('button', { type: 'button', class: 'ok20' + (def ? ' def20' : ''), onclick: fn }, raw('span', t)), r);
-  const box = dlog20(458, 270, txt20(Wd.title, D.title), name, picBox, ...parts, txt20(Wd.cls, [pp[0] + 1, pp[1], pp[2], pp[1] + D.popW]), sel, ...[],
+  const box = dlog20(458, 270, txt20(Wd.title, D.title), name, picBox, ...parts, txt20(Wd.cls, [pp[0] + 1, pp[1] - (V2 ? 1 : 0), pp[2], pp[1] + D.popW]), sel, ...[],
     B(Wd.name, D.name, () => { st.name = H().designName(g, p, st.type); name.value = st.name; named = true; name.focus(); name.select(); allSel405(name); }), // (selected: CreateShipType's SelIText)
     B(Wd.cancel, D.cancel, () => a.closeModal()), B(Wd.ok, D.ok, create, true));
   box.classList.add('ct6010');
@@ -1542,7 +1545,7 @@ function organize(f0) {
   if (V2 || lang() !== 'fr') { // DLOG 6060 (439 x 285, DITL 6060): the heading (0, 13), the two lines (18, 16) and (35, 16), the piles (56, 12, 405 x 180), the buttons at y 249: Group All (45), Divide All (131), Cancel (232), OK (340)
     box.style.border = '1px solid #000'; box.style.boxSizing = 'border-box';
     const b2 = (t, fn, r, def) => put20(el('button', { type: 'button', class: 'ok20' + (def ? ' def20' : ''), onclick: fn }, raw('span', t)), r);
-    a.modal('', dlog20(439, 285, txt20('To Organize Fleets:', [0, 13, 16, 142]), txt20('• Click and drag fleets into desired number of piles', [18, 16, 35, 363]), txt20('• Shift-Click selects an entire pile', [35, 16, 51, 362]),
+    a.modal('', dlog20(439, 285, txt20('To Organize Fleets:', [0, 13, 16, 142]), pre20('•  Click and drag fleets into desired number of piles', [18, 16, 35, 363]), pre20('•  Shift-Click selects an entire pile', [35, 16, 51, 362]),
       put20(box, [55, 11, 237, 418]), b2('Group All', grp, [249, 45, 269, 110]), b2('Divide All', dvd, [249, 131, 269, 196]), b2('Cancel', () => a.closeModal(), [249, 232, 269, 297]), b2('OK', apply, [249, 340, 269, 412], true)), { cls: 'mac12 dl20w', label: 'Organize Fleets' });
     return;
   }
@@ -1777,23 +1780,24 @@ const pre20 = (t, r) => { const s = txt20(t, r); s.style.whiteSpace = 'pre-wrap'
 // shot 016, the plain one in black and white): r = [top, left, bottom, right] in the window, the list's place in it; arrows a row, the grey a page
 function listBar20(listEl, r, rowH) {
   const L = r[2] - r[0], c = A().el('canvas', { width: 32, height: 2 * L, 'aria-hidden': 'true', style: at20(r) + ';image-rendering:pixelated;touch-action:none' });
-  const draw = () => { const x = c.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0); x.imageSmoothingEnabled = false; const max = Math.max(0, listEl.scrollHeight - listEl.clientHeight), o = { on: true, value: max ? listEl.scrollTop : 0, max }; if (COLOUR3 || window.HOMAC2_COLOUR) drawBar75(x, 0, 0, true, L, o); else drawBar(x, 0, 0, true, L, 16, o); };
+  const draw = () => { const x = c.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0); x.imageSmoothingEnabled = false; const max = Math.max(0, listEl.scrollHeight - listEl.clientHeight), o = { on: true, value: max ? listEl.scrollTop : 0, max }; if (COLOUR3 || C20S7()) drawBar75(x, 0, 0, true, L, o, ...(V3 ? [] : [r[1] + 2, r[0]])); else drawBar(x, 0, 0, true, L, 16, o); };
   listEl.classList.add('nosb12'); listEl.addEventListener('scroll', draw);
   c.addEventListener('pointerdown', (e) => { const b = c.getBoundingClientRect(), v = (e.clientY - b.top) * L / b.height; listEl.scrollTop += v < 16 ? -rowH : v >= L - 16 ? rowH : v < L / 2 ? -listEl.clientHeight : listEl.clientHeight; draw(); });
   new MutationObserver(draw).observe(listEl, { childList: true }); requestAnimationFrame(draw);
   return c;
 }
 const ok20 = (t, r, fn) => A().el('button', { type: 'button', class: 'ok20', onclick: fn, style: at20(r) + ';min-width:0;padding:0' }, raw('span', t));
+const okD20 = (t, r, fn) => { const b = ok20(t, r, fn); b.classList.add('def20'); return b; }; // (the default button, with its ring: an item 0x80 round it in the DITL)
 // DLOG 4060 (doPollingTimeDialog @1227b4, DITL 4060, CNTL 4060: the setup +0x3e in ticks / 60 as seconds, 1 to 30 (SetCtlMin 1, SetCtlMax $1e), the number
 // in the text at (56, 99); OK only, no Cancel: the value is kept when the slider is let go and OK is pressed)
 function pollingTime20() {
   const a = A(), P = a.Prefs, O = (H().rules(G()).options || {}).poll || H().rulesById('mac20').options.poll, v0 = P.poll != null ? P.poll : O.def; // (another ruleset in the 2.0.1 skin: 2.0.1's own setting)
-  const num = raw('span', String(v0), { class: 'dt20', style: at20([56, 99, 72, 124]) + ';text-align:right' });
+  const num = raw('span', String(v0), { class: 'dt20', style: at20([56, 99, 72, 124]) });
   const sb = sbar405([39, 58, 55, 188], { min: 1, max: 30 }, v0), sl = sb.cv; // (CNTL 4060, a scroll bar with its arrows, as 4020 and 6080; 25 Dec 2026)
   sl.setAttribute('aria-label', 'Polling Time'); sb.onset = () => { num.textContent = String(sb.v); };
   a.modal('', dlog20(263, 194, txt20('Polling Time:', [13, 13, 33, 168]), txt20('Fast', [39, 26, 55, 58]), sl, txt20('Slow', [39, 190, 55, 235]), num, txt20('Seconds', [56, 125, 72, 200]),
     txt20('A fast polling time will let you know about turn updates more quickly but may slow down the computer.', [78, 13, 142, 250]),
-    ok20('OK', [147, 173, 167, 231], () => { P.poll = sb.v; a.savePrefs(); a.closeModal(); })), { cls: 'mac12 dl20w', label: 'Polling Time' }); sb.draw();
+    okD20('OK', [147, 173, 167, 231], () => { P.poll = sb.v; a.savePrefs(); a.closeModal(); })), { cls: 'mac12 dl20w', label: 'Polling Time' }); sb.draw();
   return true;
 }
 // DLOG 4020 (doAutoPlayDialog @12243c, DITL 4020, CNTL 4020): three radio buttons (the player's state: 3 "Have computer play for me", 2 "Just mark me done every turn",
@@ -1809,7 +1813,7 @@ function autoPlay20() {
   const sb = sbar405([164, 104, 180, 234], { min: 0, max: 15 }, secs0), sl = sb.cv;
   sl.setAttribute('aria-label', 'Seconds'); sb.onset = () => { num.textContent = String(sb.v); };
   a.modal('', dlog20(314, 241, txt20('Auto Play:', [13, 13, 29, 88]), ...radios, txt20('Under auto play, event messages disappear after:', [121, 13, 153, 245]), num, txt20('Seconds', [164, 39, 180, 95]), sl,
-    ok20('OK', [205, 235, 225, 293], () => {
+    okD20('OK', [205, 235, 225, 293], () => {
       P.autoSecs = sb.v; a.savePrefs(); a.closeModal(); if (mode === 2) a.setAutoState(1);
       else a.runAutoPlay({ turns: Infinity, computer: mode === 0, won: false, lost: false, news: false, every: P.autoSecs });
     })), { cls: 'mac12 dl20w', label: 'Auto Play' }); sb.draw();
@@ -1864,7 +1868,11 @@ function cells20(cols, rows, cells, o) {
 // a chosen cell on the left takes the message back to its step. The lines the choices make are the ruleset's (rs.cannedChat: report codes $40c-$410).
 function chat20() {
   const a = A(), el = a.el, g = G(), ME = a.ME, C = H().rules(g).cannedChat;
-  const tos = C.to(g, ME), ok = tos.filter(o => !o[2]);
+  // (2.0.1's players stand by their face's number, header +0x2d2 (SetCellsToPlayers @121432; the running program, 26 Dec 2026), and I Own's planets in the colony slots' order (SetCellsToOwnedStars
+  // @1216d0). Windows' 1070:0e52 works the same place out and never uses it: its players, and DOS's, are in their own order)
+  const fc = (id) => { const p = g.players[+id]; return p && p.face != null ? p.face : 99; }, byFace = (L) => (V3 ? L : L.slice().sort((x, y) => fc(x[0]) - fc(y[0])));
+  const bySlot = (L) => { if (V3) return L; const o = a.me().colOrder || [], at = (id) => { const k = o.indexOf(+id); return k < 0 ? 999 : k; }; return L.slice().sort((x, y) => at(x[0]) - at(y[0])); };
+  const tos = byFace(C.to(g, ME)), ok = tos.filter(o => !o[2]);
   if (!ok.length) { a.toast(H().say(g, H().DATA.alerts[6] || 'There is no one else to send something to.')); return true; }
   const PR = ['Send Message To Who?', 'Saying What?', 'About What?', 'Which One?'];
   const hat = (q) => 'dos:i' + (q.id === ME ? (q.female ? 1500 : 1000) : (q.female ? 2500 : 2000) + ((q.face || 0) % 20));
@@ -1872,7 +1880,7 @@ function chat20() {
   let step = 0; const ch = [null, null, null, null]; // each: { id, name, icon, i }
   const prompt = raw('span', PR[0], { class: 'dt20', style: at20([7, 154, 24, 355]) });
   const left = cells20(1, 4, [], {}), right = cells20(5, 4, [], {});
-  const send = a.el('button', { type: 'button', class: 'ok20', disabled: 'disabled', style: at20([227, 318, 247, 376]) + ';min-width:0;padding:0', onclick: a.guard(() => {
+  const send = a.el('button', { type: 'button', class: 'ok20 def20', disabled: 'disabled', style: at20([227, 318, 247, 376]) + ';min-width:0;padding:0', onclick: a.guard(() => {
     const r = H().sendCanned(g, ME, C.make(g, ME, isNaN(+ch[0].id) ? ch[0].id : +ch[0].id, ch[1].i, [ch[2].i, isNaN(+ch[3].id) ? ch[3].id : +ch[3].id]));
     if (r === 'limit') { a.chatLimitToast(); return; } if (r !== 'ok') return; a.Sound.play(5000); a.closeModal(); a.save();
   }) }, raw('span', 'Send'));
@@ -1883,17 +1891,17 @@ function chat20() {
     // (a star's cell: the star's picture as you know it, the map's own (SetCellsToNearbyStars @121910 / SetCellsToOwnedStars @1216d0: the
     // icon whose id is the word at +$e of your record of the star), with its name)
     const kind = ch[2].kind, look = (id) => { const b = ((a.starLook && a.starLook(+id)) || {}).base; return typeof b === 'string' && /^dos:i\d+$/.test(b) ? b : null; };
-    return C.list(g, ME, kind, a.UI.sel).map(o => ({ id: String(o[0]), name: o[1], icon: kind === 'players' ? (pl(o[0]) ? hat(pl(o[0])) : null) : look(o[0]), off: !!o[2] }));
+    const list = C.list(g, ME, kind, a.UI.sel); return (kind === 'players' ? byFace(list) : kind === 'owned' ? bySlot(list) : list).map(o => ({ id: String(o[0]), name: o[1], icon: kind === 'players' ? (pl(o[0]) ? hat(pl(o[0])) : null) : look(o[0]), off: !!o[2] }));
   };
   const refresh = () => {
-    prompt.textContent = loc(PR[Math.min(step, 3)]);
+    prompt.textContent = step > 3 && !V3 ? '' : loc(PR[Math.min(step, 3)]); // (nothing left to choose: the line is blank, the running 2.0.1)
     left.set(ch.map(c => c ? { name: c.name, icon: c.icon } : { name: '' }), null);
     right.set(step > 3 ? [] : choices(), null);
     right.el.querySelectorAll('.c20').forEach((d, i) => { const c = step > 3 ? null : choices()[i]; if (c) d.onclick = () => { if (c.off) return; ch[step] = { id: c.id, i: c.i, name: c.name, icon: c.icon, kind: c.kind }; step = ch[1] && ch[1].i === 2 && step === 1 ? 2 : step + 1; if (step === 2 && ch[1].i === 2) { /* "I Own": the planet is the one choice */ } refresh(); }; });
     left.el.querySelectorAll('.c20').forEach((d, i) => { d.onclick = () => { if (!ch[i]) return; for (let k = i; k < 4; k++) ch[k] = null; step = i; refresh(); }; });
     if (step > 3) send.removeAttribute('disabled'); else send.setAttribute('disabled', 'disabled');
   };
-  const frame = (r) => a.el('div', { style: at20([r[0] - 1, r[1] - 1, r[2] + 1, r[3] + 1]) + ';border:1px solid #000;box-sizing:border-box' });
+  const frame = (r) => a.el('div', { style: at20(V3 ? [r[0] - 1, r[1] - 1, r[2] + 1, r[3] + 1] : r) + ';border:1px solid #000;box-sizing:border-box' });
   const put = (n, r) => { n.setAttribute('style', (n.getAttribute('style') || '') + ';' + at20(r)); return n; };
   refresh();
   a.modal('', dlog20(392, 261, txt20('Send Message:', [7, 6, 25, 137]), prompt, txt20('To:', [47, 44, 63, 74]), txt20('Content:', [85, 15, 101, 74]), frame([33, 81, 215, 128]), frame([33, 154, 215, 381]),
@@ -2725,7 +2733,7 @@ function allSel405(f) { if (!f.value) { f.classList.remove('all405'); return; } 
 function sbar405(r, c0, v0) {
   const W = r[3] - r[1], cv = A().el('canvas', { width: 2 * W, height: 32, role: 'slider', tabindex: 0, 'aria-valuemin': c0.min, 'aria-valuemax': c0.max, style: at20(r) + ';image-rendering:pixelated;touch-action:none' });
   const o = { v: v0, c: c0, cv };
-  o.draw = () => { const x = cv.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0); const m = { on: true, value: o.v - c0.min, max: c0.max - c0.min }; if (COLOUR3 || window.HOMAC2_COLOUR) drawBar75(x, 0, 0, false, W, m); else drawBar(x, 0, 0, false, W, 16, m); cv.setAttribute('aria-valuenow', o.v); if (o.onset) o.onset(); };
+  o.draw = () => { const x = cv.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0); const m = { on: true, value: o.v - c0.min, max: c0.max - c0.min }; if (COLOUR3 || C20S7()) drawBar75(x, 0, 0, false, W, m, ...(V3 ? [] : [r[1] + 2, r[0]])); else drawBar(x, 0, 0, false, W, 16, m); cv.setAttribute('aria-valuenow', o.v); if (o.onset) o.onset(); };
   const set = (v) => { o.v = Math.max(c0.min, Math.min(c0.max, Math.round(v))); o.draw(); };
   cv.addEventListener('pointerdown', (e) => { const b = cv.getBoundingClientRect(), h = (e.clientX - b.left) * W / b.width; if (h < 16) set(o.v - 1); else if (h >= W - 16) set(o.v + 1); else set(c0.min + (h - 24) / (W - 48) * (c0.max - c0.min)); });
   cv.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') set(o.v - 1); if (e.key === 'ArrowRight') set(o.v + 1); });
@@ -3062,6 +3070,7 @@ function youWon405(kind, Y, done) {
 // (4, 4), the four programs a row each: ICN# 3105 (user items 7-10, DRAWRADICALICON @152d7a) and the words (3-6, DRAWLINEDTEXTITEM @152cb8: 3 in, the baseline 2 above the foot).
 // A click on either picks that program: its icon is 4023 and a line goes through its words, 6 wider than they are; the same again un-picks it. OK cancels the one picked, none
 // picked cancels nothing; five minutes answer OK. With fewer than four programs there is no window. (It had been the remake's own window until then.)
+// (Jake's captures 009 and 010, to the pixel, 26 Dec 2026. The Mac's STR# has no full stop after a program; Windows' has)
 function radical405() {
   const a = A(), el = a.el, g = G(), RH = H().rules(g).radicalHand; if (!RH || g.over) return false;
   const cards = RH.cards(g, a.me()); if (cards.length !== 4) return false;
@@ -3070,7 +3079,7 @@ function radical405() {
   const rows = cards.map((c, i) => {
     const y = 40 + 36 * i, hit = (e) => { e.preventDefault(); pick = pick === i ? -1 : i; paint(); };
     const pic = el('img', { src: src(3105), alt: '', style: at20([y - 8, 4, y + 24, 36]) + ';image-rendering:pixelated', onclick: hit });
-    const words = raw('span', H().say(g, c.text), { class: 'rad405', role: 'button', tabindex: '0', 'aria-pressed': 'false', style: `position:absolute;left:44px;top:${y}px;height:18px`, onclick: hit, onkeydown: (e) => { if (e.key === ' ') hit(e); } });
+    const words = raw('span', H().say(g, c.text).replace(/\.$/, ''), { class: 'rad405', role: 'button', tabindex: '0', 'aria-pressed': 'false', style: `position:absolute;left:44px;top:${y}px;height:18px`, onclick: hit, onkeydown: (e) => { if (e.key === ' ') hit(e); } });
     return { pic, words };
   });
   const paint = () => rows.forEach((r, i) => { r.pic.src = src(i === pick ? 4023 : 3105); r.words.classList.toggle('cut405', i === pick); r.words.setAttribute('aria-pressed', String(i === pick)); });
@@ -3391,7 +3400,7 @@ function snapTitles301(root) {
 // (2.0.1's skills list has the scroll bar too: InitSkillsList @122240 calls LNew as 3.0.1's does, 25 Dec 2026)
 if (V2) new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) n.querySelectorAll('.origdlg.skills').forEach(d => requestAnimationFrame(() => skBar301(d))); }).observe(document.body, { childList: true, subtree: true });
 new MutationObserver((ms) => {
-  if (!document.documentElement.classList.contains('mac301')) return;
+  if (!document.documentElement.matches('.mac301, .ctl7')) return;
   for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && n.classList && (n.classList.contains('scrim') || n.classList.contains('win')) && (n.matches('.win.dl20w, .win:has(.origdlg)') || n.querySelector('.win.dl20w, .origdlg'))) snapTitles301(n);
 }).observe(document.documentElement, { childList: true, subtree: true });
 function alert301(id, acts = [], done, own, words) {
@@ -3611,22 +3620,28 @@ function forceEnd20(text, go) {
 }
 
 // DLOG 4040 "Vitesse des batailles…" (doBattleSpeedDialog @120c48: 265 x 168; DITL 4040: "Vitesse des batailles:" at (26, 13),
-// "Rapide" (27, 46), the slider CNTL 4040 (84, 46, 214, 62; 10 to 60 ticks a shot), "Lente" (215, 46), the value's text at 295,
+// "Rapide" (27, 46), the slider CNTL 4040 (84, 46, 214, 62; 4 to 60 ticks a shot: the CNTL says 10, the code sets 4, @120c8c, and 2.0.1's @1226a0), "Lente" (215, 46), the value's text at 295,
 // outside the window, "Animation complète" (26, 74), OK (186, 116, 244, 136)); Stup +0x4e and +0x48
 function battleSpeed12() {
-  const a = A(), el = a.el, P = a.Prefs, O = (H().rules(G()).options || {}).battleSpeed || { min: 10, max: 60, def: 30 };
+  const a = A(), el = a.el, P = a.Prefs, O = (H().rules(G()).options || {}).battleSpeed || { min: 4, max: 60, def: 30 };
   if (!own()) return a.openPrefs();
+  if (V2) { // (2.0.1's DLOG 4040 as its Auto Play and Polling Time: DITL 4040, a real scroll bar; it stood here as 1.2's, with a slider. 26 Dec 2026)
+    const v0 = P.battleSpeed != null && P.battleSpeed >= O.min && P.battleSpeed <= O.max ? P.battleSpeed : O.def, sb = sbar405([47, 59, 63, 189], { min: O.min, max: O.max }, v0), cb = el('input', { type: 'checkbox', checked: P.fullAnim !== false ? 'checked' : false });
+    sb.cv.setAttribute('aria-label', 'Battle Speed');
+    a.modal('', dlog20(265, 168, txt20('Battle Speed:', [13, 13, 31, 108]), txt20('Fast', [47, 27, 63, 59]), sb.cv, txt20('Slow', [47, 191, 63, 236]),
+      el('label', { class: 'chk20', style: at20([74, 27, 92, 243]) + ';display:flex;align-items:center;gap:4px' }, cb, raw('span', 'Fully Animated Battles')),
+      okD20('OK', [116, 186, 136, 244], () => { P.battleSpeed = sb.v; P.fullAnim = cb.checked; a.savePrefs(); a.closeModal(); })), { cls: 'mac12 dl20w', label: 'Battle Speed' }); sb.draw();
+    return;
+  }
   const fr = lang() === 'fr', W = fr ? ['Vitesse des batailles:', 'Rapide', 'Lente', 'Animation complète', 'OK'] : ['Battle Speed:', 'Fast', 'Slow', 'Fully Animated Battles', 'OK'];
   const v = P.battleSpeed != null && P.battleSpeed >= O.min && P.battleSpeed <= O.max ? P.battleSpeed : O.def;
   const at = (l, t, w, h) => `position:absolute;left:${l}px;top:${t}px;width:${w}px;height:${h}px`;
   const sl = el('input', { type: 'range', min: O.min, max: O.max, value: v, style: at(84, 46, 130, 16), 'aria-label': W[0] });
   const cb = el('input', { type: 'checkbox', checked: P.fullAnim !== false ? 'checked' : false });
   const ok = () => { P.battleSpeed = +sl.value; P.fullAnim = cb.checked; a.savePrefs(); a.closeModal(); };
-  // (2.0.1's DITL 4040 has the same size and its own rectangles: the title (13, 13, 95 x 18), Fast (27, 47), the slider CNTL 4040 (59, 47, 130 x 16), Slow (191, 47), the check box (27, 74))
-  if (V2) sl.setAttribute('style', at(59, 47, 130, 16));
   const box = el('div', { class: 'bs12', style: 'position:relative;width:265px;height:168px' },
-    raw('span', W[0], { style: V2 ? at(13, 13, 95, 18) : at(26, 13, 155, 17) }), raw('span', W[1], { style: V2 ? at(27, 47, 32, 16) : at(27, 46, 57, 14) }), sl, raw('span', W[2], { style: V2 ? at(191, 47, 45, 16) : at(215, 46, 45, 16) }),
-    el('label', { style: (V2 ? at(27, 74, 216, 18) : at(26, 74, 216, 18)) + ';display:flex;align-items:center;gap:4px' }, cb, raw('span', W[3])),
+    raw('span', W[0], { style: at(26, 13, 155, 17) }), raw('span', W[1], { style: at(27, 46, 57, 14) }), sl, raw('span', W[2], { style: at(215, 46, 45, 16) }),
+    el('label', { style: at(26, 74, 216, 18) + ';display:flex;align-items:center;gap:4px' }, cb, raw('span', W[3])),
     el('button', { onclick: ok, style: at(186, 116, 58, 20) + ';min-width:0;padding:0' }, raw('span', W[4])));
   a.modal('', box, { cls: 'mac12 bs12w', label: W[0] });
 }
@@ -3820,7 +3835,7 @@ function qdCanvas(w, h, label) { // a box drawn at twice its pixels, as wide as 
   // real-play at the iPad size, docs/status-301.md (a3b). On the canvas itself: a drag replaces the pane, and an event aimed at a node out of
   // the page never reaches the document. 22 Dec 2026)
   c.addEventListener('touchmove', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
-  const x = c.getContext('2d'); x.setTransform(K, 0, 0, K, 0, 0); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h);
+  const x = c.getContext('2d'); x.setTransform(K, 0, 0, K, 0, 0); if (!V3 && !window.HOMAC10) x.imageSmoothingEnabled = false; /* (the program's pictures came out blurred: Build Ships' types, the faces) */ x.fillStyle = '#fff'; x.fillRect(0, 0, w, h);
   x.textBaseline = 'alphabetic'; x.fillStyle = '#000'; x.strokeStyle = '#000'; x.lineWidth = 1;
   const api = {
     c, x,
@@ -3938,6 +3953,7 @@ const kvText = (box, key) => { const r = box && box.querySelector(`.kv[data-help
 // a click on nothing beeps (PlaySound(-1)): the money pane, and the planet pane when the star isn't yours (ClickInMapWindow @c5da4: no rect of its own); in the Tech Spending
 // window the words, left of 80 or above 15 (ClickInTechWin @1401fe). 2.0.1's three routines are the same. (The players' pane is silent, ClickInIconRect being empty.)
 function beepOn(q, when) { if (!V3 && !window.HOMAC10) q.c.addEventListener('pointerdown', (ev) => { if (!ev.button && when(q.at(ev))) A().beep(); }); }
+const battleYear = (sid) => { const a = A(), k = H().know(G(), a.me(), sid), bs = a.lastBattles ? a.lastBattles(sid) : []; return Math.max((k.x12 && k.x12.by) || 0, bs.length ? bs[bs.length - 1].year : 0) || null; };
 function planetBox12(old) {
   const a = A(), g = G(), p = a.me(), s = a.UI.sel != null ? g.stars[a.UI.sel] : null, rs = H().rules(g), W = planetWords(g);
   const q = qdCanvas(226, 68, s ? s.name : '');
@@ -3948,6 +3964,9 @@ function planetBox12(old) {
     // (rules without words of their own for this pane, Claude's and Gemini's: 1.2's, which fit it; the page's "Population" lost its first letter. 26 Dec 2026)
     const PK = { planetIncome: 'income', population: 'pop', temp: 'temp', gravity: 'grav', planetMetal: 'metal' }, R = (k) => { const r = kvText(old, k); return r && !rs.planetInfo && W[PK[k]] ? { ...r, label: W[PK[k]] } : r; };
     const note = old && old.querySelector('p.note');
+    // (the last battle's year at a planet that isn't yours, whatever else is known of it: DrawPlanetRect's last lines, 1.2F @c4b50, 2.0.1 @c4b3e, Windows 1088:21e7; a planet known only by a battle had
+    // none. The running 2.0.1, 26 Dec 2026)
+    const bt = s.owner !== a.ME && battleYear(s.id); if (bt) { q.text(W.battleDate || 'Battle Date:', 100, 32, G9, { max: 53 }); q.text(String(bt), 155, 32); }
     if (s.owner !== a.ME && R('temp') == null) q.text(W.noInfo || (note && note.textContent) || '', 3, 22);
     else {
       const L = (t, v) => q.text(t, 0, v, G9, { right: 40 });
@@ -3957,7 +3976,6 @@ function planetBox12(old) {
         const o = R('owner'), d = R('infodate');
         if (o) { L(o.label, 22); q.text(o.value, 45, 22); }
         if (d) { q.text(d.label, 100, 22, G9, { max: 53 }); q.text(d.value, 155, 22); }
-        const bt = R('battle'); if (bt) { q.text(bt.label, 100, 32, G9, { max: 53 }); q.text(bt.value, 155, 32); }
       }
       [['population', 32], ['temp', 42], ['gravity', 52], ['planetMetal', 62]].forEach(([k, v]) => { const r = R(k); if (r) { L(r.label, v); q.text(r.value, 45, v); } });
       if (own) {
@@ -4186,7 +4204,7 @@ const LOW12 = { pTop: 0, bTop: 0, g: null, sel: null };
 function lowBox12(B) {
   const a = A(), g = G(), p = a.me(), rs = H().rules(g), Wd = pickW(BAR_WORDS), later = rs.id !== (V2 ? 'mac20' : '12');
   const HT = 167, q = qdCanvas(226, HT, ''), x = q.x, FOOT = HT - 1;
-  x.imageSmoothingEnabled = false; // (the faces and the grey bars came out blurred)
+  if (window.HOMAC10) x.imageSmoothingEnabled = false; // (the faces and the grey bars came out blurred; the others' by qdCanvas)
   q.hline(0, 226, 0); // (the totals' rule, R)
   // DrawIconRect
   const prow = Math.trunc((FOOT - 2) / 18), early = g.year < 2010;
@@ -4611,7 +4629,7 @@ function gratuitousTick() {
 function planetBox405() {
   const a = A(), g = G(), p = a.me(), sid = a.UI.sel, s = sid != null ? g.stars[sid] : null, S = STR405(6070), S7 = STR405(6170), col = COL301();
   const q = qdCanvas(226, 68, s ? s.name : '');
-  const box = a.el('section', { class: 'box planet12 planet301 planet405' }, q.c);
+  let box = a.el('section', { class: 'box planet12 planet301 planet405' }, q.c);
   const yours = !!s && s.owner === a.ME, k = s ? H().know(g, p, sid) : null, info = !!s && (yours || !!(k && k.explored));
   const B = yours ? bars301(s) : null, slider = !!B && B[0] !== -1 && B[1] !== -1;
   const sh = { shadow: '#fff' }, T = (t, h0, v, o) => q.text(t, h0, v, (o && o.font) || G9M, Object.assign({}, sh, o));
@@ -4640,7 +4658,7 @@ function planetBox405() {
           const pt0 = q.at(ev); if (pt0.h < 98 || pt0.h >= 108) return;
           ev.preventDefault();
           if ((A().turnLock && A().turnLock('gauge'))) return; // (ClickVSliderControl's GiveTurnEndedWarning)
-          const move = (e) => { const v = q.at(e).v, t = Math.trunc(Math.max(0, Math.min(62, Math.trunc(v) - 2)) * 1000 / 62); if (t !== bars301(s)[0]) { setBars301(s, t, 1000 - t); const c = planetBox405(); box.replaceWith(c); } };
+          const move = (e) => { const v = q.at(e).v, t = Math.trunc(Math.max(0, Math.min(62, Math.trunc(v) - 2)) * 1000 / 62); if (t !== bars301(s)[0]) { setBars301(s, t, 1000 - t); const c = planetBox405(); box.replaceWith(c); box = c; } };
           const up = (e) => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); move(e); a.save(); a.renderPanel(); };
           window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); move(ev);
         });
@@ -4670,7 +4688,7 @@ function planetBox301() {
   if (V4) return planetBox405();
   const a = A(), g = G(), p = a.me(), rs = H().rules(g), sid = a.UI.sel, s = sid != null ? g.stars[sid] : null, S = STR301(1005), S4 = STR301(4000), col = COL301();
   const q = qdCanvas(226, 68, s ? s.name : '');
-  const box = a.el('section', { class: 'box planet12 planet301' }, q.c);
+  let box = a.el('section', { class: 'box planet12 planet301' }, q.c);
   const yours = !!s && s.owner === a.ME, B = yours ? bars301(s) : null, done = !!B && (B[0] === -1 || B[1] === -1);
   if (col) q.rect(0, 0, done ? 96 : 225, 68, RGB301.grey);
   if (done) q.rect(96, 0, 224, 65, '#000');
@@ -4713,7 +4731,7 @@ function planetBox301() {
         if (last < 20 && ang > 338 && moved) ang = 1; if (last > 339 && ang < 20 && moved) ang = 359;
         ang = Math.max(1, Math.min(359, ang));
         const t = Math.trunc((ang - 1) * 1000 / 358);
-        if (t !== bars301(s)[0]) { setBars301(s, t, 1000 - t); const c = planetBox301(); box.replaceWith(c); }
+        if (t !== bars301(s)[0]) { setBars301(s, t, 1000 - t); const c = planetBox301(); box.replaceWith(c); box = c; }
         last = ang; moved = true;
       };
       const up = (e) => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); move(e); a.save(); a.renderPanel(); };
@@ -5229,7 +5247,7 @@ function lowBox301(B) {
     if ((A().turnLock && A().turnLock('budget'))) return; // (online, after End Turn: rs.turnEnded, DoHBarClick's GiveTurnEndedWarning)
     const lk = rs.barLocked ? rs.barLocked(g, p, e.key) : null; if (lk) { a.beep(); return; }
     // (each move from the shares as the last move left them, as every original's drag loop does: DoHBarClick, FUN_1008a7a0, docs/fallbacks.md)
-    const set = (e2) => { put(e, Math.max(0, Math.min(1, (q.at(e2).h - x0) / 77))); const c = lowBox301(B); box.replaceWith(c); };
+    const set = (e2) => { put(e, Math.max(0, Math.min(1, (q.at(e2).h - x0) / 77))); const c = lowBox301(B); box.replaceWith(c); box = c; }; // (the box now on the page: until 26 Dec 2026 only the first move was drawn)
     // (a move redraws the whole pane: at most once a frame, the last position, so a drag keeps up with the pointer, Jake's report, Firefox, 18 Nov)
     let pend = null, raf = 0;
     const later = (e2) => { pend = e2; if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (pend) { const e3 = pend; pend = null; set(e3); } }); };
@@ -5237,7 +5255,7 @@ function lowBox301(B) {
     window.addEventListener('pointermove', later); window.addEventListener('pointerup', up); set(ev);
   });
   wheel12(q.c, (n, ev) => { const pt = q.at(ev); if (pt.h < BL) LOW301.pTop += n; else LOW301.bTop += n; a.renderPanel(); });
-  const box = a.el('section', { class: 'box low301' }, q.c);
+  let box = a.el('section', { class: 'box low301' }, q.c);
   keyBars301(box, q, 'low', (i, f) => { const e = shown[i]; if (!e || (a.turnLock && a.turnLock('budget'))) return false; if (rs.barLocked && rs.barLocked(g, p, e.key)) { a.beep(); return false; } put(e, f); },
     { share: (i) => shown[i].get(), page: (d) => { LOW301.bTop += d * Math.max(1, brow - (V4 ? 3 : 1)); } });
   return box;
@@ -5627,7 +5645,7 @@ function battleWindow(b, k) {
   const pic = (n) => { const im = IMG['dos:' + n]; return im && im.complete && im.naturalWidth ? im : null; };
   // (the pace: 2.0.1's 30 ticks a shot; 3.0.1's 'Stup' 1000 has long +0x50 = 10 ticks, which HaveGroupShoot adds to the deadline after each
   // drawn shot and again for each ship or planet destroyed)
-  const VB = k.verBattle(), speed = Math.max(1, Math.round((V3 ? 10 : 30) * VB.f));
+  const VB = k.verBattle(), speed = VB.ticks || Math.max(1, Math.round((V3 ? 10 : 30) * VB.f));
   // (3.0.1 and 4.0.5's Preferences: Groups Shoot Together, Stup +0x4a / +0x5a, default on: off, every shot is drawn, each with its own sound;
   // Fully Animated Battles, +0x48 / +0x58, is VB.full; the Battle Speed scroll bar, +0x50 / +0x60, the ticks a shot, is speed)
   const TOG = !V3 || a.Prefs.groupsTogether !== false;
@@ -5712,7 +5730,7 @@ function battleWindow(b, k) {
     }
     // (in colour the other side's ships face left: DrawShipPicture with its last flag 1, which DrawOneGroup passes for the right-hand column, copies
     // the picture column by column mirrored; the planet's is not; in black and white never: 4.0.5's shot 116)
-    const flip = COLOUR3 && V3 && gr.ci === 1 && !gr.planet;
+    const flip = (COLOUR3 && V3 || !!window.HOMAC2_COLOUR) && gr.ci === 1 && !gr.planet; // (2.0.1's in colour too, @113f9e: the running program, 26 Dec 2026)
     if (flip) { x.save(); x.translate(2 * gx + 120, 0); x.scale(-1, 1); }
     if (Array.isArray(parts[0])) { const im = pic(parts[0][0]); if (im) x.drawImage(im, gx, gy, 120, 40); else { x.fillStyle = '#fff'; x.fillRect(gx, gy, 120, 40); } }
     else parts.forEach((n, i) => { const im = n && pic(n); if (im) x.drawImage(im, gx + 40 * i, gy, 40, 40); else { x.fillStyle = n ? '#fff' : '#000'; x.fillRect(gx + 40 * i, gy, 40, 40); } });
@@ -6113,6 +6131,8 @@ const ARROW = {
     fill: [[], [[5, 5]], [[4, 6]], [[4, 7]], [[2, 8]], [[1, 9]], [[1, 10]], [[3, 7]], [[3, 7]], [[3, 7]]] },
 };
 function drawBar(x, ox, oy, vertical, L, t, o) {
+  if (C20S7()) { if (t !== 12) return drawBar75(x, ox, oy, vertical, L, o, ...(o.at ? [o.at[0] + ox + 2, o.at[1] + oy] : [])); // (at: the canvas's place in its window, whose corner the track's dots go by: the running program's dialogs)
+    if (vertical && o.on !== false) return scrollBar75s({ rect: (h, v, h2, v2, c) => { x.fillStyle = c; x.fillRect(h, v, h2 - h, v2 - v); } }, x, ox, oy, oy + L, o.max > 0 ? o.max : 0, o.value, 2, 0); }
   // (a, p, w, h): a across the bar, p along it
   const R = (a0, p0, w, h, col) => { x.fillStyle = col; if (vertical) x.fillRect(ox + a0, oy + p0, w, h); else x.fillRect(ox + p0, oy + a0, h, w); };
   R(0, 0, t, L, '#000'); R(1, 1, t - 2, L - 2, '#fff');
@@ -6737,6 +6757,7 @@ window.HOMAC12 = {
   ...(V2 ? { identify: (o) => { if (!G()) return false; identifyMac(o, 50); return true; } } : {}), // (2.0.1's DLOG 4000 is 3.0.1's, item for item)
   alertBox: (paras) => { const b = G() && own12Rules() ? alert20(paras) : null; if (b) b.setAttribute('translate', 'no'); return b; },
   battleWindow,
+  ...(window.HOMAC10 ? {} : { chartFont: G9 }), // (Compare Players' chart in Geneva 9, as the running 2.0.1 has it; it was the page's own 9 pixels, small and soft. 26 Dec 2026)
   battleWindowAlways: true,
   // (the Edit menu's French title is 1.2F's "Edition", which the interface would take for its English word "Edition": written as it is)
   menuName: (name) => menuName12(name),

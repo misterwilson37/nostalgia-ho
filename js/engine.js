@@ -1434,7 +1434,7 @@ function cannedList(G, pid, kind, sel, o) {
   if (kind === 'players') return (o.order || G.players).filter(q => q.id !== pid && (!o.inOnly || (q.alive && !q.surrendered))).slice(0, n).map(q => [q.id, q.name]);
   if (kind === 'owned') return colonies(G, pid).slice(0, n).map(s => [s.id, s.name]);
   const c = sel != null ? sel : p.homeStar;
-  const near = (a, b) => starDist(G, c, a.id) - starDist(G, c, b.id) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+  const near = (a, b) => starDist(G, c, a.id) - starDist(G, c, b.id) || (a.name < b.name ? 1 : a.name > b.name ? -1 : 0); // (planets as far away as each other from Z to A: strcmp(new, old) > 0 puts the new one first, SetCellsToNearbyStars @121910 in 2.0.1, @141c08 in 3.0.1, @101c74 in 4.0.5, Windows 1070:1246; the running 2.0.1, 26 Dec 2026)
   if (kind === 'nearby') return [G.stars[c]].concat(G.stars.filter(s => s.id !== c).sort(near).slice(0, n - 1)).map(s => [s.id, s.name]);
   if (kind === 'known') return G.stars.filter(s => know(G, p, s.id).explored || s.owner === pid).sort(near).slice(0, n).map(s => [s.id, s.name]);
   return [];
