@@ -57,7 +57,9 @@ orders at End Turn. The Mac's 4.0.5 turns it on. Under Auto Play the radical car
 
 **26 Dec 2026 (Jake), battles:** with modern conveniences on, the remake's plain battle window came up in place of the program's (`T.battleWindowAlways` was missing here); now the program's always does, looked at beside captures 094 and 097. The bursts had white round them: `tools/extract/win95.py` had paired pictures 12000-12003 and 13000-13001 with the masks at N+3000 (another picture's plain discs) where FUN_0042e908 takes N+7000 for a small picture; the six are redone (12000's shape is capture 094's). The remake's other titled windows have Windows 95's one-colour caption and the X in the close box.
 
-**26 Dec 2026, other windows of the remake's:** every menu command was opened on a fresh page with modern conveniences on and off: all but Save Game (a browser's download) open the program's window. Two reached another way were the remake's: a double tap on a fleet (now Organize Ships, dialog 347), and a fleet dragged past its fuel, which now has string 541 in the message box once a run of the program, no sound, and nothing after (FUN_00413ba3). `tools/own-windows-check.js` holds them, modern conveniences on.
+**26 Dec 2026 (Jake), Save Game:** it opened the remake's export window. Now, by the menu or Ctrl+S, it keeps a copy beside the saved games (Open Game lists it), as the Mac looks' Save does, sends the account's copy if there is one, and shows "Game has been saved successfully", as the program does with no window first (FUN_0040bea3). Exporting is in the Ho! menu.
+
+**26 Dec 2026, other windows of the remake's:** every menu command was opened on a fresh page with modern conveniences on and off: all but Save Game (then an export; changed the same day, above) open the program's window. Two reached another way were the remake's: a double tap on a fleet (now Organize Ships, dialog 347), and a fleet dragged past its fuel, which now has string 541 in the message box once a run of the program, no sound, and nothing after (FUN_00413ba3). `tools/own-windows-check.js` holds them, modern conveniences on.
 
 **25 Dec 2026, the reports' sounds:** by the program's table (FUN_0046fe1b); the report the bubble opens with is silent (FUN_004703da). A click in Report Messages plays the report's sound, the credits open About and an alliance's report opens Alliances (thunk_FUN_0046e660, FUN_00470dec). From the code, checked in Chromium by `tools/sounds-check-34.js` (every report, by its number); not heard in the running program. **26 Dec 2026 (Jake):** turning to the next report played the remake's own click before the report's sound, two clicks where that sound is the click; the program plays the report's alone, and nothing as the last one goes (FUN_004709ca). Fixed, and `tools/sounds-check-34.js` now turns the reports by click and by space bar.
 
@@ -342,7 +344,7 @@ Then the rest of the same set (40 more shots, missed at first):
   Index and Find say Display. Find no longer matches the help copy's own footer words.
 - **The help page** (9.32.17): `helpViewer`, Windows Help's "HoHelp" window inside the page (it had opened a browser tab): its menu
   (inert), Help Topics, Back, Print, << and >> (the books' pages in order), the page's title in bold and its words; links stay in it.
-- **"Game has been saved successfully"** (9.44.15): shown after Save Game's export (`T.exported`).
+- **"Game has been saved successfully"** (9.44.15): shown after Save Game (`saveGame95`) and after an export (`T.exported`).
 - **"Are you sure you want to open a game?"** (9.44.24): already matched.
 - **Menus** (9.31.51-9.32.01, 9.40.59): Dip Into Savings shows Ctrl+D; the English Galaxy menu says "Compare Players...." (four dots,
   as the original). The Ctrl+ keys are shown, not wired, as before. The start-up screens, Build Ships and Tech Spending in the set

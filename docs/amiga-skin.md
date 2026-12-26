@@ -1422,6 +1422,13 @@ The side-by-side sheet is the session's `amiga-real.png`.
   ~~**Arrival** plays "Ya!" (sound 4001, "hyahh2"), as the later versions' do~~ **wrong, fixed 26 Dec 2026**: the Amiga plays "Ya!" (sound.pff's
   record 5, 4001) when a fleet is sent to another star and record 13 (4000) when one is dropped on its own star (`FUN_001191f4`), as the page
   does; an arrival's report plays the table's 1000.
+- **The battle window with modern conveniences on (26 Dec 2026, Crossover 58):** the Amiga's own Battle Report, as with them off (`battleWindowAlways`), not the
+  page's plain window; the written report has no place in it. Seen in both looks in Chromium with a battle played out.
+- **"Why?" (26 Dec 2026, Crossover 46):** the remake's "Why?" on a puzzling report and on the colonies-short question, a modern convenience
+  (`js/why.js`). The Amiga's warnings are DOS 2.0's (every routine read against Windows 2.0, `docs/coverage-amiga20.md`), so it takes 2.0's answers
+  (`WHY.amiga`, `WHY.amiga21`, `ASK` the same), and `node tools/why-check.js amiga` and `amiga21` pass. The page puts the button on the report card
+  (framed as the Amiga's buttons); the alert has it at its words' panel's bottom right. Its bars draw no least share (`why: { line: false }`), so
+  the DOS manual's passage about "a black line in the bar" isn't quoted (`js/why.js`, `F.line === false`). Seen in both looks in Chromium.
 - **Sounds, read 26 Dec 2026 (Crossover 22)**: a report's sound is chosen by `FUN_0010e1e6` (the German 2.0; the English 2.1's the same) from its
   number, and is DOS's table exactly once sound.pff's records are named as `tools/extract/amiga.py` names them: none for 0, 1, 33-35; 2000
   for 2-6, 10, 28, 32, 54, 57; 2001 for 9, 55, 56; 3002 for 11; a star explored 6000, 6002 or 6001 by its quality; 1000 for the rest. Its

@@ -14,6 +14,7 @@ function fixes(G, p, s, ok, F) {
   for (let cur = -1, n = 0; n < 60; n++) { const r = FS.next(H, q, cur); if (r.text == null) break; cur = r.cur; }
   return ok(root.HO.rules(H).keyPm(q, s.id));
 }
+// (F.line false: the look's bars draw no least share, so the manual's passage about "a black line in the bar" isn't quoted: the Amiga's, Crossover 46)
 function why12(G, p, m, F) {
   const s = m.star != null ? G.stars[m.star] : null; if (!s || s.owner !== p.id) return null;
   const rs = root.HO.rules(G), t = String(m.text || ''), M = Math.max(0, p.savings), pm = rs.keyPm(p, s.id), loss = Math.max(0, -(s.oInc || 0)), gave = share(M, pm), left = gave - loss;
@@ -44,10 +45,10 @@ function why12(G, p, m, F) {
     can.push(['Take the ships out of its queue.']); return { say, can, any: !(left < 500 && S <= 0), tip: loss ? 'colonyBar' : null };
   }
   if (/^Your colony at .* is not receiving sufficient funds to support itself\.$/.test(t)) {
-    if (left >= 0) return { say: [loss ? needs : pays, ['As things stand now, this warning won’t come back.']], can: [], over: true, tip: 'colonyBar' };
+    if (left >= 0) return { say: [loss ? needs : pays, ['As things stand now, this warning won’t come back.']], can: [], over: true, tip: F.line === false ? null : 'colonyBar' };
     const lo = rs.minShare(G, p, s.id), say = [needs.slice(), ['You are giving it %s, so its people are leaving. When none are left, the colony is abandoned.', F.money(gave)]];
-    if (!lo) { say[0] = ['%1$s needs %2$s a turn to survive, and that is more than all the money you have.', s.name, F.money(loss)]; return { say, can: [], tip: 'colonyBar' }; }
-    return { say, can: [(F.line ? ['Drag its bar up to the line, or past it.'] : ['Give it %s or more.', F.money(loss)]), ...(fixes(G, p, s, (v) => v >= lo, F) ? [fix] : [])], any: true, tip: 'colonyBar' };
+    if (!lo) { say[0] = ['%1$s needs %2$s a turn to survive, and that is more than all the money you have.', s.name, F.money(loss)]; return { say, can: [], tip: F.line === false ? null : 'colonyBar' }; }
+    return { say, can: [(F.line ? ['Drag its bar up to the line, or past it.'] : ['Give it %s or more.', F.money(loss)]), ...(fixes(G, p, s, (v) => v >= lo, F) ? [fix] : [])], any: true, tip: F.line === false ? null : 'colonyBar' };
   }
   if (/^Warning: you are terraforming .*, a planet that will never become profitable\.$/.test(t)) {
     const say = [['The gravity of %1$s is %2$s, and your people’s own is %3$s. With gravity this far off, a colony loses money even at the perfect temperature.', s.name, F.grav(s.g), F.grav(p.homeG)]];
@@ -163,7 +164,11 @@ function why50(G, p, m, F) {
 }
 // 2.0 plays the same routines (js/rules-dos.js shipyard, terraMine20, economy20 are its own, which 1.2 takes; every turn of the kept saves of Mac 2.0.1, DOS and Windows 2.0 is exact), so the same words hold for the Mac 2.0.1's
 // rules and for DOS's and Windows' ('dos'); node tools/why-check.js mac20 and dos (26 Dec 2026)
-const WHY = { 12: why12, mac20: why12, dos: why12, 301: why30, mac405: why30, 405: why30, original: why50, palm: why50, ios: why50, android: why50 }, ASK = { 12: ask12, mac20: ask12, dos: ask12 };
+// (Mac 1.0, 10: its rules are 1.2's with the manual's differences, none in the warnings, js/rules-10.js; the Amiga 2.0 and 2.1: DOS 2.0's, every warning's routine
+// read against Windows 2.0 line by line, TerraformMineStars and EndTurn among them, docs/coverage-amiga20.md; its Fix Spending's every slot at once is fixes()'s
+// loop. 26 Dec 2026, Crossover 46)
+const WHY = { 10: why12, 12: why12, mac20: why12, dos: why12, amiga: why12, amiga21: why12, 301: why30, mac405: why30, 405: why30, original: why50, palm: why50, ios: why50, android: why50 },
+  ASK = { 10: ask12, 12: ask12, mac20: ask12, dos: ask12, amiga: ask12, amiga21: ask12 };
 root.HOWHYASK = (G, p, stars, F) => { const f = G && ASK[root.HO.rules(G).id]; return f && stars && stars.length ? f(G, p, stars, F) : null; };
 root.HOWHY = (G, p, m, F) => { const f = G && WHY[root.HO.rules(G).id]; return f ? f(G, p, m, F) : null; };
 })(typeof window !== 'undefined' ? window : globalThis);
