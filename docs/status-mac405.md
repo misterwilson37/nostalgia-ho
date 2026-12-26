@@ -18,6 +18,8 @@ The display audit (`docs/display/mac405.json`, begun 30 Nov 2026, finished 2 Dec
 
 ## What is left (inventory, 7 Dec 2026; each item checked against the code that day; keep it current)
 
+Done 26 Dec 2026: the program's own windows in German, Spanish and Turkish, the Window menu's Tech Spending and Report windows shown and hidden (@83eec, @1a1304), "Let 'em Die" in 3.0.1's alert and "Why?": `docs/status-301.md`, "What is left", has them with 3.0.1's.
+
 Every row below is done or close, and every window and alert 4.0.5 shows has been checked against a capture (Jake's System 7 set and
 Claude's Mac OS 9 ones in SheepShaver); docs/missing-screenshots.md lists no whole screen for 4.0.5, only two smaller parts never seen in a
 capture: ~~the title bars and the pressed End Turn clock in black and white~~ (17 Dec 2026: captured on Mac OS 9 in SheepShaver, black and

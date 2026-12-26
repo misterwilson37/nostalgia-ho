@@ -2434,6 +2434,8 @@ E.registerRules('301', Object.assign({}, D, {
   // the novas and pass 2 for every player (pass2, run in the refuel slot)
   economy, economyForAll: true, surrenderInPass1: true, afterMovement: null, refuel: pass2, randomEvents: (G) => { if (G.meteors) G.meteors = {}; },
   disposable: O.disposable, projected, underfunded: undefined, battle, battleEverywhere: true,
+  // (js/why.js, "Why?": pass 1's steps as far as the colonies' own work, played on a copy of the game to see which warnings come)
+  payNow: (G, p) => { dipAndInterest(G, p); deductInterest(G, p); maintainKillStars(G, p); terraformMineStars(G, p); },
   fleetArrives, arrivalSays: () => false, exploresInPass2: true, pactsHeld, pacts301, holdPacts, joinKeepsFuel: true, comingFinal: true, battlesByStar: true, fleetsInOrder: (G) => order301(G).flatMap(p => fleetList(G, p)), canColonize: () => false, colonyShipUsedUp: false,
   mineMetal, mineMoney, terraCost, terraStep, incomeU, idleTech,
   planetIncome: (G, p, s) => incomeU(popU(s), hab(p, s).H),

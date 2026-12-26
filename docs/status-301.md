@@ -20,6 +20,8 @@ Sources (private repo `nostalgia-ho-sources`):
 
 ## What is left (inventory, 7 Dec 2026; each item checked against the code that day; keep it current)
 
+Done 26 Dec 2026 (Crossover 46, 48, 51; 4.0.5's Mac looks the same): **the program's own panes and windows in German, Spanish and Turkish too**, which had the remake's general ones (`ALL5`, `js/skins/mac12/ui.js`); 3.0.1 never had those languages, so the words are the remake's (`js/ui-text.js`), fitted to the program's places; French keeps 3.0.1F's own words and places. **Tech Spending Window and Report Window in the Window menu show and hide those windows**, with their check marks and close boxes, and are remembered (`DoWindowMenu` @f43a4, `ToggleToolWindow` @180f50, the window procedures @170004 and @160004; a click on Tech in the budget list brings its window back); until then Report Window opened the remake's list of reports. **"Let 'em Die"**, when an older version's rules ask it: 3.0.1 still carries that alert (ALRT 5060, item for item 2.0.1's) and nothing in it asks any more; the look now draws it, and 4.0.5's, which has dropped it, borrows it. **"Why?"** on the money reports (a modern convenience).
+
 Done 25 Dec 2026: in colour the chosen picture in Surrender, Give and Send Message keeps its colours (LDEF 1001); the hidden designs come at weapons and shields 10 (range 10 up) and 13 (13 up) (`DrawShipPicture` @1346ea), not at 1.2's 12 and 15; the ship lists and Organize were right already (capture 065 to the pixel).
 
 Every window and alert of 3.0.1 is built and, but for Quick Help 3010 (below), checked against a capture. What is still open:

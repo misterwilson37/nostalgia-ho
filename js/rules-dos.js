@@ -2421,7 +2421,7 @@ E.registerRules('dos', Object.assign({}, O, {
   // with 1) are linear. No budget bar is ever locked: 2.0 has no finished or
   // evacuating colony to lock (its finished parts pass their share on).
   // CONFIRMED (DoHBarClick: Mac 1.2F and 2.0.1 @c1002, x - 45 of the pane, trunc(x * 1000 / 77) or the table's entry x): the budget bars' drag goes by whole pixels of a 77-pixel bar (HO.barDragPm). 3.0.1
-  // (@d18a0) and 4.0.5 (@514e2) do the same by their own code, and take this from here (26 Dec 2026).
+  // (@d18a0) and 4.0.5 (@514e2) do the same by their own code, and take this from here; so does Windows 4.0.5 (FUN_0045c02c) (26 Dec 2026).
   barPixels: 77,
   barScale: { budget: 'linear', tech: 'log', toggle: true },
   // no grid through the bars: ten ticks 2 pixels high on the rule of the heading strip, at 77k/10 pixels (linear) or on the log table

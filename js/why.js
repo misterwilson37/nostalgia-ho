@@ -8,7 +8,8 @@
 'use strict';
 const trunc = Math.trunc, share = (M, pm) => !(pm > 0) ? 0 : M < 2000000 ? trunc(M * pm / 1000) : trunc(M / 1000) * pm; // (share20)
 // Fix Spending tried on a copy: does it end this colony's trouble? (It gives a colony money out of the Savings bar alone, slot by slot, so there may be none left when its turn comes.)
-function fixes(G, p, s, ok) {
+function fixes(G, p, s, ok, F) {
+  if (F && F.nofix) return false; // (a look whose menus have no Fix Spending)
   const H = JSON.parse(JSON.stringify(G)), q = H.players[p.id], FS = root.HO.rules(H).fixSpending; if (!FS) return false;
   for (let cur = -1, n = 0; n < 60; n++) { const r = FS.next(H, q, cur); if (r.text == null) break; cur = r.cur; }
   return ok(root.HO.rules(H).keyPm(q, s.id));
@@ -26,7 +27,7 @@ function why12(G, p, m, F) {
     return { say: [loss ? needs : pays, loss ? ['You are giving it %1$s, so %2$s is left over.', F.money(gave), F.money(left)] : ['You are giving it %s.', F.money(gave)],
       T === -1 && X === -1 ? ['Its terraforming and mining are finished, so shipbuilding is the only thing left to spend on, and no ships are queued there.'] : ['%s of that goes to shipbuilding, and no ships are queued there.', F.money(ship)],
       ['Money it can’t use isn’t lost: it goes back to your savings.']],
-    can: [...(kept > limit ? [] : [busy ? ['Drag its Ship bar down to nothing. Its other work gets the money instead.'] : loss ? (F.line ? ['Drag its bar down to the line, but not below it.'] : ['Give it %s, but no less.', F.money(loss)]) : ['Drag its bar down to nothing.'], ...(!busy && fixes(G, p, s, (v) => share(M, v) - loss + kept <= limit && share(M, v) >= loss) ? [fix] : [])]),
+    can: [...(kept > limit ? [] : [busy ? ['Drag its Ship bar down to nothing. Its other work gets the money instead.'] : loss ? (F.line ? ['Drag its bar down to the line, but not below it.'] : ['Give it %s, but no less.', F.money(loss)]) : ['Drag its bar down to nothing.'], ...(!busy && fixes(G, p, s, (v) => share(M, v) - loss + kept <= limit && share(M, v) >= loss, F) ? [fix] : [])]),
       ['Queue some ships there.'], ['Turn off %1$s in the %2$s menu.', F.tr('Give Overspending Warnings'), F.tr('Options')]], any: true, tip: 'interest' };
   }
   if (/^You are spending money on shipbuilding at .* but have no metal available\.$/.test(t)) {
@@ -46,7 +47,7 @@ function why12(G, p, m, F) {
     if (left >= 0) return { say: [loss ? needs : pays, ['As things stand now, this warning won’t come back.']], can: [], over: true, tip: 'colonyBar' };
     const lo = rs.minShare(G, p, s.id), say = [needs.slice(), ['You are giving it %s, so its people are leaving. When none are left, the colony is abandoned.', F.money(gave)]];
     if (!lo) { say[0] = ['%1$s needs %2$s a turn to survive, and that is more than all the money you have.', s.name, F.money(loss)]; return { say, can: [], tip: 'colonyBar' }; }
-    return { say, can: [(F.line ? ['Drag its bar up to the line, or past it.'] : ['Give it %s or more.', F.money(loss)]), ...(fixes(G, p, s, (v) => v >= lo) ? [fix] : [])], any: true, tip: 'colonyBar' };
+    return { say, can: [(F.line ? ['Drag its bar up to the line, or past it.'] : ['Give it %s or more.', F.money(loss)]), ...(fixes(G, p, s, (v) => v >= lo, F) ? [fix] : [])], any: true, tip: 'colonyBar' };
   }
   if (/^Warning: you are terraforming .*, a planet that will never become profitable\.$/.test(t)) {
     const say = [['The gravity of %1$s is %2$s, and your people’s own is %3$s. With gravity this far off, a colony loses money even at the perfect temperature.', s.name, F.grav(s.g), F.grav(p.homeG)]];
@@ -65,13 +66,56 @@ function ask12(G, p, stars, F) {
     // (those who stay have children the same turn, by dice: ComputeIncomeAndPopulation, js/rules-dos.js pass2_20; the middle of them, to the nearest hundred or thousand)
     const mx = trunc(root.HO.maxPop(G, p, s) * 1000), add = u >= mx ? mx / 1000 + mx / 20000 : -loss <= -7500 ? Math.min(mx / 1000, 2 * u) + 2 : Math.min(mx / 20 + mx / 200, 2 * u + 2), v = u + add, by = v >= 20000 ? 1000 : v >= 1000 ? 100 : 10;
     return u ? ['%1$s needs %2$s to survive and is getting %3$s. It has %5$s people. Next turn it will have about %4$s.', s.name, F.money(loss), F.money(gave), F.num(Math.max(1, Math.round(v / by)) * by), F.num(n)] : ['%1$s needs %2$s to survive and is getting %3$s. Next turn it will be abandoned.', s.name, F.money(loss), F.money(gave)]; };
-  const top = stars.length > 5 ? stars.slice(0, 4) : stars, more = stars.length - top.length, all = stars.every(s => fixes(G, p, s, (v) => v >= rs.minShare(G, p, s.id)));
+  const top = stars.length > 5 ? stars.slice(0, 4) : stars, more = stars.length - top.length, all = stars.every(s => fixes(G, p, s, (v) => v >= rs.minShare(G, p, s.id), F));
   return { say: [...top.map(each), ...(more ? [['And %s more.', String(more)]] : []), ['“%s” ends the turn with your spending as it is.', F.yes]], head: ['To save them, choose “%s”, and then:', F.no],
     can: [F.line ? ['Drag each one’s bar up to the line, or past it.'] : ['Give each one at least what it needs.'], ...(all ? [['Or choose %1$s in the %2$s menu.', F.tr('Fix Spending'), F.tr('Galaxy')]] : [])], any: true, tip: null };
 }
+// Mac 3.0.1 and 4.0.5 and Windows 4.0.5 (26 Dec 2026). Their money goes another way (js/rules-301.js, js/rules-405.js: DeductInterest @a0e32, MaintainAndKillStars, TerraformMineStars @a129a): the interest
+// owed and then what the losing colonies need are paid before any bar gets a share, from the turn's money and then from Ship Savings, down to five times the income owed. No bar can save a colony there.
+// What comes next turn is seen by playing those steps on a copy (rs.payNow).
+function why30(G, p, m, F) {
+  const t = String(m.text || ''), is = (re) => re.test(t), rs = root.HO.rules(G);
+  const K = is(/^Your colony at .* is not receiving sufficient funds to support itself\.$/) ? 'starve' : is(/^Warning! +Ship money is being used to support .*\.$/) ? 'used' : is(/^Uh-oh! +Having to borrow more ship money/) ? 'borrow'
+    : is(/^You don['’]t have enough money! +You['’]re neglecting your planets!/) ? 'warming' : is(/^Due to a lack of funds, one of your fleets can['’]t be maintained\./) ? 'fleet' : is(/^Warning: you are terraforming .*, a planet that will never become profitable\.$/) ? 'terra'
+    : is(/^Warning! +After supporting your planets and paying your interest, you have no money to spend!$/) ? 'none' : is(/ has run out of metal\. +You should probably abandon it\.$/) ? 'metal' : is(/^You are not spending any money on technology research\.$/) ? 'tech' : null;
+  if (!K) return null;
+  const s = m.star != null ? G.stars[m.star] : null, here = K === 'starve' || K === 'used' || K === 'terra' || K === 'metal'; if (here && (!s || s.owner !== p.id)) return null;
+  const mark = here && s.abandon301, over = ['As things stand now, this warning won’t come back.'], leave = ['Abandon it: %1$s in the %2$s menu.', F.tr('Abandon Planet'), F.tr('Galaxy')], leaveAny = ['Abandon colonies that lose money: %1$s in the %2$s menu.', F.tr('Abandon Planet'), F.tr('Galaxy')],
+    ships = ['Buy no more ships until you have the money.'], save = ['Give Ship Savings a bigger share when there is money left over.'];
+  if (K === 'metal') return { say: [grav30(s, p, F), ['Its metal was all it was good for.']], can: mark ? [] : [leave] };
+  const H = JSON.parse(JSON.stringify(G)), q = H.players[p.id]; q.inbox = []; root.HO.rules(H).payNow(H, q);
+  const same = (x) => String(x.text) === t, comes = q.inbox.some(same);
+  const cols = root.HO.colonies(G, p.id).filter(c => !c.abandon301 && (c.oInc || 0) < 0), need = cols.reduce((a, c) => a - c.oInc, 0), I = q.oInterest || 0, most = Math.max(0, -(p.lim405 != null ? p.lim405 : -5 * Math.max(0, p.oInc || 0))), money = p.tm || 0;
+  const first = ['Losing colonies and interest are paid before any of your bars get money.'], owe = I < 0 ? [['You owe %1$s, and a turn’s interest on that is %2$s.', F.money(-p.savings), F.money(-I)]] : [], debt = p.savings < 0 ? [save] : [];
+  const now = [...owe, ...(need > 0 ? [[cols.length > 1 ? 'You have %1$s this turn. Your losing colonies need %2$s.' : 'You have %1$s this turn. Your losing colony needs %2$s.', F.money(money), F.money(need)]] : [['You have %s this turn.', F.money(money)]])];
+  if (K === 'terra') {
+    const say = [grav30(s, p, F)], [T, X] = rs.bars(s); if (!comes) return { say: [...say, over], can: [], over: true, tip: 'gravity' };
+    return { say, can: [X >= 0 ? ['Move its slider from %1$s to %2$s.', F.tr('Terraform'), F.tr('Mine')] : ['Drag its bar down to nothing.'], leave], any: true, tip: 'gravity' };
+  }
+  if (K === 'starve' || K === 'used') {
+    const say = [['%1$s loses money, so it needs %2$s a turn to survive.', s.name, F.money(Math.max(0, -(s.oInc || 0)))], first];
+    if (!((s.oInc || 0) < 0)) say[0] = ['%s makes money, so it needs nothing from you to survive.', s.name];
+    if (!comes) { const gone = !mark && !(H.stars[s.id].owner === p.id), other = q.inbox.some(x => x.star === s.id && /not receiving sufficient|Ship money is being used/.test(x.text)); return { say: [...say, ...(gone ? [...now, ['Next turn nobody will be left there.']] : other ? [...now, ['Next turn there will be another warning about it.']] : [over])], can: gone || other ? [ships, leaveAny] : [], over: true }; }
+    if (K === 'used') return { say: [...say, ...now, ['Ship Savings pays the rest, and your bars get nothing.']], can: [leave, ships] };
+    return { say: [...say, ...now, ['Ship Savings pays the rest, but you can’t owe more than five times your income, %s.', F.money(most)], ['That isn’t enough, so people are leaving. When none are left, the colony is abandoned.']], can: [leave, ships] };
+  }
+  if (K === 'borrow') return { say: [['The interest on your debt was more than your income, so you had to borrow the rest too.'], ...(comes ? [...owe, ['You have %s this turn.', F.money(money)]] : [over])], can: comes ? [ships, save] : [], over: !comes };
+  if (K === 'warming' || K === 'fleet') {
+    const say = [['The interest on your debt was more than your income and all you could still borrow.'], K === 'warming' ? ['When that happens, the temperature of every planet of yours moves away from what your people like.'] : ['When that happens, one of your fleets is picked at random. If it is at a planet, it is scrapped.']], again = q.inbox.some(x => /neglecting your planets/.test(x.text));
+    return { say: [...say, ...(again ? [...owe, ['You have %1$s this turn, and you can’t owe more than five times your income, %2$s.', F.money(money), F.money(most)]] : [over])], can: again ? [ships, save, leaveAny] : [], over: !again };
+  }
+  if (K === 'none') {
+    const short = money + I - need < 0; return { say: [first, ...now, ...(short ? [['That is more than you have, so your bars get nothing.']] : [over])], can: short ? [...(need > 0 ? [leaveAny] : []), ships, ...debt] : [], over: !short };
+  }
+  // (nothing for research: a bar at nothing says it all by itself; with a share there, the money was gone before)
+  if (!(rs.keyPm(p, 'tech') > 0)) return null;
+  const none = !rs.share20(q.tm || 0, rs.keyPm(p, 'tech'));
+  return { say: [first, ...(!none ? [over] : [...now, ['Nothing is left for your bars, whatever they show.']])], can: none ? [...(need > 0 ? [leaveAny] : []), ships] : [], over: !none };
+}
+const grav30 = (s, p, F) => ['The gravity of %1$s is %2$s, and your people’s own is %3$s. With gravity this far off, a colony loses money even at the perfect temperature.', s.name, F.grav(s.g), F.grav(p.homeG)];
 // 2.0 plays the same routines (js/rules-dos.js shipyard, terraMine20, economy20 are its own, which 1.2 takes; every turn of the kept saves of Mac 2.0.1, DOS and Windows 2.0 is exact), so the same words hold for the Mac 2.0.1's
 // rules and for DOS's and Windows' ('dos'); node tools/why-check.js mac20 and dos (26 Dec 2026)
-const WHY = { 12: why12, mac20: why12, dos: why12 }, ASK = { 12: ask12, mac20: ask12, dos: ask12 };
+const WHY = { 12: why12, mac20: why12, dos: why12, 301: why30, mac405: why30, 405: why30 }, ASK = { 12: ask12, mac20: ask12, dos: ask12 };
 root.HOWHYASK = (G, p, stars, F) => { const f = G && ASK[root.HO.rules(G).id]; return f && stars && stars.length ? f(G, p, stars, F) : null; };
 root.HOWHY = (G, p, m, F) => { const f = G && WHY[root.HO.rules(G).id]; return f ? f(G, p, m, F) : null; };
 })(typeof window !== 'undefined' ? window : globalThis);

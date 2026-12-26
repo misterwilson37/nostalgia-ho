@@ -244,8 +244,8 @@ function menuLayout301() {
       '-',
       it('Armageddon', () => A().toggleArmageddon(), { ghost: () => noGame() || out(), checked: () => !!G() && !!me().armageddon })],
     Window: [
-      it('Tech Spending Window', () => { const t = document.querySelector('#panel .tech301'); if (t) t.scrollIntoView({ block: 'nearest' }); }, { ghost: noGame, key: '1', checked: () => true }),
-      it('Report Window', () => { const r = document.querySelector('#panel .rep12box'); if (r) r.scrollIntoView({ block: 'nearest' }); else A().openReports(); }, { ghost: noGame, key: '2', checked: () => true }),
+      it('Tech Spending Window', () => { if (wins75()) return winToggle75('tech'); const t = document.querySelector('#panel .tech301'); if (t) t.scrollIntoView({ block: 'nearest' }); }, { ghost: noGame, key: '1', checked: () => !wins75() || !winShut75('tech') }),
+      it('Report Window', () => { if (wins75()) return winToggle75('rep'); const r = document.querySelector('#panel .rep12box'); if (r) r.scrollIntoView({ block: 'nearest' }); else A().openReports(); }, { ghost: noGame, key: '2', checked: () => !wins75() || !winShut75('rep') }),
       ...(V4 ? [] : [it('Chat Window', () => chatToggle(!chatShut()), { shown: chatOn75, key: '3', checked: () => !chatShut() })]), // (not 3.0.1's: only where the game's rules have chat)
       '-',
       it('Zoom In', () => { const m = A().map(); A().zoomAt(m.w / 2, m.h / 2, 1.3); }, { ghost: () => noGame() || atZoom(-1), key: '=' }),
@@ -379,12 +379,14 @@ function menuLayout12() {
 const lang = () => (G() && G().opts && G().opts.lang) || (G() && H().ownLanguage && H().ownRules ? H().ownLanguage(H().ownRules(G())) : null) || 'fr';
 // The program's own panes and windows are for every language in 1.2 and 2.0.1 (Jake, 26 Dec 2026: "It should all be original all the time"); until then German, Turkish and Spanish, which these versions
 // never had, got the remake's general ones. Their words come from js/ui-text.js (loc), put in where they are written (raw, qdCanvas), never a name in the game, and made to fit their DITL places (fitWords).
-// (1.0, 3.0.1 and 4.0.5 still as before: the private repo's CROSSOVER.md)
-const ALL5 = !V3 && !window.HOMAC10;
+// (3.0.1 and 4.0.5 too since 26 Dec 2026, Crossover 48; in French they keep 3.0.1F's own words and places, french301. 1.0 still as before)
+const ALL5 = !window.HOMAC10;
 const own = () => ALL5 || lang() === 'en' || lang() === 'fr';
-const LOC = () => ALL5 && lang() !== 'en' && lang() !== 'fr';
+const uiLang = () => (V3 && window.HOUI && HOUI.lang) || lang(); // (3.0.1's and 4.0.5's windows open from the title too, with no game to ask)
+const LOC = () => ALL5 && uiLang() !== 'en' && uiLang() !== 'fr';
 // (French: 1.2F's own words where it had them, which are French already; the lines it lacks, 2.0.1's windows most of all, stood in English: 26 Dec 2026. "Mine" and "Fuel:" are 1.2F's own)
-const LOCT = () => ALL5 && lang() !== 'en', FR_OWN = /^(Mine|Fuel: ?[\d/]*|Mini|Tech|Pop:|Temp:)$/;
+const LOCT = () => ALL5 && uiLang() !== 'en' && !(V3 && uiLang() === 'fr'), // (in French 3.0.1 has 3.0.1F's own words, and 4.0.5 french301's)
+   FR_OWN = /^(Mine|Fuel: ?[\d/]*|Mini|Tech|Pop:|Temp:)$/;
 let NAMES = null;
 const isName = (t) => { const g = G(); if (!g) return false; if (!NAMES || NAMES.g !== g || NAMES.n !== g.players.reduce((n, p) => n + p.designs.length, 0)) NAMES = { g, n: g.players.reduce((n, p) => n + p.designs.length, 0), s: new Set([...g.stars.map(x => x.name), ...g.players.map(x => x.name)]) }; return NAMES.s.has(t) || g.players.some(p => p.designs.some(d => d.name === t)); };
 const loc = (t) => { if (!LOCT() || typeof t !== 'string' || (lang() === 'fr' && FR_OWN.test(t)) || !/[A-Za-z]{2}/.test(t) || isName(t)) return t; const w = H().fleetIn(lang(), t, H().fixed(G(), 'translations')) || A().tl(t); if (window.HOMISS && w === t) window.HOMISS.add(t); return w.indexOf('{') >= 0 ? H().trSuffixes(w) : w; };
@@ -715,7 +717,7 @@ const ALERTS12 = {"128":[432,160,[["b",[123,312,143,402],"OK"],["t",[13,84,45,40
 // 3.0.1F's You Won and You Lost (ALRT 5040 / 5041, 5050 / 5051), its own words and places
 const ALERTS301FEND = {"5040":[227,249,[["b",[216,91,236,149],"OK"],["t",[13,39,49,204],"Bravo, vous venez de conquérir la Galaxie!"],["p",[52,39,203,188],3030]]],"5041":[227,249,[["b",[216,91,236,149],"OK"],["t",[12,39,49,189],"Bravo, vous venez de conquérir la galaxie!"],["p",[52,39,203,188],3530]]],
   "5050":[235,244,[["b",[212,72,232,163],"Bon, ça va…"],["p",[52,39,203,188],3040],["t",[12,23,46,205],"Il est regrettable que vous ayez été éliminé…"]]],"5051":[235,244,[["b",[212,67,232,158],"Bon, ça va..."],["p",[52,39,204,188],3540],["t",[13,25,45,209],"Il est regrettable que vous ayez été éliminé..."]]]};
-const alertTables = () => (!V2 && lang() === 'fr' ? [ALERTS12, ALERTS20] : [ALERTS20]);
+const alertTables = () => (!V2 && !V3 && lang() === 'fr' ? [ALERTS12, ALERTS20] : [ALERTS20]);
 // (a box of ALERTS20 by its id, with its own words: the won and lost boxes, ALRT 5040 / 5041 and 5050 / 5051, in the captures `shot103`-`105`, `lost027`)
 function alertById20(id, paras, ok, done, own) {
   const [w, h, items] = own || alertTables().map(T => T[id]).find(Boolean), a = A(), el = a.el; let ti = 0;
@@ -1640,7 +1642,7 @@ function fixStep() {
 function wheel12(el, step, can) { const a = A(); if (a && a.wheelList) a.wheelList(el, step, can); return el; }
 // a dialog's item at its DITL rectangle (top, left, bottom, right), in the DLOG's pixels
 const at20 = (r) => `position:absolute;left:${r[1]}px;top:${r[0]}px;width:${r[3] - r[1]}px;height:${r[2] - r[0]}px`;
-const dlog20 = (w, h, ...items) => { const d = A().el('div', { class: 'dl20', style: `position:relative;width:${w}px;height:${h}px` }, ...items); if (V3) french301(d, w, h); else if (LOC() || (V2 && LOCT())) fitWords(d, w, h); return d; };
+const dlog20 = (w, h, ...items) => { const d = A().el('div', { class: 'dl20', style: `position:relative;width:${w}px;height:${h}px` }, ...items); if (V3 && !LOC()) french301(d, w, h); else if (LOC() || (V2 && LOCT())) fitWords(d, w, h); return d; };
 // A window's words in a language the program never had, made to fit their places: a label or a button first takes the free room beside it (as 3.0.1F's own dialogs were widened), then its letters go a pixel
 // closer, as the program condenses a list's line, and last it is narrowed
 function fitWords(d, W, Hh) {
@@ -1649,6 +1651,7 @@ function fitWords(d, W, Hh) {
     const D = d.getBoundingClientRect(), z = D.width / W || 1, R = (n) => { const q = n.getBoundingClientRect(); return { l: (q.left - D.left) / z, t: (q.top - D.top) / z, r: (q.right - D.left) / z, b: (q.bottom - D.top) / z }; };
     const items = [...d.querySelectorAll('.dt20, button, input, select, canvas, img, label, [role=listbox], .dbar12')].filter(n => n.offsetWidth && !(n.matches('.dt20, input') && n.closest('button, label')));
     const words = (n) => { const g = document.createRange(); g.selectNodeContents(n); const q = g.getBoundingClientRect(); return { w: q.width / z, h: q.height / z }; };
+    for (const n of items) if (n.matches('select') && n.selectedOptions && !n.dataset.fit) { n.dataset.fit = '1'; const st = getComputedStyle(n), q = document.createElement('canvas').getContext('2d'); q.font = st.font; if (Math.max(...[...n.options].map(o => q.measureText(o.text).width)) > n.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight)) n.style.letterSpacing = '-1px'; } // (a pop-up's line the same way)
     for (const n of items) {
       if (!n.matches('.dt20, button, label') || n.dataset.fit || !n.textContent.trim() || !/absolute/.test(getComputedStyle(n).position)) continue;
       n.dataset.fit = '1';
@@ -1656,7 +1659,7 @@ function fitWords(d, W, Hh) {
       if (one) {
         n.style.whiteSpace = 'nowrap'; let need = words(n).w + pad, has = b.r - b.l;
         if (need <= has + 0.5) continue;
-        const row = others.filter(o => o.t < b.b - 2 && o.b > b.t + 2), right = Math.min(W - 6, ...row.filter(o => o.l >= b.r - 1).map(o => o.l - (btn ? 8 : 2))), left = Math.max(6, ...row.filter(o => o.r <= b.l + 1).map(o => o.r + (btn ? 8 : 2)));
+        const row = others.filter(o => o.t < b.b - 2 && o.b > b.t + 2), right = Math.min(W - 6, ...row.filter(o => o.l >= b.r - 3).map(o => o.l - (btn ? 8 : 2))), left = Math.max(6, ...row.filter(o => o.r <= b.l + 3).map(o => o.r + (btn ? 8 : 2)));
         let l = b.l, rr = b.r; const g = need - has;
         if (btn) { const a = Math.min(g / 2, b.l - left), c = Math.min(g - a, right - b.r); l -= Math.max(0, Math.min(g - Math.max(0, c), b.l - left)); rr += Math.max(0, c); }
         else if (getComputedStyle(n).textAlign === 'right') l = Math.max(left, b.l - g); else rr = Math.max(b.r, Math.min(right, b.r + g));
@@ -1664,6 +1667,7 @@ function fitWords(d, W, Hh) {
         if (need > has + 0.5) { n.style.letterSpacing = '-1px'; need = words(n).w + pad; }
         if (need > has + 0.5) { const t = btn && n.firstElementChild ? n.firstElementChild : n; t.style.display = btn ? 'inline-block' : t.style.display; t.style.transformOrigin = btn ? 'center' : 'left'; t.style.transform = `scaleX(${((has - pad) / (need - pad)).toFixed(3)})`; if (!btn) n.style.width = Math.ceil(need) + 'px'; if (btn) t.style.margin = `0 ${-Math.ceil((need - has) / 2) - 2}px`; }
       } else {
+        if (n.scrollWidth > n.clientWidth + 1) { n.style.letterSpacing = '-1px'; if (n.scrollWidth > n.clientWidth + 1) { const k = n.clientWidth / n.scrollWidth; n.style.width = Math.ceil((b.r - b.l) / k) + 'px'; n.style.transformOrigin = 'top left'; n.style.transform = `scaleX(${k.toFixed(3)})`; continue; } } // (one word wider than a narrow column)
         const need = words(n).h, has = b.b - b.t; if (need <= has + 1) continue;
         const under = Math.min(Hh - 4, ...others.filter(o => o.l < b.r - 2 && o.r > b.l + 2 && o.t >= b.t + 8).map(o => o.t - 2)), room = Math.max(has, under - b.t);
         n.style.height = Math.round(Math.min(room, need)) + 'px';
@@ -2231,7 +2235,7 @@ function build301(sid) {
       list.append(row);
     }
     // (a name wider than the row is drawn condensed, as the program's lists do: squeezed to fit)
-    requestAnimationFrame(() => { for (const t of list.querySelectorAll('.tl301')) { t.style.transform = ''; const w = t.scrollWidth, c = t.clientWidth; if (w > c && c) { t.style.overflow = 'visible'; t.style.transform = `scaleX(${(c - 1) / w})`; t.style.transformOrigin = 'center'; } } });
+    requestAnimationFrame(() => { for (const t of list.querySelectorAll('.tl301')) { t.style.transform = ''; const w = t.scrollWidth, c = t.clientWidth; if (w > c && c) { t.style.overflow = 'visible'; t.style.transform = `scaleX(${(c - 1) / w})`; t.style.transformOrigin = 'left'; } } });
   };
   // the right side
   const big = el('canvas', { width: 240, height: 80, style: at20([42, 222, 82, 342]) });
@@ -2364,7 +2368,7 @@ function build405(sid) {
       const on = c && d.id === c.id, row = el('div', { class: 'tr405' + (on ? ' sel' : '') + (d.scrap301 ? ' scrap' : ''), role: 'option', 'aria-selected': on ? 'true' : 'false', style: `padding:2px 0 3px;text-align:center;background:${on ? '#000' : '#fff'};color:${on ? '#fff' : '#000'};font:12px 'Mac Geneva 9',Geneva,sans-serif;cursor:pointer`, onclick: () => { pickD(d); want = 0; refresh(); } });
       const pc = picCv(d, 120, 40); if (!on) unBlack(pc); pc.style.margin = '0 auto'; /* (on white, but the type shown on black: shot 015) */ row.append(pc, raw('div', desc0(d), { style: 'white-space:nowrap;overflow:hidden' })); list.append(row);
     }
-    const sel = list.querySelector('.sel'); requestAnimationFrame(() => { if (sel) sel.scrollIntoView({ block: 'nearest' }); drawLbar(); });
+    const sel = list.querySelector('.sel'); requestAnimationFrame(() => { if (sel) sel.scrollIntoView({ block: 'nearest' }); drawLbar(); if (LOC()) for (const t of list.querySelectorAll('.tr405 > div')) { const w = t.scrollWidth, c = t.clientWidth; if (w > c && c) { t.style.overflow = 'visible'; t.style.transform = `scaleX(${(c - 1) / w})`; t.style.transformOrigin = 'left'; } } }); // (a class's name in a language the program never had: narrower, inside the row)
   };
   // the picture (10), the name (11), the class (12)
   const big = el('div', { style: at20(R(4, 184, 44, 304)) + ';background:#000' });
@@ -2686,7 +2690,7 @@ function surrender405() {
     a.closeModal();
     if (pick == null) { if (cur != null) set(null); return; }
     if (pick === ps.length) really405('Do you really, really, REALLY want to surrender?', () => set(-1));
-    else really405(fill('Do you really, really, REALLY want to surrender to %s?', ps[pick].name), () => set(ps[pick].id));
+    else really405(LOC() ? A().tl('Do you really, really, REALLY want to surrender to %s?', ps[pick].name) : fill('Do you really, really, REALLY want to surrender to %s?', ps[pick].name), () => set(ps[pick].id));
   };
   a.modal('', dlog20(357, 211, el('button', { type: 'button', class: 'ok20 def20', style: at20([180, 274, 200, 332]) + ';min-width:0;padding:0', onclick: ok }, raw('span', 'OK')),
     txt20('Surrender To:', [0, 20, 18, 173]), el('div', { style: at20([20, 20, 202, 247]) + ';border:1px solid #000;box-sizing:border-box' }), cl.el,
@@ -2886,7 +2890,7 @@ function surrender301() {
     if (pick == null) { a.closeModal(); if (cur != null) set(null); return; }
     const back = () => { a.closeModal(); if (me.surrenderTo != null) set(null); }, to = pick === ps.length ? -1 : ps[pick].id;
     if (pick === ps.length) really405('Do you really, really, REALLY want to surrender?', () => { a.closeModal(); set(to); }, back);
-    else really405(fill('Do you really, really, REALLY want to surrender to %s?', ps[pick].name), () => { a.closeModal(); set(to); }, back);
+    else really405(LOC() ? A().tl('Do you really, really, REALLY want to surrender to %s?', ps[pick].name) : fill('Do you really, really, REALLY want to surrender to %s?', ps[pick].name), () => { a.closeModal(); set(to); }, back);
   };
   a.modal('', dlog20(357, 211, el('button', { type: 'button', class: 'ok20 def20', style: at20([180, 274, 200, 332]) + ';min-width:0;padding:0', onclick: ok }, raw('span', 'OK')),
     ok20('Cancel', [140, 274, 160, 332], () => a.closeModal()),
@@ -3059,9 +3063,12 @@ function youWon405(kind, Y, done) {
 // 3.0.1's ALRTs 3240-3244 and 3250-3255 (4.0.1's and 4.0.5's are the same, byte for byte): 291 x 194, OK (160, 212, 180, 270), Cancel (160, 140, 180, 198), the words (16, 12, 72, 273), but
 // in these, whose buttons have longer words (the resources, 25 Dec 2026: 3255 is Jake's capture 153). A French game's are 3.0.1F's (french301).
 const ARM301 = { 3242: [,, [16, 12, 87, 275]], 3250: [[160, 188, 180, 282], [160, 100, 180, 176]], 3251: [[160, 180, 180, 275], [160, 100, 180, 164], [10, 10, 66, 271]], 3254: [[160, 212, 180, 282], [160, 120, 180, 200]], 3255: [[160, 212, 180, 282], [160, 116, 180, 199]] };
+// (one of the two questions, in any of the languages: its place in the game's own lists, and there the English one, by which its alert is known)
+const armEn = (t) => { const g = G(), L = g && H().rules(g).armageddonAsk, E = g && H().ownRules(g).armageddonAsk; if (L && E) for (let i = 0; i < L.length; i++) { const j = L[i].indexOf(String(t)); if (j >= 0) return E[i][j]; } return null; };
+const isArm = (t) => !!armEn(t) || /armageddon|losing big time|sissy way|ultimate feeling|laughing matter|really late|not launching/.test(String(t));
 const armId301 = (t) => { const L = window.HOLANG && [HOLANG.mac301En, HOLANG.mac301Fr], f = flat301(t); return L && L[0] && [3240, 3241, 3242, 3243, 3244, 3250, 3251, 3252, 3253, 3254, 3255].find(id => L.some(D => D && flat301(D.DITL[id][2][1]) === f)); };
 function armAsk405(text, yes, labels) {
-  const a = A(), el = a.el, im = { src: 'assets/skins/mac4/sprites/p3020.png' }, t = String(text).replace(/\?\s+/, '? ').replace(/'/g, '’'), R = ARM301[armId301(t)] || [], close = () => back.remove(); // (the alert's PICT 3020 is the black and white one, in colour too: shot 167)
+  const a = A(), el = a.el, im = { src: 'assets/skins/mac4/sprites/p3020.png' }, t = String(text).replace(/\?\s+/, '? ').replace(/'/g, '’'), R = ARM301[armId301((LOC() && armEn(text)) || t)] || [], close = () => back.remove(); // (the alert's PICT 3020 is the black and white one, in colour too: shot 167)
   const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } } },
     el('div', { class: 'win small alert notitle mac12 dl20w', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': t },
       // (the second question's alerts, 3250-3255, have their own words: "That’s It!" and "Never mind", item 1 and item 2: rs.armageddonButtons)
@@ -3354,7 +3361,7 @@ function snapTitles301(root) {
     const d = window.devicePixelRatio || 1, x = r.getBoundingClientRect().left * d, f = x - Math.floor(x + 0.001);
     if (f > 0.01) b.style.setProperty('padding-right', `${+(2 * f / d).toFixed(3)}px`, 'important');
   });
-  root.querySelectorAll('.origdlg').forEach(d => french301(d, Math.round(parseFloat(d.style.width)), Math.round(parseFloat(d.style.height)))); // (the page's own windows in this dress: Compare Players, the skills)
+  root.querySelectorAll('.origdlg').forEach(d => (LOC() ? fitWords : french301)(d, Math.round(parseFloat(d.style.width)), Math.round(parseFloat(d.style.height)))); // (the page's own windows in this dress: Compare Players, the skills)
   root.querySelectorAll('.origdlg.skills').forEach(skBar301);
   requestAnimationFrame(() => requestAnimationFrame(() => { go(); bare(); }));
 }
@@ -3564,7 +3571,7 @@ function fleets301() {
 function playAlone301(g, go) {
   const a = A(), el = a.el, im = V3 ? { src: BW3020() } : a.IMG['dos:p3020'], me = a.me(), comps = g.players.filter(p => !p.human).length;
   const pic = im ? el('img', { src: im.src, alt: '', style: at20([99, 13, 173, 87]) + ';image-rendering:pixelated' }) : null;
-  a.modal('', dlog20(286, 190, pic, txt20(`${me.name}, do you want to play alone, or wait for more humans to join?`, [13, 13, 63, 278]), txt20(`(Computer Opponents: ${comps})`, [64, 13, 84, 264]),
+  a.modal('', dlog20(286, 190, pic, txt20(LOC() ? a.tl('%s, do you want to play alone, or wait for more humans to join?', me.name) : `${me.name}, do you want to play alone, or wait for more humans to join?`, [13, 13, 63, 278]), txt20(LOC() ? a.tl('(Computer Opponents: %s)', String(comps)) : `(Computer Opponents: ${comps})`, [64, 13, 84, 264]),
     ok20('Wait', [145, 110, 165, 168], () => a.closeModal()),
     el('button', { type: 'button', class: 'ok20 def20', style: at20([145, 188, 165, 257]) + ';min-width:0;padding:0', onclick: () => { g.alone301 = true; a.closeModal(); go(); } }, raw('span', 'Continue'))),
     { cls: 'mac12 dl20w', label: 'Play alone?' });
@@ -3703,7 +3710,7 @@ function qdCanvas(w, h, label) { // a box drawn at twice its pixels, as wide as 
   x.textBaseline = 'alphabetic'; x.fillStyle = '#000'; x.strokeStyle = '#000'; x.lineWidth = 1;
   const api = {
     c, x,
-    text(t, h0, v, font, o) { t = loc(t); c.dataset.t = (c.dataset.t ? c.dataset.t + '\n' : '') + t; /* (what the box says, for a reader or a test: the canvas has no text of its own) */ x.font = font || G9; x.letterSpacing = o && o.cond ? '-1px' : '0px'; x.fillStyle = (o && o.color) || '#000'; const w0 = x.measureText(t).width; const room = LOC() && o ? o.max || (o.right != null ? o.right : 0) : 0; if (room && w0 > room) { /* (a word of the languages the program never had, too long for its place: its letters closer, as the program condenses a list's line, then narrower) */ x.letterSpacing = '-1px'; const k = Math.min(1, room / x.measureText(t).width); x.save(); x.translate(Math.round(o.right != null ? o.right - x.measureText(t).width * k : o.center != null ? o.center - x.measureText(t).width * k / 2 : h0), 0); x.scale(k, 1); x.fillText(t, 0, v); x.restore(); x.letterSpacing = '0px'; return room; } const at = o && o.right != null ? o.right - w0 : o && o.center != null ? o.center - Math.trunc(w0 / 2) : h0; if (o && o.shadow) { /* (drawn first one pixel down and right in the shadow's colour, then in its own: 4.0.5's panes) */ x.fillStyle = o.shadow; x.fillText(t, at + 1, v + 1); x.fillStyle = o.color || '#000'; } x.fillText(t, at, v); x.letterSpacing = '0px'; return w0; },
+    text(t, h0, v, font, o) { t = loc(t); c.dataset.t = (c.dataset.t ? c.dataset.t + '\n' : '') + t; /* (what the box says, for a reader or a test: the canvas has no text of its own) */ x.font = font || G9; x.letterSpacing = o && o.cond ? '-1px' : '0px'; x.fillStyle = (o && o.color) || '#000'; const w0 = x.measureText(t).width; const room = LOC() && o ? o.max || (o.right != null ? o.right : 0) : 0; if (room && w0 > room) { /* (a word of the languages the program never had, too long for its place: its letters closer, as the program condenses a list's line, then narrower) */ x.letterSpacing = '-1px'; const k = Math.min(1, room / x.measureText(t).width); x.save(); x.translate(Math.round(o.right != null ? o.right - x.measureText(t).width * k : o.center != null ? o.center - x.measureText(t).width * k / 2 : h0), 0); x.scale(k, 1); if (o.shadow) { x.fillStyle = o.shadow; x.fillText(t, 1, v + 1); x.fillStyle = o.color || '#000'; } x.fillText(t, 0, v); x.restore(); x.letterSpacing = '0px'; return room; } const at = o && o.right != null ? o.right - w0 : o && o.center != null ? o.center - Math.trunc(w0 / 2) : h0; if (o && o.shadow) { /* (drawn first one pixel down and right in the shadow's colour, then in its own: 4.0.5's panes) */ x.fillStyle = o.shadow; x.fillText(t, at + 1, v + 1); x.fillStyle = o.color || '#000'; } x.fillText(t, at, v); x.letterSpacing = '0px'; return w0; },
     width(t, font) { x.font = font || G9; return x.measureText(loc(t)).width; },
     hline(h0, h1, v) { x.fillStyle = '#000'; x.fillRect(h0, v, h1 - h0, 1); },
     vline(h0, v0, v1) { x.fillStyle = '#000'; x.fillRect(h0, v0, 1, v1 - v0); },
@@ -4017,7 +4024,7 @@ function reportsBox12() {
   if (old12 || (V3 && own())) list.addEventListener('click', (e) => { if (e.target === list) a.beep(); });
   ms.forEach((m, i) => {
     const li = el('li', { class: 'click', tabindex: 0, 'data-now': i === old.length ? '1' : null, onclick: () => tap(m) }, own() ? rawIcon12(a.msgIconEl(m)) : a.msgIconEl(m));
-    const t = el('span', { class: 'rt' }); t.append(a.degText(H().say(g, m.text))); li.append(t);
+    const t = el('span', { class: 'rt' }); t.append(a.degText(H().say(g, m.text))); li.append(t); li.en12 = m.text;
     list.append(li);
   });
   if (V3 && !document.documentElement.classList.contains('mac75')) { // (3.0.1's layout gives the list its own window: js/skins/mac12/panel.css #rep301; on the System 7.5 screen, html.mac75, its scroll bar and grow box too, below)
@@ -4275,7 +4282,9 @@ function techBox301() {
   }, { share: (i) => vals()[i] / 1000 });
 }
 // 3.0.1's words: its STR# lists (English 3.0.1; in French 3.0.1F's), js/lang-data.js
-const STR301 = (id) => { const L = window.HOLANG && (lang() === 'fr' ? HOLANG.mac301Fr : HOLANG.mac301En); return (L && L[String(id)]) || []; };
+// (in a language the program never had, its lines are the interface's: a name's "%.*s" is js/ui-text.js's "%s"; not the reports, 1000, which are read against the English)
+const LSTR = {}, strIn = (S, k) => { if (!LOC() || !S.length) return S; const c = uiLang() + k + (H().fixed(G(), 'translations') ? '+' : ''); return LSTR[c] || (LSTR[c] = S.map(t => (typeof t === 'string' && /[A-Za-z]{3}/.test(t) ? A().tl(t.replace(/%\.\*s/g, '%s')) : t))); };
+const STR301 = (id) => { const L = window.HOLANG && (lang() === 'fr' ? HOLANG.mac301Fr : HOLANG.mac301En), S = (L && L[String(id)]) || []; return +id === 1000 ? S : strIn(S, '3:' + id); };
 const COL301 = () => COLOUR3;
 // The 3.0.1 skins draw these panes for any ruleset played in them: 3.0.1's own keeps a colony's terraform / mine split as rs.bars (per mille
 // of the two, -1 finished); any other the remake's s.terra, with a part finished as the 1.2 panes see it (colonyBars)
@@ -4295,7 +4304,7 @@ const cfmt = (t, ...v) => { let i = 0; return t.replace(/%(\.\*)?(\d*)(?:\.(\d+)
 // and .8, in full), the interest (+0x14, the program's own "(Int: %s)", LongToNiceShortString) and Total Money's change ((+0xc) "(up $%s)" /
 // "(down $%s)", 1005.5 and .6, short). A line along the bottom less 2, and one down the right edge less 1.
 // 4.0.5's words (HOLANG.mac405En: its STR# lists by number; English only, as the program is)
-const STR405 = (id) => { const L = window.HOLANG && HOLANG.mac405En, S = (L && L[String(id)]) || []; return S.length && french3() ? STRS405F[id] || (STRS405F[id] = S.map(t => LINES405F[t] || (/%/.test(t) ? t : say301(t)))) : S; };
+const STR405 = (id) => { const L = window.HOLANG && HOLANG.mac405En, S = (L && L[String(id)]) || []; return S.length && french3() ? STRS405F[id] || (STRS405F[id] = S.map(t => LINES405F[t] || (/%/.test(t) ? t : say301(t)))) : strIn(S, '4:' + id); };
 // (the panes' lines in a French game: 3.0.1F's STR# 1005, 4000 and 4001 where the English is the same or says the same of the same thing; « Revenu net: » is ours)
 const STRS405F = {}, LINES405F = { 'Savings:': 'Placements:', 'Net Income:': 'Revenu net:', '(up $%s)': '(+ $%s)', '(down $%s)': '(- $%s)', '(up %s)': '(+ %s)', '(down %s)': '(- %s)', '(Int: $%s)': '(intérêt $%s)', 'No One': 'Personne', 'Gravity:': 'Gravité:', Uninhabited: 'Inhabitée', Unknown: 'Inconnue', 'You have no information about this planet.': "Pas d'information sur cette planète.",
   '%s (Dist %d; Time %d)': '%s (Dist %d; Temps %d)', 'Going to %s (D %d; T %d) via %s': 'Allant à %s (D %d; T %d) via %s', 'Speed: %d': 'Vitesse: %d', 'Scrap: %s': 'Recycl.: %s', '%.*s stationed at %s.': '%.*s en orbite à %s.', '%.*s leaving %s for %s to arrive in %d.': '%.*s quittant %s pour %s. Prévision: %d.',
@@ -4496,7 +4505,7 @@ function planetBox405() {
       at(temp405(Math.round(10 * (src.t - p.homeT))), 42); // (CreateTempString: °F, or °C with the Preferences' box)
       at(cfmt(S7[4] || '%d.%2.2dG', Math.trunc(gr / 100), gr % 100), 52);
       at(H().niceNum(Math.round(src.metal)), 62);
-      if (yours) { T(S[11] || 'Income:', french3() ? 0 : 5, 22, french3() ? { right: 40 } : null); at(fill(S[8] || '$%s', H().niceNum(Math.round(H().planetIncome(g, p, s)))), 22); at(H().niceNum(H().popNum(g, s.pop)), 32); }
+      if (yours) { T(LOC() ? 'Inc.:' : S[11] || 'Income:', french3() || LOC() ? 0 : 5, 22, french3() || LOC() ? { right: 40 } : null); at(fill(S[8] || '$%s', H().niceNum(Math.round(H().planetIncome(g, p, s)))), 22); at(H().niceNum(H().popNum(g, s.pop)), 32); }
       else { L(S7[5] || 'Owner:', 22); at(k.owner >= 0 ? g.players[k.owner].name : (S7[29] || 'No One'), 22); at(k.owner >= 0 ? (S[21] || 'Unknown') : (S[20] || 'Uninhabited'), 32); }
       q.rect(108, 0, 226, 65, '#000');
       q.c.dataset.planet = String(s.id); gratuitous301(q.x, s, false); if (!GRAT.timer) GRAT.timer = setInterval(gratuitousTick, 1000 / 6);
@@ -4557,15 +4566,15 @@ function planetBox301() {
       at(cfmt(S4[3] || '%d.%2.2dG', Math.trunc(gr / 100), gr % 100), 52);
       at(H().niceNum(Math.round(src.metal)), 62);
       if (yours) {
-        q.text(S[11] || 'Income:', 5, 22); at(fill(S[8] || '$%s', H().niceNum(Math.round(H().planetIncome(g, p, s)))), 22);
+        q.text(LOC() ? 'Inc.:' : S[11] || 'Income:', 5, 22, null, LOC() ? { right: 40 } : null); at(fill(S[8] || '$%s', H().niceNum(Math.round(H().planetIncome(g, p, s)))), 22);
         at(H().niceNum(H().popNum(g, s.pop)), 32);
         if (!done) pieChart301(q, 130, 12, s, B[0], B[1]);
         else { q.c.dataset.planet = String(s.id); gratuitous301(q.x, s, false); if (!GRAT.timer) GRAT.timer = setInterval(gratuitousTick, 1000 / 6); }
       } else {
         L(S4[4] || 'Owner:', 22); at(k.owner >= 0 ? g.players[k.owner].name : (S4[37] || 'No One'), 22);
         at(k.owner >= 0 ? (S[21] || 'Unknown') : (S[20] || 'Uninhabited'), 32);
-        q.text(S4[6] || 'Info Date:', 100, 22); q.text(String(2000 + Math.max(0, k.seen) * 10), 155, 22);
-        const bs = a.lastBattles(sid); if (bs.length) { q.text(S4[9] || 'Battle Date:', 100, 32); q.text(String(bs[bs.length - 1].year), 155, 32); }
+        q.text(S4[6] || 'Info Date:', 100, 22, null, { max: 53 }); q.text(String(2000 + Math.max(0, k.seen) * 10), 155, 22);
+        const bs = a.lastBattles(sid); if (bs.length) { q.text(S4[9] || 'Battle Date:', 100, 32, null, { max: 53 }); q.text(String(bs[bs.length - 1].year), 155, 32); }
       }
     }
   }
@@ -4997,9 +5006,9 @@ function lowBox301(B) {
     // right and one down, and the ticks; no Sort, no "0%", no scale's name: shot 008)
     q.text(pc100, 0, Y(178), G9, Object.assign({ right: L + 123 }, SH)); q.hline(x0 - 1, 215, Y(181));
   } else {
-    const sw = q.width('Sort');
+    const SW = SORT301(), sw = q.width(SW);
     x.strokeStyle = '#000'; x.lineWidth = 1; x.beginPath(); x.roundRect(x0 - sw - 7 + 0.5, Y(169) + 0.5, (x0 - 2) - (x0 - sw - 7) - 1, 10, 3); x.stroke();
-    q.text('Sort', x0 - sw - 4, Y(178));
+    q.text(SW, x0 - sw - 4, Y(178));
     q.text(pc100, L + 123 - q.width(pc100), Y(178)); q.text(S1[6] || '0%', x0, Y(178));
     q.hline(x0, 215, Y(181));
     q.text(log ? (S5[22] || 'Log') : (S5[23] || 'Linear'), log ? L + 74 : L + 68, Y(178));
@@ -5077,7 +5086,7 @@ function lowBox301(B) {
     if (pt.h < BL) return;
     // (3.0.1's Sort: FollowRoundRectClick @d18e2 inverts the round rect while the pointer is in it; let go inside, SortPlayerStars, then the
     // pane drawn again)
-    const sw = q.width('Sort'), inSort = (h, vv) => !V4 && h >= x0 - sw - 7 && h < x0 - 2 && vv >= 169 && vv < 179;
+    const sw = q.width(SORT301()), inSort = (h, vv) => !V4 && h >= x0 - sw - 7 && h < x0 - 2 && vv >= 169 && vv < 179;
     if (inSort(pt.h, v)) {
       ev.preventDefault();
       const inv = (on) => { x.save(); x.globalCompositeOperation = 'difference'; x.fillStyle = '#fff'; x.beginPath(); x.roundRect(x0 - sw - 6, Y(170), sw + 3, 8, 3); x.fill(); x.restore(); };
@@ -5093,6 +5102,7 @@ function lowBox301(B) {
       // (4.0.5's DoHBarClick: a second click on the same name within the double-click time opens DoTerraformDlg for it)
       if (V4 && e.star != null && LOW301.dbl && LOW301.dbl.star === e.star && ev.timeStamp - LOW301.dbl.t < 500) { LOW301.dbl = null; terraform405(e.star); return; }
       if (V4) LOW301.dbl = { star: e.star, t: ev.timeStamp };
+      if (e.key === 'tech' && wins75() && winShut75('tech')) { winToggle75('tech'); return; } // (the hidden Tech Spending window comes back: 3.0.1's DoHBarClick, its slot -1 with Stup +0x22 at 0; 4.0.5 the same with +0x32)
       if (e.star != null) { a.UI.sel = e.star; if (a.centerOn) a.centerOn(e.star); a.renderPanel(); a.draw(); } return; }
     ev.preventDefault();
     if ((A().turnLock && A().turnLock('budget'))) return; // (online, after End Turn: rs.turnEnded, DoHBarClick's GiveTurnEndedWarning)
@@ -5116,6 +5126,7 @@ function lowBox301(B) {
 // skin's messageLook) 32 x 32 at the row's left, then DrawSpecial @160732 over it: for the chat reports (STR# 1000.35-62: "%.*s says, ...", "You told
 // %.*s ...") and the alliance ones (.78-.83) the player's face (2000 + face, +500 a woman) 16 x 16 in the icon's middle; for the two eliminations
 // (.66, .67) a cross 2 x 2 from corner to corner; none for the others. ClickInReportWindow: as 2.0.1's (the click handler above).
+const SORT301 = () => (lang() === 'fr' ? 'Tri ' : loc('Sort')); // (DrawHBarControl's own word: "Tri " in 3.0.1F, its space with it)
 let RE301 = null;
 function special301(t) {
   const g = G(), L = STR301(1000);
@@ -5145,7 +5156,7 @@ function reportsBox301() {
   const box = reportsBox12();
   const g = G(), list = box.querySelector('ul');
   list.querySelectorAll('li').forEach((li) => {
-    const t = (li.querySelector('.rt') || {}).textContent || '', sp = special301(t), ic = li.querySelector('img');
+    const t = (LOC() && li.en12) || (li.querySelector('.rt') || {}).textContent || '', sp = special301(t), ic = li.querySelector('img');
     if (!sp || !ic) return;
     const wrap = A().el('span', { class: 'ric301' }); ic.replaceWith(wrap); wrap.append(ic);
     if (sp === 'cross') wrap.append(A().el('span', { class: 'x301' }));
@@ -5208,6 +5219,15 @@ function chatGrow(w, g) {
 function cleanUp75() {
   CHAT75.size = HOME75; chatSave(); for (const [id, k] of [['tech301', 'tech'], ['rep301', 'rep'], ['chat301', 'chat']]) A().winHome(document.getElementById(id), WINKEY12 + k);
   const w = document.getElementById('chat301'); if (w) chatFit(w);
+}
+// The Window menu's Tech Spending Window and Report Window, and the two windoids' close boxes (3.0.1's DoWindowMenu @f43a4 and ToggleToolWindow @180f50, 4.0.5's @83eec and @1a1304): the window is hidden, or
+// shown again in front, and its item loses or gets its check mark; whether it shows is kept with the window places (Stup +0x22, +0x24; 4.0.5 +0x32, +0x34). Clean Up Windows moves them and shows neither (SetWindowLocations)
+const wins75 = () => V3 && document.documentElement.classList.contains('mac75'), SHUT75 = {};
+const shutKey75 = (k) => 'ho5.toolwin.' + WINKEY12 + k, winShut75 = (k) => { try { return localStorage.getItem(shutKey75(k)) === '1'; } catch (e) { return !!SHUT75[k]; } };
+function winToggle75(k) {
+  const shut = !winShut75(k), w = document.getElementById(k + '301'); SHUT75[k] = shut; try { localStorage.setItem(shutKey75(k), shut ? '1' : '0'); } catch (e) {}
+  if (!shut && w) for (const o of document.querySelectorAll('#tech301, #rep301, #chat301')) o.classList.toggle('front75', o === w);
+  A().renderPanel();
 }
 function chatToggle(shut) { CHAT75.shut = shut; try { localStorage.setItem(CHAT75.key, shut ? '1' : '0'); } catch (e) {} chatWin75(true); }
 const reportsWait = () => { const u = A().UI; return !!(u.inbox && u.msgIdx < u.inbox.length); };
@@ -5331,7 +5351,8 @@ function frame75() {
   ['tech301', 'rep301'].forEach((id) => {
     const w = document.getElementById(id); if (!w) return;
     let c = w.querySelector(':scope > canvas.wd75'); if (!c) { c = A().el('canvas', { class: 'wd75', 'aria-hidden': 'true' }); w.prepend(c); }
-    drawWd75(c, id === 'tech301' ? 225 : 250);
+    drawWd75(c, id === 'tech301' ? 225 : 250); const k = id === 'tech301' ? 'tech' : 'rep'; w.hidden = winShut75(k);
+    if (!c.dataset.box) { c.dataset.box = '1'; c.addEventListener('click', (e) => { const q = c.getBoundingClientRect(), h = (e.clientX - q.left) * (k === 'tech' ? 225 : 250) / q.width; if (h >= 6 && h < 15) winToggle75(k); }); } // (its close box)
     if (A().winDrag) A().winDrag(w, c, WINKEY12 + (id === 'tech301' ? 'tech' : 'rep')); // (the windoids move by their title bars)
   });
   const cn = document.querySelector('#mapwrap .mapcorner12');
@@ -5519,8 +5540,9 @@ function battleWindow(b, k) {
   const c = el('canvas', { class: 'bw12', width: W * S, height: Hh * S, 'aria-label': 'Summary of battle' });
   const x = c.getContext('2d'); x.setTransform(S, 0, 0, S, 0, 0); x.imageSmoothingEnabled = false;
   const btn = el('button', { class: 'bw12b', onclick: () => { if (done) a.closeModal(); else skip = true; } });
-  const setBtn = (t) => { btn.textContent = ''; btn.append(document.createTextNode(t)); btn.setAttribute('translate', 'no'); };
-  setBtn(fr ? 'Passe' : 'Skip');
+  const setBtn = (t) => { btn.textContent = ''; btn.append(document.createTextNode(t)); btn.setAttribute('translate', 'no');
+    if (LOC()) requestAnimationFrame(() => { const w = btn.scrollWidth, c = btn.clientWidth - 6; if (c > 0 && w > btn.clientWidth) { const e = el('span', { style: `display:inline-block;white-space:nowrap;transform-origin:center;margin:0 -100px;transform:scaleX(${(c / Math.max(w, 1)).toFixed(3)})` }, btn.textContent); btn.replaceChildren(e); const q = e.getBoundingClientRect(), z = btn.getBoundingClientRect(), k = c / btn.clientWidth * z.width; if (q.width > k) e.style.transform = `scaleX(${(c / btn.clientWidth * z.width / (q.width / (c / Math.max(w, 1)))).toFixed(3)})`; } }); };
+  setBtn(fr ? 'Passe' : loc('Skip'));
   const box0 = el('div', { class: 'bw12w' + (V4 ? ' bw405' : '') }, c, btn);
   // (4.0.5, shot 033: four rings round a 4-pixel black margin, white; #ccccff over #666699; #bbbbbb; #666699 over #ccccff)
   const ring = (inner, tl, br) => el('div', { style: `border:1px solid;border-color:${tl} ${br} ${br} ${tl};background:#000` }, inner);
@@ -5532,7 +5554,7 @@ function battleWindow(b, k) {
   // QuickDraw's qd.gray in patOr with black: every other pixel black
   const grayPat = (() => { const p = document.createElement('canvas'); p.width = 2; p.height = 2; const q = p.getContext('2d'); q.fillStyle = '#000'; q.fillRect(0, 0, 1, 1); q.fillRect(1, 1, 1, 1); return x.createPattern(p, 'repeat'); })();
   const whiteGray = (() => { const p = document.createElement('canvas'); p.width = 2; p.height = 2; const q = p.getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, 1, 1); q.fillRect(1, 1, 1, 1); return x.createPattern(p, 'repeat'); })();
-  const text = (t, h, v, font, cond) => { x.font = (V3 && font !== GEN9 ? SYS3 : V3 ? GEN93 : null) || font || SYS; x.letterSpacing = cond ? '-1px' : '0px'; x.fillStyle = '#fff'; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.fillText(t, h, v); x.letterSpacing = '0px'; };
+  const text = (t, h, v, font, cond) => { x.font = (V3 && font !== GEN9 ? SYS3 : V3 ? GEN93 : null) || font || SYS; x.letterSpacing = cond ? '-1px' : '0px'; x.fillStyle = '#fff'; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; if (LOC()) t = loc(t); x.fillText(t, h, v); x.letterSpacing = '0px'; };
   // DrawBattleStars: 35 points (CalcBattleStars, the record's seed: one field a battle)
   let seed = (b.id | 0) * 7919 + 13;
   const rnd = (lo, hi) => { seed = (seed * 16807) % 2147483647; return lo + (seed % (hi - lo + 1)); };
@@ -6383,6 +6405,7 @@ function afterMsg301(box, info) {
   card.classList.add('bub301');
   const bg = a.IMG['dos:p5530']; if (bg && bg.src) card.style.backgroundImage = `url("${bg.src}")`;
   const c = card.querySelector('.count'); if (c) { c.textContent = info.idx + 1 < info.inbox.length ? (STR301(4000)[21] || 'more…') : ''; c.setAttribute('translate', 'no'); card.append(c); }
+  const y = card.querySelector('.whyb'); if (y) card.append(y); // (the remake's "Why?", at the bubble's right, level with "more…")
   const m = info.inbox[info.idx], ic = card.querySelector('img.icon');
   const sp = m && ic ? special301(String(m.text || '')) : null;
   if (sp) { const w = a.el('span', { class: 'ric301' }); ic.replaceWith(w); w.append(ic); if (sp === 'cross') w.append(a.el('span', { class: 'x301' })); else { const im = a.IMG[sp]; if (im && im.src) w.append(a.el('img', { class: 'sp301', src: im.src, alt: '' })); } }
@@ -6467,7 +6490,7 @@ if (V3) {
   window.HOMAC301 = {
     identify: (o) => { if (!G()) return false; identifyMac(o, 50); return true; }, // (over the blank page, under the alerts)
     programAlert: (id, acts) => (G() && id ? loginAlert301(id, acts) : null),
-    ...(V4 ? { youWonLayout: (kind, Y, done) => (own() && G() ? youWon405(kind, Y, done) : false), nameStarLayout, confirm: (text, yes, labels) => (own() && /armageddon|losing big time|sissy way|ultimate feeling|laughing matter|really late|not launching/.test(String(text)) ? armAsk405(text, yes, labels) : false) } : {}),
+    ...(V4 ? { youWonLayout: (kind, Y, done) => (own() && G() ? youWon405(kind, Y, done) : false), nameStarLayout, confirm: (text, yes, labels) => (own() && isArm(text) ? armAsk405(text, yes, labels) : false) } : {}),
     // (3.0.1: the Armageddon alerts and Name a Star are 4.0.5's (ALRT 3240-3255, DLOG 4050: the same items and sizes, audit dialogs-301.tsv);
     // You Won and You Lost 2.0.1's ALRT 5040 / 5050 and their colour twins (Jake's shots 149-195))
     ...(V3 && !V4 ? { youWonLayout: (kind, Y, done) => { if (!own() || !G()) return false; const id = String((kind === 'won' ? 5040 : 5050) + (COLOUR3 ? 0 : 1)) /* (3.0.1 @161f7c, @161faa: one more on a screen of fewer than 16 colours) */, F = lang() === 'fr' && ALERTS301FEND[id]; alertById20(id, [F ? F[2].find(x => x[0] === 't')[2] : tr12(Y.text)], F ? F[2][0][2] : tr12(Y.ok), done, F).querySelector('button').dataset.ends = 1; return true; } } : {}),
@@ -6477,7 +6500,11 @@ if (V3) {
       // (3.0.1's FollowPathDrag, before @151aa0: ALRT 3330 the first time in a session a fleet is dragged out of its reach, the flag DAT_00eff3c8; after that the
       // line with no arrows says it. 301c-alert3330. Mac 4.0.5's FollowPathDrag has the same, its flag DAT_00efd680)
       outOfRangeAlert: () => { if (!G() || !['301', 'mac405'].includes(H().rules(G()).id)) return false; if (!FUEL301) { FUEL301 = true; alert301(3330); } return true; },
-      confirm: (text, yes, labels) => (own() && /armageddon|losing big time|sissy way|ultimate feeling|laughing matter|really late|not launching/.test(String(text)) ? armAsk405(text, yes, labels) : false) } : {}),
+      confirm: (text, yes, labels) => (own() && isArm(text) ? armAsk405(text, yes, labels) : false) } : {}),
+    // (the abandon warning at End Turn, which 2.0.1's and DOS 2.0's rules ask: 3.0.1's program still has the alert, ALRT 5060, item for item 2.0.1's (3.0.1F's words are 1.2F's), though nothing in it asks any more;
+    // 4.0.5 has dropped it, so its look takes the same box. Crossover 51, 26 Dec 2026)
+    alert: (kind, text, yes, theirs) => kind === 'underfunded' && !theirs && own() && ask12alert(alertTables()[0][5060][2].find(x => x[0] === 't')[2], yes, kind),
+    why: () => ({ nofix: V4 }), // ("Why?" on a report and on that alert, js/why.js; 4.0.5's menus have no Fix Spending)
     get ownPanel() { return !!G() && own(); },
     // (the New Game window, for 3.0.1's own rules: its Create New Galaxy dialog over the form)
     newGame(f) { if (V4) createGalaxy405(f); else createGalaxy301(f); },
