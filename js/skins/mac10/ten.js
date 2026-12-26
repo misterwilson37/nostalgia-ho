@@ -203,7 +203,7 @@ window.HOMAC10_BUILD = (K) => {
       const lk = rs.barLocked ? rs.barLocked(g, p, e.key) : null; if (lk) { a.beep(); return; }
       // (each move from the shares as the last move left them, as 1.2's DoHBarClick does)
       const set = (e2) => {
-        const f = Math.max(0, Math.min(1, (q.at(e2).h - x0) / L)), pm = Math.round(f * 1000);
+        const f = Math.max(0, Math.min(1, (q.at(e2).h - x0) / L)), pm = H().barDragPm(g, H().BAR_SCALES.linear, f); // (in the bar's whole pixels, rs.barPixels: Crossover 45)
         if (rs.dragShare) { const b = p.budget; const r = rs.dragShare(g, p, e.key, pm); if (r) { if (r.tech != null) b.tech = r.tech / 1000; if (r.savings != null) b.savings = r.savings / 1000; for (const k in r.col || {}) b.col[k] = r.col[k] / 1000; } }
         else e.set(pm / 1000);
         const c = budgetBox(); box.replaceWith(c); box = c;

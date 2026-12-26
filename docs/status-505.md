@@ -386,6 +386,10 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
 53. **The menu command the keyboard is on (25 Dec 2026; crossover 39)** is lit as the one under the mouse, on Mac OS 9 and Mac OS X (F2 and the arrows are the remake's own; it had an outline from the shared stylesheet). Both looked at, with `tools/menu-keys-check.js`.
 54. **The star box's terraform / mine gauge by the keyboard (25 Dec 2026; the remake's own)**: Tab to it, the arrows move it 5%, the keyboard stays on it and its value is told to a screen reader. `node tools/gauge-keys-check.js`, Chromium and Firefox, with the mouse's press beside it.
 55. **The battle window on Mac OS X is black all the way down (25 Dec 2026, Jake's recording)**: below the picture it was the window's pinstripe, with "Round 1" white on it. Mac OS 9 was right. Both looked at in Chromium.
+56. **The budget and research bars are dragged by whole pixels (26 Dec 2026, crossover 44)**, as `FUN_1008a7a0` does: the mouse, held to 0 to the bar's width, looks up the table of `FUN_100895a0`; the widths are PPob
+    136's, 115 for the budget and 133 for research (`rs.barPixels`, `HO.barDragPm`), and a step is taken only when the mouse has gone to another pixel, across or down. The Palm's `FUN_00049496` is the same with 84 for both;
+    iOS's `-[HoBarLayer handleTouch]` 0x10000a734 (and Android's) with whole points of the screen's own bar length, a step at every touch event. The programs' own rounding still leaves the smallest bars behind in a slow drag;
+    that is theirs. `node tools/bar-drag-check.js --rules=original --skins=mac5` (and palm, ios, android), Chromium, and Firefox for 5.0.5 and the Palm. Not tested against the running originals.
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 

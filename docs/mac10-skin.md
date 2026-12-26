@@ -315,3 +315,12 @@ window's own drag code at the bar's new place, so the share is set by the same r
 --only='^mac10$'` ok (10 bars); a key test in Chromium moved Range 20 to 38, Savings 0 to 10 and Mining 20 to 32, the keyboard kept each
 time, the windows drawn as before (looked at); `tools/real-play.js --skin=mac10 --rules=10 --size=desktop` passed. Not tested: Firefox; a
 screen reader.
+
+## The budget bars' drag (26 Dec 2026, Crossover 45)
+
+A drag on the Budget Window's bars went by the page's pointer, in steps of 1 or 2 per mille, and the other bars' share-out (rs.dragShare,
+rounding bar by bar) went wrong in such small steps. The bar is 100 pixels for 100% (the manual's figure, p. 13), and the 1990 Mac read the
+mouse in whole pixels, so the drag now asks for whole pixels' shares, 10 per mille a pixel (`barPixels: 100` in `js/rules-10.js`, read by
+`HO.barDragPm` in `ten.js` and in the classic look; Mac 1.0's rules had taken 1.2's 77 before). Checked with a slow mouse drag of Savings from
+7% to 32% in quarter pixels: 152 moves, every share asked for a multiple of 10. (`tools/bar-drag-check.js` does not yet find this look's bar:
+its pane is not `canvas.low12`, and the tool counts 77 pixels; on the private repo's CROSSOVER for its owner.)

@@ -435,7 +435,7 @@ const nearestPal = (c) => { let best = 0, bd = 1e9; for (let i = 0; i < 231; i++
 const pm = (f) => Math.max(0, Math.min(1000, Math.round((f || 0) * 1000)));
 // The bars' room (FUN_0004884a): the list's 135 wide less the names' 50 and one, so 84 pixels, and a share's place in it (FUN_00049e32's table, FUN_00049db4: the first pixel worth
 // more than the share, less one). Jake's captures and CloudPilot have the ten lines at 76, 90, 100, 108, 114, 120, 124, 129, 132 and 136 (it was 90 wide here until 24 Dec 2026)
-const MBW = () => 84 + DX;
+const MBW = () => 84 + DX; T.barPoints = () => (ON() ? MBW() : 84); // (a drag goes by the bar's whole pixels, rs.barPixels: 84, more only where the screen is wider)
 const barAt = (w) => (share) => { for (let i = 1; i <= w; i++) if (share < (i === w ? 1000 : Math.trunc((Math.exp(77 * i / w / 32.11 + 2.302) - 10) * 10))) return i - 1; return w; };
 function moneyRows(a, G, ME) {
   const H = window.HO, p = G.players[ME], rows = [];

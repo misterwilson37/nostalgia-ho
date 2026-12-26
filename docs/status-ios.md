@@ -185,3 +185,5 @@ over windows: the port's bug, kept as released 9 Dec, patch `windowsOnTop`), A2 
   on `main` before these changes).
 
 **25 Dec 2026, the star box's terraform / mine slider by the keyboard** (iOS and Android; the remake's own): it lost the keyboard after one press of an arrow, the box being made afresh around it. `node tools/gauge-keys-check.js`, Chromium and Firefox, an iPad-sized window; the iPhone's strip shares the code and wasn't tried.
+
+**26 Dec 2026, the bars' drag** (iOS and Android): by whole points of the bar's length on this screen, research bars too (`docs/status-505.md` item 56).
