@@ -212,12 +212,12 @@ function gaugeOf(s, p) {
   const rs = H().rules(A().G), b0 = rs.bars ? rs.bars(s) : null;
   const tf = b0 ? b0[0] < 0 : Math.abs(H().seenT(p, s) - 72) <= 0.5, mf = b0 ? b0[1] < 0 : !(s.metal > 0); if (tf || mf) return null;
   const share = () => { if (rs.bars) { const b = rs.bars(s); return b[0] < 0 ? 0 : b[1] < 0 ? 1000 : b[0]; } return tf ? 0 : mf ? 1000 : Math.round(1000 * (s.terra == null ? 0.5 : s.terra)); };
-  const g = document.createElement('div'); g.className = 'gauge'; g.setAttribute('role', 'slider'); g.setAttribute('aria-label', 'Terraform / mine'); g.tabIndex = 0;
+  const g = document.createElement('div'); g.className = 'gauge'; g.setAttribute('role', 'slider'); g.setAttribute('aria-label', TL('Terraform') + ' / ' + TL('Mine')); g.dataset.key = 'split'; g.setAttribute('aria-orientation', 'vertical'); g.setAttribute('aria-valuemin', '0'); g.setAttribute('aria-valuemax', '100'); g.tabIndex = 0;
   const im = A().IMG['w95:b1410']; if (im) { const c = document.createElement('canvas'); c.width = 10; c.height = 67; c.getContext('2d').drawImage(im, 6, 0, 10, 67, 0, 0, 10, 67); g.append(c); } // (picture 1410 from its column 6: FUN_0048ada8)
   // the thumb: picture 1411's 8 x 6 at (width - 9, height - 7) (FUN_0048ada8, this+0x2cc), at 1 + share * 58 / 1000 (FUN_0048f855)
   const th = document.createElement('canvas'); th.width = 8; th.height = 6; th.className = 'gth'; const t1 = A().IMG['w95:b1411'];
   if (t1 && t1.width) th.getContext('2d').drawImage(t1, t1.width - 9, t1.height - 7, 8, 6, 0, 0, 8, 6); g.append(th);
-  const put = () => { const v = share(); th.style.top = (1 + Math.trunc(v * 58 / 1000)) + 'px'; g.setAttribute('aria-valuenow', String(v)); };
+  const put = () => { const v = share(); th.style.top = (1 + Math.trunc(v * 58 / 1000)) + 'px'; const n = Math.round(v / 10); g.setAttribute('aria-valuenow', String(n)); g.setAttribute('aria-valuetext', `${TL('Terraform')} ${n}%, ${TL('Mine')} ${100 - n}%`); };
   put();
   if (!tf && !mf) {
     // FUN_0048b044, while the button is down: terraforming trunc(clamp(y - the gauge's top, 0, 58) x 1000 / 58), mining the rest (until 14 Dec
@@ -225,6 +225,9 @@ function gaugeOf(s, p) {
     const yOf = (e) => { const r = g.getBoundingClientRect(); return Math.trunc((e.clientY - r.top) / (r.height / 85)); };
     const set = (e) => { const v = Math.trunc(Math.max(0, Math.min(58, yOf(e))) * 1000 / 58);
       if (rs.setBars) rs.setBars(s, v, 1000 - v); else s.terra = v / 1000; put(); };
+    // (by the keyboard, the remake's own, 26 Dec 2026: 5% a press, right and down as the thumb goes, more terraforming)
+    g.addEventListener('keydown', (e) => { const d = { ArrowRight: 50, ArrowDown: 50, ArrowLeft: -50, ArrowUp: -50 }[e.key]; if (!d || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); e.stopPropagation(); if (A().turnLock && A().turnLock('gauge')) return;
+      const v = Math.max(0, Math.min(1000, share() + d)); if (rs.setBars) rs.setBars(s, v, 1000 - v); else s.terra = v / 1000; put(); A().save(); A().renderPanel(); });
     g.addEventListener('pointerdown', (e) => { if (yOf(e) > 58) { planetInfoDialog(s.id); return; } e.preventDefault(); if (A().turnLock && A().turnLock('gauge')) return; set(e); const mv = (ev) => set(ev), up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); A().save(); A().renderPanel(); }; window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); });
   }
   return g;

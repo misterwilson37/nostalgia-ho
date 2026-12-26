@@ -491,10 +491,16 @@ NODE_PATH=$(npm root -g) node tools/online-test.js   # "online ok" (Playwright, 
 NODE_PATH=$(npm root -g) node tools/chat-check.js    # "chat ok": the chat strip, three browsers (--mixed: three looks; --four: a 4.0.5 game and its lobby; --old-rules: under rules without the lobby's chat)
 node tools/chat-browsers.js                    # the chat between Chromium, Firefox and WebKit in one online game (what it needs: its first lines)
 node tools/online-sim.js                       # "online sim ok" (no emulators needed)
+node tools/online-long.js                      # "long online game ok": 60 turns of three people, one in Firefox, with reloads (--rules, --looks, --turns; what it needs: its first lines)
 node tools/decency-test.js                     # "decency ok"
 ```
 
-25 Dec 2026 (the chat, with the lobby's): "rules ok: 189 cases", `--four` "chat ok: 24 checks", and under the rules from before `--four --old-rules` 18 and `--mixed` 18. Last run of the whole, 12 Dec 2026: "online ok: 133 checks" (Google sign-in skipped in the cloud sandbox), "rules ok: 141 cases", "online sim ok: 3488 checks"; one intermittent 4.0.5 failure is open (`docs/STATUS.md`). In a cloud session start the emulators and the server in the same background job as the test: a background job is stopped after its time limit, and the test then fails partway.
+**The whole again, 26 Dec 2026** (Crossover 41): "online ok: 180 checks", twice (Google sign-in skipped, as before), "rules ok: 189 cases", "online sim ok: 3488 checks". It stopped twice on the way, both the test's own fault: it looked for a window
+just before one came up (4.0.5's Radical Research; the battle 5.0.5 opens 50 ms after its last report). **Three people, 60 turns** (`tools/online-long.js`), once by 4.0.5's rules (classic, w95, and mac4c in Firefox; 112 battles) and once by 5.0.5's
+(mac5, classic, and ios in Firefox; 206): bars moved by real keys, each other turn by the computers' code, a page loaded again in the middle of a turn in Chromium and in Firefox; after every turn the same game on all three pages, "ok: 195 checks" each, about
+half a second a turn. No fault in online play was found; `firestore.rules` needs nothing. Not run: WebKit, and Google's real server.
+
+25 Dec 2026 (the chat, with the lobby's): "rules ok: 189 cases", `--four` "chat ok: 24 checks", and under the rules from before `--four --old-rules` 18 and `--mixed` 18. The run of 12 Dec 2026: "online ok: 133 checks" (Google sign-in skipped in the cloud sandbox), "rules ok: 141 cases", "online sim ok: 3488 checks"; the intermittent failure of that day was found and fixed on 14 Dec (`docs/STATUS.md`). In a cloud session start the emulators and the server in the same background job as the test: a background job is stopped after its time limit, and the test then fails partway.
 
 **Between browsers, 25 Dec 2026** (`tools/chat-browsers.js`): Chromium 159, Firefox 153 and WebKitGTK 2.52 (Safari's engine built for Linux, not Safari) in one game: lines both ways, accents, an emoji, the unread count, a private line,
 a reload. A 4.0.5 game in the mac2, mac12 and dos looks, "ok: 32 checks", and a 5.0.5 game in dos, mac10 and mac2c, "ok: 34 checks". **Open, for somebody with a Mac or an iPhone:**

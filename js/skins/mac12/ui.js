@@ -4470,9 +4470,23 @@ function planetBox405() {
     }
   }
   q.hline(0, 226, 65); q.hline(0, 226, 66); q.hline(0, 226, 67); q.vline(225, 0, 68);
+  if (slider) keySplit301(box, q, s, [97, 0, 12, 67]);
   // (ClickInMapWindow: a click in the pane but its slider column, right - 130 .. right - 120 while the slider is there, opens DoTerraformDlg)
   if (s) q.c.addEventListener('click', (ev) => { const h = q.at(ev).h; if (slider && h >= 96 && h < 108) return; terraform405(s.id); });
   return box;
+}
+// The terraform / mine split by the keyboard (the remake's own; 26 Dec 2026): a slider over 3.0.1's pie or 4.0.5's gauge, at x, y, w, h of the pane's canvas. The arrows move it by 5%, right and down as the thumb
+// goes and the pie's hand turns: more terraforming.
+function keySplit301(box, q, s, at) {
+  const a = A(), W = 226, H1 = 68, tl = a.tl || ((t) => t), v = bars301(s)[0], pct = Math.round(v / 10); box.classList.add('kbars301');
+  const n = a.el('div', { class: 'kbar301 ksplit301', role: 'slider', tabindex: 0, 'data-key': 'split', 'aria-label': tl('Terraform') + ' / ' + tl('Mine'), 'aria-orientation': 'vertical', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pct, 'aria-valuetext': `${tl('Terraform')} ${pct}%, ${tl('Mine')} ${100 - pct}%`,
+    style: `left:${100 * at[0] / W}%;top:${100 * at[1] / H1}%;width:${100 * at[2] / W}%;height:${100 * at[3] / H1}%` });
+  n.addEventListener('keydown', (e) => {
+    const d = { ArrowRight: 50, ArrowDown: 50, ArrowLeft: -50, ArrowUp: -50 }[e.key]; if (!d || e.ctrlKey || e.metaKey || e.altKey) return;
+    e.preventDefault(); e.stopPropagation(); if (a.turnLock && a.turnLock('gauge')) return;
+    const t = Math.max(0, Math.min(1000, bars301(s)[0] + d)); setBars301(s, t, 1000 - t); a.save(); a.renderPanel();
+  });
+  box.append(n);
 }
 function planetBox301() {
   if (V4) return planetBox405();
@@ -4508,6 +4522,7 @@ function planetBox301() {
     }
   }
   q.hline(0, 226, 65); q.hline(0, 226, 67); q.vline(225, 0, 68);
+  if (yours && B && !done) keySplit301(box, q, s, [128, 10, 48, 48]);
   if (yours && B && !(B[0] === -1 && B[1] === -1)) {
     q.c.style.touchAction = 'none';
     q.c.addEventListener('pointerdown', (ev) => {

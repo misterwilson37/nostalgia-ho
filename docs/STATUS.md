@@ -20,7 +20,7 @@ abandoned), so don't write them into docs; give the commit instead.
   choice.
 - **A won game goes on (24 Dec 2026)**, as in every original, and so does one where you are out; the remake's own "You conquered the
   galaxy" card is gone from them. Per version: `docs/open-questions.md`, "After a win". Left by choice: online games and the AI rules' end at
-  the win. The online tests that need the Firebase emulators were not run for this change (`tools/online-sim.js` was).
+  the win. ~~The online tests that need the Firebase emulators were not run for this change (`tools/online-sim.js` was).~~ Run 26 Dec 2026, ok.
 - **4.0.5's fleet order and message pictures (24 Dec 2026):** a new satellite fleet's place in the list, in each edition's own way, and the scroll beside "You told ..." (`docs/405-findings.md`, "Found with the saved games"). ~~Left: whether
   the two 4.0.5s open each other's files~~: they do, but each begins the other's History anew; the remake does the same, and asks (the patch keeps it), 24 Dec 2026 (`docs/game-file-20.md`, "The two 4.0.5s open each other's games").
   ~~Left: the planet picture in 4.0.5's alert box~~: done 24 Dec 2026, 3.0.1's too (`HOMAC301.alertBox`).
@@ -248,6 +248,7 @@ code on 7 Dec unless it says otherwise.
   Continue, as in the Windows 3.1 look. ~~List All Fleets' long rows are cut at the box~~ (scrolled as in the program, 22 Dec 2026).
 - **Two test tools fail on the 2.0 skin, not the game** (22 Dec 2026): `tools/bar-drag.js --skin=dos` never gets past the licence window; `tools/real-play.js --skin=dos --os=win31`
   clicks once in Build where the Windows program wants a double click.
+- **The online tests, the whole again, 26 Dec 2026** (Crossover 41): `online-test.js` 180 checks, the rules' 189 cases, and two 60-turn games of three people in three looks and two browsers with reloads, all ok; no fault in online play (`docs/online.md`, "Testing").
 - **`tools/online-test.js`**: first run against the Firebase emulators, 9 Dec 2026 (it stalled at section 7). **Runs through, 12 Dec 2026** (commits `cf01bc2`, `9f895ba`):
   **"online ok: 133 checks"**, every section, with Google sign-in skipped (apis.google.com is not reachable from the cloud sandbox; the window's words for that are checked);
   `rules-test.mjs` "rules ok: 141 cases", `online-sim.js` "online sim ok: 3488 checks". The test's fixes: `settle` answers any game window over the reports (You lost,

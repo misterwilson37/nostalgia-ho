@@ -129,6 +129,8 @@ html.w95win #panel .w95star canvas.pic { position: absolute; top: 0; height: 85p
 html.w95win #panel .w95star .gauge { position: absolute; left: 118px; top: 0; width: 10px; height: 85px; background: #c0c0c0; touch-action: none; cursor: ns-resize; }
 html.w95win #panel .w95star .gauge canvas { display: block; width: 10px; height: 67px; image-rendering: pixelated; }
 html.w95win #panel .w95star .gauge canvas.gth { position: absolute; left: 1px; width: 8px; height: 6px; }
+html.w95win #panel .w95star .gauge { outline: 0; }
+html.w95win #panel .w95star .gauge:focus-visible { outline: 2px solid #06f; outline-offset: 0; }
 /* the rules between the panes (the captures: grey at 128, black at 129-130; 154 black; 221 grey, 222-223 black) */
 html.w95win #panel .w95star { border-bottom: 1px solid #c0c0c0; box-shadow: 0 1px 0 #c0c0c0; }
 html.w95win #panel .w95fhead { height: 25px; /* 23 under its 2-pixel line, and the list 67 (shot 010, 15 Dec 2026) */ border-top: 2px solid #000; margin-top: 1px; }

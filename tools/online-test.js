@@ -110,7 +110,7 @@ async function endTurn(page) {
   for (let i = 0; i < 60; i++) {
     if (await page.$('.scrim')) await page.keyboard.press('Escape');
     if (await page.$('#msg .clock')) break;
-    const c = await page.$('#msg .card:not(.end)'); if (c) await c.click(); else await sleep(100);
+    const c = await page.$('#msg .card:not(.end)'); if (c) await c.click({ timeout: 2000 }).catch(() => null); else await sleep(100); // (a window can come up a moment after a report, 4.0.5's Radical Research: look again)
   }
   await page.click('#msg .clock');
   await sleep(500);
@@ -489,8 +489,8 @@ async function guest(page) {
 async function readReports(page) {
   for (let i = 0; i < 200; i++) {
     if (await page.$('.scrim')) { const ok = await page.$('.scrim .win button:text-is("OK")'); if (ok) await ok.click().catch(() => null); else await page.keyboard.press('Escape'); continue; }
-    if (await page.$('#msg .clock') || await page.$('#msg .card.waiting') || await page.$('#msg .card.end')) return;
-    const c = await page.$('#msg .card:not(.end):not(.waiting)'); if (c) await c.click().catch(() => null); else await sleep(80);
+    if (await page.$('#msg .clock') || await page.$('#msg .card.waiting') || await page.$('#msg .card.end')) { await sleep(150); if (await page.$('.scrim')) continue; return; } // (the last report's battle opens 50 ms after it)
+    const c = await page.$('#msg .card:not(.end):not(.waiting)'); if (c) await c.click({ timeout: 2000 }).catch(() => null); else await sleep(80);
   }
 }
 // the Budget / Technology bar dragged to share f (tools/human-play.js dragBar)
@@ -544,7 +544,7 @@ async function playTurnIn(page, t, byHand) {
   // command is called through the page's API: the computers' code moves this player's fleets as recorded orders and ends the turn, so the
   // game has battles for the check, as it did before the item was hidden)
   else await page.evaluate(() => HOAPI.playOneTurn());
-  await waitFor(() => page.$('#msg .card.waiting, #msg .card.end'), 10000);
+  await waitFor(async () => await page.$('#msg .card.waiting, #msg .card.end') || (await view(page)).turn > t, 10000); // (the last to end theirs: the next turn is there at once)
   return 'sent';
 }
 // a turn in a page of another skin: its windows closed, then the computers' code plays it and ends it (HOAPI.playOneTurn)

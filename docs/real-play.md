@@ -203,6 +203,8 @@ drawing routine that follows it). In 3.0.1 the "please wait" window takes the se
 - **Tab in Firefox** (item 40, found by one-two): once an arrow had moved a bar, Tab went round the first few and never on (Firefox goes on from the page's caret, which the redrawn panel leaves at its top).
   `tabCaret` puts it where the keyboard is, in every look; the copies in `js/skins/mac12/ui.js` and `js/skins/dos/ui.js` are gone. Shift+Tab from the map goes to the page in the looks that have no fleet key of
   their own too (it was the next fleet). The tool now goes from bar to bar by Tab, moving each: all looks in Chromium; w95, mac3, mac4c, mac12, classic, ios, amiga and palm in Firefox, where w95 and mac3 failed before.
+- **The terraform / mine split** of 3.0.1 (the pie) and 4.0.5 (the gauge, Mac and Windows) by the arrows too, 5% a press (26 Dec 2026; the remake's own; found by `tools/online-long.js`): the Windows look's took the keyboard and did nothing, the Mac looks' couldn't be come to.
+  `tools/gauge-keys-check.js`: mac3, mac3c, mac4, mac4c, w95 ok in Chromium, mac3, mac4c and w95 in Firefox.
 - **The map in words**, hidden, in the five languages: how many planets and whose, and the planet or fleet just selected, only as far as the player knows. Not tried with a real screen reader.
 - Checked: all 19 looks, dos also as Windows 3.1 and ios also with 3.0.1's rules, in Chromium (960 and 640 pixels high, the Palm at 960 only); Firefox: w95, mac3c, classic, mac5, dos, win31, palm, ios, amiga; WebKit: w95, mac4c. The words of the
   map: Chromium only, in mac10, mac12, mac2c, dos, win31, amiga, mac3c, w95, mac5, palm, ios, classic, gemini. `chat-check` was not run (it needs the Firebase emulators).
