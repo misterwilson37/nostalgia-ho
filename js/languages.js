@@ -1585,7 +1585,8 @@ function patchedWindows(T, rs, out, extra) {
 // parts in its order and class words, the words of its battle window's group lines: W, as the window is made), cut at 40
 // characters, the Pascal string's cap
 // (4.0.5's classes too, js/rules-405.js CLASS_NAMES: Dreadnought, Tanker, Biological and, in its owner's views, Decoy)
-const FLEET_EN = /^(one|\d+) (.*) \((-?\d+)\/(-?\d+)\) (Scout|Dreadnought|Fighter|Tanker|Colony Ship|Satellite|Biological|Decoy)s?$/;
+// ("One": the English 2.1's own string 838, which the Amiga rules write in a game begun in English, read when it is shown in another language: Crossover 49)
+const FLEET_EN = /^(one|One|\d+) (.*) \((-?\d+)\/(-?\d+)\) (Scout|Dreadnought|Fighter|Tanker|Colony Ship|Satellite|Biological|Decoy)s?$/;
 const FLEET_TYPE = { Scout: 'scout', Dreadnought: 'dread', Fighter: 'fighter', Tanker: 'tanker', 'Colony Ship': 'colony', Satellite: 'satellite', Biological: 'bio', Decoy: 'decoy' };
 // the German patch's fleet in a report: after "von" (the blank's place in the sentence, X.to and X.ix from engine.js say0), the
 // program's "Ein" is "einem", the dative of every class (Späher, Kampfschiff, Kolonieschiff, Satellit: masculine or neuter)
@@ -1607,7 +1608,7 @@ function fleetSay(W, opt) {
   return (label, inSentence) => {
     const m = FLEET_EN.exec(String(label));
     if (!m) return null;
-    const n = m[1] === 'one' ? 1 : +m[1], t = describe({ type: FLEET_TYPE[m[5]], name: m[2], W: +m[3], S: +m[4] }, n, true);
+    const n = /^one$/i.test(m[1]) ? 1 : +m[1], t = describe({ type: FLEET_TYPE[m[5]], name: m[2], W: +m[3], S: +m[4] }, n, true);
     return inSentence && !(opt && opt.asIs) && n === 1 && !W.desc && W.one && W.one !== W.one.toLowerCase() && t.startsWith(W.one) ? W.one.toLowerCase() + t.slice(W.one.length) : t;
   };
 }

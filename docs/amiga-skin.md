@@ -1425,6 +1425,11 @@ The side-by-side sheet is the session's `amiga-real.png`.
   The poll that finds a newer year in the file plays record 9 (7000, `FUN_0010950e`, from the idle loop `FUN_00119b8e`); what a lone
   player's End Turn plays is not settled (not traced through `FUN_00109d00`). Not checked against the original's audio: FS-UAE runs
   without sound here.
+- **Clicks in the Type Manager and Schiffsbau** (Crossover 49, fixed 26 Dec 2026): each window's two halves (`.am-tleft`/`.am-tright`,
+  `.am-yleft`/`.am-yright`) lay over the whole window, so the right half took the clicks meant for the list on the left: another ship, the
+  scroll arrows. The halves now pass clicks through and their parts take them; a real mouse click picks another type and the arrow scrolls.
+  The 2.1's "One Snoop (1/1) Scout" (string 838), written in a game begun in English, is now read in German as "Ein Snoop (1/1) Späher"
+  (`FLEET_EN`, `js/languages.js`).
 - **The players' list** (from a real Amiga): a "√" before the hat of each player who has ended the turn (hot seat).
 - **The active window** (from a real Amiga): its title bar is cyan (click Nachrichten or Technik Ausgaben), the
   others grey. **Technik Ausgaben** can be dragged over the map; Fenster aufräumen puts the windows back.

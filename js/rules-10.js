@@ -125,6 +125,9 @@ E.registerRules('10', Object.assign({}, R12, {
   // 2.0 MANUAL: "We went to a log scale spending window" (p. 69): 1.0's budget bars are linear ("0 all 100", p. 14), with no switch.
   // GUESS: its technology bars too
   barScale: { budget: 'linear', tech: 'linear', toggle: false },
+  // the budget bars' drag goes by the bar's whole pixels, 100 for 100% in the manual's figure of the Budget Window (p. 13), so in steps of 10 per mille
+  // (1.2's 77 came with its rules: HO.barDragPm; Crossover 45, 26 Dec 2026)
+  barPixels: 100,
   compare: D.compare, // MANUAL: Compare Players (pp. 36-37); the Mac 1.0 skin draws its own window, other skins 2.0's
   nameAStar: null, // (no winner, so no star to name)
   ai: '12', // GUESS: 1.2's computer players (2.0 "rewrote" 1.0's: p. 69), playing at 1.0's rates (rs.grLimit)
