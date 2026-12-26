@@ -997,7 +997,7 @@ function starsDialog() {
   const q = (st) => ex(st) && L.quality ? L.quality(p, rec(st)) : 0;
   const swapSort = (arr, before) => { for (let i = 0; i < arr.length - 1; i++) for (let j = i + 1; j < arr.length; j++) if (before(arr[j], arr[i])) { const t = arr[i]; arr[i] = arr[j]; arr[j] = t; } return arr; };
   const order = () => {
-    const seen = g.stars.filter(st => { const k = rec(st); return (k.explored || k.owner >= 0) && !st.nova; });
+    const seen = g.stars.filter(st => { const k = rec(st); return (k.explored || k.owner >= 0 || k.battleOnly) && !st.nova; });
     const arr = swapSort(seen, (x, y) => x.name < y.name), m = EXS.mode;
     const val = [(st) => ex(st) ? Math.max(0, rec(st).metal || 0) : -1, (st) => ex(st) ? q(st) : -1, (st) => ex(st) ? Math.round(rec(st).g * 100) : 0x7fff, (st) => ownerOf(st) < 0 ? 0x15 : ownerOf(st)][m];
     return swapSort(arr, m >= 2 ? (x, y) => val(x) < val(y) : (x, y) => val(x) > val(y));

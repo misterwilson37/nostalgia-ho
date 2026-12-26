@@ -2593,9 +2593,14 @@ E.registerRules('dos', Object.assign({}, O, {
   // only in the Report Window). The polling time is for players on other
   // machines: kept, but nothing in the remake polls.
   options: {
-    battleSpeed: { min: 10, max: 60, def: 30, menu: 'Set Battle Speed…', title: 'Battle Speed:', fast: 'Fast', slow: 'Slow', full: 'Fully Animated Battles' },
+    // The bar is 4 to 60 (Windows 10a0:0444, DOS file 0x71f14: the same call; the Macs' @120c8c and @1226a0) and 16 when the prefs are made (+0x4c: 1118:0578, 3000:b5e9), in units of 16 ms: both
+    // programs shift their millisecond clock right by 4 (1018:0d92; DOS's own clock, 2e9e:000d, goes up 55 a BIOS tick). It stood at 10 to 60 and 30 60ths, 1.2's, so a shot took twice the program's
+    // time. shot: a unit, in 60ths. Mac 2.0.1 (30 60ths), 3.0.1 and 4.0.5 (10 60ths, their own values) set shot 1; the Amiga keeps its own setting and its pace (26 Dec 2026)
+    battleSpeed: { min: 4, max: 60, def: 16, shot: 0.96, menu: 'Set Battle Speed…', title: 'Battle Speed:', fast: 'Fast', slow: 'Slow', full: 'Fully Animated Battles' },
     poll: { min: 1, max: 15, def: 8, menu: 'Set Polling Time…', title: 'Polling Time:', fast: 'Fast', slow: 'Slow', unit: 'Seconds',
       note: 'A fast polling time will let you know about turn updates more quickly but may slow down the computer.' },
+    // (reviewDefault: on when the prefs are made: Mac 2.0.1's 'Stup' 1000 +0x44 = 1, Windows' and DOS's prefs [0x22] = 1; 1.2, 3.0.1 and 4.0.5 say the same for themselves, the Amiga's skin too. It stood off here until 26 Dec 2026)
+    reviewDefault: true,
     showMessages: 'Show Event Messages', reviewBattles: 'Review Announced Battles', reports: 'Report Window',
   },
   // CONFIRMED (LISTSTARSDLGPROC @1070:05fa, FUN_1070_0033; dialog 17; strings

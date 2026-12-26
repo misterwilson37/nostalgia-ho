@@ -126,7 +126,7 @@ compared yet" below are the November starting point, kept as history), and Jake'
      separators a 1-pixel line 7 below a row and 6 above the next, the check diamond in the 8 before the words, greyed words in
      85, 85, 85, "..." for "…", "Reports...", and End Turn & Switch Players [\] always listed (dimmed out of a hot-seat game).
      File and Galaxy now match their captures to the pixel in frame and rows, Ships too (its width follows the star's name).
-     Kept: the remake's own Window items; "Review Announced Battles" unticked by default (the capture's game had it on).
+     Kept: the remake's own Window items. ("Review Announced Battles" is on at the start since 26 Dec 2026, as the program's first preferences have it: all.c 56864, [0x22] = 1. Battle Speed: 4 to 60 in 16 ms, 16 at the start, [0x26]; battles had played twice too slowly. A planet known only from a battle shows its "Battle Date:".)
      ~~**Open:** which of Send Message..., Force Turn Update, I'll Update Turns and Set Polling Time... the program greys~~
      **Read and built 16 Dec 2026** from the program's menu set-up, `FUN_b000_2998` (menu positions 0x16-0x2a), which is the
      Windows program's `FUN_1090_0388` item for item (ids 0x12d-0x1f7, WINHO.EXE's MENU 1). Send Message... is greyed before 2001

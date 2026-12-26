@@ -442,3 +442,5 @@ outside the map 8 of 307,200 pixels differ in 16 colours and 6 in 256, and the m
 - **256 colours**: the system's own colours there (the light edge is #A6CAF0 with black letters on a selection, not the 16 colours' blue), the End Turn picture, the bars' ticks (2 pixels, 1 in 16 colours), the players' tick.
 - **Menus**: one rule for their widths in place of a table: the shortcut keys start 8 pixels past the longest words (Tech Spending Window's carries two spaces of its own).
 - **Small things**: the letters m and Q in Arial 11 (`tools/extract/win31-arial.py`), the notches in a sizing frame, captions on whole pixels, the scroll arrows' place, the boxes' corners, the budget's ruler.
+
+**Battle Speed and three more (26 Dec 2026).** 4 to 60 in units of 16 ms (10a0:0444, GetTickCount >> 4 in 1018:0d92), 16 at the start: battles had played twice too slowly. Lost battles in the star list, "Battle Date:" on a planet known only from a battle (1088:21e7), "Review Announced Battles" on at the start: `docs/mac201-findings.md`, "The colour windows beside the running program".

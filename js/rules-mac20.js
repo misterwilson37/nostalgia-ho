@@ -115,7 +115,7 @@ E.registerRules('mac20', Object.assign({}, D, {
   // CONFIRMED (ComparePlayers @1208d4 and its item proc @120b0a, DLOG/DITL 6050, DITL 6100, STR# 1008 and 1020): the Windows 2.0 code on the Mac. The
   // dialog is 486 x 296; the chart item (13, 26) 455 x 225 holds the axes 50 pixels in from its left and 14 from its bottom, with the labels inside; the
   // titles are STR# 1020.5, .18, .19, .20 (".20" is misspelt "elminated"); every row's icon is your own colony's, 1000 + the player's icon number.
-  compare: Object.assign({}, D.compare, { style: 'mac', units: [1, 1],
+  compare: Object.assign({}, D.compare, { seats: true, style: 'mac', units: [1, 1],
     layout: { w: 486, h: 296, title: [13, 2, 454, 19], chart: [13, 26, 455, 225], skills: [243, 264, 87, 20], ok: [364, 264, 82, 20] },
     texts: Object.assign({}, D.compare.texts, { out: 'You were elminated in %d.' }),
     skillsLayout: { w: 377, h: 294, title: [13, 2, 286, 20], list: [13, 26, 350, 226], label: [13, 260, 155, 19], iq: [169, 260, 97, 20], ok: [277, 262, 82, 20] } }), // (DLOG/DITL 6100 "List Player Skills")
@@ -134,7 +134,7 @@ E.registerRules('mac20', Object.assign({}, D, {
   battlePanel: D.battlePanelMac,
   battleSounds: true, // HaveGroupShoot @d1746 (the same code as 1.2F's): the sound by the hit's strength, 3003 and the ovals for a ship lost
   // doPollingTimeDialog @1227b4: the slider is set to 1 to 30 seconds (SetCtlMax $1e; CNTL 4060 says 15, the code changes it)
-  options: Object.assign({}, D.options, { poll: Object.assign({}, D.options.poll, { max: 30 }) }),
+  options: Object.assign({}, D.options, { battleSpeed: Object.assign({}, D.options.battleSpeed, { def: 30, shot: 1 }), poll: Object.assign({}, D.options.poll, { max: 30 }) }),
   // CONFIRMED (DrawPlanetRect, DrawFleetRect, DrawSelectedFleetInfo: the literals 'Owner:', 'No One', 'Info Date:', 'Battle Date:', 'Ships Queued:', 'None.', 'There are no fleets at this planet.' and the A5 world's 'Pop:', 'Temp:', 'Gravity:', 'Metal:', 'Income:'): 1.2's English
   planetInfo: { en: R12.planetInfo.en, fr: R12.planetInfo.fr }, // (there was no French 2.0.1: 1.2F's words for the same lines, 26 Dec 2026)
   // CONFIRMED (the program's strings, the A5 world's text list: 'Current Year:', 'Total Money:', 'Total Income:', 'Reserve Metal:', '(up $%s)', '(interest $%s)', 'Income:', 'Pop:', 'Temp:', 'Gravity:', 'Metal:', 'Terra', 'Mine', 'Ship', 'You have no

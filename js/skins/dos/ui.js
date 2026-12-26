@@ -958,7 +958,7 @@ function boltColours(W) {
 function battleDos(b, k) {
   const a = window.HOAPI, g = a.G, H = window.HO, rs = H.rules(g), el = a.el, ME = a.ME, IMG = a.IMG;
   const pic = (n) => { const im = IMG['dos:' + n]; return im && im.complete && im.naturalWidth ? im : null; };
-  const VB = k.verBattle(), speed = Math.max(1, Math.round(30 * VB.f)), TICK = 1000 / 60, S = 2;
+  const VB = k.verBattle(), speed = VB.ticks || Math.max(1, Math.round(30 * VB.f)), TICK = 1000 / 60, S = 2;
   const alive = b.start.map(() => true), hurt = []; let seq = 0, pop = b.pop0;
   const st = () => ({ alive, hurt, pop, over: false, won: false });
   const P0 = rs.battlePanel(g, b, st(), ME);
@@ -1517,8 +1517,10 @@ function planetBoxDos(old) {
     else q.text(s.name, 0, G.ny, C12, { center: G.cx });
     // (another's planet, the ruleset having no rows of its own for it: who has it, the year it was seen, its people, as DrawPlanetRect prints them)
     const k0 = H.know(g, p, s.id), own0 = s.owner === a.ME, D = WD(), alt = own0 || !k0.explored ? {} : { owner: k0.owner >= 0 ? g.players[k0.owner].name : D.noOne, infodate: String(2000 + Math.max(0, k0.seen) * 10), population: k0.owner >= 0 ? D.unknown : D.empty };
-    if (!own0 && k0.explored) { const bs = a.lastBattles ? a.lastBattles(s.id) : []; if (bs.length) alt.battle = String(bs[bs.length - 1].year); }
+    // (the last battle's year at a planet that isn't yours, whatever else is known of it: Windows 1088:21e7, DOS all.c 41330)
+    const bs0 = own0 || !a.lastBattles ? [] : a.lastBattles(s.id), bt = own0 ? 0 : Math.max((k0.x12 && k0.x12.by) || 0, bs0.length ? bs0[bs0.length - 1].year : 0);
     const R = (k) => kvText(old, k) || (alt[k] != null ? { value: alt[k] } : null), L = (t, y) => q.text(t, 0, y, F9, { right: G.lr });
+    if (bt && G.ix) q.text(WD().battle + ' ' + bt, G.ix, G.by); else if (bt) { q.text(WD().battle, 100, G.by); q.text(String(bt), 160, G.by); }
     if (s.owner !== a.ME && R('temp') == null) q.text(W.noInfo || '', 3, G.y[0], F9);
     else {
       const own = s.owner === a.ME;
@@ -1527,7 +1529,6 @@ function planetBoxDos(old) {
         const o = R('owner'), d = R('infodate');
         if (o) { L((W.owner || 'Owner:'), G.oy); q.text(o.value, 45, G.oy); }
         if (d && G.ix) q.text((W.infoDate || 'Info Date:') + ' ' + d.value, G.ix, G.y[0]); else if (d) { q.text((W.infoDate || 'Info Date:'), 100, G.y[0]); q.text(d.value, 160, G.y[0]); }
-        const bt = R('battle'); if (bt && G.ix) q.text(WD().battle + ' ' + bt.value, G.ix, G.by); else if (bt) { q.text(WD().battle, 100, G.by); q.text(bt.value, 160, G.by); }
       }
       [['population', G.y[1], W.pop || 'Pop:'], ['temp', G.y[2], W.temp || 'Temp:'], ['gravity', G.y[3], W.grav || 'Gravity:'], ['planetMetal', G.y[4], W.metal || 'Metal:']].forEach(([k, y, lab]) => { const r = R(k); if (r) { L(lab, y); q.text(r.value, 45, k === 'population' && !own ? G.py : y); } });
       if (own) {
@@ -1904,7 +1905,7 @@ function placeDos(win, w, h) {
 const tx = (t) => (window.HOAPI && window.HOAPI.tl ? window.HOAPI.tl(t) : t);
 // Options, Set Battle Speed: 280 x 182 (DITL of Windows template 8; "Fully Animated Battles" is the DOS program's own check box)
 function battleSpeedDos() {
-  const a = window.HOAPI, H = window.HO, g = a.G, P = a.Prefs, O = (g && H.rules(g).options || {}).battleSpeed || { min: 10, max: 60, def: 30 };
+  const a = window.HOAPI, H = window.HO, g = a.G, P = a.Prefs, O = (g && H.rules(g).options || {}).battleSpeed || { min: 4, max: 60, def: 16 };
   let v = P.battleSpeed != null && P.battleSpeed >= O.min && P.battleSpeed <= O.max ? P.battleSpeed : O.def, full = P.fullAnim !== false;
   const cb = dText((full ? '[x] ' : '[ ] ') + tx('Fully Animated Battles'), 16, 98, { hot: 4 }); cb.style.cursor = 'pointer'; cb.setAttribute('role', 'checkbox'); cb.tabIndex = 0;
   const flip = () => { full = !full; cb.textContent = ''; const t = (full ? '[x] ' : '[ ] ') + 'Fully Animated Battles'; cb.append(t.slice(0, 4), a.el('span', { class: 'hot' }, 'F'), t.slice(5)); cb.setAttribute('aria-checked', String(full)); };

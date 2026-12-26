@@ -533,7 +533,7 @@ E.registerRules('12', Object.assign({}, D, {
   // seconds, Stup +0x40, with no window for it), and 2.0's Explored Planets
   // list (rules-dos exploredList) with its French words (DITL 6040, STR# 1020)
   options: {
-    battleSpeed: { min: 10, max: 60, def: 30, menu: 'Vitesse des batailles…', title: 'Vitesse des batailles:', fast: 'Rapide', slow: 'Lente', full: 'Animation complète' },
+    battleSpeed: { min: 4, max: 60, def: 30, shot: 1, menu: 'Vitesse des batailles…', title: 'Vitesse des batailles:', fast: 'Rapide', slow: 'Lente', full: 'Animation complète' },
     reviewDefault: true, // ('Stup' 1000 +0x46 = 1: Voir batailles on)
     showMessages: 'Montrer messages', reviewBattles: 'Voir batailles', reports: 'Fenêtre Rapports',
   },
@@ -567,8 +567,8 @@ E.registerRules('12', Object.assign({}, D, {
         label: 'New Star Name:', hint: '(If you’d rather not name a star, click “OK” with the name blank.)',
         taken: 'Sorry, there’s already a star named  “%s.” Please pick another name.' },
       // Mac 2.0.1's English for the same windows (MENU 131, DITL 4040, 6040, STR# 1020)
-      options: { battleSpeed: { min: 10, max: 60, def: 30, menu: 'Set Battle Speed…', title: 'Battle Speed:', fast: 'Fast', slow: 'Slow', full: 'Fully Animated Battles' },
-        showMessages: 'Show Event Messages', reviewBattles: 'Review Announced Battles', reports: 'Report Window' },
+      options: { battleSpeed: { min: 4, max: 60, def: 30, shot: 1, menu: 'Set Battle Speed…', title: 'Battle Speed:', fast: 'Fast', slow: 'Slow', full: 'Fully Animated Battles' },
+        reviewDefault: true, showMessages: 'Show Event Messages', reviewBattles: 'Review Announced Battles', reports: 'Report Window' },
       exploredList: Object.assign({}, D.exploredList, { layout: 'mac' }), scrapWords: Object.assign({}, D.scrapWords, { fleet: ['Scrap Current Fleet', 'Don’t Scrap Current Fleet'] }) }, // (Mac 2.0.1's)
   },
   ai: '12',                // 1.2's own computer players (js/ai-12.js)

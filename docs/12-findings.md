@@ -881,3 +881,5 @@ routine and resources and checked pixel by pixel against `captures/` (640 x 480)
 ## The map's stars and lines (26 Dec 2026)
 
 Smaller stars, the program's own small pictures, the drag line's true size and the players' list in the program's order: `docs/mac201-findings.md`, the section of the same name (the same code; seen in the running 1.2F too). The panel's one-pixel faults and blurred faces: the section after it.
+
+**The windows (26 Dec 2026).** What 2.0.1's colour windows showed beside the running program holds here where the code is the same: lost battles in the star list, "Battle Date:" on a planet known only from a battle, Build Ships by one click (@112c4a), Battle Speed from 4 (@120c8c): `docs/mac201-findings.md`, "The colour windows beside the running program".

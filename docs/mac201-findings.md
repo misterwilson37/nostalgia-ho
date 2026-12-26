@@ -104,7 +104,7 @@ Compared: File, Edit, Options, Ships, Galaxy, Window (`shot013..018`), the won a
 - Words, order and keys of every menu already matched. Differences found and fixed: **I'll Update Turns** is ticked (dimmed) in Options, and **Tech Spending Window** and **Report Window** are ticked in Window (`shot015`, `shot018`).
 - **The won and lost boxes** were the classic modal (small, with a close square); now ALRT 5040 / 5041 and 5050 / 5051 as the box of the program (227 x 249 / 235 x 244: the text at the top, the picture 3030 / 3040 (colour 3530 / 3540) in the middle, OK or "Oh, well…" at the foot), as `shot104` and `lost027`.
 - **Name a Star** gets its picture (DITL 4050 item 4, PICT 3500 at (118, 10)), which the colour game shows as the black and white sketch (the colour file has no 3500), `shot105`.
-- Not changed (left): the text face is Geneva 12 where the program has Chicago 12, so text wraps a little later; the "Review Announced Battles" tick in the captures is Jake's own setting (ours starts unticked, as 1.2's default); the Apple menu and the clock are the remake's (Ho! 2.0.1 title in the menu bar).
+- Not changed (left): the text face is Geneva 12 where the program has Chicago 12, so text wraps a little later; the "Review Announced Battles" tick in the captures is Jake's own setting (~~ours starts unticked~~: on at the start since 26 Dec 2026, as the program's own); the Apple menu and the clock are the remake's (Ho! 2.0.1 title in the menu bar).
 
 ## Elimination (item 4), from the code
 
@@ -166,4 +166,14 @@ the phase of the grey dots aside. The closer zooms and the one that fills a big 
 - **The players' faces** stand on the white pane, not in a black square (`LoadDrawColorIcon`).
 
 In all three looks, 1.2's too: the faces, the budget's grey bars and the check marks were blurred; the fleet's two lines stood a pixel to the left and "100%" a pixel to the right; the least share's line was a pixel short. Now every pane is the
-program's to the pixel, the scroll bars aside (the emulated Macs run System 7.5, which greys them). Not compared: the other windows and dialogs in colour, beyond Jake's captures.
+program's to the pixel, the scroll bars aside (the emulated Macs run System 7.5, which greys them). The other windows in colour: next section.
+
+**The colour windows beside the running program (26 Dec 2026; Basilisk, 256 colours, one game open in both; the private repo's `audit/mac-2.0.1/colour-windows-2026-12-26/`).** Compared pixel by pixel: List Ship Types, Create New Ship Type, Rename, List All Fleets, List All Explored Stars, Organize Ships (one pile), Build Ships, Compare Players and Show Skills, Send Message (its steps), Polling Time, Auto Play, Battle Speed, and the end of a battle. What still differs in them is the mouse pointer, the text cursor and a column at Battle Speed's edge; the battle was compared by eye after its ships were turned. Found and fixed:
+- A star where you have only lost a battle is in the star list (the battle's year is tested: every version's list does it), and its planet box has "Battle Date:" with "You have no information about this planet." (`DrawPlanetRect` @c436a; 1.2F, DOS and Windows the same).
+- Build Ships: one click on a type queues it, and none stays marked (@112bc4; 1.2F @112c4a). DOS and Windows keep their double click.
+- In a battle in colour the other side's ships face left (`DrawShipPicture` @113f9e); in black and white they don't.
+- Battle Speed is 2.0.1's own window, from 4 to 60 (@1226a0; 1.2F @120c8c). DOS and Windows: 4 to 60 in units of 16 ms, 16 at the start; the remake had 30 sixtieths, twice too slow.
+- "Review Announced Battles" is on at the start (the programs' first preferences: Windows and DOS [0x22] = 1, the Macs' Startup). 1.0's own start isn't known: left as it was.
+- Send Message lists the players by face and your planets in the colony slots' order; planets equally far come Z to A (@121910; 3.0.1 @141c08, 4.0.5 @101c74, Windows 1070:1246; the Amiga's not checked). Compare Players' skills go by face. System 7's buttons, check boxes and lavender scroll bars.
+
+Not compared in colour: About, New Game and Create New Galaxy, the sign-in, Organize with several piles, the alerts, a report's bubble, You Won and You Lost. Known and left: the remake's menu rows are 19 pixels high where the program's (System 7.5) are 16, its separators dotted where they are grey.

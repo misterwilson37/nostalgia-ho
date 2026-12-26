@@ -35,12 +35,12 @@ D.about = function () {
 // The program's bar has 56 steps and opens 12 from Fast (measured on the running program); the remake's bar is the ruleset's battle speed
 // (its range and default), the same one the DOS look's window sets.
 D.battleSpeed = function () {
-  const a = root.HOAPI, H = root.HO, g = a.G, P = a.Prefs, O = (g && H.rules(g).options || {}).battleSpeed || { min: 10, max: 60, def: 30 };
+  const a = root.HOAPI, H = root.HO, g = a.G, P = a.Prefs, O = (g && H.rules(g).options || {}).battleSpeed || { min: 4, max: 60, def: 16 };
   let v = P.battleSpeed != null && P.battleSpeed >= O.min && P.battleSpeed <= O.max ? P.battleSpeed : O.def, full = P.fullAnim !== false;
   W.open(8, {
     label: 'Battle Speed',
     text: { '#0': 'Battle Speed:', '#2': 'Fast', '#3': 'Slow', 101: 'Fully Animated Battles', 1: 'OK' },
-    scroll: { 100: { min: O.min, max: O.max, pos: v, page: W.page00c5(O.min, O.max) } }, checks: { 101: full }, // (the program's bar is 4 to 60 (10a0:0444); the page its rule's on the remake's range)
+    scroll: { 100: { min: O.min, max: O.max, pos: v, page: W.page00c5(O.min, O.max) } }, checks: { 101: full }, // (the program's bar is 4 to 60 (10a0:0444), as the rules' now is)
     on: { 100: (n) => { v = n; }, 101: (on) => { full = on; }, 1: (_, dlg) => { P.battleSpeed = v; P.fullAnim = full; a.savePrefs(); dlg.close(); } },
   });
 };
