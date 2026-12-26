@@ -769,6 +769,16 @@ function dotAt(px, py, slop = 2) { // (slop: how far outside the dot still count
 }
 function countBucket(n) { return n <= 1 ? 0 : n <= 10 ? 1 : n <= 30 ? 2 : 3; }
 
+// Whether a way of several legs has heads at both ends in 1.2F, 2.0.1, DOS and Windows 2.0 (DeterminePath @1105ae, the same code in both Macs; FUN_1068_03a9 @1068:089f-0911): the star is yours; or the last leg is
+// within half the Range and the last stop is yours, for which the programs ask the wrong star: the one whose number is the stop's place in the list of stops they tried (the start, then your colonies in the
+// budget's order). Seen in the running 2.0.1 too, 26 Dec 2026. d: T.dragRoute's
+function legsBack20(d) {
+  const L = d.legs, end = G.stars[L[L.length - 1].s], stop = L[L.length - 2].s, f = UI.drag && G.fleets.find(q => q.id === UI.drag.fleet);
+  if (!end || !f) return d.back; if (end.owner === ME) return true;
+  if (L[L.length - 1].dist > Math.trunc(HO.fleetMaxRange(G, f) / 2)) return false;
+  const p = me(), row = HO.rules(G).slots ? HO.rules(G).slots(G, p) : p.slots20 || [], list = [L[0].s].concat(row.filter(k => typeof k === 'number' && k !== L[0].s && k !== end.id));
+  const q = G.stars[list.indexOf(stop)]; return !!q && q.owner === ME;
+}
 // T.afterDraw(): a skin follows the view (the Amiga's scroll bars)
 function draw() {
   draw0();
@@ -8873,6 +8883,7 @@ window.addEventListener('DOMContentLoaded', () => {
   document.body.insertAdjacentHTML('afterbegin', PAGE);
   // what a skin's hooks may use (the Amiga skin builds windows of its own with these)
   T.api = {
+    legsBack20,
     get G() { return G; }, get ME() { return ME; }, UI, IMG, A, el, $, me, money, fmt, degF, gravF, toC, degText, panelFig,
     afterAlert, joinPassword: (pw) => { UI.joinPw = pw; }, loginRules: (id) => (id ? HO.RULESETS[id] || {} : G ? HO.rules(G) : {}).login || null, // (a skin's own Please Identify Yourself in its New Game, and its Preferences' password)
     toast, programNote, modal, closeModal, winDrag, winPlace, winKeep, winHome, confirmBox, whyAsk, whyOf, showWhy, markYesNo, alertOver, turnLock, renderPanel, dragTech, prefReview, budgetScale: () => HO.barScale(G, 'budget', barPick()), flipBarScale, renderMsg, draw, save, Sound, beep, guard,

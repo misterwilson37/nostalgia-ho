@@ -2242,6 +2242,8 @@ function page(doc) {
   // (Crossover 22, 26 Dec 2026)
   const base = TH().messageLook;
   if (base) TH().messageLook = (m, cur, x) => { const r = base.call(TH(), m, cur, x); return r && x && x.first ? Object.assign({}, r, { sound: null, silent: true }) : r; };
+  // (and the step itself plays nothing: FUN_0010e670 plays only the next card's sound, and nothing as the last goes; the page played 7001 too, Crossover 56)
+  TH().quietNext = true;
   stringCursor();
   void a;
 }

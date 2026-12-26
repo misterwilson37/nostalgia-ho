@@ -3814,6 +3814,9 @@ function qdCanvas(w, h, label) { // a box drawn at twice its pixels, as wide as 
   };
   return api;
 }
+// 2.0.1 on a colour Mac (Mac 1.2F has no colour). A budget row's bar and name are in the colour of the colony's class (the slot's +0x12 in the table at 0xeffcfa that SetupMiscStructures @150812 fills): 0 paying, 1 losing,
+// 2 losing and never to pay; Savings and Tech black (DrawHBarControl @c091e)
+const COL20 = () => !!window.HOMAC2_COLOUR && !V3, SLOT20 = [[0x1f21, 0xb793, 0x1431], [0xdd6b, 0x08c2, 0x06a2], [0x7ffe, 0, 0]];
 // DrawVBarControl(x, y, values per mille (-1: finished), kind 1 colony / 2 technologies, names)
 function vbars(q, x0, y0, vals, kind, names, toPix, geo) {
   const BW = (geo && geo.b) || 18, GP = (geo && geo.g) || 9; // (a bar 18 wide with 9 before it, as DrawVBarControl; narrower for the remake's sixth)
@@ -3825,12 +3828,13 @@ function vbars(q, x0, y0, vals, kind, names, toPix, geo) {
   vals.forEach((v, i) => {
     q.hline(d4, d4 + GP + BW, d5 + 1); d4 += GP;
     const hpx = v <= 0 ? 0 : kind === 2 ? toPix(v) : Math.trunc(50 * v / 1000);
-    q.rect(d4, d5 - hpx, d4 + BW, d5, '#000'); q.rect(d4, y0, d4 + BW, d5 - hpx, '#fff');
+    // (2.0.1 on a colour Mac: the bar's hue is its height's, blue for a low one through violet to red: DrawVBarControl @c0164. Seen running and in Jake's shot047, 26 Dec 2026)
+    q.rect(d4, d5 - hpx, d4 + BW, d5, COL20() ? css8(hsv2rgb([(hpx * 0x1ba - 0x5673) & 0xffff, 0xffff, 0xffff])) : '#000'); q.rect(d4, y0, d4 + BW, d5 - hpx, '#fff');
     const w = q.width(names[i]);
     q.text(names[i], d4 + Math.trunc((BW - w) / 2), d5 + 10 + (kind === 2 ? 10 * (i % 2) : 0), null, LOC() ? { center: d4 + BW / 2, max: (GP + BW) * (kind === 2 ? 2 : 1) - 3 } : undefined);
     d4 += BW;
   });
-  q.hline(d4, d4 + GP, d5 + 1);
+  q.hline(d4, d4 + GP + 1, d5 + 1);
 }
 // The bars without a mouse (the remake's own, as keyBars301 below and 1.0's keys10; nothing to see but the ring round the one that has the keyboard; 25 Dec 2026, Crossover 37): a slider over
 // each bar in L ({ x, y, w, h, vert, frac, label }, null: a finished part, none), which a screen reader speaks. An arrow presses the bar a twentieth of its length further on and lets go
@@ -3980,12 +3984,12 @@ function fleetBox12() {
   if (aw && !sel && aw.star === a.UI.sel && aw.fleet === a.UI.selFleet) sel = g.fleets.find(f => f.id === aw.fleet && f.owner === a.ME) || null;
   else if (aw) a.UI.away201 = null;
   FLEET_TOP = Math.max(0, Math.min(FLEET_TOP, here.length - 4));
-  if (sel) {
+  if (sel) { // (the words from 4, 71 and 126: both running programs, 26 Dec 2026; they stood a pixel to the left)
     const L = rs.fleetInfo ? rs.fleetInfo(LOC() ? langView(g) : g, sel) : r12 ? r12.fleetInfo(langView(g), sel) : [];
     const first = L[0] || '', m = /^(.*?:) (.*)$/.exec(first);
-    if (m && !sel.scrap301 && !/ via /.test(first)) { const w = LOC() ? q.width(m[1]) : 0, h = Math.max(70, 7 + Math.ceil(w)); q.text(m[1], 3, 8); q.text(m[2], h, 8, G9, { max: 211 - h }); } else q.text(first, 3, 8);
-    const at = LOC() ? (() => { const w = [1, 2, 3].map(i => L[i] ? Math.ceil(q.width(L[i])) : 0), a2 = Math.max(70, 3 + w[0] + 5), a3 = Math.max(125, a2 + w[1] + 5), over = a3 + w[2] - 222; return over <= 0 ? [a2, a3] : [Math.max(3 + w[0] + 4, a2 - over), Math.max(3 + w[0] + 4 + w[1] + 4, a3 - over)]; })() : [70, 125];
-    if (L[1]) q.text(L[1], 3, 18); if (L[2]) q.text(L[2], at[0], 18); if (L[3]) q.text(L[3], at[1], 18, G9, { max: 224 - at[1] });
+    if (m && !sel.scrap301 && !/ via /.test(first)) { const w = LOC() ? q.width(m[1]) : 0, h = Math.max(71, 8 + Math.ceil(w)); q.text(m[1], 4, 8); q.text(m[2], h, 8, G9, { max: 211 - h }); } else q.text(first, 4, 8);
+    const at = LOC() ? (() => { const w = [1, 2, 3].map(i => L[i] ? Math.ceil(q.width(L[i])) : 0), a2 = Math.max(71, 4 + w[0] + 5), a3 = Math.max(126, a2 + w[1] + 5), over = a3 + w[2] - 222; return over <= 0 ? [a2, a3] : [Math.max(4 + w[0] + 4, a2 - over), Math.max(4 + w[0] + 4 + w[1] + 4, a3 - over)]; })() : [71, 126];
+    if (L[1]) q.text(L[1], 4, 18); if (L[2]) q.text(L[2], at[0], 18); if (L[3]) q.text(L[3], at[1], 18, G9, { max: 224 - at[1] });
   }
   q.hline(0, 214, 20);
   if (!here.length) q.text(W.noFleets || '', 3, 30);
@@ -4160,6 +4164,7 @@ const LOW12 = { pTop: 0, bTop: 0, g: null, sel: null };
 function lowBox12(B) {
   const a = A(), g = G(), p = a.me(), rs = H().rules(g), Wd = pickW(BAR_WORDS), later = rs.id !== (V2 ? 'mac20' : '12');
   const HT = 167, q = qdCanvas(226, HT, ''), x = q.x, FOOT = HT - 1;
+  x.imageSmoothingEnabled = false; // (the faces and the grey bars came out blurred)
   q.hline(0, 226, 0); // (the totals' rule, R)
   // DrawIconRect
   const prow = Math.trunc((FOOT - 2) / 18), early = g.year < 2010;
@@ -4171,20 +4176,20 @@ function lowBox12(B) {
     const pl = g.players[i], top = 2 + 18 * r;
     // (LoadDrawBWIcon: the icon's own pixels inside its mask and black outside it, so on the pane it reads as a black square: shot015)
     const im = a.IMG['dos:s' + ((i === a.ME ? 1000 : 2000 + (pl.face || 0)) + (pl.female ? 500 : 0))] || a.IMG[i === a.ME ? 'white0_0' : 'bad' + (pl.face || 0) + '_0'];
-    q.rect(9, top + 3, 25, top + 19, '#000'); if (im && im.width) x.drawImage(im, 9, top + 3, 16, 16);
+    if (!COL20()) q.rect(9, top + 3, 25, top + 19, '#000'); /* (LoadDrawColorIcon leaves the pane round the face as it is) */ if (im && im.width) x.drawImage(im, 9, top + 3, 16, 16);
     if (later && i !== a.ME && pl.alive && H().isAllied(g, a.ME, i)) { // (the remake's ring for an ally, double for a best buddy)
       x.strokeStyle = '#000'; x.lineWidth = 1; x.beginPath(); x.arc(17, top + 11, 10.5, 0, Math.PI * 2); x.stroke();
       if (H().isBuddy(g, a.ME, i)) { x.beginPath(); x.arc(17, top + 11, 12.5, 0, Math.PI * 2); x.stroke(); }
     }
     q.text(pl.name, 28, top + 16, G9);
     if (!pl.alive || pl.surrendered) { x.strokeStyle = '#000'; x.lineWidth = 2; x.beginPath(); x.moveTo(10, top + 4); x.lineTo(26, top + 20); x.moveTo(26, top + 4); x.lineTo(10, top + 20); x.stroke(); x.lineWidth = 1; }
-    if (!pl.human || (g.done || []).includes(i)) { x.strokeStyle = '#000'; x.lineWidth = 1; x.beginPath(); x.moveTo(1.5, top + 11.5); x.lineTo(3.5, top + 15.5); x.lineTo(7.5, top + 7.5); x.stroke(); }
+    if (!pl.human || (g.done || []).includes(i)) { x.fillStyle = '#000'; [[7, 7], [6, 8], [6, 9], [5, 10], [1, 11], [5, 11], [2, 12], [4, 12], [2, 13], [4, 13], [3, 14], [3, 15]].forEach(([h, v]) => x.fillRect(h, top + v, 1, 1)); } // (QuickDraw's own dots for (1, 11), (3, 15), (7, 7), from the running program)
   });
   x.restore();
   drawBar(x, 67, 0, true, HT, 12, { on: true, value: LOW12.pTop, max: Math.max(0, order.length - prow) });
   // DrawHBarControl
   const x0 = 124, sc = a.budgetScale(), log = sc.id === 'log';
-  q.text('0%', x0, 13, G9); q.text(log ? Wd.log : Wd.lin, log ? 153 : 147, 13, G9); q.text('100%', 0, 13, G9, { right: 203 }); // ("Lin" at 147 and "100%" ending at 202 in shot010; English "Linear" / "Log" at 2.0.1's 147 / 153, as the 3.0.1 skin has them)
+  q.text('0%', x0, 13, G9); q.text(log ? Wd.log : Wd.lin, log ? 153 : 147, 13, G9); q.text('100%', 0, 13, G9, { right: 202 }); // ("Lin" at 147 and "100%" ending at 201 in both running programs, 26 Dec 2026; English "Linear" / "Log" at 2.0.1's 147 / 153, as the 3.0.1 skin has them)
   for (let k = 1; k <= 10; k++) { const tx = x0 + (log ? hPercBar(100 * k) : Math.trunc(77 * k / 10)); q.vline(tx, 14, 16); }
   q.hline(123, 226, 16);
   const ents = B.ents || [], brow = Math.trunc((FOOT - 16) / 14);
@@ -4210,14 +4215,15 @@ function lowBox12(B) {
     // with the two apart shows them apart, the running 1.2F, 23 Dec 2026)
     const cls = st && st.cls20 != null ? st.cls20 : losing ? 1 : 0;
     q.vline(123, y, y + 14);
-    x.fillStyle = cls ? orPat(x, GRAY, '#000') : '#000'; x.fillRect(x0, y + 5, len, 9);
+    const tint = st && COL20() ? css8(SLOT20[cls] || [0, 0, 0]) : '#000';
+    x.fillStyle = cls && !COL20() ? orPat(x, GRAY, '#000') : tint; x.fillRect(x0, y + 5, len, 9);
     if (losing) { const mn = rs.minShare ? rs.minShare(g, p, st.id) : 0; const loss = -(st.oInc != null ? st.oInc : H().planetIncome(g, p, st)), M = Math.round(p.savings), tx = !M || loss > M ? 202 : x0 + Math.min(78, lenOf(mn)); // (no money, or less than the loss: at the far end, @c0cd4)
-      q.vline(tx, y + 3, y + 15); }
+      q.vline(tx, y + 3, y + 16); }
     const name = e.key === 'savings' ? Wd.sav : e.key === 'tech' ? Wd.tech : st.name;
     tb.push({ x: x0, y: y + 3, w: 77, h: 12, vert: false, frac: len / 77, label: name });
     const font = st && low.has(st.id) ? 'italic ' + G9 : G9;
-    const w = q.text(name, 0, y + 13, font, st ? { right: 122 } : { right: 122, max: 38 });
-    if (st && a.UI.sel === st.id) q.hline(122 - Math.ceil(w), 122, y + 14);
+    const w = q.text(name, 0, y + 13, font, st ? { right: 122, color: tint } : { right: 122, max: 38 });
+    if (st && a.UI.sel === st.id) q.rect(122 - Math.ceil(w), y + 14, 122, y + 15, tint);
     y += 14;
   });
   q.vline(123, y, FOOT);
@@ -6776,7 +6782,7 @@ window.HOMAC12 = {
   // 26 Dec 2026 a way through your colonies was one straight arrow with the straight distance, as if it could be flown: Jake)
   dragRoute(cx, d) {
     if (!own()) return false; dragOn301(); if (!d.star) return true;
-    if (d.legs && d.legs.length > 2) { for (let i = 1; i < d.legs.length; i++) { const p = d.legs[i - 1], q = d.legs[i]; starLine(cx, { x1: p.x, y1: p.y, x2: q.x, y2: q.y, ok: true, round: d.back, turns: q.turns, dist: q.dist }); } return true; }
+    if (d.legs && d.legs.length > 2) { const back = window.HOMAC10 ? d.back : window.HOAPI.legsBack20(d); for (let i = 1; i < d.legs.length; i++) { const p = d.legs[i - 1], q = d.legs[i]; starLine(cx, { x1: p.x, y1: p.y, x2: q.x, y2: q.y, ok: true, round: back, turns: q.turns, dist: q.dist }); } return true; }
     return starLine(cx, { x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2, ok: d.ok, round: window.HOMAC10 ? d.round : d.back, turns: d.turns, dist: d.dist });
   },
   routeLine(cx, d) { if (!own()) return false; return starLine(cx, { x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2, ok: true, round: d.round, turns: d.turns, dist: d.dist }); },

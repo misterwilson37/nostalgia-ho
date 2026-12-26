@@ -218,22 +218,13 @@ function winLeg(x1, y1, x2, y2, ok, back) {
   return { on, a, mx, my };
 }
 // d: classic ui.js's T.dragRoute. k: one of the program's pixels (the closer zooms, the remake's, in proportion)
-// Whether a way of several legs has heads at both ends (DeterminePath, FUN_1068_03a9 @1068:089f-0911): the star is yours; or the last leg is within half the Range and the last stop is
-// yours, for which the programs ask the wrong star: the one whose number is the stop's place in the list of stops they tried (the start, then your colonies in the budget's order)
-function legsBack(d) {
-  const a = window.HOAPI, G = a.G, L = d.legs, end = G.stars[L[L.length - 1].s], stop = L[L.length - 2].s, f = a.UI.drag && G.fleets.find(q => q.id === a.UI.drag.fleet);
-  if (!end || !f) return d.back; if (end.owner === a.ME) return true;
-  if (L[L.length - 1].dist > Math.trunc(HO.fleetMaxRange(G, f) / 2)) return false;
-  const p = a.me(), row = HO.rules(G).slots ? HO.rules(G).slots(G, p) : p.slots20 || [], list = [L[0].s].concat(row.filter(k => typeof k === 'number' && k !== L[0].s && k !== end.id));
-  const q = G.stars[list.indexOf(stop)]; return !!q && q.owner === a.ME;
-}
 function dragLineD(cx, d) {
   if (!d.star) return true;
   const win = winOn(), s = window.HOAPI.UI.view.s / 2, z = s < 7.5 ? 6 : s < 10.5 ? 9 : s < 14.5 ? 12 : 17, k = z === 17 ? s / 17 : 1;
   // (a star's middle: its cell's corner and half the cell, cut off, and one to the right: both programs add it)
   const mid = (x, y) => [Math.round((Math.round(x - s / 2) + Math.trunc(z / 2) * k) / k) + 1, Math.round((Math.round(y - s / 2) + Math.trunc(z / 2) * k) / k)];
   const legs = d.legs && d.legs.length > 1 ? d.legs.slice(1).map((q, i) => ({ a: d.legs[i], b: q, dist: q.dist })) : [{ a: { x: d.x1, y: d.y1 }, b: { x: d.x2, y: d.y2 }, dist: d.dist }];
-  const back = d.legs && d.legs.length > 2 ? legsBack(d) : d.back;
+  const back = d.legs && d.legs.length > 2 ? window.HOAPI.legsBack20(d) : d.back;
   cx.save(); cx.imageSmoothingEnabled = false;
   const box = (x, y, w, h) => { const X = Math.round(x * k), Y = Math.round(y * k); cx.fillRect(X, Y, Math.round((x + w) * k) - X, Math.round((y + h) * k) - Y); };
   for (const l of legs) {
