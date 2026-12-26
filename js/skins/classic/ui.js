@@ -1288,7 +1288,7 @@ function onUp(e) {
   else if (autoRoute(f, tgt)) Sound.play(4001);
   // (1.2: ALRT 3330 the first time in a session, FollowPathDrag's flag at A5-0x34a; no sound)
   else if (alertWords('fuel')) { if (!UI.fuelOnce) { UI.fuelOnce = true; alertOver(alertWords('fuel'), (G.opts && G.opts.lang) || HO.ownLanguage(HO.ownRules(G))); } }
-  else { Sound.play(7016); if (HO.rules(G).fuelAlert === '505') fuelAlert(HO.say(G, HO.DATA.alerts[29]), 'ho5.fuelAlert505'); else if (!(T.outOfRangeAlert && T.outOfRangeAlert(f, tgt))) toast(outOfRange(f, tgt)); } // (T.outOfRangeAlert: a skin's own box, the Amiga's "Hm? Quo vadis?")
+  else { rangeBeep(); if (HO.rules(G).fuelAlert === '505') fuelAlert(HO.say(G, HO.DATA.alerts[29]), 'ho5.fuelAlert505'); else if (!(T.outOfRangeAlert && T.outOfRangeAlert(f, tgt))) toast(outOfRange(f, tgt)); } // (T.outOfRangeAlert: a skin's own box, the Amiga's "Hm? Quo vadis?")
   UI.hover = null; draw(); renderPanel(); save();
 }
 // Plan route…: a clicked (or tapped) star is the next stop
@@ -1673,7 +1673,7 @@ Object.assign(List, {
       else if (turnLock('route')) {}
       else if (HO.orderMove(G, f, tgt)) Sound.play(4001);
       else if (autoRoute(f, tgt)) Sound.play(4001);
-      else { Sound.play(7016); fuelAlert(); }
+      else { rangeBeep(); if (!(T.outOfRangeAlert && T.outOfRangeAlert(f, tgt))) fuelAlert(); } // (a skin's own box, as the mouse's drag has it)
       save();
     }
     renderPanel(); draw();
@@ -1682,6 +1682,8 @@ Object.assign(List, {
 List.t = null;
 // rs.fuelAlert '505' (FUN_1008c5f0: Alert String 30, shown once, then the drag just gives no orders;
 // the preference bit 1 at +0x290): the mouse drag shows it the first time and says nothing after
+// (T.quietRange(): the program says nothing as it refuses a drag, 3.0.1's and 4.0.5's FollowPathDrag)
+function rangeBeep() { if (!(T.quietRange && T.quietRange())) Sound.play(7016); }
 function fuelAlert(text, key) {
   key = key || 'ho5.fuelAlert';
   let seen = false; try { seen = localStorage.getItem(key) === '1'; localStorage.setItem(key, '1'); } catch (e) {}
@@ -4201,7 +4203,7 @@ function openBattlePanel(b, live) {
   // (T.battleGaps(): a skin's own pauses, ms, between rounds and between shots; the remake's 160 and 110 less 2 a shot, at least 18, else)
   const GAPS = T.battleGaps ? T.battleGaps() : null;
   // a skin's own battle window, drawn as its version draws it (T.battleWindow: the Mac 1.2 skin's, DoOneBattle @d07d0)
-  // (T.battleWindowAlways: a skin whose program's own window stays with modern conveniences on: the Mac 1.2, 2.0.1 and 3.0.1 skins)
+  // (T.battleWindowAlways: a skin whose program's own window stays with modern conveniences on: the Mac skins to 4.0.5, Windows 95, the Palm)
   if (T.battleWindow && (!modern() || T.battleWindowAlways)) { T.battleWindow(b, { verBattle, shotSnd, tl, live: !!live }); return; }
   const rs = HO.rules(G), viewer = b.sides.includes(ME) ? ME : b.sides[0];
   const alive = b.start.map(() => true), hurt = [];
@@ -6158,7 +6160,24 @@ const menuDim = (k) => { const D = G && HO.rules(G).menuDimmed; return !!(D && G
 // ----- the Ho menu: this version, skin, sounds, modern conveniences -----
 // Each version plays as it was released; the conveniences a player may add
 // are choices here, and can be changed in the middle of a game.
-const MODERN_TEXT = 'Modern conveniences: automatic routes, fleet route lines kept on the map after you let go, the map follows the news, written battle reports, a Why? button on the spending warnings of 1.0 to 5.0.5, the Amiga, the Palm, iOS and Android, Game Info in the DOS and Windows 3.1 Window menu, answering a question by typing yes or no, playing a game on by another version’s rules, the page darkened behind a window, no name or password asked for when a game is opened or passed on, smooth zoom (the map glides between its zoom steps, and a trackpad or a pinch zooms freely), the iOS and Android fleets list scrolled by the mouse wheel or a trackpad, a New type… button in the Amiga’s Ship Building window, a Chat line tick in the Ho! menu that puts 5.0.5’s chat line away when people share one computer, and in the games with map scroll bars dragging the map with the mouse and the wheel zoom (not in the original games)';
+// (what they are, one to a line: New Game lists them folded under its check box, as it does the patch's fixes; Jake, 26 Dec 2026)
+const MODERN_TEXT = [
+  'Automatic routes',
+  'Fleet route lines kept on the map after you let go',
+  'The map follows the news',
+  'Written battle reports',
+  'A Why? button on the spending warnings of 1.0 to 5.0.5, the Amiga, the Palm, iOS and Android',
+  'Game Info in the DOS and Windows 3.1 Window menu',
+  'Answering a question by typing yes or no',
+  'Playing a game on by another version’s rules',
+  'The page darkened behind a window',
+  'No name or password asked for when a game is opened or passed on',
+  'Smooth zoom: the map glides between its zoom steps, and a trackpad or a pinch zooms freely',
+  'In the games with map scroll bars, dragging the map with the mouse and the wheel zoom',
+  'The iOS and Android fleets list scrolled by the mouse wheel or a trackpad',
+  'A New type… button in the Amiga’s Ship Building window',
+  'A Chat line tick in the Ho! menu that puts 5.0.5’s chat line away when people share one computer',
+];
 function setModern(on) { if (!G) return; G.opts.modern = !!on; save(); renderPanel(); draw(); dimPops(); }
 // Full Hoedown (G.opts.hoedown, js/hoedown.js): Delta Tao's own jokes at
 // their most, never the play; chosen at New Game ("ho5.hoedown") and in the
@@ -8024,8 +8043,10 @@ function newGameDialog() {
       langNote,
       lookRow,
       patchBox,
-      el('label', { class: 'chk modern' }, el('input', { type: 'checkbox', name: 'modern', checked: localStorage.getItem('ho5.modern') === '1' ? 'checked' : false }),
-        el('span', null, MODERN_TEXT)),
+      el('div', { class: 'patch' },
+        el('label', { class: 'chk modern' }, el('input', { type: 'checkbox', name: 'modern', checked: localStorage.getItem('ho5.modern') === '1' ? 'checked' : false }),
+          el('span', null, 'Modern conveniences')),
+        el('details', null, el('summary', null, `What the modern conveniences add (${MODERN_TEXT.length})`), el('ul', null, ...MODERN_TEXT.map(t => el('li', null, t))))),
       hoBox,
       hoAllBox,
       sounds));
@@ -8421,7 +8442,7 @@ function setupMenus(again) {
     // compare windows stay in its look's menus)
     ['Players and history', () => G && openPlayers(), () => !!G], ['-'],
     ['Skin and OS look…', openSkin], ['Shift + key runs commands', () => { Prefs.shiftKeys = !Prefs.shiftKeys; savePrefs(); if (Prefs.shiftKeys) chatShiftNote(true); }, () => !!G, () => Prefs.shiftKeys], ['Sounds…', () => openSounds()], ['Language…', openLanguage, () => !!(G && !G.online && HO.languages(HO.ownRules(G)).length)], ['Temperatures…', openTemperature],
-    [MODERN_TEXT.replace(/:.*/, ''), () => { if (G) setModern(!modern()); else toast('Modern conveniences are chosen for each game: start or continue one first.'); }, null, () => modern()],
+    ['Modern conveniences', () => { if (G) setModern(!modern()); else toast('Modern conveniences are chosen for each game: start or continue one first.'); }, null, () => modern()],
     // (any version's auto play for this game, the only one for a version that had none: modern conveniences; Jake, 5 Dec 2026)
     ['Auto play, any version…', () => openAutoPlayPicker(), () => !!(G && !G.over && modern())],
     // (this game under another version's rules, where one has the same ships and features: js/switch-rules.js; Jake, 24 Dec 2026)

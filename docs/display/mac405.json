@@ -6656,7 +6656,7 @@
    "status": "matched",
    "shows": "Radical research's choice (its dialog and icons).",
    "remake": [
-    "js/skins/classic/ui.js:openRadical"
+    "js/skins/mac12/ui.js:radical405"
    ],
    "how": "docs/status-mac405.md: the radical choice from this routine."
   },
