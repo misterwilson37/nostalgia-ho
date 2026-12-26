@@ -2417,11 +2417,14 @@ function renderMsg0() {
 const WHY_F = { money, num: fmt, grav: (g) => gravF(g, me().homeG), tr: (w) => tl(w) };
 // (T.why: { line } in a look that has it, begun with 1.2's and 2.0.1's: line, that it draws a losing colony's least share in its bar)
 const whyOf = (m) => (modern() && window.HOWHY && T.why && !G.over ? window.HOWHY(G, me(), m, Object.assign({}, WHY_F, T.why())) : null);
-function openWhy(m) {
-  const w = whyOf(m); if (!w) return;
+// (the End Turn question's: js/why.js ask12)
+const whyAsk = (yes, no) => (modern() && window.HOWHYASK && T.why && HO.rules(G).underfunded ? window.HOWHYASK(G, me(), HO.rules(G).underfunded(G, me()), Object.assign({}, WHY_F, T.why(), { yes, no })) : null);
+function openWhy(m) { const w = whyOf(m); if (w) showWhy(w); }
+// back: what to do when the window goes (the question it was asked of comes back)
+function showWhy(w, back) {
   const line = ([s, ...a]) => { const x = a.length ? tl(s, ...a) : tl(s); return x.indexOf('{') >= 0 ? HO.trSuffixes(x) : x; }, h = w.tip && ((window.HOHELP_RULES || {}).dos || {})[w.tip];
-  const box = el('div', { class: 'whybox', translate: 'no' }, ...w.say.map(x => el('p', null, line(x))), w.can.length ? el('p', { class: 'whycan' }, tl(w.any ? 'Do any one of these:' : 'What you can do:')) : null, w.can.length ? el('ul', null, ...w.can.map(x => el('li', null, line(x)))) : null);
-  modal('Why?', el('div', null, box, h ? el('blockquote', { class: 'whyman' }, el('p', null, h[0]), el('small', null, `Adapted from the ${manualFor('dos')[1]}: ${h[1]}`)) : null, el('div', { class: 'btns right' }, el('button', { onclick: closeModal }, 'OK'))), { cls: 'small whywin', onClose: () => {} });
+  const box = el('div', { class: 'whybox', translate: 'no' }, ...w.say.map(x => el('p', null, line(x))), w.can.length ? el('p', { class: 'whycan' }, w.head ? line(w.head) : tl(w.any ? 'Do any one of these:' : 'What you can do:')) : null, w.can.length ? el('ul', null, ...w.can.map(x => el('li', null, line(x)))) : null);
+  modal('Why?', el('div', null, box, h ? el('blockquote', { class: 'whyman' }, el('p', null, h[0]), el('small', null, `Adapted from the ${manualFor('dos')[1]}: ${h[1]}`)) : null, el('div', { class: 'btns right' }, el('button', { onclick: closeModal }, 'OK'))), { cls: 'small whywin', onClose: back || (() => {}) });
 }
 // ---------- ranks and master points ----------
 // The original keeps a record of your wins. Each win in an Original-rules
@@ -3395,8 +3398,9 @@ function confirmBox(text, yes, kind, labels, own) {
   if (kind && T.alert && T.alert(kind, text, yes, own)) return;
   if (!kind && T.confirm && T.confirm(text, yes, labels)) return; // (a skin's own question box for the plain "Are you sure?")
   const no = el('button', { class: 'quiet', onclick: closeModal }, labels ? labels[1] : 'Cancel'), ok = el('button', { onclick: () => { closeModal(); yes(); } }, labels ? labels[0] : 'OK');
-  const w = modal('Are you sure?', el('div', null, text.nodeType ? text : el('p', null, text), el('div', { class: 'btns right' }, no, ok)), { cls: 'small alert' });
-  markYesNo(w, ok, no);
+  const y = kind === 'underfunded' && !own ? whyAsk(tl(labels ? labels[0] : 'OK'), tl(labels ? labels[1] : 'Cancel')) : null, why = y ? el('button', { class: 'quiet whyb', onclick: () => showWhy(y, () => confirmBox(text, yes, kind, labels, own)) }, 'Why?') : null;
+  const w = modal('Are you sure?', el('div', null, text.nodeType ? text : el('p', null, text), el('div', { class: 'btns right' }, why, no, ok)), { cls: 'small alert' });
+  markYesNo(w, ok, no); if (why) no.focus(); // (as without it)
 }
 // ----- the keys of a Yes/No box (docs/archive/brief-dos-round2.md, 1) -----
 // A box that asks a question is marked with markYesNo(box, yes button, no button[, letters]): the shared confirm box above, and each skin's own
@@ -8852,7 +8856,7 @@ window.addEventListener('DOMContentLoaded', () => {
   T.api = {
     get G() { return G; }, get ME() { return ME; }, UI, IMG, A, el, $, me, money, fmt, degF, gravF, toC, degText, panelFig,
     afterAlert, joinPassword: (pw) => { UI.joinPw = pw; }, loginRules: (id) => (id ? HO.RULESETS[id] || {} : G ? HO.rules(G) : {}).login || null, // (a skin's own Please Identify Yourself in its New Game, and its Preferences' password)
-    toast, programNote, modal, closeModal, winDrag, winPlace, winKeep, winHome, confirmBox, markYesNo, alertOver, turnLock, renderPanel, dragTech, prefReview, budgetScale: () => HO.barScale(G, 'budget', barPick()), flipBarScale, renderMsg, draw, save, Sound, beep, guard,
+    toast, programNote, modal, closeModal, winDrag, winPlace, winKeep, winHome, confirmBox, whyAsk, showWhy, markYesNo, alertOver, turnLock, renderPanel, dragTech, prefReview, budgetScale: () => HO.barScale(G, 'budget', barPick()), flipBarScale, renderMsg, draw, save, Sound, beep, guard,
     shipPic, shipImgEl, starLook, fleetOrder, reportAction, msgIconEl, msgReportNo: (m) => { const l = originalLook(m); return l ? l.id : null; }, curFleet, centerOn, zoomAt, markInferred, resize, map: () => ({ w: mapW, h: mapH, ready: !!cv }),
     fit() { UI.fitted = false; fit(); draw(); }, clampView, nextFleet: guard(() => nextFleet()),
     openBuild, openSplit, openOrganize, organizeStyle, openPlayers, openCompare, openSkills, openScrapTypes, openBattle, bview, lastBattles, battleName, openReports, openAbout, openHelp, openWinHelp,

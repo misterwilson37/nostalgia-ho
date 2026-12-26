@@ -55,6 +55,19 @@ function why12(G, p, m, F) {
   }
   return null;
 }
-const WHY = { 12: why12 };
+// The question at End Turn, "Do you really want to abandon them?" (1.2's ALRT 5060): stars, the colonies it is about; F.yes and F.no, its two buttons' words.
+// (a colony short of what covers its loss keeps people x share / loss, less 100: KillUnsupportedStars, 1.2F @a0960; js/rules-dos.js economy20)
+function ask12(G, p, stars, F) {
+  const rs = root.HO.rules(G), M = Math.max(0, p.savings), fix32 = root.HO.fixed(G, 'starve32'), each = (s) => {
+    const loss = Math.max(0, -(s.oInc || 0)), gave = share(M, rs.keyPm(p, s.id)), n = Math.round(s.pop * 1000), all = n * gave, u = gave >= loss ? n : Math.max(0, trunc((fix32 ? all : all | 0) / loss) - 100);
+    // (those who stay have children the same turn, by dice: ComputeIncomeAndPopulation, js/rules-dos.js pass2_20; the middle of them, to the nearest hundred or thousand)
+    const mx = trunc(root.HO.maxPop(G, p, s) * 1000), add = u >= mx ? mx / 1000 + mx / 20000 : -loss <= -7500 ? Math.min(mx / 1000, 2 * u) + 2 : Math.min(mx / 20 + mx / 200, 2 * u + 2), v = u + add, by = v >= 20000 ? 1000 : v >= 1000 ? 100 : 10;
+    return u ? ['%1$s needs %2$s to survive and is getting %3$s. It has %5$s people. Next turn it will have about %4$s.', s.name, F.money(loss), F.money(gave), F.num(Math.max(1, Math.round(v / by)) * by), F.num(n)] : ['%1$s needs %2$s to survive and is getting %3$s. Next turn it will be abandoned.', s.name, F.money(loss), F.money(gave)]; };
+  const top = stars.length > 5 ? stars.slice(0, 4) : stars, more = stars.length - top.length, all = stars.every(s => fixes(G, p, s, (v) => v >= rs.minShare(G, p, s.id)));
+  return { say: [...top.map(each), ...(more ? [['And %s more.', String(more)]] : []), ['“%s” ends the turn with your spending as it is.', F.yes]], head: ['To save them, choose “%s”, and then:', F.no],
+    can: [F.line ? ['Drag each one’s bar up to the line, or past it.'] : ['Give each one at least what it needs.'], ...(all ? [['Or choose %1$s in the %2$s menu.', F.tr('Fix Spending'), F.tr('Galaxy')]] : [])], any: true, tip: null };
+}
+const WHY = { 12: why12 }, ASK = { 12: ask12 };
+root.HOWHYASK = (G, p, stars, F) => { const f = G && ASK[root.HO.rules(G).id]; return f && stars && stars.length ? f(G, p, stars, F) : null; };
 root.HOWHY = (G, p, m, F) => { const f = G && WHY[root.HO.rules(G).id]; return f ? f(G, p, m, F) : null; };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -94,6 +94,7 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
 
 - **"Why?" on a report, begun with 1.2's spending warnings: 26 Dec 2026** (Jake, playing 1.2: why "spending money on shipbuilding at Kessel" when it is only being kept alive?). With modern conveniences, a small button on the
   bubble (or the ? key) opens the reason from the game's own numbers, what to do about it, and the DOS 2.0 manual's words where they fit: no ships queued, no metal, no money for the queue, a starving colony, terraforming in vain.
+  Also on the question at End Turn ("Let 'em Die"): what each short colony needs, what it gets, and about how many people it will have next turn (those who stay have children the same turn).
   In the 1.2 and 2.0.1 looks with 1.2's rules (`js/why.js`; `node tools/why-check.js`: what it foretells and each piece of advice about a bar, the queue or Fix Spending, against the rules in random games; the no-metal words
   are not tried there). **Left, if Jake likes it:** the other versions' warnings and looks; the hover help on the 1.x and 2.0.1 looks' own panes (they carry none); a word on why a menu item is dimmed.
 - **Space, Return and Enter on the reports: fixed 26 Dec 2026** (Jake). They worked only while the report had the keyboard, and any window that opened took it (Shift+L, a menu); the 1.x and 2.0.1 looks' Fix Spending bubble took no

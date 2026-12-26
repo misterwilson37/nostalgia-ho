@@ -970,7 +970,7 @@ function list12(items, o) {
 // default button ringed; under 1.2's own rules the classic box stays, as 1.2's own questions are not this skin's to restyle
 // a question the program asks with an alert of two buttons (ALRT 5060's "Qu'elles meurent!" / "Annuler": GiveSpendingWarning @102498): the table's
 // box by its words, the first button (the default, with its ring) answers yes
-function ask12alert(text, yes) {
+function ask12alert(text, yes, kind) {
   const norm = (t) => String(t).replace(/[‘’“”]/g, "'").replace(/\s+/g, ' ').trim(), p0 = norm(text);
   let hit = null;
   for (const T of alertTables()) for (const k of Object.keys(T)) { const t = T[k][2].find(x => x[0] === 't'); if (t && T[k][2].filter(x => x[0] === 'b').length === 2 && norm(t[2]).slice(0, 30) === p0.slice(0, 30)) { hit = T[k]; break; } }
@@ -982,7 +982,10 @@ function ask12alert(text, yes) {
     if (it[0] === 'p') { const im = a.IMG['dos:p' + it[2]]; return im ? el('img', { src: it[2] === 3020 ? PIC3020(im) : im.src, alt: '', style: at20(it[1]) + ';image-rendering:pixelated' }) : null; }
     return el('button', { type: 'button', class: 'ok20' + (it === bs[0] ? ' def20' : ''), style: at20(it[1]) + ';min-width:0;padding:0', onclick: () => close(it === bs[0]) }, raw('span', it[2]));
   });
-  const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(false); } else if (e.key === 'Enter') { e.stopPropagation(); close(true); } } },
+  // (the remake's "Why?", over the default button, a modern convenience: js/why.js; the keyboard comes back to it, not to the default button, so a second Return can't answer the question)
+  const why = kind === 'underfunded' && a.whyAsk ? a.whyAsk(bs[0][2], bs[1][2]) : null, r = bs[0][1];
+  const wb = why ? el('button', { type: 'button', class: 'whyb whyal', style: `right:${w - r[3]}px;top:${r[0] - 28}px`, onclick: () => a.showWhy(why, () => { if (back.isConnected) wb.focus(); }) }, 'Why?') : null; if (wb) kids.push(wb);
+  const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(false); } else if (e.key === 'Enter') { e.stopPropagation(); if (e.target !== wb) close(true); } else if (e.key === '?' && wb) { e.preventDefault(); e.stopPropagation(); wb.click(); } } },
     el('div', { class: 'win small alert notitle mac12 dl20w', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': text }, dlog20(w, h, ...kids)));
   document.body.append(back); const b = back.querySelector('button.def20'); if (b) b.focus();
   return true;
@@ -6635,7 +6638,7 @@ window.HOMAC12 = {
   confirm: (text, yes, labels) => ask12(text, yes, labels),
   // the abandon warning at End Turn (ALRT 5060, a question with a kind; until 23 Dec 2026 it came in the plain question box, where Return cancelled: in the
   // program Return is "Qu'elles meurent!"); Full Hoedown's jokes there (theirs) keep the plain box
-  alert: (kind, text, yes, theirs) => kind === 'underfunded' && !theirs && own() && own12Rules() && ask12alert(V2 ? ALERTS20[5060][2].find(x => x[0] === 't')[2] : text, yes),
+  alert: (kind, text, yes, theirs) => kind === 'underfunded' && !theirs && own() && own12Rules() && ask12alert(V2 ? ALERTS20[5060][2].find(x => x[0] === 't')[2] : text, yes, kind),
   window(name, ...x) {
     if (G() && name === 'players') return playersWindow();
     if (G() && name === 'ranks') return ranksWindow();
