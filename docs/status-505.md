@@ -394,6 +394,10 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
     `colonySupport505`, `terraMine505`, `research505` and `income505`. It gives the turn's money beside what the losing colonies need, what can be done (evacuate, buy no ships, Dip Into Savings when some will be left) and, when
     the colonies will outgrow it, about how many turns that takes (played on a copy with other dice). `node tools/why-check-5.js [original|palm|ios|android]` sets each forecast and each piece of advice against real turns; looked at
     in English and French in Chromium at 1180 x 820; German, Turkish, Spanish and a phone's size not looked at. These versions ask nothing at End Turn about colonies short of money, so there is no "Why?" there.
+58. **The windows in French, German, Turkish and Spanish (26 Dec 2026, crossover 47 and 50)**: every window opened in all five languages and looked at. Words that were cut off or lay over a figure now have a shorter one of
+    this look's own (`mac5:` rows of `js/ui-text.js`): Savings and Income in the top box and the star box, "Myself", the Build window's "Ship Build Capacity Left:" and buttons, Auto Play's two long lines, Rank History's figures.
+    Players, Reports and "About this version" are the remake's own: 5.0.5 has the panel's pop-ups, Message History and its own About box, all here. "Tanker", "Satellite" and "Description" are the same words in the other language. Report turned to: its sound alone
+    (`quietNext`, crossover 56; `tools/sounds-check-5.js`). No border picture is on a zoomed element in this look, the Palm's, iOS's or Android's (crossover 53: ten windows at three sizes), so nothing to change for Firefox.
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 

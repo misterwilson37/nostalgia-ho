@@ -557,3 +557,7 @@ no map, Tab with nothing chosen goes to the first bar, not the next fleet, and f
 **Later the same day:** the strip's terraform / mine bar takes the keyboard too (Tab to it, the arrows a row at a time), and Tab goes through the $ form's bars in the order they are seen (it left Tech out after Savings). `node tools/gauge-keys-check.js`, Chromium and Firefox.
 
 **26 Dec 2026, the bars' drag:** by the handheld's whole pixels (84), research bars too (`docs/status-505.md` item 56). The hidden amount lay over each bar's left end, so the pen did nothing there: fixed.
+
+**26 Dec 2026, the forms in the other languages** (the remake's own: the program is English only; crossover 47): 116 of the forms', alerts' and menus' words had no translation, and many others were too long for the 160 pixels. All are in now, short ones as `palm:` rows of `js/ui-text.js`
+(the look takes such a row first); a menu's words stop short of its shortcut, and the menu bar's names stand closer where they wouldn't fit. "2 of 22" in Message History showed "%s" in place of its figures: fixed. `node tools/palm-words-check.js` opens 29 forms and menus in every language and fails on words that overlap, leave the screen or are wider than their button;
+Chromium and Firefox ok, and the pictures looked at. Not opened by it: the battle, Game Over, Add Player, the hot-seat list and the alerts (which make themselves as high as their words). **Open:** the five Tips texts (the i buttons) are still in English in every language.

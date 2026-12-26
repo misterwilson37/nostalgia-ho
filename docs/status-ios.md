@@ -187,3 +187,6 @@ over windows: the port's bug, kept as released 9 Dec, patch `windowsOnTop`), A2 
 **25 Dec 2026, the star box's terraform / mine slider by the keyboard** (iOS and Android; the remake's own): it lost the keyboard after one press of an arrow, the box being made afresh around it. `node tools/gauge-keys-check.js`, Chromium and Firefox, an iPad-sized window; the iPhone's strip shares the code and wasn't tried.
 
 **26 Dec 2026, the bars' drag** (iOS and Android): by whole points of the bar's length on this screen, research bars too (`docs/status-505.md` item 56).
+
+**26 Dec 2026, ship types in the game's language** (iOS and Android; crossover 47 and 50): Scrap Ship Types, the fleets' popup rows ("1 Sco (4/2)") and the remake's fleet list had the class in English; the app takes it from its own dictionary's "Ship Class Names", which its French and Turkish translate (`FUN_1000358c8`, `FUN_100035be4`). The fleet list now has the app's whole wording ("one Columbus (1/1) Scout").
+The app itself has no fleet, star or player lists, chat, surrender, reports, hall or rank window: its gear menu has Dip, Auto Play, Armageddon, Give, Scrap Ship Types, Main Menu and Preferences. Those are the remake's, in the app's dress. "Grav:" and "Messages" are the French app's own.
