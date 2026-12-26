@@ -21,6 +21,9 @@ html.macscale #low10 { zoom: var(--mac); }
 .win10 .rep10 li { margin: 0; padding: 0; min-height: 12px; white-space: normal; }
 .win10 .rep10 li.click { cursor: pointer; }
 .win10 .rep10 li.click:hover { text-decoration: underline; }
+/* the remake's "Why?" after a puzzling report (a modern convenience, js/why.js): a small rounded Mac button in the line's own type (Crossover 46) */
+html .win10 .rep10 li button.why10 { font: inherit !important; line-height: 10px !important; height: 12px !important; min-height: 0 !important; min-width: 0 !important; width: auto !important; margin: 0 !important; padding: 0 5px !important; border: 1px solid #000 !important; border-radius: 4px !important; box-shadow: none !important; background: #fff; color: #000; cursor: pointer; vertical-align: baseline; display: inline-block; }
+.win10 .rep10 li button.why10:is(:active, :focus-visible) { background: #000; color: #fff; outline: 0; }
 .win10 .rep10 .rbar10 { position: absolute; right: 0; top: 0; width: 16px; bottom: 15px; }
 .win10 .rep10 .grow10 { position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; }
 .win10 .rep10 canvas { display: block; image-rendering: pixelated; }

@@ -2244,6 +2244,8 @@ function page(doc) {
   if (base) TH().messageLook = (m, cur, x) => { const r = base.call(TH(), m, cur, x); return r && x && x.first ? Object.assign({}, r, { sound: null, silent: true }) : r; };
   // (and the step itself plays nothing: FUN_0010e670 plays only the next card's sound, and nothing as the last goes; the page played 7001 too, Crossover 56)
   TH().quietNext = true;
+  // ("Why?" on a puzzling report, a modern convenience: js/why.js; the page puts its button on the card. This look's bars draw no least share, so no line; Crossover 46)
+  TH().why = () => ({ line: false });
   stringCursor();
   void a;
 }
@@ -2496,6 +2498,9 @@ function amigaAlert(kind, text, yes, own) {
   if (!warningsOn()) { yes(); return true; }
   const win = alertWindow(own ? String(text) : w('colonyWarn'), [[w('ok'), () => { a.closeModal(); yes(); }], [w('cancel'), () => a.closeModal(), true]]);
   const bs = win.querySelectorAll('.am-abtn2 button'); a.markYesNo(win, bs[0], bs[1]); // (the typed yes or no of modern conveniences: js/skins/classic/ui.js markYesNo)
+  // (the remake's "Why?", a modern convenience: js/why.js, at the panel's top right; not on Full Hoedown's jokes, which are their own words)
+  const why = !own && a.whyAsk ? a.whyAsk(w('ok'), w('cancel')) : null, tx = win.querySelector('.am-atext');
+  if (why && tx) { const wb = el('button', { type: 'button', class: 'whyb am-why', onclick: () => a.showWhy(why, () => { if (wb.isConnected) wb.focus(); }) }, a.tl('Why?')); tx.append(wb); }
   return true;
 }
 function alertWindow(text, buttons, o) {

@@ -351,7 +351,11 @@ window.HOMAC10_BUILD = (K) => {
       if (y !== yr) { if (yr != null) { line(L10('End of report for %s.', yr)); line(''); line(''); } line(L10('Report for new turn starting in %s.', y)); line(''); yr = y; }
       // ("Using the mouse, select the name of a planet or fleet. Spaceward Ho! will automatically select that star or fleet and open the star
       // and/or fleet window if they aren't already open", p. 12: the star chosen and its Planet Window opened, then the report's own action)
-      const li = el('li', { class: 'click', tabindex: 0, onclick: () => { if (m.star != null && g.stars[m.star]) { a.UI.sel = m.star; if (closed.has('planet') || hideAll) { closed.delete('planet'); hideAll = false; saveClosed(); } redraw(); } a.reportAction(m); } }); li.append(a.degText(H().say(g, m.text))); ul.append(li); line('');
+      const li = el('li', { class: 'click', tabindex: 0, onclick: () => { if (m.star != null && g.stars[m.star]) { a.UI.sel = m.star; if (closed.has('planet') || hideAll) { closed.delete('planet'); hideAll = false; saveClosed(); } redraw(); } a.reportAction(m); } }); li.append(a.degText(H().say(g, m.text)));
+      // ("Why?" after a puzzling report, a modern convenience: js/why.js; the reports pass by unseen into this window, so it is here; Crossover 46)
+      const why = a.whyOf ? a.whyOf(m) : null;
+      if (why) li.append(' ', el('button', { type: 'button', class: 'whyb why10', onclick: (e) => { e.stopPropagation(); a.showWhy(why); } }, L10('Why?')));
+      ul.append(li); line('');
     });
     // the battles reviewed this turn, as text (pp. 31, 40: below)
     for (const t of battleTexts(g)) { if (t.year !== yr) { if (yr != null) { line(L10('End of report for %s.', yr)); line(''); line(''); } line(L10('Report for new turn starting in %s.', t.year)); line(''); yr = t.year; }
@@ -864,7 +868,10 @@ window.HOMAC10_BUILD = (K) => {
     const lines = Math.max(1, Math.ceil(text.length / 38)), Hh = 12 + 16 * lines + 46;
     const go = button(y, [Hh - 32, W - 101, Hh - 12, W - 22], () => { a.closeModal(); yes(); }, { def: true });
     const no = button(n, [Hh - 32, W - 190, Hh - 12, W - 113], () => a.closeModal());
-    a.modal('', K.dlog20(W, Hh, no, go, p), { cls: 'mac12 dl20w mac10dlg', label: text.slice(0, 60) });
+    // (the remake's "Why?", a modern convenience: js/why.js, at the bottom left, clear of the buttons; Crossover 46)
+    const why = a.whyAsk ? a.whyAsk(y, n) : null;
+    const wb = why ? button(L10('Why?'), [Hh - 32, 14, Hh - 12, 74], () => a.showWhy(why, () => { if (wb.isConnected) wb.focus(); })) : null;
+    a.modal('', K.dlog20(W, Hh, ...(wb ? [wb] : []), no, go, p), { cls: 'mac12 dl20w mac10dlg', label: text.slice(0, 60) });
     setTimeout(() => go.focus(), 0);
     return true;
   }
@@ -1036,6 +1043,9 @@ window.HOMAC10_BUILD = (K) => {
     starDbl(s) { if (!en() || !K.own()) return false; A().UI.sel = s; if (closed.has('planet') || hideAll) { closed.delete('planet'); hideAll = false; saveClosed(); } redraw(); return true; },
     window: windows10,
     afterMsg: afterMsg10,
+    // ("Why?", a modern convenience: js/why.js; the Budget Window draws a losing colony's least share as its black line, p. 24; Fix Spending is in the
+    // Galaxy menu with modern conveniences on, menus below; Crossover 46)
+    why: () => ({ line: true }),
     showMsgsPref: true, // (Announce Events off: the reports go only to the Report Window, as the page does for a version with that option)
     quietNext: true, // (no "next message" click: 1.0's reports went by unseen, into the Report Window)
     // the colonies-left-short question in the alert above, whatever rules are played (as 1.2's and 2.0.1's looks ask it in ALRT 5060); Full Hoedown's

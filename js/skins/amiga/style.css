@@ -487,13 +487,13 @@ html.amiga .wbody h3, html.amiga .wbody h4 { font-weight: 700; margin: calc(4 * 
 html.amiga .wbody .sub, html.amiga .wbody .note { color: #000; opacity: 1; }
 html.amiga .wbody a { color: var(--am-blue); }
 /* buttons: raised (white top-left, black bottom-right); the default one in a dark red frame */
-html.amiga.os-workbench .wbody button:not(.am-gad):not(.am-arrow):not(.am-carrow):not(.am-picbtn):not(.tbtn), html.amiga .am-btn, html.amiga.os-workbench .tcard button {
+html.amiga.os-workbench .wbody button:not(.am-gad):not(.am-arrow):not(.am-carrow):not(.am-picbtn):not(.tbtn), html.amiga .am-btn, html.amiga #msg .card button.whyb, html.amiga.os-workbench .tcard button {
   min-height: calc(14 * var(--v)); padding: calc(1 * var(--v)) calc(8 * var(--u)) 0; margin: calc(1 * var(--v)) calc(2 * var(--u)); border: 0 !important; border-radius: 0 !important; background: var(--am-grey) !important; color: #000 !important;
   box-shadow: inset calc(1 * var(--u)) 0 0 #fff, inset calc(-1 * var(--u)) 0 0 #000, inset 0 calc(1 * var(--v)) 0 #fff, inset 0 calc(-1 * var(--v)) 0 #000, inset calc(2 * var(--u)) 0 0 #fff, inset calc(-2 * var(--u)) 0 0 #000 !important; font: inherit !important; line-height: calc(10 * var(--v)) !important; cursor: pointer; text-shadow: none; }
 /* pressed: the program's buttons are boolean gadgets with Flags 0 (GFLG_GADGHCOMP, FUN_001022ba), so
    Intuition complements the select box while the button is held: every pen p becomes 15 - p on this
    16-colour screen (grey 0 to dark red 15, white 14 to black 1 and back), which turns the bevel round */
-html.amiga.os-workbench .wbody button:not(.am-gad):not(.am-arrow):not(.am-carrow):not(.am-picbtn):not(.tbtn):active:not(:disabled), html.amiga .am-btn:active:not(:disabled), html.amiga.os-workbench .tcard button:active:not(:disabled) { background: var(--am-red) !important; color: #fff !important; box-shadow: inset calc(1 * var(--u)) 0 0 #000, inset calc(-1 * var(--u)) 0 0 #fff, inset 0 calc(1 * var(--v)) 0 #000, inset 0 calc(-1 * var(--v)) 0 #fff, inset calc(2 * var(--u)) 0 0 #000, inset calc(-2 * var(--u)) 0 0 #fff !important; }
+html.amiga.os-workbench .wbody button:not(.am-gad):not(.am-arrow):not(.am-carrow):not(.am-picbtn):not(.tbtn):active:not(:disabled), html.amiga .am-btn:active:not(:disabled), html.amiga #msg .card button.whyb:active, html.amiga.os-workbench .tcard button:active:not(:disabled) { background: var(--am-red) !important; color: #fff !important; box-shadow: inset calc(1 * var(--u)) 0 0 #000, inset calc(-1 * var(--u)) 0 0 #fff, inset 0 calc(1 * var(--v)) 0 #000, inset 0 calc(-1 * var(--v)) 0 #fff, inset calc(2 * var(--u)) 0 0 #000, inset calc(-2 * var(--u)) 0 0 #fff !important; }
 /* disabled (GADGDISABLED, the table flag 0x10000): Intuition ghosts the gadget with the dot pattern 0x8888 / 0x2222 over its whole picture,
    edges included; on the emulator (KS 2.04, the game disk's prefs, 22 Dec 2026) the dots are white (it had been black, pen 1, an assumption).
    The button is not faded (base.css's opacity is undone) */
@@ -728,6 +728,8 @@ html.amiga .am-apic { left: calc(10 * var(--u)); top: calc(11 * var(--v)); width
 html.amiga .am-apic img { width: calc(78 * var(--u)); height: calc(78 * var(--v)); }
 html.amiga .am-atext { left: calc(98 * var(--u)); top: calc(10 * var(--v)); width: calc(348 * var(--u)); height: calc(125 * var(--v)); background: var(--am-grey); padding: calc(12 * var(--v)) 0 0 calc(9 * var(--u)); }
 html.amiga .am-atext p { margin: 0 !important; height: calc(13 * var(--v)); line-height: calc(13 * var(--v)); white-space: nowrap; }
+/* the remake's "Why?" (a modern convenience, js/why.js) at the words' panel's bottom right, clear of them (Crossover 46) */
+html.amiga .am-atext > button.am-why { position: absolute; right: calc(6 * var(--u)); bottom: calc(4 * var(--v)); height: calc(15 * var(--v)); min-height: 0; padding: 0 calc(8 * var(--u)); }
 html.amiga .am-abtns { inset: 0; pointer-events: none; }
 html.amiga .am-abtns .am-btn { pointer-events: auto; left: calc(247 * var(--u)); top: calc(143 * var(--v)); width: calc(48 * var(--u)); height: calc(22 * var(--v)); }
 /* the dotted ring (the About's Ok, the alerts' default): on the emulator a checker of red and white, two pixels wide and a row deep, round the
