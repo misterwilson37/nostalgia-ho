@@ -1430,6 +1430,10 @@ The side-by-side sheet is the session's `amiga-real.png`.
   The poll that finds a newer year in the file plays record 9 (7000, `FUN_0010950e`, from the idle loop `FUN_00119b8e`); what a lone
   player's End Turn plays is not settled (not traced through `FUN_00109d00`). Not checked against the original's audio: FS-UAE runs
   without sound here.
+  **The step itself plays nothing (26 Dec 2026, Crossover 56):** `FUN_0010e670` plays only the next card's sound, and its branch for the last
+  card (`FUN_0010e65c`, `FUN_00106a9a`, `FUN_0010ea04` and the 11 routines they reach) never calls the player, `FUN_0010ecd6`. The page
+  played its 7001 on every step as well (1000 in this look), so a click gave two sounds and the last card one; the theme's `quietNext` stops it.
+  `tools/sounds-check-amiga.js` now clicks a card away too, in both looks.
 - **Clicks in the Type Manager and Schiffsbau** (Crossover 49, fixed 26 Dec 2026): each window's two halves (`.am-tleft`/`.am-tright`,
   `.am-yleft`/`.am-yright`) lay over the whole window, so the right half took the clicks meant for the list on the left: another ship, the
   scroll arrows. The halves now pass clicks through and their parts take them; a real mouse click picks another type and the arrow scrolls.

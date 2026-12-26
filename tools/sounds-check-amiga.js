@@ -43,6 +43,12 @@ const L = { amiga: 'amiga', amiga21: 'amiga21' };
         if (c === 1010) R.first = await show([x, filler], 0);
       }
       R.explore = {}; for (const s of G.stars) { const q = HO.rules(G).exploreQuality(G, me, s); if (R.explore[q]) continue; const m = word(1031, s.id); R.explore[q] = await show([filler, Object.assign({ text: m[0] }, m[1])], 1); }
+      // dismissed by a click on the card: the step plays only the next card's own sound (FUN_0010e670 calls FUN_0010e1e6 for it), and the last card's
+      // going nothing (Crossover 56: the page's 7001 on each step, js/skins/classic/ui.js next0, unless the theme's quietNext)
+      const m1 = word(1010), x1 = Object.assign({ text: m1[0] }, m1[1]), m2 = word(1003), x2 = Object.assign({ text: m2[0] }, m2[1]);
+      A.UI.inbox = [x1, x2]; A.UI.msgIdx = 0; A.renderMsg(); await wait(50);
+      const click = () => play(async () => { const c = document.querySelector('#msg .card'); if (c) c.click(); }, 80);
+      R.step = await click(); R.stepWant = (await show([filler, x2], 1)); A.UI.inbox = [x1, x2]; A.UI.msgIdx = 1; A.renderMsg(); await wait(50); R.last = await click();
       A.UI.inbox = []; A.UI.msgIdx = 0; A.renderMsg();
       return R;
     });
@@ -51,7 +57,9 @@ const L = { amiga: 'amiga', amiga21: 'amiga21' };
     let n = 0; for (const [c, r] of Object.entries(got.reports)) { const w = want(+c); if (w === 'explore') continue; n++; line('report ' + c, w, r.pl, r.text); }
     for (const [q, pl] of Object.entries(got.explore)) line('explored, ' + q, q === 'good' ? 6000 : q === 'mediocre' ? 6002 : 6001, pl);
     line('the first card (1010)', null, got.first);
-    console.log(`${out.length ? 'FAIL' : 'ok  '} ${skin} (${got.rules}): ${n} reports, ${Object.keys(got.explore).length} kinds of star, the first card`); for (const o of out) console.log('     ' + o); bad += out.length;
+    { const G = JSON.stringify(got.step), W = JSON.stringify(got.stepWant); if (G !== W) out.push(`dismissed by a click: plays ${G}, the next card alone ${W}`); }
+    if (got.last.length) out.push(`the last card dismissed: plays ${JSON.stringify(got.last)}, the program nothing`);
+    console.log(`${out.length ? 'FAIL' : 'ok  '} ${skin} (${got.rules}): ${n} reports, ${Object.keys(got.explore).length} kinds of star, the first card, a card dismissed`); for (const o of out) console.log('     ' + o); bad += out.length;
   };
   try { await Promise.all((only.length ? only : Object.keys(L)).map(s => one(s).catch(e => { bad++; console.log('FAIL ' + s + ': ' + e.message.split('\n')[0]); }))); } finally { await b.close(); sv.kill(); }
   process.exit(bad ? 1 : 0);
