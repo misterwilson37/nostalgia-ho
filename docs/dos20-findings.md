@@ -509,3 +509,21 @@ With Auto Play off, a battle's result waits only so long, then takes OK by itsel
 **With the unofficial patch all of them wait 300** (`okFive`, `rs.okAfter.patched`; Jake, 25 Dec 2026).
 
 - **The bars by keys alone, 25 Dec 2026** (both looks): `12-findings.md`, "The bars by keys alone". And in the Windows look's 16 colours the map could come up without its unexplored planets for a moment, while the pictures were being recoloured: each now takes its place when it has loaded (`pictures16`).
+
+## Dragging on the map (26 Dec 2026)
+
+Read in Windows 2.0 (`FUN_1080_0163`, `0931`, `09e5`, `0ba7`, `10ee`; `FUN_1100_094d`, `0dca`), DOS 2.0 (`FUN_2000_9ea3`, `FUN_2000_094e`) and the Macs (`ClickInGalaxyMap` and `FollowPathDrag`, 1.2F @c5f5e and @c69d6,
+2.0.1 @c5fd4 and @c69ba), and seen in the running DOS and Windows programs (the private repo's `audit/dos-2.0.1/drag-line-2026-12-26` and `audit/win-2.0/drag-line-2026-12-26`).
+
+- **Any star starts a line**: with its chosen fleet, or with none, then grey with the distance alone. Over empty space the line stays on the last star.
+- **Letting go**: over empty space nothing changes (the remake cleared the fleet's orders); on the fleet's own star a press under 16 ticks changes nothing, a longer one clears the orders (sound 4000).
+- **At the edge** the map scrolls a cell: in DOS and Windows for each move of the pointer (a still one scrolls nothing), on the Macs while the button is down.
+- **The line**: white with a head at the end when the fleet can go, one at the start too when it can come back, grey without heads when it can't. Each leg has its distance, white on black. DOS draws from edge to edge by
+  exclusive or, Windows a filled shape from middle to middle. Both programs' figure for degrees is 57.29577, so a line at exactly 45 degrees counts as 44.
+- **A bug kept**: for a way of several legs whose last star isn't yours, the program asks the owner of the wrong star (the stop's place in its list, taken as a star's number) before it draws the heads for coming back.
+- **A star known only from a battle** shows the hat of whoever is known to hold it, not the battle's picture (`FUN_1040_31c3`; `SetPlanetTypesForStar`, 1.2F @a3806, 2.0.1 @a2f92). 3.0.1's look did already.
+- **The Windows look's map** is now drawn on the program's own pixels as the DOS one is: the stars' pictures were scaled and soft, the selected star's ring was hidden behind its planet, the names stood 1 to 4 pixels off,
+  and the smallest zoom's dots had the DOS program's shape.
+
+Compared pixel by pixel: DOS at its four zooms, and three of its lines at the largest, the same but for the remake's own marks of fleets in flight; Windows' pictures, names and dots at the three smaller zooms the same but for the 16
+colours' known shades; its lines the same but for a few pixels at the heads. Not compared: lines at the smaller zooms, and Windows in 256 colours. The Macs' dragging was read, not seen again.

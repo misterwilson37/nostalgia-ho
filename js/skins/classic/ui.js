@@ -934,7 +934,7 @@ function draw0() {
       if (way) { ok = true; legs = [[sx(a.x), sy(a.y), f.star]].concat(way.map(i => [sx(G.stars[i].x), sy(G.stars[i].y), i])); }
       // (back: DeterminePath's second flag, +0x62: the fleet can come back, or the star is yours; of a longer way, its last leg within half the Range)
       const back = inReach && ok && (mine || (legs ? 2 * Math.round(HO.starDist(G, legs[legs.length - 2][2], tgt)) <= HO.fleetMaxRange(G, f) : round));
-      if (T.dragRoute(cx, { x1: sx(a.x), y1: sy(a.y), x2, y2, ok: inReach && ok, turns: inReach ? Math.ceil(HO.starDist(G, f.star, tgt) / HO.fleetSpeed(G, f) - 1e-9) : null, dist: inReach ? Math.round(HO.starDist(G, f.star, tgt)) : null, round: inReach && ok && round, back, star: inReach, legs: legs && legs.map((L, i) => i ? { x: L[0], y: L[1], dist: Math.round(HO.starDist(G, legs[i - 1][2], L[2])), turns: Math.ceil(HO.starDist(G, legs[i - 1][2], L[2]) / HO.fleetSpeed(G, f) - 1e-9) } : { x: L[0], y: L[1] }) }) !== false) return;
+      if (T.dragRoute(cx, { x1: sx(a.x), y1: sy(a.y), x2, y2, ok: inReach && ok, turns: inReach ? Math.ceil(HO.starDist(G, f.star, tgt) / HO.fleetSpeed(G, f) - 1e-9) : null, dist: inReach ? Math.round(HO.starDist(G, f.star, tgt)) : null, round: inReach && ok && round, back, star: inReach, legs: legs && legs.map((L, i) => i ? { x: L[0], y: L[1], s: L[2], dist: Math.round(HO.starDist(G, legs[i - 1][2], L[2])), turns: Math.ceil(HO.starDist(G, legs[i - 1][2], L[2]) / HO.fleetSpeed(G, f) - 1e-9) } : { x: L[0], y: L[1], s: L[2] }) }) !== false) return;
     }
     cx.save();
     // too far, but a route through your colonies exists (modern): show it
@@ -1232,6 +1232,7 @@ function onMove(e) {
   const h = starAt(px, py);
   if (h != null) d.last = h;
   if (h !== UI.hover) { UI.hover = h; if (d.fleet != null) dragTick(d.fleet, h); }
+  if (T.dragMove) T.dragMove(d); // (a skin whose map scrolls when a drag comes to its edge: DOS and Windows 2.0)
   draw();
 }
 // rs.dragTick (iOS 1.2.5 and later, Android; -[FleetMovementMenu updateFleetPath:] 0x1000c90d0): each

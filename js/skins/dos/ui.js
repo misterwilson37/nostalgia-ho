@@ -134,7 +134,8 @@ function dosStar(cx, o) {
   const z = o.view.s / 2, b = dosStarBox(o.x, o.y, z), IMG = o.IMG;
   cx.imageSmoothingEnabled = false; cx.fillStyle = '#fff';
   if (b.dot) {
-    DDIAMOND.forEach(r => cx.fillRect(b.x + r[0], b.y + r[1], r[2], r[3]));
+    if (winOn()) { cx.fillRect(b.x + 1, b.y, 4, 6); cx.fillRect(b.x, b.y + 1, 6, 4); cx.fillStyle = '#808080'; cx.fillRect(b.x + 1, b.y + 1, 4, 4); cx.fillStyle = '#fff'; } // (Windows' Ellipse, rounder and filled grey)
+    else DDIAMOND.forEach(r => cx.fillRect(b.x + r[0], b.y + r[1], r[2], r[3]));
     if (o.sel) { cx.fillRect(b.x - 2, b.y - 2, 10, 1); cx.fillRect(b.x - 2, b.y + 7, 10, 1); cx.fillRect(b.x - 2, b.y - 1, 1, 8); cx.fillRect(b.x + 7, b.y - 1, 1, 8); }
     return 'all';
   }
@@ -146,11 +147,128 @@ function dosStar(cx, o) {
     const n = b.big ? 32 : 16, u = b.w / n;
     for (const [x, y, w, h] of b.big ? DRING32 : DRING16) for (const [X, Y] of [[x, y], [n - x - w, y], [x, n - y - h], [n - x - w, n - y - h]]) cx.fillRect(b.x + X * u, b.y + Y * u, w * u, h * u);
   }
+  if (winOn()) { // (the names under the picture's middle at every zoom: FUN_1088_0fb5 @148e-1541, and the program's own map at each zoom, 26 Dec 2026)
+    if (!(z < 10.5 && window.HOWIN31 && window.HOWIN31.smallText)) { cx.font = '11px ' + WPANE; cx.textAlign = 'left'; cx.fillText(o.s.name, b.x + Math.round(b.w / 2) - Math.trunc(cx.measureText(o.s.name).width / 2), b.y + b.w + 8); }
+    else window.HOWIN31.smallText(cx, o.s.name, b.x + 8, b.y + b.w + 5, '#fff', 'center');
+    return true;
+  }
   cx.font = F9; cx.textAlign = 'left'; cx.letterSpacing = '0px';
   const tx = b.x + Math.round(b.w / 2) - Math.trunc(cx.measureText(o.s.name).width / 2); // (at 9 too it is centred by its full width, so it stands a little left)
   if (z < 10.5) cx.letterSpacing = '-1px'; cx.fillText(o.s.name, tx, b.y + b.w + 7); cx.letterSpacing = '0px';
   return true;
 }
+
+// ---- The line while a fleet is dragged ----
+// Read from both programs and compared with them running, 26 Dec 2026 (the private repo's audit/dos-2.0.1/drag-line-2026-12-26 and audit/win-2.0/drag-line-2026-12-26): each leg
+// of the way is a line with an arrowhead at its end, and one at its start too when the fleet can come back; when it can't get there the line is grey, without heads. Beside its
+// middle stands the leg's length, white on black, moved by the angle (LEGLABEL).
+// DOS (FUN_2000_9ea3): from the edge of one star to the edge of the other, 1, 2 or 3 pixels thick by the zoom, laid on the map by exclusive or with the colours' numbers, so
+// that it shows in other colours over a picture and black where a head crosses the line. Windows (FUN_1080_10ee): a filled shape (FUN_1100_094d) from centre to centre.
+// The angle is whole degrees clockwise from straight up (FUN_3000_8049, FUN_1100_0dca), sines and cosines hundredths, cut off, from the DOS program's table (its slips kept).
+const LEGT = { 30: 49, 90: 99, 150: 50, 210: -49, 270: -99, 330: -50 }, LEGC = { 60: 50, 120: -49, 180: -99, 240: -50, 300: 49 }, a360 = (a) => ((a % 360) + 360) % 360;
+const legSin = (a) => LEGT[a = a360(a)] || Math.trunc(Math.sin(a * Math.PI / 180) * 100);
+const legCos = (a) => LEGC[a = a360(a)] || Math.trunc(Math.cos(a * Math.PI / 180) * 100);
+function legAngle(x1, y1, x2, y2) {
+  const dx = x2 - x1, dy = y2 - y1, D = 57.29577; // (both programs' own figure, a hair small: a line at exactly 45 degrees counts as 44)
+  if (!dx && !dy) return 0;
+  const a = Math.abs(dy) >= Math.abs(dx) ? Math.trunc(Math.atan(-dx / dy) * D) + (dy > 0 ? 180 : 0) : Math.trunc(Math.atan(dy / dx) * D) + (dx < 0 ? 270 : 90);
+  return a < 0 ? a + 360 : a;
+}
+const LEGLABEL = (a) => (a < 0x17 || a > 0x152 ? [5, 5] : a < 0x44 ? [5, 10] : a < 0x71 ? [0, -3] : a < 0x9e ? [2, -3] : a < 0xcb ? [5, 5] : a < 0xf8 ? [5, 10] : a < 0x125 ? [0, -3] : [2, -3]);
+// the DOS program's line (FUN_2000_094e): always drawn from its left end, W pixels up and down where it is nearer level and across where it is nearer upright
+function dosPen(x1, y1, x2, y2, W, put) {
+  if (x2 < x1) [x1, y1, x2, y2] = [x2, y2, x1, y1];
+  const w = W >> 1, ax = x2 - x1, ay = Math.abs(y2 - y1), sy = y2 < y1 ? -1 : 1, steep = ay > ax, n = steep ? ay : ax, m = steep ? ax : ay;
+  if (!ay && !ax) { for (let i = 0; i < W; i++) for (let j = 0; j < W; j++) put(x1 - w + i, y1 - w + j); return; }
+  let x = x1, y = y1, e = 2 * m - n;
+  if (!ax) y = Math.min(y1, y2);
+  for (let i = 0; i <= n; i++) {
+    for (let j = 0; j < W; j++) steep ? put(x - w + j, y) : put(x, y - w + j);
+    if (steep) y += ax ? sy : 1; else x++;
+    if (e < 0) e += 2 * m; else { if (steep) x++; else y += sy; e += 2 * (m - n); }
+  }
+}
+// one leg's pixels, from the stars' centres; r: { on: Set of 'x,y' (DOS: those turned over an odd number of times), mid, a }
+function dosLeg(x1, y1, x2, y2, z, ok, back) {
+  const on = new Set(), put = (x, y) => { const k = x + ',' + y; if (!on.delete(k)) on.add(k); }, q = (v, r) => Math.trunc(v * r / 100);
+  const R = z === 6 ? 5 : z === 17 ? 14 : 9, H = z === 17 ? 14 : z === 12 ? 8 : 5, W = z === 6 ? 1 : z === 17 ? 3 : 2, a0 = legAngle(x1, y1, x2, y2);
+  x1 += q(legSin(a0), R); y1 -= q(legCos(a0), R); x2 += q(legSin(a0 + 180), R); y2 -= q(legCos(a0 + 180), R);
+  const a = legAngle(x1, y1, x2, y2), head = (x, y, b) => { for (const t of [45, -45]) dosPen(x + q(legSin(b + t), H), y + q(-legCos(b + t), H), x, y, W, put); };
+  dosPen(x1, y1, x2, y2, W, put);
+  if (back) head(x1, y1, a);
+  if (ok) head(x2, y2, a + 180);
+  return { on, a: a0, mx: Math.trunc((x1 + x2) / 2), my: Math.trunc((y1 + y2) / 2) };
+}
+function winLeg(x1, y1, x2, y2, ok, back) {
+  const a = legAngle(x1, y1, x2, y2), L = Math.trunc(Math.trunc(Math.hypot(x2 - x1, y2 - y1)) / 2), mx = Math.trunc((x1 + x2) / 2), my = Math.trunc((y1 + y2) / 2);
+  let up = ok, dn = back, b = a; if (a === 90 || a === 180) [up, dn] = [dn, up]; if (a === 180 || a === 270) b -= 180;
+  const turn = b === 90; if (turn) b = 0;
+  const P = [[1, L - 2], [1, 2 - L]];
+  if (up) P.push([12, 10 - L], [14, 8 - L], [0, -L], [-14, 8 - L], [-12, 10 - L]);
+  P.push([-1, 2 - L], [-1, L - 2]);
+  if (dn) P.push([-12, L - 10], [-14, L - 8], [0, L], [14, L - 8], [12, L - 10]);
+  const c = legCos(b), s = legSin(b), Q = P.map(([x, y]) => { const p = [Math.trunc((x * c - y * s) / 100), Math.trunc((x * s + y * c) / 100)]; return turn ? [p[1], p[0]] : p; });
+  const on = new Set(), ys = Q.map(p => p[1]);
+  for (let y = Math.min(...ys); y < Math.max(...ys); y++) { // (the region as Windows fills it, fitted to three captures: an edge nearer upright is the nearest pixel at the row, one nearer level its last at the row; the right edge is left out)
+    const X = [];
+    Q.forEach((p, i) => { const r = Q[(i + 1) % Q.length], [t, u] = p[1] < r[1] ? [p, r] : [r, p]; if (y >= t[1] && y < u[1]) { const flat = Math.abs(u[0] - t[0]) > u[1] - t[1]; X.push(Math.ceil(t[0] + (y + (flat ? 0.5 : 0) - t[1]) * (u[0] - t[0]) / (u[1] - t[1]) - (flat ? 1 : 0.5))); } });
+    X.sort((g, h) => g - h);
+    for (let i = 0; i + 1 < X.length; i += 2) for (let x = X[i]; x < X[i + 1]; x++) on.add((mx + x) + ',' + (my + y));
+  }
+  return { on, a, mx, my };
+}
+// d: classic ui.js's T.dragRoute. k: one of the program's pixels (the closer zooms, the remake's, in proportion)
+// Whether a way of several legs has heads at both ends (DeterminePath, FUN_1068_03a9 @1068:089f-0911): the star is yours; or the last leg is within half the Range and the last stop is
+// yours, for which the programs ask the wrong star: the one whose number is the stop's place in the list of stops they tried (the start, then your colonies in the budget's order)
+function legsBack(d) {
+  const a = window.HOAPI, G = a.G, L = d.legs, end = G.stars[L[L.length - 1].s], stop = L[L.length - 2].s, f = a.UI.drag && G.fleets.find(q => q.id === a.UI.drag.fleet);
+  if (!end || !f) return d.back; if (end.owner === a.ME) return true;
+  if (L[L.length - 1].dist > Math.trunc(HO.fleetMaxRange(G, f) / 2)) return false;
+  const p = a.me(), row = HO.rules(G).slots ? HO.rules(G).slots(G, p) : p.slots20 || [], list = [L[0].s].concat(row.filter(k => typeof k === 'number' && k !== L[0].s && k !== end.id));
+  const q = G.stars[list.indexOf(stop)]; return !!q && q.owner === a.ME;
+}
+function dragLineD(cx, d) {
+  if (!d.star) return true;
+  const win = winOn(), s = window.HOAPI.UI.view.s / 2, z = s < 7.5 ? 6 : s < 10.5 ? 9 : s < 14.5 ? 12 : 17, k = z === 17 ? s / 17 : 1;
+  // (a star's middle: its cell's corner and half the cell, cut off, and one to the right: both programs add it)
+  const mid = (x, y) => [Math.round((Math.round(x - s / 2) + Math.trunc(z / 2) * k) / k) + 1, Math.round((Math.round(y - s / 2) + Math.trunc(z / 2) * k) / k)];
+  const legs = d.legs && d.legs.length > 1 ? d.legs.slice(1).map((q, i) => ({ a: d.legs[i], b: q, dist: q.dist })) : [{ a: { x: d.x1, y: d.y1 }, b: { x: d.x2, y: d.y2 }, dist: d.dist }];
+  const back = d.legs && d.legs.length > 2 ? legsBack(d) : d.back;
+  cx.save(); cx.imageSmoothingEnabled = false;
+  const box = (x, y, w, h) => { const X = Math.round(x * k), Y = Math.round(y * k); cx.fillRect(X, Y, Math.round((x + w) * k) - X, Math.round((y + h) * k) - Y); };
+  for (const l of legs) {
+    const p = mid(l.a.x, l.a.y), q = mid(l.b.x, l.b.y), r = win ? winLeg(...p, ...q, d.ok, back) : dosLeg(...p, ...q, z, d.ok, back);
+    const pts = [...r.on].map(t => t.split(',').map(Number));
+    if (win) { cx.fillStyle = d.ok ? '#fff' : '#808080'; for (const [x, y] of pts) box(x, y, 1, 1); }
+    if (l.dist != null) {
+      const t = String(l.dist), [ox, oy] = LEGLABEL(r.a), f = win ? '11px ' + WPANE : F9; cx.font = f; cx.textAlign = 'left'; cx.textBaseline = 'alphabetic'; cx.letterSpacing = '0px';
+      const w = 8 * t.length + 4, x = r.mx + ox, y = r.my + oy; // (as wide as the number in the system's 8-pixel letters, and 4: it is measured before the small letters are chosen, then centred)
+      cx.fillStyle = '#000'; box(x, y - 11, w, 11); cx.fillStyle = '#fff';
+      cx.save(); cx.translate(Math.round(x * k), Math.round(y * k)); cx.scale(k, k); cx.fillText(t, Math.trunc((w - Math.round(cx.measureText(t).width)) / 2), win ? 0 : -1); cx.restore();
+    }
+    if (!win) dosXor(cx, pts, k, d.ok, box); // (DOS toggles the line over its number)
+  }
+  cx.restore(); return true;
+}
+// the exclusive or: each of the program's pixels under the line gets the colour whose number is the old one's with all its bits turned (white) or those the grey 0x888888 differs in from black
+let XORPAL = null;
+function dosXor(cx, pts, k, white, box) {
+  if (!pts.length) return;
+  if (!XORPAL) { const m = new Map(); DOSPAL.forEach((q, i) => { const c = q.map(dvga).join(); if (!m.has(c)) m.set(c, i); }); XORPAL = { m, near: (c) => { let b = 0, e0 = 1e9; DOSPAL.forEach((q, i) => { const e = Math.abs(dvga(q[0]) - c[0]) + Math.abs(dvga(q[1]) - c[1]) + Math.abs(dvga(q[2]) - c[2]); if (e < e0) { e0 = e; b = i; } }); return b; } }; }
+  const num = (c) => { const t = c.join(); let i = XORPAL.m.get(t); if (i == null) XORPAL.m.set(t, i = XORPAL.near(c)); return i; };
+  const v = white ? num([255, 255, 255]) ^ num([0, 0, 0]) : num([138, 138, 138]) ^ num([0, 0, 0]);
+  const T = cx.getTransform(), X = pts.map(p => Math.floor((p[0] + 0.5) * k * T.a + T.e)), Y = pts.map(p => Math.floor((p[1] + 0.5) * k * T.d + T.f));
+  const W = cx.canvas.width, H = cx.canvas.height, x0 = Math.max(0, Math.min(...X)), y0 = Math.max(0, Math.min(...Y)), w = Math.min(W, Math.max(...X) + 1) - x0, h = Math.min(H, Math.max(...Y) + 1) - y0;
+  if (w <= 0 || h <= 0) return; // (all of it outside the map)
+  let im = null; try { im = cx.getImageData(x0, y0, w, h).data; } catch (e) { /* (a page opened from the disk may not read its pictures: the plain colour) */ }
+  pts.forEach((p, i) => {
+    const x = X[i] - x0, y = Y[i] - y0; if (x < 0 || y < 0 || x >= w || y >= h) return;
+    const o = (y * w + x) * 4, c = im ? DOSPAL[num([im[o], im[o + 1], im[o + 2]]) ^ v] : white ? [255, 255, 255] : [136, 136, 136];
+    cx.fillStyle = `rgb(${c.map(dvga).join(',')})`; box(p[0], p[1], 1, 1);
+  });
+}
+// a press on any star picks it and starts the line from it (FUN_1080_0163, FUN_1080_0931): with a fleet of yours there, the chosen one or the first, that fleet is dragged; else the line only measures
+const fleetAtD = (sid) => { const a = window.HOAPI, here = a.fleetOrder(a.G.fleets.filter(q => q.owner === a.ME && q.star === sid && q.to == null && !q.sat)); return here.find(q => q.id === a.UI.selFleet) || here[0] || null; };
 
 window.HOTHEME = {
   dir: 'assets/skins/dos/',
@@ -183,16 +301,13 @@ window.HOTHEME = {
       const a = window.HOAPI, g = a.G; if (!o.mine || f.sat) return null;
       const here = a.fleetOrder(g.fleets.filter(q => q.owner === a.ME && q.star === o.s.id && q.to == null && !q.sat)), sel = here.find(q => q.id === a.UI.selFleet), rep = sel || here[0];
       if (!rep || rep.id !== f.id) return null;
-      if (!winOn()) { const b = dosStarBox(o.x, o.y, o.view.s / 2); return b.dot ? { x: b.x, y: b.y, w: 6, hidden: true } : { x: b.x + (b.big ? Math.round(27 * b.k) : 7), y: b.y - (b.big ? Math.round(10 * b.k) : 8), w: Math.round(16 * b.k) }; } // (at 6 the fleet is still picked up from its star: the remake's)
-      // (where the 6 x 6 drawing starts, from the star's centre: +17, -18 with the large picture (the 17-pixel cell, shot 4; the closer modern zooms in proportion),
-      // +5, -11 with the small one at the 12- and 9-pixel cells, partly over the planet (shots 3 and 4 of the 28 Nov set); the picture's 16 x 16 has 5 blank round it)
-      const big = o.view.s >= 34, dx = big ? Math.round(o.ps / 2 + 5) : 5, dy = big ? Math.round(o.ps / 2 + 6) : 11;
-      return { x: Math.round(o.x) + dx - 5, y: Math.round(o.y) - dy - 5, w: 16 };
+      { const b = dosStarBox(o.x, o.y, o.view.s / 2); return b.dot ? { x: b.x, y: b.y, w: 6, hidden: true } : { x: b.x + (b.big ? Math.round(27 * b.k) : 7), y: b.y - (b.big ? Math.round(10 * b.k) : 8), w: Math.round(16 * b.k) }; } // (at 6 the fleet is still picked up from its star: the remake's)
     };
   },
-  // The DOS program's stars, their selection, rings and names, drawn on its own pixels (dosStar below)
-  get drawStar() { return frameOn() && !winOn() ? dosStar : undefined; },
-  get ownRings() { return frameOn() && !winOn(); },
+  // Both programs' stars, their selection, rings and names, drawn on their own pixels (dosStar; Windows' FUN_1088_0fb5 puts them where the DOS program does, read and compared with it
+  // running 26 Dec 2026: until then the Windows look scaled the pictures to 24 pixels a cell of 17, which left the ring hidden behind them)
+  get drawStar() { return frameOn() ? dosStar : undefined; },
+  get ownRings() { return frameOn(); },
   endTurnPic: P + 'd5000', // English; the other languages' own: German is the German DOS 2.0's (d5000-de), the rest drawn in its lettering (tools/skins/endturn_langs.py)
   endTurnPics: { de: P + 'd5000-de', fr: P + 'd5000-fr', tr: P + 'd5000-tr', es: P + 'd5000-es' },
   // pressed (FUN_2000_9b03: on the press the program draws picture 5001, 5501 in German, and holds the mouse until it is let go); the drawn languages have none
@@ -229,6 +344,10 @@ window.HOTHEME = {
     const L = (n) => ({ base: P + 'i' + n, scale: 1.45 }); // the icons have room round the planet
     const nova = /^nova/.test(b) && fillPic(IMG || IMGS(), 'i1020');
     if (nova) return { base: nova, scale: 1.45 };
+    // a star known only from a battle, or not at all: whoever is known to hold it shows (their hat), and the battle's picture is for one nobody is known to hold
+    // (SetPlanetTypesForStar, 1.2F @a3806, 2.0.1 @a2f92; FUN_1040_31c3 @332a-3484; seen in DOS 2.0 and Windows 2.0, 26 Dec 2026)
+    const foe = !look.hat && k && !k.explored && k.owner >= 0 && k.owner !== p.id && G.players[k.owner];
+    if (foe) return L((foe.female ? 2500 : 2000) + (foe.face % 20));
     if (b === 'unknown') return L(1007);
     if (b === 'soon') return L(1008);
     if (b === 'battle') return L(1009);
@@ -397,6 +516,22 @@ window.HOTHEME = {
   // (a route shows only while a fleet is dragged: FUN_1080_10ee draws it from the drag alone, the map's own drawing has no line in it, and no capture of a late game shows one; a line kept
   // is one of the modern conveniences, as in the Mac skins. 23 Dec 2026)
   routesDragOnly: true,
+  dragRoute(cx, d) { return frameOn() ? dragLineD(cx, d) : false; },
+  // each move of the pointer within a cell of the pane's edge scrolls the map a cell that way, while its bar can move (FUN_1080_09e5 @0a07-0b05; seen in the DOS program, 26 Dec 2026: a still pointer scrolls nothing)
+  dragMove(d) {
+    if (!frameOn()) return; const a = window.HOAPI, v = a.UI.view, m = a.map(), z = v.s / 2; let [H, V] = dCellOf(v); H = Math.round(H); V = Math.round(V);
+    const [h2, v2] = dClamp(H - (d.x < z ? 1 : d.x > m.w - z ? -1 : 0), V - (d.y < z ? 1 : d.y > m.h - z ? -1 : 0));
+    if (h2 !== H || v2 !== V) dPut(v, h2, v2);
+  },
+  dragKeep: () => frameOn(), // (over no star the line stays on the last one: FUN_1080_09e5)
+  starDrag(sid) { if (!frameOn()) return false; const f = fleetAtD(sid), a = window.HOAPI; return { fleet: f ? f.id : null, sel: f ? f.id : a.UI.sel === sid ? a.UI.selFleet : null }; },
+  // let go over empty space: nothing changes; on the fleet's own star, pressed 16 ticks or more: its orders cleared, sound 4000 (FUN_1080_0ba7 @0bea, @0d44-0d94); anything else is the page's
+  dropFleet(f, tgt, o) {
+    if (!frameOn() || (tgt != null && tgt !== f.star)) return false;
+    const a = window.HOAPI; if (tgt == null || o.ms < 16000 / 60 || (a.turnLock && a.turnLock('route'))) return true;
+    HO.cancelMove(a.G, f); a.Sound.play(4000); return true;
+  },
+  starFleet(sid) { const f = frameOn() ? fleetAtD(sid) : null; return f ? f.id : null; }, // (a finger's way in: classic ui.js fingerStar)
   nameStarLayout(f, o) { return winOn() && window.HOWIN31 && window.HOWIN31.nameStar ? window.HOWIN31.nameStar(f, o) : frameOn() ? nameStarDos(f, o) : false; },
   closingGame(go) { return frameOn() ? closingGameDos(go) : false; },
   // (a question whose caller asks for the program's Yes/No box: labels ['Yes', 'No'], the remake's own words before they are put in the page's language, or labels.yesNo)
