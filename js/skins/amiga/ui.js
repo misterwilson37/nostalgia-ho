@@ -2834,25 +2834,64 @@ function busy(on) {
   clearTimeout(busyTimer);
   busyTimer = setTimeout(() => root.classList.remove('am-busy'), Math.max(0, 500 - (Date.now() - busyAt)));
 }
-// A route while it is dragged (captures 40 and the corrections): a double white line from the fleet to the pointer,
-// the trip's length in turns beside the end, and, when the star is in reach, open chevrons (two short strokes) at both
-// ends of the line, none when it isn't. (The classic page draws no other route in this skin: T.routes false.)
+// A route while it is dragged, as the program draws it (FUN_00119570 for each leg of the path FUN_00117416 found, FUN_0011960e the leg,
+// FUN_0010f112 its shape; read 26 Dec 2026 and set against the emulator, Crossover 54). Each leg runs from one star's point to the next's
+// (the cell's corner, one to the right, and half the cell: the page's star middles) and is the outline of Windows 2.0's shape (js/skins/dos
+// winLeg, point for point): a band 2 wide, L = half its length (a whole square root), with a head 12 back and 14 aside at each end when the
+// star is in reach and none when it isn't (seen: Gedi to Alshain both, to Delta and from a star with no fleet neither), turned by the same
+// table of sines (DAT_002006dc, DAT_002009ac: Windows' and DOS's own, LEGT below) and drawn with Move and Draw in pen 14, white. The number
+// is the leg's distance (the fleet panel's "Entf"), not the turns: in pen 14 on a pen 1 (black) box from the middle by the angle (the table
+// is Windows' too), the box as wide as the number and 4, 11 high, the number 2 in. Nothing until the pointer has been over another star; over
+// empty space the line stays on the last one (T.dragKeep). (The page draws no other route in this skin: T.routes false.)
+const LEGT = { 30: 49, 90: 99, 150: 50, 210: -49, 270: -99, 330: -50 }, LEGC = { 60: 50, 120: -49, 180: -99, 240: -50, 300: 49 }, a360 = (a) => ((a % 360) + 360) % 360;
+const legSin = (a) => LEGT[a = a360(a)] || Math.trunc(Math.sin(a * Math.PI / 180) * 100), legCos = (a) => LEGC[a = a360(a)] || Math.trunc(Math.cos(a * Math.PI / 180) * 100);
+function legAngle(x1, y1, x2, y2) { // (FUN_0010f37a: 0 up, clockwise; a line at exactly 45 degrees counts as 44, as in both PC programs)
+  const dx = x2 - x1, dy = y2 - y1, D = 57.29577;
+  if (!dx && !dy) return 0;
+  const a = Math.abs(dy) >= Math.abs(dx) ? Math.trunc(Math.atan(-dx / dy) * D) + (dy > 0 ? 180 : 0) : Math.trunc(Math.atan(dy / dx) * D) + (dx < 0 ? 270 : 90);
+  return a < 0 ? a + 360 : a;
+}
+const LEGLABEL = (a) => (a < 0x17 || a > 0x152 ? [5, 5] : a < 0x44 ? [5, 10] : a < 0x71 ? [0, -3] : a < 0x9e ? [2, -3] : a < 0xcb ? [5, 5] : a < 0xf8 ? [5, 10] : a < 0x125 ? [0, -3] : [2, -3]);
+function legShape(x1, y1, x2, y2, ok) {
+  const a = legAngle(x1, y1, x2, y2), L = Math.trunc(Math.trunc(Math.hypot(x2 - x1, y2 - y1)) / 2), mx = Math.trunc((x1 + x2) / 2), my = Math.trunc((y1 + y2) / 2);
+  let b = a; if (a === 180 || a === 270) b -= 180;
+  const turn = b === 90; if (turn) b = 0;
+  const P = [[1, L - 2], [1, 2 - L]];
+  if (ok) P.push([12, 10 - L], [14, 8 - L], [0, -L], [-14, 8 - L], [-12, 10 - L]);
+  P.push([-1, 2 - L], [-1, L - 2]);
+  if (ok) P.push([-12, L - 10], [-14, L - 8], [0, L], [14, L - 8], [12, L - 10]);
+  const c = legCos(b), sn = legSin(b);
+  const Q = P.map(([x, y]) => { const q = [Math.trunc((x * c - y * sn) / 100), Math.trunc((x * sn + y * c) / 100)]; return turn ? [q[1] + mx, q[0] + my] : [q[0] + mx, q[1] + my]; });
+  return { Q, a, mx, my };
+}
+function amDraw(put, x0, y0, x1, y1) { // (graphics.library's Draw: a one-pixel line, both ends drawn)
+  const dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+  let e = dx - dy;
+  for (;;) { put(x0, y0); if (x0 === x1 && y0 === y1) return; const e2 = 2 * e; if (e2 > -dy) { e -= dy; x0 += sx; } if (e2 < dx) { e += dx; y0 += sy; } }
+}
+let quoOnce = false;
+// the fleet a press on a star takes: the one its panel shows (the star's own choice, +0x30), else its first
+const fleetHereAm = (sid) => { const a = api(), here = a.fleetOrder(a.G.fleets.filter(q => q.owner === a.ME && q.star === sid && q.to == null && !q.sat)); return here.find(q => q.id === a.UI.selFleet) || here[0] || null; };
 function dragRoute(cx, d) {
-  const dx = d.x2 - d.x1, dy = d.y2 - d.y1, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
-  cx.save();
-  cx.strokeStyle = '#ffffff'; cx.lineWidth = 1; cx.lineCap = 'butt';
-  for (const k of [-1, 1]) { cx.beginPath(); cx.moveTo(d.x1 + nx * k * 1.2, d.y1 + ny * k * 1.2); cx.lineTo(d.x2 + nx * k * 1.2, d.y2 + ny * k * 1.2); cx.stroke(); }
-  // each stroke long and doubled like the line itself (Jake: the original's were "pretty beefy")
-  const chevron = (x, y, vx, vy) => {
-    const L = 22, a = 0.7;
-    for (const s of [-1, 1]) {
-      const c = Math.cos(a * s), sn = Math.sin(a * s), ex = -(vx * c - vy * sn), ey = -(vx * sn + vy * c);
-      for (const k of [-1, 1]) { const ox = -ey * k * 1.2, oy = ex * k * 1.2; cx.beginPath(); cx.moveTo(x + ox, y + oy); cx.lineTo(x + L * ex + ox, y + L * ey + oy); cx.stroke(); }
+  if (!d.star) return true;
+  const r = (v) => Math.round(v);
+  const legs = d.legs && d.legs.length > 1 ? d.legs.slice(1).map((q, i) => ({ a: d.legs[i], b: q, dist: q.dist })) : [{ a: { x: d.x1, y: d.y1 }, b: { x: d.x2, y: d.y2 }, dist: d.dist }];
+  cx.save(); cx.imageSmoothingEnabled = false;
+  for (const l of legs) {
+    const S = legShape(r(l.a.x), r(l.a.y), r(l.b.x), r(l.b.y), !!d.ok);
+    cx.fillStyle = '#ffffff';
+    const put = (x, y) => cx.fillRect(x, y, 1, 1);
+    S.Q.forEach((p, i) => { const q = S.Q[(i + 1) % S.Q.length]; amDraw(put, p[0], p[1], q[0], q[1]); });
+    if (l.dist != null) {
+      const t = String(l.dist), [ox, oy] = LEGLABEL(S.a);
+      cx.font = TH().mapFont(); cx.textAlign = 'left'; cx.textBaseline = 'alphabetic'; cx.letterSpacing = '0px';
+      const tw = Math.round(cx.measureText(t).width), x = S.mx + ox, bot = S.my + oy;
+      cx.fillStyle = '#000000'; cx.fillRect(x, bot - 11, tw + 5, 12);
+      cx.fillStyle = '#ffffff'; cx.fillText(t, x + 2, bot - 2);
     }
-  };
-  if (d.ok) { chevron(d.x2, d.y2, ux, uy); chevron(d.x1, d.y1, -ux, -uy); }
-  if (d.turns != null) { cx.font = TH().mapFont ? TH().mapFont() : '16px HoFont11, sans-serif'; cx.textAlign = 'left'; cx.textBaseline = 'alphabetic'; cx.fillStyle = '#ffffff'; cx.fillText(String(d.turns), (d.x1 + d.x2) / 2 + 3, (d.y1 + d.y2) / 2 - 4); } // (beside the line's middle, as captures 47 and 48)
+  }
   cx.restore();
+  return true;
 }
 
 // ---------- menus: the Amiga's German names, its windows, the pixels ----------
@@ -3084,7 +3123,29 @@ window.HOTHEME_OVER = {
   youWonLayout: (kind, Y, done) => (alertWindow(w(kind === 'won' ? 'wonGame' : 'lostGame'), [[w('ok'), () => api().closeModal(), true]], { pic: kind === 'won' ? 'd5040' : 'd5050', cls: 'am-walertbig', onClose: done }), true),
   nameStarLayout: (f, o) => nameStarAmiga(f, o),
   // a fleet sent where it can't reach: "Hm? Quo vadis?" (string 557) in a small alert with the cowboy, Ok, ok (Jake's ks204 shot 585)
-  outOfRangeAlert: () => { alertWindow(w('quoVadis'), [[w('ok'), () => api().closeModal(), true]], { cls: 'am-walertsmall' }); return true; },
+  // (only the first time in a run: FUN_001191f4 sets its flag, data+0x48, and nothing clears it; after that a drop out of reach does nothing)
+  outOfRangeAlert: () => { if (!quoOnce) { quoOnce = true; alertWindow(w('quoVadis'), [[w('ok'), () => api().closeModal(), true]], { cls: 'am-walertsmall' }); } return true; },
+  // The map's drag, as the program's (FUN_00118920 the press, LAB_0011905e each move, FUN_001191f4 the drop; read 26 Dec 2026 and tried in the
+  // emulator, Crossover 54). A press on any star selects it and starts a line from it, with the fleet its panel shows (none: a line only, never
+  // in reach); over empty space the line stays on the last star; a drop on empty space changes nothing; on the fleet's own star, pressed 16
+  // ticks (DateStamp's, 50 a second) or more, its orders are cleared with sound 13 (4000 here); a drop out of reach plays nothing.
+  dragKeep: () => true,
+  starDrag(sid) { const f = fleetHereAm(sid), a = api(); return { fleet: f ? f.id : null, sel: f ? f.id : a.UI.sel === sid ? a.UI.selFleet : null }; },
+  starFleet(sid) { const f = fleetHereAm(sid); return f ? f.id : null; },
+  dropFleet(f, tgt, o) {
+    if (tgt != null && tgt !== f.star) return false;
+    const a = api(); if (tgt == null || o.ms < 16000 / 50 || (a.turnLock && a.turnLock('route'))) return true;
+    HO.cancelMove(a.G, f); a.Sound.play(4000); return true;
+  },
+  quietRange: () => true,
+  // each move of the pointer scrolls the map a cell: left of the map's left edge or past its right one (data+0x4e68, +0x4e6c: the scroll bar),
+  // or within a cell of its top or bottom; a still pointer scrolls nothing (seen in the emulator)
+  dragMove(d) {
+    const a = api(), v = a.UI.view, m = a.map(), z = v.s / LY;
+    const dx = d.x < 0 ? 1 : d.x > m.w ? -1 : 0, dy = d.y < z ? 1 : d.y > m.h - z ? -1 : 0;
+    if (!dx && !dy) return;
+    v.ox += dx * z; v.oy += dy * z; if (a.clampView) a.clampView();
+  },
 };
 if (!window.HOSKINS_INLINE) document.write('<script src="js/skins/dos/ui.js' + (window.HO_BUILD || '') + '"><\/script>');
 })();

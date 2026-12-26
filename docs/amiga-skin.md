@@ -75,11 +75,27 @@ The display audit is finished (`node tools/display-audit.js amiga20`: 861 functi
    fleet showed in cell 1), and Ok splits and joins them as any fleet. The remake's engine keeps one satellite fleet a star and
    neither splits nor merges it (`js/engine.js`, `mergeFleets` and the split refuse `f.sat`), so the skin now shows them but Ok
    changes nothing for satellites. Changing that is the engine's (shared) and the rules', not the skin's.
-8. **Open (26 Dec 2026, Crossover 54): the map's drag beside the program.** Not yet compared with the Amiga program: the drag line (its
-   heads, the number on it and whether a line from a star without a fleet has one), whether a press on any star starts a line, what a drop on
-   empty space and a long press on the fleet's own star do, the edge scrolling under a still pointer, and the players' order and faces where
-   the Amiga shows them. Checked: a star known only from a battle shows its owner's picture when the owner is known (2000 + face, a woman's
-   +500) and the battle's picture otherwise, in both looks (DOS 2.0's rule, `js/skins/dos/ui.js` starLook; not yet read in the Amiga's code).
+8. ~~**Open (26 Dec 2026, Crossover 54): the map's drag beside the program.**~~ **Done 26 Dec 2026**, read in the program's code (`FUN_00118920`
+   the press, `LAB_0011905e` each move, `FUN_001191f4` the drop, `FUN_00119570`/`FUN_0011960e`/`FUN_0010f112` the line) and tried in the German
+   2.0 in FS-UAE (the saved game DEMARS, `emulators/amiga/cloud` in the private repo):
+   - **The line** is the outline of Windows 2.0's shape (the DOS look's `winLeg`, point for point, with the same table of sines), from star point
+     to star point, in white: a band two wide, with a head at both ends when the star is in reach and none when it isn't (seen: Gedi to Alshain
+     and to Lentor with heads; to Delta, out of reach, and from Alshain, which has no fleet, with none). Its number is the **distance** (the
+     fleet panel's "Entf: 4", the line's "4"), in white on a black box placed by the angle (Windows' table), not the turns as this list had it
+     from the captures. Nothing is drawn until the pointer has been over another star; over empty space the line stays on the last one (seen).
+     A path through your colonies is drawn leg by leg (`FUN_00117416`; the page's route, `d.legs`).
+   - **A press on any star** selects it and starts a line from it, with the fleet its panel shows; from a star with no fleet the line is drawn,
+     never in reach (seen). A double click is still the page's (Schiffsbau on your colony).
+   - **The drop:** on empty space nothing changes (seen: the fleet kept no order); on another star in reach, the order and sound 5 (4001); on the
+     fleet's own star pressed 16 DateStamp ticks (0.32 s) or more, the orders cleared and sound 13 (4000); out of reach, "Hm? Quo vadis?" only
+     the first time in a run (its flag, data+0x48, is never cleared), and no sound.
+   - **The edge scroll:** each move of the pointer scrolls a cell: past the map's left or right edge (data+0x4e68 = 243, +0x4e6c), or within a
+     cell of its top or bottom; a still pointer scrolls nothing (seen: two exact screenshots 1.5 s apart the same). The upward scroll was seen in
+     the emulator and in the page; the sideways one is the code's alone (the emulator's map was at its left end, and my pointer never got past the
+     right edge).
+   - Not compared: the exact pixels of the Amiga's Draw against the page's line (the shape's points are Windows'), and the players' order and
+     faces, which the Amiga doesn't show on its map. Checked before: a star known only from a battle shows its owner's picture when the owner is
+     known (2000 + face, a woman's +500) and the battle's picture otherwise (DOS 2.0's rule, `js/skins/dos/ui.js` starLook).
 
 
 The project's rule is that answers come from the version's own code, so the skin follows the
@@ -1365,7 +1381,7 @@ outside the repo: the session's `images/25`–`39`). What they settle, and what 
 - **The Workbench icon** is the 4-colour Workbench 2 drawing the skin's icon already uses.
 - **More captures (the same session):**
   - **A route being dragged:** a double white line from the fleet to the pointer, with the trip's
-    length in turns ("5") beside the end. Jake: arrowheads at both ends when the star is in
+    length ("5") beside the end (the distance, not the turns: item 8, 26 Dec 2026). Jake: arrowheads at both ends when the star is in
     range, none when it isn't. The line goes when the drag ends, and isn't drawn again until
     the fleet arrives.
   - **"Typ verschrotten" ticked:** the box shows a large X (corner to corner), not a tick, and
