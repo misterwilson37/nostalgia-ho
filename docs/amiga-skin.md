@@ -75,6 +75,11 @@ The display audit is finished (`node tools/display-audit.js amiga20`: 861 functi
    fleet showed in cell 1), and Ok splits and joins them as any fleet. The remake's engine keeps one satellite fleet a star and
    neither splits nor merges it (`js/engine.js`, `mergeFleets` and the split refuse `f.sat`), so the skin now shows them but Ok
    changes nothing for satellites. Changing that is the engine's (shared) and the rules', not the skin's.
+8. **Open (26 Dec 2026, Crossover 54): the map's drag beside the program.** Not yet compared with the Amiga program: the drag line (its
+   heads, the number on it and whether a line from a star without a fleet has one), whether a press on any star starts a line, what a drop on
+   empty space and a long press on the fleet's own star do, the edge scrolling under a still pointer, and the players' order and faces where
+   the Amiga shows them. Checked: a star known only from a battle shows its owner's picture when the owner is known (2000 + face, a woman's
+   +500) and the battle's picture otherwise, in both looks (DOS 2.0's rule, `js/skins/dos/ui.js` starLook; not yet read in the Amiga's code).
 
 
 The project's rule is that answers come from the version's own code, so the skin follows the
