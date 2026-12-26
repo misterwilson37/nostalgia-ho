@@ -154,4 +154,16 @@ The running 1.2F and 2.0.1 beside the remake with the same two games, in black a
 - **The players' list** goes by the face's number each player was dealt, not by the order they joined in, and a woman has her own face there (`DrawIconRect @c54c8`, 1.2F @c5452).
 - **Dragging seen in the running 2.0.1**: the line stays on the last star over empty space; a short press on the fleet's own star changes nothing, a long one takes its orders away; at the edge the map scrolls while the pointer is still.
 
-The largest zoom in colour was checked against Jake's captures (picture, ring, ship and circle); **the smaller zooms in colour are from the code alone**: the emulated 2.0.1 shows black and white. The closer zooms and the one that fills a big window are the remake's, in proportion.
+**The rest of it seen the same evening:** the lines at 17, 12, 9 and 6 in both programs, and 2.0.1 in colour (256 colours, "TheHo Color Picts" beside the program) at all four zooms: the same to the pixel, the emulated screen's own brightness curve and
+the phase of the grey dots aside. The closer zooms and the one that fills a big window are the remake's, in proportion.
+- **A way of several legs** whose last star isn't yours had heads for coming back that the Macs don't draw: `DeterminePath @1105ae`, the same in both, asks the wrong star, as DOS and Windows do (`legsBack20`, `js/skins/classic/ui.js`, one rule for the four looks).
+
+## The colour window's panes (26 Dec 2026)
+
+2.0.1's colour look drew the panel as the black-and-white program does; the running program (and Jake's shot047) has colours there:
+- **The colony's and the technologies' bars** are in the hue of their height, blue through violet to red: `DrawVBarControl @c0164`, hue = height x 0x1BA - 0x5673 (25 heights compared, all the same).
+- **A budget row's bar and name** are in the colour of the colony's class: green paying, red losing, dark red losing and never to pay; Savings and Tech black (`DrawHBarControl @c091e`, the table `SetupMiscStructures @150812` fills).
+- **The players' faces** stand on the white pane, not in a black square (`LoadDrawColorIcon`).
+
+In all three looks, 1.2's too: the faces, the budget's grey bars and the check marks were blurred; the fleet's two lines stood a pixel to the left and "100%" a pixel to the right; the least share's line was a pixel short. Now every pane is the
+program's to the pixel, the scroll bars aside (the emulated Macs run System 7.5, which greys them). Not compared: the other windows and dialogs in colour, beyond Jake's captures.

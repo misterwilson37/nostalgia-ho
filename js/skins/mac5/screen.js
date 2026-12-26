@@ -1442,6 +1442,7 @@ function dragBy(bar, w) {
 }
 T.m5history = (on) => { keepOpen('hist', on == null ? !OPEN5.hist : !!on); const w = document.getElementById('m5hist'); if (w) { w.hidden = !(OPEN5.hist && mapOn()); if (!w.hidden) { toFront5(w); closeUp(w); } } };
 const prevAfterMsg = T.afterMsg;
+T.why = () => ({ nofix: true, evac: ['Evacuate Planet', 'Galaxy'], dip: ['Dip Into Savings…', 'Galaxy'] }); // ("Why?" on a report, js/why.js: the page's button, at the bubble's right)
 T.afterMsg = (box, info) => {
   if (prevAfterMsg) prevAfterMsg(box, info);
   // (rs.reportHistory: 5.0.5 keeps the past years' reports in it too, AddNewMessage FUN_10071180)

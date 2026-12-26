@@ -880,4 +880,4 @@ routine and resources and checked pixel by pixel against `captures/` (640 x 480)
 
 ## The map's stars and lines (26 Dec 2026)
 
-Smaller stars, the program's own small pictures, the drag line's true size and the players' list in the program's order: `docs/mac201-findings.md`, the section of the same name (the same code; seen in the running 1.2F too).
+Smaller stars, the program's own small pictures, the drag line's true size and the players' list in the program's order: `docs/mac201-findings.md`, the section of the same name (the same code; seen in the running 1.2F too). The panel's one-pixel faults and blurred faces: the section after it.
