@@ -36,6 +36,9 @@ const HO = require('../js/engine.js'); Object.assign(HO.DATA, require('../js/dat
         R.rep[c] = { t: m.text, pl }; if (!R.first && !m.battle) R.first = await show([m, filler], 0); }
       R.firsts = await show([word(three ? 1012 : 1013), filler], 0);
       for (const s of G.stars) { const q = HO.rules(G).exploreQuality(G, me, s); if (R.explore[q]) continue; R.explore[q] = await show([filler, Object.assign(word(three ? 1029 : 1032, s.id), { explore: q })], 1); }
+      // turning the reports, by a click and by the space bar: every sound that is heard, one a report, and none as the last goes (GoToNextAnnouncement, FUN_004709ca)
+      R.turn = {}; for (const by of ['click', 'space']) { const L = [filler, word(1000), filler, word(three ? 1010 : 1011), word(three ? 1012 : 1013)].map(m => Object.assign({}, m)); await show(L, 0); const heard = [];
+        for (let i = 0; i < L.length; i++) { const c = document.querySelector('#msg .card'); heard.push(await play(() => by === 'click' ? c.click() : c.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })), 60)); } R.turn[by] = heard; }
       A.UI.inbox = []; A.UI.msgIdx = 0; A.renderMsg(); await wait(500); for (let k = 0; k < 9 && document.querySelector('.scrim'); k++) { A.closeModal(); await wait(60); }
       // the Report Window's rows
       me.reportLog = []; me.inbox = [word(1000), word(three ? 1011 : 1012), word(three ? 1012 : 1013), word(three ? 1077 : 1085)]; A.renderPanel(); await wait(150);
@@ -48,6 +51,7 @@ const HO = require('../js/engine.js'); Object.assign(HO.DATA, require('../js/dat
     let n = 0; for (const [c, r] of Object.entries(got.rep)) { const w = want(T, +c); if (w === 'explore') continue; if (got.same[c] != null && want(T, got.same[c]) !== w) { console.log(`     ${skin}: ${c} has ${got.same[c]}'s words, so its sound: "${r.t.slice(0, 60)}"`); continue; } n++; line('report ' + c, nm(w), r.pl, r.t); }
     for (const [q, pl] of Object.entries(got.explore)) line('explored, ' + q, nm(q === 'good' ? 6000 : q === 'mediocre' ? 6002 : 6001), pl);
     line('the first report', [], got.first); line('the first report, no funds', [], got.firsts);
+    for (const by in got.turn) [rules === '301' ? null : 7001, 7001, 2001, 3002, null].forEach((w, i) => line(`report ${i + 1} dismissed by ${by}`, w == null ? [] : nm(w), got.turn[by][i]));
     const K = got.clicks, three = rules === '301', click = (k, s, top) => { line('a click on ' + k, s, K[k] && K[k][0]); if (top && !top.test((K[k] || [])[1] || '')) out.push(`a click on ${k} opens "${(K[k] || [])[1]}"`); };
     click('credits', skin === 'mac3c' ? [10000] /* (the colour About box's own, DoAppleMenu @f3b48) */ : three ? [] : nm(7001), /about|spaceward/i); click('year', three ? ['beep'] : nm(7001)); click('funds', three ? [] : nm(3002)); click('alliance', three ? [] : nm(7001), three ? null : /alliance/i); click('below', win ? [] : ['beep']);
     console.log(`${out.length ? 'FAIL' : 'ok  '} ${skin} (${rules}): ${n} reports, ${Object.keys(got.explore).length} kinds of star, ${Object.keys(K).length} clicks`); for (const o of out) console.log('     ' + o); bad += out.length;

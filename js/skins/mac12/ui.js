@@ -6595,6 +6595,7 @@ if (V3) {
     // You Won and You Lost 2.0.1's ALRT 5040 / 5050 and their colour twins (Jake's shots 149-195))
     ...(V3 && !V4 ? { youWonLayout: (kind, Y, done) => { if (!own() || !G()) return false; const id = String((kind === 'won' ? 5040 : 5050) + (COLOUR3 ? 0 : 1)) /* (3.0.1 @161f7c, @161faa: one more on a screen of fewer than 16 colours) */, F = lang() === 'fr' && ALERTS301FEND[id]; alertById20(id, [F ? F[2].find(x => x[0] === 't')[2] : tr12(Y.text)], F ? F[2][0][2] : tr12(Y.ok), done, F).querySelector('button').dataset.ends = 1; return true; } } : {}),
     ...(V3 ? { nameStarLayout,
+      quietNext: true, // (turning to the next report plays that report's own sound and nothing else, and the last one goes in silence: GoToNextAnnouncement @161bc8, 4.0.5's @152184)
       // (a taken name: NameAStar @1424b2, 4.0.5's @10244c, shuts its window, says so in the standard alert (4001.18), then starts over with an empty field)
       starTaken: (words, again) => { if (!own() || !G()) return false; std301(words, () => setTimeout(again, 0)); return true; /* (after the Return that shut it: else it would press the new window’s OK too) */ },
       // the page's own alerts (a battle whose record is gone, a turn already ended) are the program's StandardAlert, picture and all; in the game's language; words too long for its text take 3.0.1F's taller one (std301), and only what that can't hold keeps the plain window

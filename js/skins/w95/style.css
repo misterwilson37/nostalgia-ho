@@ -298,6 +298,9 @@ html.w95win .scrim > .win ul.reports, html.w95win .scrim > .win .lb, html.w95win
 /* the dialogs drawn from SPACEHO.EXE's templates (screen.js W95DLG) */
 html.w95win .scrim > .win.w95dlgwin { padding: 0; width: auto; max-width: none; max-height: none; overflow: visible; border: 1px solid #000; box-shadow: none; border-radius: 0; }
 html.w95win .scrim > .win.w95dlgwin > .wtitle { display: none; }
+/* the remake's own windows with a title: Windows 95's caption is one colour (#000080, the main window's: the two-tone one is Windows 98's), and its close box has its X */
+html.w95win .scrim > .win > .wtitle { background: #000080; }
+html.w95win .scrim > .win > .wtitle > .close { background: #c0c0c0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='7' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h2v1h1v1h2V1h1V0h2v1H7v1H6v1H5v1h1v1h1v1h1v1H6V6H5V5H3v1H2v1H0V6h1V5h1V4h1V3H2V2H1V1H0z'/%3E%3C/svg%3E") center / 8px 7px no-repeat; box-shadow: inset -1px -1px 0 #808080; }
 /* (9 Dec 2026) placed as the program's dialogs are: every template is a popup at (0, 0) without DS_CENTER (SPACEHO.EXE's RT_DIALOG),
    so MFC centres it on its owner, the maximised main window, which covers the screen above Windows 95's 28-pixel taskbar: 14 program
    pixels above the screen's middle (the 12-16 measured in Jake's captures). The page is the screen; the bottom margin is the taskbar. */
