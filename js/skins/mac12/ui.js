@@ -3058,6 +3058,28 @@ function youWon405(kind, Y, done) {
   document.body.append(back); back.querySelector('button').focus();
   return true;
 }
+// 4.0.5's Radical Choice (DLOG 6170, 439 x 232, no title; DITL 6170; DoRadicalChoiceDlg @1529e2, read 26 Dec 2026, no capture): "You can cancel one research program:"
+// (4, 4), the four programs a row each: ICN# 3105 (user items 7-10, DRAWRADICALICON @152d7a) and the words (3-6, DRAWLINEDTEXTITEM @152cb8: 3 in, the baseline 2 above the foot).
+// A click on either picks that program: its icon is 4023 and a line goes through its words, 6 wider than they are; the same again un-picks it. OK cancels the one picked, none
+// picked cancels nothing; five minutes answer OK. With fewer than four programs there is no window. (It had been the remake's own window until then.)
+function radical405() {
+  const a = A(), el = a.el, g = G(), RH = H().rules(g).radicalHand; if (!RH || g.over) return false;
+  const cards = RH.cards(g, a.me()); if (cards.length !== 4) return false;
+  let pick = -1;
+  const src = (n) => { const im = a.IMG['dos:i' + n]; return im && im.src ? im.src : ''; };
+  const rows = cards.map((c, i) => {
+    const y = 40 + 36 * i, hit = (e) => { e.preventDefault(); pick = pick === i ? -1 : i; paint(); };
+    const pic = el('img', { src: src(3105), alt: '', style: at20([y - 8, 4, y + 24, 36]) + ';image-rendering:pixelated', onclick: hit });
+    const words = raw('span', H().say(g, c.text), { class: 'rad405', role: 'button', tabindex: '0', 'aria-pressed': 'false', style: `position:absolute;left:44px;top:${y}px;height:18px`, onclick: hit, onkeydown: (e) => { if (e.key === ' ') hit(e); } });
+    return { pic, words };
+  });
+  const paint = () => rows.forEach((r, i) => { r.pic.src = src(i === pick ? 4023 : 3105); r.words.classList.toggle('cut405', i === pick); r.words.setAttribute('aria-pressed', String(i === pick)); });
+  const ok = () => { a.closeModal(); if (pick >= 0) { RH.discard(g, a.me(), cards[pick].id); a.save(); } };
+  a.modal('', dlog20(439, 232, txt20(tr12('You can cancel one research program:'), [4, 4, 21, 434]), ...rows.flatMap(r => [r.pic, r.words]),
+    el('button', { type: 'button', 'data-timed': 1, class: 'ok20 def20', style: at20([188, 368, 208, 426]) + ';min-width:0;padding:0', onclick: ok }, raw('span', 'OK'))),
+    { cls: 'mac12 dl20w', label: 'Radical Research' });
+  return true;
+}
 // 4.0.5's Armageddon question (ALRT 3240-3244, one at random: 291 x 194; the line (12, 16, 273, 72: left, top, right, bottom), PICT 3020 (16, 112), Cancel (140, 160), OK
 // (212, 160, default); shot 167). The ruleset's line is the Windows program's ("?  It'll"): the Mac's has one space and its own apostrophe.
 // 3.0.1's ALRTs 3240-3244 and 3250-3255 (4.0.1's and 4.0.5's are the same, byte for byte): 291 x 194, OK (160, 212, 180, 270), Cancel (160, 140, 180, 198), the words (16, 12, 72, 273), but
@@ -6608,6 +6630,7 @@ if (V3) {
       alertBox: (paras) => { if (!G()) return null; const b = std301(paras.join('\n')); if (tooLong301(b)) { b.remove(); return null; } b.setAttribute('translate', 'no'); return b; },
       // (3.0.1's FollowPathDrag, before @151aa0: ALRT 3330 the first time in a session a fleet is dragged out of its reach, the flag DAT_00eff3c8; after that the
       // line with no arrows says it. 301c-alert3330. Mac 4.0.5's FollowPathDrag has the same, its flag DAT_00efd680)
+      quietRange: () => !!G() && ['301', 'mac405'].includes(H().rules(G()).id), // (nor is there any sound: ALRT 3330's branch plays none)
       outOfRangeAlert: () => { if (!G() || !['301', 'mac405'].includes(H().rules(G()).id)) return false; if (!FUEL301) { FUEL301 = true; alert301(3330); } return true; },
       confirm: (text, yes, labels) => (own() && isArm(text) ? armAsk405(text, yes, labels) : false) } : {}),
     // (the abandon warning at End Turn, which 2.0.1's and DOS 2.0's rules ask: 3.0.1's program still has the alert, ALRT 5060, item for item 2.0.1's (3.0.1F's words are 1.2F's), though nothing in it asks any more;
@@ -6639,6 +6662,8 @@ if (V3) {
       if (name === 'give') return give301();
       if (name === 'chat') return chat301();
       if (name === 'organize' || name === 'group') return organize301(x[0]);
+      if (name === 'split' && x[0] && x[0].star != null) return organize301(x[0].star); // (a double tap on a fleet in the list: 3.0.1 splits a fleet in this window)
+      if (V4 && name === 'radical') return radical405();
       if (V4 && name === 'hall') return hall405(x[0]);
       if (V3 && name === 'hall') return hall301(x[0]);
       if (V4 && name === 'master') return master405();

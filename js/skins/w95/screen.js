@@ -1764,7 +1764,8 @@ function radicalDialog() {
   return true;
 }
 const prevWindowR = T.window;
-T.window = (name, ...args) => ((name === 'radical' && W95ON() && radicalDialog()) || (prevWindowR ? prevWindowR(name, ...args) : false));
+// ('group': a double tap on a fleet in the list, which opened the remake's window: 26 Dec 2026)
+T.window = (name, ...args) => ((name === 'group' && W95ON() && (organizeDialog(args[0]), true)) || (name === 'radical' && W95ON() && radicalDialog()) || (prevWindowR ? prevWindowR(name, ...args) : false));
 
 // ---------- start-up (unit 9): the splash as dialog 315 (shot 001) ----------
 // 231 x 251 units: the picture (control 1051, 231 x 149 at the top: the "Version 4" animation, js/skins/w95/ui.js title), the credits
@@ -2006,6 +2007,16 @@ T.nameStarLayout = (f, o) => {
 
 
 // (a taken name, asked about by the patch and by other versions' rules: the program's message box, then the window again, empty)
+// A fleet dragged further than its fuel goes: string 541 in the message box, once a run of the program (FUN_00413ba3's flag DAT_0059d2c4, FUN_0042f48f(0x29): 500 + 41),
+// with no sound; after that the drag just gives no order (26 Dec 2026; it had been the remake's own note)
+let fuelSaid = false;
+const fuel405 = () => { const g = A().G; return !!(W95ON() && g && H().rules(g).id === '405'); };
+T.quietRange = fuel405;
+T.outOfRangeAlert = () => { if (!fuel405()) return false;
+  if (!fuelSaid) { fuelSaid = true;
+    const L = ['Sorry, but that fleet doesn’t have enough fuel to reach the selected destination.', 'You can tell this because there are no arrows on either end of the dragged line.'], t = L.map(TL);
+    T.confirm(t[0] === L[0] ? t.join('\n').replace('’', "'") : t.join('\n'), () => {}, [TL('OK')]); } // (the program's apostrophe is the plain one)
+  return true; };
 T.starTaken = (words, again) => W95ON() && T.confirm(words, () => {}, [TL('OK')], () => setTimeout(again, 0));
 
 // The remake's plain questions (T.confirm): the armageddon device's (4.0.5's two lists, rs.armageddonAsk) as dialog 376 (shots 086, 298, 299:

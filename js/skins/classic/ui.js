@@ -1288,7 +1288,7 @@ function onUp(e) {
   else if (autoRoute(f, tgt)) Sound.play(4001);
   // (1.2: ALRT 3330 the first time in a session, FollowPathDrag's flag at A5-0x34a; no sound)
   else if (alertWords('fuel')) { if (!UI.fuelOnce) { UI.fuelOnce = true; alertOver(alertWords('fuel'), (G.opts && G.opts.lang) || HO.ownLanguage(HO.ownRules(G))); } }
-  else { Sound.play(7016); if (HO.rules(G).fuelAlert === '505') fuelAlert(HO.say(G, HO.DATA.alerts[29]), 'ho5.fuelAlert505'); else if (!(T.outOfRangeAlert && T.outOfRangeAlert(f, tgt))) toast(outOfRange(f, tgt)); } // (T.outOfRangeAlert: a skin's own box, the Amiga's "Hm? Quo vadis?")
+  else { rangeBeep(); if (HO.rules(G).fuelAlert === '505') fuelAlert(HO.say(G, HO.DATA.alerts[29]), 'ho5.fuelAlert505'); else if (!(T.outOfRangeAlert && T.outOfRangeAlert(f, tgt))) toast(outOfRange(f, tgt)); } // (T.outOfRangeAlert: a skin's own box, the Amiga's "Hm? Quo vadis?")
   UI.hover = null; draw(); renderPanel(); save();
 }
 // Plan route…: a clicked (or tapped) star is the next stop
@@ -1673,7 +1673,7 @@ Object.assign(List, {
       else if (turnLock('route')) {}
       else if (HO.orderMove(G, f, tgt)) Sound.play(4001);
       else if (autoRoute(f, tgt)) Sound.play(4001);
-      else { Sound.play(7016); fuelAlert(); }
+      else { rangeBeep(); if (!(T.outOfRangeAlert && T.outOfRangeAlert(f, tgt))) fuelAlert(); } // (a skin's own box, as the mouse's drag has it)
       save();
     }
     renderPanel(); draw();
@@ -1682,6 +1682,8 @@ Object.assign(List, {
 List.t = null;
 // rs.fuelAlert '505' (FUN_1008c5f0: Alert String 30, shown once, then the drag just gives no orders;
 // the preference bit 1 at +0x290): the mouse drag shows it the first time and says nothing after
+// (T.quietRange(): the program says nothing as it refuses a drag, 3.0.1's and 4.0.5's FollowPathDrag)
+function rangeBeep() { if (!(T.quietRange && T.quietRange())) Sound.play(7016); }
 function fuelAlert(text, key) {
   key = key || 'ho5.fuelAlert';
   let seen = false; try { seen = localStorage.getItem(key) === '1'; localStorage.setItem(key, '1'); } catch (e) {}
@@ -4201,7 +4203,7 @@ function openBattlePanel(b, live) {
   // (T.battleGaps(): a skin's own pauses, ms, between rounds and between shots; the remake's 160 and 110 less 2 a shot, at least 18, else)
   const GAPS = T.battleGaps ? T.battleGaps() : null;
   // a skin's own battle window, drawn as its version draws it (T.battleWindow: the Mac 1.2 skin's, DoOneBattle @d07d0)
-  // (T.battleWindowAlways: a skin whose program's own window stays with modern conveniences on: the Mac 1.2, 2.0.1 and 3.0.1 skins)
+  // (T.battleWindowAlways: a skin whose program's own window stays with modern conveniences on: the Mac skins to 4.0.5, Windows 95, the Palm)
   if (T.battleWindow && (!modern() || T.battleWindowAlways)) { T.battleWindow(b, { verBattle, shotSnd, tl, live: !!live }); return; }
   const rs = HO.rules(G), viewer = b.sides.includes(ME) ? ME : b.sides[0];
   const alive = b.start.map(() => true), hurt = [];

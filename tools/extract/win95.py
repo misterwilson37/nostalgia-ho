@@ -94,7 +94,7 @@ def main(exe):
     # pair each picture with its mask
     masks = {}
     for i, im in bmps.items():
-        for d in (3000, 7000, 14000):
+        for d in ((7000, 3000, 14000) if im.size == (16, 16) else (3000, 7000, 14000)):  # (FUN_0042e908; for 12000 to 13001 N+3000 is another picture's mask, a plain disc)
             m = bmps.get(i + d)
             if m is not None and m.size == im.size and not is_mask(im) and is_mask(m):
                 masks[i] = i + d

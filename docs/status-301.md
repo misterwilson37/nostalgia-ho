@@ -12,6 +12,8 @@ Sources (private repo `nostalgia-ho-sources`):
 - Decompile: `decompiled/mac-3.0.1/` (`all.c`, `c/<segment>/<address>-<routine>.c`, `asm/`, `index.tsv`; remade 16 Nov 2026).
   Mac 2.0.1's is `decompiled/mac-2.0.1/`, for side-by-side reading of a routine that changed.
 
+**26 Dec 2026, by touch:** a double tap on a fleet opens the program's Organize window (it was the remake's Split), and a fleet dragged past its fuel has ALRT 3330 as with the mouse, with no sound (FollowPathDrag @15118e plays none). `tools/own-windows-check.js` holds them, modern conveniences on.
+
 **26 Dec 2026, Firefox:** the windows' frames and buttons came out smeared there on a page the Mac's screen is enlarged on (Firefox scales a border picture's slices wrongly on a zoomed element); it now gets the same pixels as background pieces (`tools/mac-frames-firefox.py`, the end of `js/skins/mac12/panel.css`), 4.0.5's and 2.0.1's too.
 
 **25 Dec 2026, the keys on the map:** typing a planet's name picks it (KeyPlanet @1504a0: seven letters, a new start after two seconds), Tab and the arrows go through your fleets there (TabThroughFleets @15102e), Return and Space turn the reports (KeyTheHo @180fcc). Read in the code, not tried in the running program; the remake had only 2.0.1's, and none here. The remake's own: the spending bars can be reached and moved from the keyboard. `tools/keys-check.js`.
