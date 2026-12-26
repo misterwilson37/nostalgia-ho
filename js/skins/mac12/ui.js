@@ -6298,6 +6298,13 @@ function drawStar301(cx, i) {
 // path), unless it leaves a colony of yours being abandoned (slot +0xf, 4.0.5 +0x11). (4.0.5's turn-ended branch, GiveTurnEndedWarning, is
 // for a network game whose turn has been ended; the remake has none.)
 const DRAG301 = () => own() && !!G() && ['301', 'mac405'].includes(H().rules(G()).id);
+const DRAG12 = () => !V3 && !V4 && !window.HOMAC10 && own() && !!G(); // (1.2's and 2.0.1's: the older code, the same but for the edges' step)
+// let go over empty space: nothing changes; on the fleet's own star, pressed 16 ticks or more: its orders cleared, sound 4000 (orders or none); anything else is the page's (classic ui.js onUp)
+function drop12(f, tgt, o) {
+  const a = A(); if (tgt == null) return true; if (tgt !== f.star) return false;
+  if (o.ms < 16000 / 60 || (a.turnLock && a.turnLock('route'))) return true;
+  H().cancelMove(G(), f); a.Sound.play(4000); return true;
+}
 // PickStar @15039c (4.0.5 @1104ba): the first star, in the galaxy's order, whose cell is within one of the pointer's (a 3 x 3 cell square),
 // skipping a star gone supernova (+0x5c, 4.0.5 +0x72, 111 or more: not drawn either, drawStar301)
 function pick301(px, py) {
@@ -6323,15 +6330,15 @@ function cmdDrag405(e, sid) {
 let EDGE301 = null;
 function edge301() {
   const a = A(), d = a && a.UI.drag, v = mapView();
-  if (!d || !(d.fleet != null || d.from != null) || !DRAG301() || !v) { clearInterval(EDGE301); EDGE301 = null; return; }
-  const [w, h] = mapSize(), z = v.s / 2, step = (V4 ? 2 : 1) * (z === 17 ? 2 : 3);
+  if (!d || !(d.fleet != null || d.from != null) || !(DRAG301() || DRAG12()) || !v) { clearInterval(EDGE301); EDGE301 = null; return; }
+  const [w, h] = mapSize(), z = v.s / 2, step = DRAG12() ? 1 : (V4 ? 2 : 1) * (z === 17 ? 2 : 3);
   const dh = d.x < z ? -step : d.x > w - z ? step : 0, dv = d.y < z ? -step : d.y > h - z ? step : 0;
   let moved = false;
   if (dh && MB.h) moved = scrollBy12(MB.h, dh) || moved;
   if (dv && MB.v) moved = scrollBy12(MB.v, dv) || moved;
-  if (moved) { const k = pick301(d.x, d.y); if (k != null) d.last = k; a.UI.hover = k; a.draw(); }
+  if (moved) { const k = DRAG12() && a.starAt ? a.starAt(d.x, d.y) : pick301(d.x, d.y); if (k != null) d.last = k; a.UI.hover = k; a.draw(); }
 }
-function dragOn301() { if (!EDGE301 && DRAG301()) EDGE301 = setInterval(edge301, 1000 / 60); }
+function dragOn301() { if (!EDGE301 && (DRAG301() || DRAG12())) EDGE301 = setInterval(edge301, 1000 / 60); }
 function drop301(f, tgt, o) {
   const a = A(), g = G(), RS = H().rules(g), ME = a.ME;
   if (tgt == null) return true;
@@ -6658,10 +6665,16 @@ window.HOMAC12 = {
   routesOver: true,
   // MapLine @c6f7e is called only from FollowPathDrag @c69d6 (the same code in 1.2F and 2.0.1): a route line shows only while a fleet is dragged, and every capture of one has the pointer at its tip; a line that stays is a modern convenience
   routesDragOnly: true,
+  // (ClickInGalaxyMap @c5f5e, 2.0.1 @c5fd4, and FollowPathDrag @c69d6, 2.0.1 @c69ba, 3.0.1's code: a press on any star selects it and starts the line, with the star's chosen fleet or none, then
+  // grey with the distance alone; over empty space it stays on the last star; near the pane's edges the map scrolls a cell at a time. 26 Dec 2026; docs/12-findings.md)
+  dragKeep: () => DRAG12(),
+  starDrag: (sid) => (DRAG12() ? starDrag301(sid) : false),
+  starFleet: (sid) => { if (!DRAG12()) return null; const f = fleetAt301(sid); return f && !f.sat ? f.id : null; },
+  dropFleet: (f, tgt, o) => (DRAG12() ? drop12(f, tgt, o) : false),
   // (MapLine: one StarLine for every leg of the way DeterminePath found, each with its own distance, and heads at both ends of each when the fleet can come back or the star is yours. Until
   // 26 Dec 2026 a way through your colonies was one straight arrow with the straight distance, as if it could be flown: Jake)
   dragRoute(cx, d) {
-    if (!own()) return false; if (!d.star) return true;
+    if (!own()) return false; dragOn301(); if (!d.star) return true;
     if (d.legs && d.legs.length > 2) { for (let i = 1; i < d.legs.length; i++) { const p = d.legs[i - 1], q = d.legs[i]; starLine(cx, { x1: p.x, y1: p.y, x2: q.x, y2: q.y, ok: true, round: d.back, turns: q.turns, dist: q.dist }); } return true; }
     return starLine(cx, { x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2, ok: d.ok, round: window.HOMAC10 ? d.round : d.back, turns: d.turns, dist: d.dist });
   },

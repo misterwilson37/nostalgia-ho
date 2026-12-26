@@ -537,7 +537,7 @@ calls (`GETDC`, `LOADSTRING` …); they are imports, not code of the program.
 | `FUN_1080_072b` @1080:072b | — | fleet list check | NOT A RULE | interface |
 | `FUN_1080_0780 †` @1080:0780 | — | fleet list click | NOT A RULE | interface |
 | `FUN_1080_0831 †` @1080:0831 | — | fleet list scroll | NOT A RULE | interface |
-| `FUN_1080_0931 †` @1080:0931 | — | start dragging a fleet | NOT A RULE | interface |
+| `FUN_1080_0931 †` @1080:0931 | — | start dragging from a star, with a fleet or without | NOT A RULE | interface: js/skins/dos/ui.js starDrag |
 | `FUN_1080_09e5 †` @1080:09e5 | `FollowPathDrag` @c69ba | drag a fleet: route planned with DeterminePath as the mouse moves | RULE, implemented | js/engine.js orderMove with js/rules-dos.js route20 |
 | `FUN_1080_0ba7 †` @1080:0ba7 | `FollowPathDrag` @c69ba (the drop) | drop a fleet: the route stored; "not enough fuel" (box 3330); a colony ship without colonists warned (box 3300); dropping on its own star cancels | RULE, implemented | js/engine.js orderMove/cancelMove (warnings: skin) |
 | `FUN_1080_0e31 †` @1080:0e31 | — | button press | NOT A RULE | interface |
@@ -545,7 +545,7 @@ calls (`GETDC`, `LOADSTRING` …); they are imports, not code of the program.
 | `FUN_1080_0f12 †` @1080:0f12 | — | button helper | NOT A RULE | interface |
 | `FUN_1080_0f4d` @1080:0f4d | — | free the drag line | NOT A RULE | interface |
 | `FUN_1080_0f6e †` @1080:0f6e | — | draw the drag line clip | NOT A RULE | interface |
-| `FUN_1080_10ee †` @1080:10ee | — | draw the dragged route with arrows | NOT A RULE | interface |
+| `FUN_1080_10ee †` @1080:10ee | — | draw the dragged route with arrows | NOT A RULE | interface: js/skins/dos/ui.js dragLineD (26 Dec 2026) |
 | `FUN_1080_1453 †` @1080:1453 | — | draw an arrow head; never called (dead code) | NOT A RULE | dead code |
 | `FUN_1080_1530 †` @1080:1530 | — | empty routine (dead code) | NOT A RULE | dead code |
 
