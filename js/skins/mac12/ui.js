@@ -3577,20 +3577,20 @@ function nameStarLayout(f, o) {
   f.setAttribute('style', 'position:relative;width:281px;height:217px');
   // (4.0.5's DITL 4050 words: its rules give none of their own)
   const T4 = V4 ? ['You won the game, so you get to name a star.', 'Star names must be 2 to 7 characters long. ', '(If you’d rather not name a star, click “OK” with the name blank.)', 'New Star Name:'] : null;
-  if (V4 || V3) f.classList.add('dl20'); // (3.0.1's DLOG 4050 is 4.0.5's: Jake's 3.0.1 shot 151)
+  f.classList.add('dl20'); // (3.0.1's DLOG 4050 is 4.0.5's: Jake's 3.0.1 shot 151; 1.2F's and 2.0.1's the same box: until 26 Dec 2026 they had the page's own window, with a close box and room to spare)
   f.append(raw('p', T4 ? T4[0] : NS.text, { style: at(9, 6, 265, 35) + ';margin:0' }), raw('p', T4 ? T4[1] : NS.rule || '', { style: at(9, 45, 263, 34) + ';margin:0' }),
     raw('p', T4 ? T4[2] : NS.hint || '', { style: at(9, 82, 263, 34) + ';margin:0' }),
     V2 || V3 || V4 ? el('img', { src: V4 || V3 ? (a.IMG['dos:p3500'] || {}).src : window.HOMAC2_COLOUR ? 'assets/skins/mac2/sprites/p3500.png' : (a.IMG['dos:p3500'] || {}).src, // (4.0.5: PICT 3500 drawn by DRAWBWCOLORGOODGUY, shot 164) // (the colour game shows the black and white sketch too: the colour pictures' file has no 3500, shot105)
        alt: '', style: at(10, 118, 74, 74) + ';image-rendering:pixelated' }) : null, // (2.0.1's DITL 4050 item 4: PICT 3500 at (118, 10, 192, 84))
     raw('span', T4 ? T4[3] : NS.label || '', { style: at(95, 119, 150, 16) }), o.inp, o.err,
-    el('button', { type: 'submit', class: V4 || V3 ? 'ok20 def20' : null, style: at(196, 179, 58, 20) + ';min-width:0;padding:0' }, raw('span', NS.ok || 'OK')));
+    el('button', { type: 'submit', class: 'ok20 def20', style: at(196, 179, 58, 20) + ';min-width:0;padding:0' }, raw('span', NS.ok || 'OK')));
   [...f.childNodes].forEach(n => { if (n.nodeType === 3 && n.textContent === 'null') n.remove(); }); // (1.2 has no picture there: append wrote its null as the word "null", 17 Dec 2026)
-  if (V4 || V3) { // (Chicago 12 with its 16-pixel lines; the field a plain box 3 pixels round its DITL rect (97, 144, 187, 160): shot 164)
+  { // (Chicago 12 with its 16-pixel lines; the field a plain box 3 pixels round its DITL rect (97, 144, 187, 160): shot 164)
     f.querySelectorAll('p, span').forEach(q => { q.style.font = "15px/16px 'Mac Chicago 12', Chicago, sans-serif"; });
     o.inp.setAttribute('style', at(94, 141, 96, 22) + ";box-sizing:border-box;padding:0 3px;border:1px solid #000;border-radius:0;background:#fff;color:#000;font:15px/16px 'Mac Chicago 12', Chicago, sans-serif;outline:none");
   }
   if (V3) french301(f, 281, 217); // (4.0.5's window is the same)
-  return V4 || V3 ? 'mac12 dl20w' : true; // (4.0.5 and 3.0.1: the dialog frame and place of every 4.0.5 dialog)
+  return 'mac12 dl20w'; // (4.0.5 and 3.0.1: the dialog frame and place of every 4.0.5 dialog)
 }
 
 // ---------- a route line (StarLine @c70c4, MakeArrowRegion @12da0) ----------
@@ -4116,7 +4116,7 @@ function lowBox12(B) {
     if ((A().turnLock && A().turnLock('budget'))) return; // (online, after End Turn: rs.turnEnded, DoHBarClick's GiveTurnEndedWarning)
     const lk = rs.barLocked ? rs.barLocked(g, p, e.key) : null; if (lk) { a.beep(); return; }
     // (each move from the shares as the last move left them, as every original's drag loop does: DoHBarClick, FUN_1008a7a0, docs/fallbacks.md)
-    const set = (e2) => { const h = q.at(e2).h, f = Math.max(0, Math.min(1, (h - x0) / 77)), pm = log ? sc.toValue(f) : Math.round(f * 1000);
+    const set = (e2) => { const h = q.at(e2).h, f = Math.max(0, Math.min(1, (h - x0) / 77)), pm = H().barDragPm(g, sc, f);
       if (rs.dragShare) { const b = p.budget; const r = rs.dragShare(g, p, e.key, Math.max(0, Math.min(1000, Math.round(pm)))); if (r) { if (r.tech != null) b.tech = r.tech / 1000; if (r.savings != null) b.savings = r.savings / 1000; for (const k in r.col || {}) b.col[k] = r.col[k] / 1000; } }
       else e.set(pm / 1000);
       const c = lowBox12(B); box.replaceWith(c); box = c; };
@@ -5017,7 +5017,7 @@ function lowBox301(B) {
   if (V4) scrollBar301(q, x, 214, sepY, Y(FT), Math.max(0, slots.length - 2 - (brow - 2)), LOW301.bTop);
   else scrollBar301(q, x, 214, Y(181), Y(FT), Math.max(0, slots.length - brow), LOW301.bTop);
   // a bar set to f of its length (0 to 1), from the shares as they stand
-  const put = (e, f) => { const pm = log ? sc.toValue(f) : Math.round(f * 1000);
+  const put = (e, f) => { const pm = H().barDragPm(g, sc, f);
       if (rs.dragShare) { const b = p.budget; const r = rs.dragShare(g, p, e.key, Math.max(0, Math.min(1000, Math.round(pm)))); if (r) { if (r.tech != null) b.tech = r.tech / 1000; if (r.savings != null) b.savings = r.savings / 1000; for (const k in r.col || {}) b.col[k] = r.col[k] / 1000; } }
       else e.set(pm / 1000);
   };

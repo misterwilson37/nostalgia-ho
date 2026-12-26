@@ -2272,6 +2272,14 @@ function barScale(G, kind, pick) {
   return BAR_SCALES[id] || BAR_SCALES.linear;
 }
 
+// The share a budget bar is dragged to, per mille, from f, how far along the bar the pointer is (0 to 1). rs.barPixels: the program's bar is that many pixels long and its drag reads the mouse in whole
+// pixels (the Macs' DoHBarClick, 77: linear trunc(x * 1000 / 77), log the table's entry x), so its least step is some 13 per mille. That matters: the sharing among the other bars rounds up, bar by bar from the first
+// (rs.dragShare), and in steps of 1 or 2 per mille, which a page's finer pointer gives, the first and the last bars took nearly all of it (Jake, 26 Dec 2026, 1.2 with 21 colonies). Unset: the pointer as it is.
+function barDragPm(G, sc, f) {
+  const n = rules(G).barPixels, x = clamp(f, 0, 1); if (!n) return Math.round(sc.toValue(x));
+  const px = Math.floor(x * n + 1e-6); return Math.trunc(sc.toValue(px / n) + 1e-6);
+}
+
 // ---------- the battle window's ship panel (rs.battlePanel) ----------
 // A battle record's groups as the version drew them: one group a side's
 // ships of one design (5.0.5, iOS, the Palm: and of one stance, start[i].st),
@@ -2366,7 +2374,7 @@ function makeBattlePanel(cfg) {
 
 const API = {
   DATA, SHIP_TYPES, TYPES: SHIP_TYPES, TECHS,
-  BAR_SCALES, barScale, battleGroups, makeBattlePanel,
+  BAR_SCALES, barScale, barDragPm, battleGroups, makeBattlePanel,
   hoNamesOff, hoNamesOn, registerRules, registerAI, rules, rulesById, rulesIn, aiOf, LANGUAGES, languages, ownLanguage, languageName, languageChoices,
  playsOn, playOn, hasWon, ownRules, gameName, ownName, setLanguage, colonistsWrap, frPatchText, dePatchText, windowWords, say, saysIn, trSuffixes, feature, RULESETS, fixes, fixed, TRANSLATIONS_FIX, IOS_FILLINGS_FIX, hoedown, hoedownAll, setHoedown, setHoedownAll, say0, celsiusOf, panelFormat, panelTemp, panelTempT, panelC, gravText, gravRatio, gravToken, tempToken, tokenTenths, exploreNums, reportTemp, unitPref, c12Text, tempStatic, patchVersion,
   // [id, name] for the New Game window: the original games' rules by year of

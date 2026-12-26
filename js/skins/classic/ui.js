@@ -1708,7 +1708,7 @@ function bar(label, val, max, onSet, opts) {
   const set = (ev) => {
     const r = track.getBoundingClientRect();
     const x = Math.max(0, Math.min(1, opts.vertical ? (r.bottom - ev.clientY) / r.height : (ev.clientX - r.left) / r.width));
-    const f = sc.toValue(x) / 1000;
+    const f = opts.act === 'budget' && HO.rules(G).dragShare ? HO.barDragPm(G, sc, x) / 1000 : sc.toValue(x) / 1000; // (in the program's own whole pixels: rs.barPixels)
     track._v = f; setFill(fill, f, sc);
     onSet(f, false);
   };
