@@ -33,7 +33,10 @@ window.HOMAC10_BUILD = (K) => {
   // 1.0 was English only: its own windows and dialogs show in an English game; in another language the 1.2 skin's (its French, 1.2F's own
   // words; the others, the remake's), as the 1.2 skin keeps its windows to 1.2's languages. The map's pictures and the menus are 1.0's in every
   // language (the menus' words through js/ui-text.js)
-  const en = () => K.lang() === 'en';
+  // (every language since 26 Dec 2026, Crossover 48: the words through js/ui-text.js, L10 below and loc() inside K.raw and K.qdCanvas; until then
+  // German, Turkish and Spanish got the 1.2 look's windows, and French 1.0's English)
+  const en = () => true;
+  const L10 = (t, ...x) => A().tl(t, ...x);
   const ME = () => A().ME;
   const redraw = () => { const a = A(); if (a && a.G) { a.renderPanel(); a.draw(); } };
   const nice = (n) => K.nice(n);
@@ -157,16 +160,16 @@ window.HOMAC10_BUILD = (K) => {
     const a = A(), g = G(), p = a.me(), rs = H().rules(g), Wd = 283, HT = 117, x0 = 150, L = 100;
     const q = K.qdCanvas(Wd, HT, 'Budget Window');
     const humans = g.players.filter(pl => pl.human).length, done = humans > 1 && (g.done || []).includes(ME());
-    q.text(`Current Year : ${g.year}${done ? ' (done)' : ''}`, 4, 14);
-    q.text('Current Resources:', 4, 29);
-    q.text(`Money : ${money(p.savings)}`, 9, 38);
-    q.text(`Metal:  ${nice(p.metal)}`, 9, 47);
-    q.text('Income Last Turn:', 4, 65);
+    q.text(L10('Current Year : %s', g.year) + (done ? ' ' + L10('(done)') : ''), 4, 14, K.G9, { max: 140 });
+    q.text('Current Resources:', 4, 29, K.G9, { max: 140 });
+    q.text(L10('Money : %s', money(p.savings)), 9, 38, K.G9, { max: 136 });
+    q.text(L10('Metal:  %s', nice(p.metal)), 9, 47, K.G9, { max: 136 });
+    q.text('Income Last Turn:', 4, 65, K.G9, { max: 140 });
     const chg = p.chg || {};
-    q.text(`ΔMoney : ${money(chg.money || 0)}`, 9, 74);
-    q.text(`ΔMetal:  ${nice(chg.metal || 0)}`, 9, 83);
+    q.text(L10('ΔMoney : %s', money(chg.money || 0)), 9, 74, K.G9, { max: 136 });
+    q.text(L10('ΔMetal:  %s', nice(chg.metal || 0)), 9, 83, K.G9, { max: 136 });
     // (a later ruleset's interest, 2.0 on: the remake's own line; 1.0 paid none)
-    if (!H().rules(g).noInterest && p.lastInterest) q.text(`Interest:  ${money(p.lastInterest)}`, 9, 98);
+    if (!H().rules(g).noInterest && p.lastInterest) q.text(L10('Interest:  %s', money(p.lastInterest)), 9, 98, K.G9, { max: 136 });
     // the bars
     q.text('0', x0 + 1, 12); q.text(SOME ? 'some' : 'all', 0, 12, K.G9, { center: x0 + L / 2 }); q.text('100', 0, 12, K.G9, { right: x0 + L });
     q.hline(x0, 265, 16); q.vline(x0, 16, HT);
@@ -229,10 +232,10 @@ window.HOMAC10_BUILD = (K) => {
     if (!s) return q.c;
     const k = H().know(g, p, s.id), mineS = s.owner === ME();
     q.text(s.name, 3, 12); q.text(`(${Math.round(s.x)},${Math.round(s.y)})`, 54, 12);
-    const R = (lbl, val, v) => { q.text(lbl, 138, v); q.text(val, 0, v, K.G9, { right: 242 }); };
+    const R = (lbl, val, v) => { q.text(lbl, 138, v, K.G9, { max: 62 }); q.text(val, 0, v, K.G9, { right: 242 }); };
     if (mineS || k.explored) {
       const src = mineS ? s : k;
-      if (mineS) q.text(`Income: ${money(Math.round(H().planetIncome(g, p, s)))}`, 33, 23);
+      if (mineS) q.text(L10('Income: %s', money(Math.round(H().planetIncome(g, p, s)))), 33, 23, K.G9, { max: 100 });
       R('Population:', nice(H().popNum(g, mineS ? s.pop : (k.pop || 0))), 12);
       const t = H().seenT ? H().seenT(p, src) : src.temp;
       R('Temperature:', a.degF ? a.degF(t) : `${(+t).toFixed(1)}°F`, 22);
@@ -320,8 +323,9 @@ window.HOMAC10_BUILD = (K) => {
     const vals = () => { const t = keys.reduce((s, k) => s + (p.talloc[k] || 0), 0) || 1; return keys.map(k => Math.round(1000 * (p.talloc[k] || 0) / t)); };
     const draw = () => {
       q.rect(0, 0, Wd, HT, '#fff');
-      q.text('Tech Spending', 3, 12); q.text('100', 0, 13, K.G9, { right: 93 }); q.text('0', 0, 58, K.G9, { right: 93 });
-      q.text('Current Levels:', 3, 25);
+      // (in another language 1.2's shorter words for the title, 1.2F's and DOS 2.0's)
+      q.text(K.lang() === 'en' ? 'Tech Spending' : L10('Tech  Spending'), 3, 12, K.G9, { max: 72 }); q.text('100', 0, 13, K.G9, { right: 93 }); q.text('0', 0, 58, K.G9, { right: 93 });
+      q.text('Current Levels:', 3, 25, K.G9, { max: 88 });
       keys.slice(0, 5).forEach((k, i) => { q.text(names[i], 7, 35 + 10 * i); q.text(String(p.tech[k]), 58, 35 + 10 * i); });
       K.vbars(q, 96, 7, vals(), 2, names, toPix, geo); q.rect(94, 7, 96, 57, '#fff'); // (no ticks, as the figure)
     };
@@ -344,15 +348,15 @@ window.HOMAC10_BUILD = (K) => {
     const line = (t, o) => { const li = el('li', o || null); li.append(document.createTextNode(t)); li.setAttribute('translate', 'no'); ul.append(li); return li; };
     ms.forEach((m) => {
       const y = m.year != null ? m.year : g.year;
-      if (y !== yr) { if (yr != null) { line(`End of report for ${yr}.`); line(''); line(''); } line(`Report for new turn starting in ${y}.`); line(''); yr = y; }
+      if (y !== yr) { if (yr != null) { line(L10('End of report for %s.', yr)); line(''); line(''); } line(L10('Report for new turn starting in %s.', y)); line(''); yr = y; }
       // ("Using the mouse, select the name of a planet or fleet. Spaceward Ho! will automatically select that star or fleet and open the star
       // and/or fleet window if they aren't already open", p. 12: the star chosen and its Planet Window opened, then the report's own action)
       const li = el('li', { class: 'click', tabindex: 0, onclick: () => { if (m.star != null && g.stars[m.star]) { a.UI.sel = m.star; if (closed.has('planet') || hideAll) { closed.delete('planet'); hideAll = false; saveClosed(); } redraw(); } a.reportAction(m); } }); li.append(a.degText(H().say(g, m.text))); ul.append(li); line('');
     });
     // the battles reviewed this turn, as text (pp. 31, 40: below)
-    for (const t of battleTexts(g)) { if (t.year !== yr) { if (yr != null) { line(`End of report for ${yr}.`); line(''); line(''); } line(`Report for new turn starting in ${t.year}.`); line(''); yr = t.year; }
+    for (const t of battleTexts(g)) { if (t.year !== yr) { if (yr != null) { line(L10('End of report for %s.', yr)); line(''); line(''); } line(L10('Report for new turn starting in %s.', t.year)); line(''); yr = t.year; }
       t.lines.forEach((x, i) => { const li = line(x, i ? null : { class: 'click', tabindex: 0, onclick: () => { if (g.stars[t.star]) { a.UI.sel = t.star; redraw(); } } }); if (!i) li.style.fontWeight = 'bold'; }); line(''); }
-    if (yr != null) line(`End of report for ${yr}.`);
+    if (yr != null) line(L10('End of report for %s.', yr));
     const bc = el('canvas', { class: 'cv12' }), bar = el('div', { class: 'rbar10', 'aria-hidden': 'true' }, bc);
     const grow = K.qdCanvas(16, 16, ''); grow.c.classList.add('grow10'); grow.c.setAttribute('aria-hidden', 'true');
     grow.rect(0, 0, 16, 16, '#000'); grow.rect(1, 1, 15, 15, '#fff'); grow.x.strokeStyle = '#000'; grow.x.strokeRect(3.5, 3.5, 6, 6); grow.rect(6, 6, 12, 12, '#fff'); grow.x.strokeRect(5.5, 5.5, 7, 7);
@@ -544,8 +548,8 @@ window.HOMAC10_BUILD = (K) => {
 
   // The Help Window (p. 7; the figure is 174 x 67): what the pointer is over, in a few lines
   let helpEl = null;
-  function help10() { helpEl = A().el('div', { class: 'help10', style: 'height:56px', 'aria-live': 'polite' }); helpEl.textContent = HELP; return helpEl; }
-  const setHelp = (t) => { if (!t || t === HELP) return; HELP = t; if (helpEl) helpEl.textContent = t; };
+  function help10() { helpEl = A().el('div', { class: 'help10', style: 'height:56px', 'aria-live': 'polite' }); helpEl.textContent = L10(HELP); return helpEl; }
+  const setHelp = (t) => { if (!t || t === HELP) return; HELP = t; if (helpEl) helpEl.textContent = L10(t); };
   document.addEventListener('pointerover', (e) => {
     if (!document.documentElement.classList.contains('mac10lay')) return;
     const t = e.target.closest && e.target.closest('[data-help]'); if (!t) return;
@@ -634,7 +638,7 @@ window.HOMAC10_BUILD = (K) => {
         }
       });
       box.append(
-        label(`Ship Building Queue For  ${s.name}`, [21, 32, 37, 280]),
+        label(L10('Ship Building Queue For  %s', s.name), [21, 32, 37, 280]),
         label('Type', [61, 32, 77, 90]), label('Cost', [61, 165, 77, 210]), label('% Done', [61, 226, 77, 280]), label('Avail. Types', [61, 305, 77, 420]),
         list10([77, 29, 229, 274], rows, BQ.q, { label: 'Queue', redraw: draw }),
         list10([77, 303, 228, 436], ds.map(d => ({ cols: [[d.name, 7]] })), BQ.t, { label: 'Avail. Types', redraw: draw, dbl: () => add() }),
@@ -653,7 +657,7 @@ window.HOMAC10_BUILD = (K) => {
     const dl = K.dlog20(465, 305,
       button('Done', [261, 276, 280, 334], () => { a.closeModal(); a.save(); a.renderPanel(); }, { def: true }),
       button('Cancel', [261, 356, 281, 415], () => { s.queue = JSON.parse(before); s.loopQueue = loop0; a.closeModal(); a.renderPanel(); }), box);
-    a.modal('', dl, { cls: 'mac12 dl20w mac10dlg', label: 'Ship Building Queue For ' + s.name });
+    a.modal('', dl, { cls: 'mac12 dl20w mac10dlg', label: L10('Ship Building Queue For  %s', s.name).replace(/  +/g, ' ') });
     return true;
   }
 
@@ -706,20 +710,20 @@ window.HOMAC10_BUILD = (K) => {
   // Compare Players (p. 37; the figure is 460 x 281): "Item" and "Rank" over a box of lines, "Your Range tech is 6." with "2nd (tied)",
   // the five technologies, "You have 1 star.", "Your income is $20,686.", "Your ship power is 103.", then the turn's time limit and "There
   // are currently 5 players in the game." (players out, whose income is 0, not counted: p. 36); Done.
-  const ORD = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+  const ORD = (n) => (n === 1 ? L10('1st') : L10('%d' + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'), n));
   function compare10() {
     const a = A(), el = a.el, g = G(), me = a.me(), live = g.players.filter(p => p.alive && !p.surrendered);
     if (!H().rules(g).shipPower) return false; // ("ship power" is a ruleset's own measure: one without it keeps its own Compare window)
-    const rank = (f) => { const v = f(me), above = live.filter(p => f(p) > v).length, tie = live.filter(p => p !== me && f(p) === v).length; return ORD(above + 1) + (tie ? ' (tied)' : ''); };
+    const rank = (f) => { const v = f(me), above = live.filter(p => f(p) > v).length, tie = live.filter(p => p !== me && f(p) === v).length; return tie ? L10('%s (tied)', ORD(above + 1)) : ORD(above + 1); };
     const inc = (p) => Math.round(H().projected(g, p).income), pow = (p) => Math.round(H().shipStrength(g, p)), nst = (p) => H().colonies(g, p.id).length;
     const T = [['Range', 'range'], ['Speed', 'speed'], ['Weapons', 'weapons'], ['Defense', 'shields'], ['Mini', 'mini']];
-    const rows = T.map(([w, k]) => ({ cols: [[`Your ${w} tech is ${me.tech[k]}.`, 7], [rank(p => p.tech[k]), 211]] }));
+    const rows = T.map(([w, k]) => ({ cols: [[L10(`Your ${w} tech is %s.`, me.tech[k]), 7], [rank(p => p.tech[k]), 211]] }));
     const n = nst(me);
-    rows.push({ cols: [[`You have ${n} star${n === 1 ? '' : 's'}.`, 7], [rank(nst), 211]] });
-    rows.push({ cols: [[`Your income is ${money(inc(me))}.`, 7], [rank(inc), 211]] });
-    rows.push({ cols: [[`Your ship power is ${nice(pow(me))}.`, 7], [rank(pow), 211]] });
-    rows.push({ cols: [['There is no turn time limit.', 7]] });
-    rows.push({ cols: [[`There are currently ${live.length} players in the game.`, 7]] });
+    rows.push({ cols: [[n === 1 ? L10('You have 1 star.') : L10('You have %s stars.', n), 7], [rank(nst), 211]] });
+    rows.push({ cols: [[L10('Your income is %s.', money(inc(me))), 7], [rank(inc), 211]] });
+    rows.push({ cols: [[L10('Your ship power is %s.', nice(pow(me))), 7], [rank(pow), 211]] });
+    rows.push({ cols: [[L10('There is no turn time limit.'), 7]] });
+    rows.push({ cols: [[L10('There are currently %s players in the game.', live.length), 7]] });
     const st = { top: 0, pick: -1 }, box = el('div', { style: 'position:absolute;left:0;top:0;width:460px;height:281px' });
     const draw = () => { box.innerHTML = ''; box.append(label('Item', [8, 18, 24, 80]), label('Rank', [8, 211, 24, 280]), list10([24, 14, 219, 424], rows, st, { label: 'Compare Players', redraw: draw, pick: () => { st.pick = -1; } })); };
     draw();

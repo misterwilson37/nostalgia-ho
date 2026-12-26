@@ -16,7 +16,7 @@ html.macscale #low10 { zoom: var(--mac); }
 .win10 .tbar12 { cursor: default; }
 /* the Report Window's text (1.0's has no pictures: p. 12), Geneva 9, a line of 12 */
 .win10 .rep10 { position: relative; overflow: hidden; }
-.win10 .rep10 ul { list-style: none; margin: 0; padding: 0 0 0 4px; height: 100%; overflow-y: auto; scrollbar-width: none; font: 12px/12px 'Mac Geneva 9', Geneva, Verdana, sans-serif; color: #000; }
+.win10 .rep10 ul { list-style: none; margin: 0; padding: 0 18px 0 4px; /* (clear of the 16-pixel scroll bar: until 26 Dec 2026 the text ran under it) */ height: 100%; overflow-y: auto; scrollbar-width: none; font: 12px/12px 'Mac Geneva 9', Geneva, Verdana, sans-serif; color: #000; }
 .win10 .rep10 ul::-webkit-scrollbar { display: none; }
 .win10 .rep10 li { margin: 0; padding: 0; min-height: 12px; white-space: normal; }
 .win10 .rep10 li.click { cursor: pointer; }

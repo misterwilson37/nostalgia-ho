@@ -16,7 +16,8 @@
 const T = window.HOTHEME;
 const de = document.documentElement;
 de.classList.add('m5fam');
-const TL = (s) => { const a = window.HOAPI; try { return a && a.tl ? a.tl(s) : s; } catch (e) { return s; } };
+// (a 'mac5:' row of js/ui-text.js first: a word that must be short for its place here)
+const TL = (s) => { const a = window.HOAPI; if (!s) return s; try { if (!a || !a.tl) return s; const k = 'mac5:' + s; return a.tl(window.HOUI && HOUI.has(k) ? k : s); } catch (e) { return s; } };
 const A = () => window.HOAPI, H = () => window.HO;
 // a length in Mac pixels (the stylesheet's --u: --m5 CSS pixels each)
 const U = (n) => `calc(${n} * var(--u))`;
@@ -2081,6 +2082,9 @@ function dress(name) {
     bx(14, 171, 360, 61); bx(0, 13, 396, 290);
     put(fs.querySelector('legend label'), 8, 2, null, 18, 'm5cap');
     const modes = [...fs.querySelectorAll(':scope > label.chk')], ap = [...fs.querySelectorAll('.apslider')], W9 = (e, x, y, wd, c) => put(e, x, y, wd, 12, 'm5w9' + (c || ''));
+    // (the two lines that must fit the layout's places, in this look's own shorter words)
+    { const say = (e, en) => { const n = e && [...e.childNodes].filter(q => q.nodeType === 3 ? q.data.trim() : !q.matches('input')).pop(); if (n) n.textContent = (n.nodeType === 3 ? ' ' : '') + TL(en); };
+      say(modes[2], 'Turn Off When Something Interesting Happens'); say(fs.querySelector(':scope > p.note'), 'Battles, colonizations, tech level changes, etc.'); }
     put(modes[0], 19, 31, null, 18); put(modes[1], 14, 111, null, 18); put(modes[2], 22, 160, null, 18, 'm5cap');
     ap.forEach((e, k) => { const r = e.querySelector('input'), t = [...e.querySelectorAll('span')], x = 40 + 183 * k; r.classList.add('m5slid', 'pt'); put(r, x, 58, 115, 26); W9(t[0], x - 23, 87, 75); W9(t[1], x + 65, 87, 75); });
     put(fs.querySelector(':scope > hr'), 25, 146, 350, 3); W9(fs.querySelector(':scope > p.note'), 36, 188, 313, ' l m5wn');

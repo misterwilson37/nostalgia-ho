@@ -1312,7 +1312,7 @@ function dragShip(f) {
 function fleetItem(G, f, a) {
   const P = fleetPiles(G, f); if (!P) return null;
   const { piles, best } = P;
-  const cls = FLEET_CLASS[Math.max(0, ['scout', 'dread', 'fighter', 'tanker', 'colony', 'satellite', 'bio', 'decoy'].indexOf(best.d.type))].slice(0, 3);
+  const cls = rtr(FLEET_CLASS[Math.max(0, ['scout', 'dread', 'fighter', 'tanker', 'colony', 'satellite', 'bio', 'decoy'].indexOf(best.d.type))]).slice(0, 3);
   let name = best.n === 1 ? `1 ${cls} (${best.d.W}/${best.d.S})` : `${best.n} ${cls} (${best.d.W}/${best.d.S})s`;
   if (piles.length > 1) name += '+';
   const mine = f.owner === a.ME;
@@ -2152,7 +2152,7 @@ function openScrapIOS(own) { // (own: a ruleset other than the app's; see openSc
       for (const d of types) {
         const cv = a.IMG && HOTHEME.shipPic(d, a.IMG), sw = cv ? cv.width : 0, sh = cv ? cv.height : 0;
         // the type's words: FUN_1000358c8 (the type, no count, mine): "%s (%d/%d) %s", the name, Weapons / Shields and the class, cut to 39 (Jake's shot 013: "Stopper (2/2) Satellite"; the remake had the name alone)
-        const t1 = `${d.name} (${d.W}/${d.S}) ${CLASS_NAMES[Math.max(0, classOf(d.type))]}`.slice(0, 39), t2 = fillT(tmplS(26), count[d.id] || 0), tw = Math.max(labelW(t1, 16), labelW(t2, 16));
+        const t1 = `${d.name} (${d.W}/${d.S}) ${rtr(CLASS_NAMES[Math.max(0, classOf(d.type))])}`.slice(0, 39), t2 = fillT(tmplS(26), count[d.id] || 0), tw = Math.max(labelW(t1, 16), labelW(t2, 16));
         const w = sw + gd.a80 + tw, h = Math.max(sh, 16 * ARIAL_LINE * 2 + gd.a80);
         const item = UIEl('button', 'ios-scitem', { type: 'button', style: `width:${bpt(w * 0.8)};height:${bpt(h * 0.8)}` });
         const inner = UIEl('div', 'ios-scin', { style: `width:${bpt(w)};height:${bpt(h)};transform:scale(0.8)` });
@@ -2531,7 +2531,7 @@ function openFleetsRemake() {
     rows: mine.map(f => {
       const where = f.star != null ? G.stars[f.star].name : `${G.stars[f.from].name} → ${G.stars[f.to].name}`;
       const go = f.dest != null ? G.stars[f.dest].name + (f.path && f.path.length ? ' → …' : '') : f.to != null ? a.arrivesText(f, true) : '';
-      return { cells: [rs.fleetDesc ? HO.fleetText(G, f) : HO.fleetLabel(G, f), where, f.scrap301 ? rtr('to be scrapped') : go, f.sat ? '' : `${Math.floor(f.fuel)}/${HO.fleetMaxRange(G, f)}`], cls: f.scrap301 ? 'scrap' : '',
+      return { cells: [rs.fleetDesc ? HO.fleetText(G, f) : HO.fleetWordsText(G, f) || HO.fleetLabel(G, f), where, f.scrap301 ? rtr('to be scrapped') : go, f.sat ? '' : `${Math.floor(f.fuel)}/${HO.fleetMaxRange(G, f)}`], cls: f.scrap301 ? 'scrap' : '',
         tap: () => { a.UI.selFleet = f.id; a.UI.sel = f.star != null ? f.star : f.to; c.close(); a.renderPanel(); a.draw(); } };
     }) });
   return true;
@@ -3791,7 +3791,7 @@ function openBattleIOS(b, k) {
   return true;
 }
 // FUN_100035be4: "1 Sco (4/2)", "5 Fig (3/3)s" (see fleetItem)
-function fleetPileText(d, n) { const cls = FLEET_CLASS[Math.max(0, ['scout', 'dread', 'fighter', 'tanker', 'colony', 'satellite', 'bio', 'decoy'].indexOf(d.type))].slice(0, 3); return n === 1 ? `1 ${cls} (${d.W}/${d.S})` : `${n} ${cls} (${d.W}/${d.S})s`; }
+function fleetPileText(d, n) { const cls = rtr(FLEET_CLASS[Math.max(0, ['scout', 'dread', 'fighter', 'tanker', 'colony', 'satellite', 'bio', 'decoy'].indexOf(d.type))]).slice(0, 3); return n === 1 ? `1 ${cls} (${d.W}/${d.S})` : `${n} ${cls} (${d.W}/${d.S})s`; }
 
 // The fleets' dots as shapes (the patch, rs.fixes 'vectorDots'; always with a ruleset that is not iOS's or Android's). The app's dots are 22 x 22 pixel pictures, which a large window
 // shows as blocks. Each class is one simple shape: the Scout a diamond with a hollow, the Dreadnought a square, the Fighter a diamond, the Tanker an oval, the Colony Ship a circle, the

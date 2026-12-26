@@ -35,7 +35,8 @@
 'use strict';
 const T = window.HOTHEME;
 const de = document.documentElement;
-const TL = (s) => { const a = window.HOAPI; try { return a && a.tl ? a.tl(s) : s; } catch (e) { return s; } };
+// (a 'palm:' row of js/ui-text.js first: a word that is the Palm's alone, or one that must be short for its screen)
+const TL = (s) => { const a = window.HOAPI; if (!s) return s; try { if (!a || !a.tl) return s; const k = 'palm:' + s; return a.tl(window.HOUI && HOUI.has(k) ? k : s); } catch (e) { return s; } };
 const API = () => window.HOAPI;
 
 // ---------- the Palm's colours ----------
@@ -110,7 +111,7 @@ function placeCards() {
   else { m.style.left = Math.max(8, r.left) + 'px'; m.style.top = (r.bottom + 8) + 'px'; m.style.bottom = 'auto'; m.style.maxWidth = Math.max(200, Math.min(r.width, window.innerWidth - 16)) + 'px'; }
 }
 window.addEventListener('resize', setScale);
-T.palmScreen = PS;
+T.palmScreen = PS; T.palmPaint = () => paint(); T.palmOpen = (f) => ({ prefs: openPalmPrefs, auto: openPalmAutoPlay, about: () => pdOpen(PDF.about), ranks: () => pdOpen(PDF.ranks), congrats: () => pdOpen(Object.assign({}, PDF.congrats, { rank: 3 })), find: () => findStar(), menu: () => { PM.m = +f[4] || 0; openMenu(f.length > 4); } }[f.slice(0, 4) === 'menu' ? 'menu' : f] || (() => {}))();
 
 // ---------- a 160 x 160 picture, pixel by pixel ----------
 let fb = null, fbCtx = null, img = null;
@@ -205,6 +206,7 @@ function width(s, bold) { const f = fontOf(bold); let w = 0; for (const ch of s)
 function text(s, x, y, c, bold, maxW, plain) {
   if (!s) return 0;
   if (maxW != null) s = plain ? cutPlain(s, maxW, bold) : cut(s, maxW, bold);
+  if (PS.log) PS.log.push({ s, x, y, w: width(s, bold), h: fontOf(bold).ascent }); // (tools/palm-words-check.js)
   const f = fontOf(bold); let pen = x;
   for (const ch of s) {
     const g = glyph(f, ch), off = g[0], cols = g[2];
@@ -604,7 +606,7 @@ function keepHistory(a) {
 function wrapWords(t, w, bold) {
   const out = []; for (const para of String(t).split('\n')) { let line = ''; for (const word of para.split(' ')) { const tryL = line ? line + ' ' + word : word; if (width(tryL, bold) <= w || !line) line = tryL; else { out.push(line); line = word; } } out.push(line); } return out;
 }
-function button(label, x, y, w, bold) { frame(x, y, w, 12, BLACK, true); text(label, x + Math.ceil((w - width(label, bold)) / 2), y, BLACK, bold); }
+function button(label, x, y, w, bold) { if (PS.log) PS.log.push({ s: label, x: x + Math.ceil((w - width(label, bold)) / 2), y, w: width(label, bold), h: 9, room: w - 2 }); frame(x, y, w, 12, BLACK, true); text(label, x + Math.ceil((w - width(label, bold)) / 2), y, BLACK, bold); }
 function historyButtons(a, G, m) {
   if (!m) return [];
   const n = msgNo(m), out = [], ME = a.ME;
@@ -627,7 +629,7 @@ function paintHistory(a, G, ME) {
   fill(0, 0, RW, PS.H, WHITE); fill(RW, 0, 17, PS.H, WHITE);
   frame(1, 1, RW - 2, PS.H - 2, BLACK, true);
   text(TL('Message History'), 5, 2, BLACK, true);
-  if (N) text(TL('%d of %d').replace('%d', PS.hNum).replace('%d', N), 102, 2, BLACK);
+  if (N) text(TL('%d of %d').replace(/%[ds]/, PS.hNum).replace(/%[ds]/, N), 102, 2, BLACK);
   if (m) {
     const yr = /^Year (\d+):?$/.exec(String(m.text).trim()) || (msgNo(m) === 1012 && /(\d+)/.exec(m.text));
     if (yr) {
@@ -835,7 +837,7 @@ function alertGeom() {
 // a modal form's frame (Palm OS 4.1's, as the alerts and Preferences show it): a title bar with round top corners, a 2-pixel frame
 // with round bottom corners, all #330099
 function modalFrame(top, W, H) {
-  // (the rounded corners' outside pixels are white, nothing behind showing through: seen on the emulator 22 Dec 2026)
+ if (PS.log) PS.log = PS.log.filter(t => t.y + t.h <= top || t.y >= top + H || t.x >= W);  // (the rounded corners' outside pixels are white, nothing behind showing through: seen on the emulator 22 Dec 2026)
   for (const [x, y] of [[0, top], [1, top], [0, top + 1], [W - 2, top], [W - 1, top], [W - 1, top + 1], [0, H - 2], [W - 1, H - 2], [0, H - 1], [1, H - 1], [W - 2, H - 1], [W - 1, H - 1]]) px(x, y, WHITE);
   fill(2, top, W - 4, 1, PUSHED); fill(1, top + 1, W - 2, 1, PUSHED); fill(0, top + 2, W, 12, PUSHED);
   fill(2, top + 14, W - 4, H - top - 16, WHITE); fill(0, top + 14, 2, H - top - 16, PUSHED); fill(W - 2, top + 14, 2, H - top - 16, PUSHED);
@@ -1330,7 +1332,7 @@ function paintAutoPlay() {
   for (const o of F.objects) {
     if (!o.frame || o.type === 'title' || o.id === 1714 || (!on && AP_ON_ONLY.includes(o.id))) continue;
     const x = o.frame[0] + 2, y = o.frame[1] + 2;
-    if (o.type === 'label') String(o.text).split('\r').forEach((ln, i) => text(TL(ln.trim()), x, y + 11 * i, BLACK, o.font === 1));
+    if (o.type === 'label') TL(o.text).split('\r').forEach((ln, i) => text(ln.trim(), x, y + 11 * i, BLACK, o.font === 1));
     else if (o.kind === 'check box') { checkBox(x, y, !!(C[o.id] && C[o.id].checked)); if (o.text) text(TL(o.text), x + 17, y, BLACK, o.font === 1); }
     else if (o.kind === 'push button') { if (C[o.id] && C[o.id].checked) fill(x - 1, y - 1, 14, 14, BLACK); else frame(x, y, 12, 12, BLACK, false); }
     else if (o.kind === 'slider' && C[o.id]) slider(apSlider(o, C[o.id]), +C[o.id].value);
@@ -2352,7 +2354,7 @@ function closeFind() {
 }
 function showShipInfo(a, G, UI) { if (!PS.strip) return; PS.mode = UI.selFleet != null && (G.fleets.find(f => f.id === UI.selFleet) || {}).sat ? 'sats' : 'ships'; paint(); }
 const dismantleLabel = () => { const a = API(), f = a && a.G && a.curFleet && a.curFleet(); return TL(f && f.scrap301 ? 'Don’t Dismantle Current Fleet' : 'Dismantle Current Fleet'); };
-const evacuateLabel = () => { const a = API(), sid = a && a.G ? a.UI.sel : null; return sid != null && a.evacuateLabel ? a.evacuateLabel(sid, TL('Evacuate Planet')) : TL('Evacuate Planet'); };
+const evacuateLabel = () => { const a = API(), sid = a && a.G ? a.UI.sel : null; return sid != null && a.evacuateLabel ? TL(a.evacuateLabel(sid, 'Evacuate Planet')) : TL('Evacuate Planet'); };
 // [label, action, feature, checked, ghosted, key]
 T.menuLayout = {
   Game: [[tl('About Spaceward Ho!…'), () => pdOpen(PDF.about)], '-',
@@ -2396,10 +2398,10 @@ const MENUS = () => { const L = PS.form === 'creation' ? CREATION_MENU : T.menuL
 const itemText = (it) => String(typeof it[0] === 'function' ? it[0]() : it[0]).replace(/\u2026/g, '...');
 const HOUI_LANG = () => (window.HOUI && window.HOUI.lang) || 'en';
 function menuGeom() {
-  const ms = MENUS(); let x = 9;
+  const ms = MENUS(), all = ms.reduce((n, m) => n + width(TL(m.name), true), 0), gap = Math.max(3, Math.min(7, Math.floor((PS.W - 13 - all) / Math.max(1, ms.length - 1)))); let x = 9; // (7 apart, as the program's; closer where a language's names wouldn't fit)
   return ms.map((m) => {
     const t = TL(m.name), w = width(t, true), g = { name: m.name, text: t, x, w, items: m.items };
-    x += w + 7;
+    x += w + gap;
     const keyed = m.items.some(it => it !== '-' && it[5]);
     const counted = m.items.filter(it => it !== '-' && !(m.name === 'Game' && it === m.items[0]));
     const maxW = Math.max(...counted.map(it => width(itemText(it), true)), ...m.items.filter(it => it !== '-').map(it => width(itemText(it), true) - 30));
@@ -2421,6 +2423,7 @@ const PM = { open: false, m: 0, hi: -1 };
 function drawMenus() {
   if (!PM.open) return;
   const gs = menuGeom(), g = gs[PM.m];
+  if (PS.log) PS.log = PS.log.filter(t => t.y > 14 && (t.y > 14 + g.dh || t.x + t.w < g.dx || t.x > g.dx + g.dw));
   // the bar
   const RW = PS.W; // (a grown screen: the bar as wide as it)
   // (the bar's rounded corners and its shadow's ends are white, the map not showing through: seen on the emulator 22 Dec 2026)
@@ -2442,7 +2445,7 @@ function drawMenus() {
     if (r.it === '-') { for (let x = L + 1 + ((L + 1) & 1); x < R; x += 2) px(x, r.y + 2, BLACK); return; } // (the dots on even x: the emulator, 22 Dec 2026)
     const on = i === PM.hi, c = on ? WHITE : BLACK;
     if (on) fill(L + 1, r.y, R - L - 1, 11, PUSHED);
-    text(itemText(r.it), L + 4, r.y, c, true, R - L - 6);
+    text(itemText(r.it), L + 4, r.y, c, true, r.it[5] ? R - 18 - kw - L : R - L - 6); // (short of its shortcut: only another language's words are cut)
     if (r.it[5]) text('\u0016' + r.it[5], R - 12 - kw, r.y, c, true);
   });
 }
