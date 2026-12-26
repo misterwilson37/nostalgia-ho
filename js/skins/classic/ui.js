@@ -1282,13 +1282,10 @@ function onUp(e) {
   else if (turnLock('route')) { draw(); renderPanel(); return; }
   else if (HO.orderMove(G, f, tgt)) {
     Sound.play(4001);
-    // (1.2's FollowPathDrag @c69d6: an empty colony ship sent away from your colony to a star not yours: ALRT 3300)
-    const aw = alertWords('emptyColony'), from = G.stars[f.star];
-    if (aw && from && from.owner === ME && G.stars[tgt].owner !== ME && !(f.colonists > 0) && HO.fleetDesigns(G, f).some(d => d.type === 'colony')) alertOver(aw, (G.opts && G.opts.lang) || HO.ownLanguage(HO.ownRules(G)));
+    emptyColonyAlert(f, tgt);
   }
   else if (autoRoute(f, tgt)) Sound.play(4001);
-  // (1.2: ALRT 3330 the first time in a session, FollowPathDrag's flag at A5-0x34a; no sound)
-  else if (alertWords('fuel')) { if (!UI.fuelOnce) { UI.fuelOnce = true; alertOver(alertWords('fuel'), (G.opts && G.opts.lang) || HO.ownLanguage(HO.ownRules(G))); } }
+  else if (ownFuelAlert()) {}
   else { rangeBeep(); if (HO.rules(G).fuelAlert === '505') fuelAlert(HO.say(G, HO.DATA.alerts[29]), 'ho5.fuelAlert505'); else if (!(T.outOfRangeAlert && T.outOfRangeAlert(f, tgt))) toast(outOfRange(f, tgt)); } // (T.outOfRangeAlert: a skin's own box, the Amiga's "Hm? Quo vadis?")
   UI.hover = null; draw(); renderPanel(); save();
 }
@@ -1672,8 +1669,9 @@ Object.assign(List, {
       if (scrapBlocks(f) && tgt !== f.star) { toast(scrapWords('heap')); HO.cancelMove(G, f); Sound.play(4000); }
       else if (tgt === f.star) { if (f.dest != null) { HO.cancelMove(G, f); Sound.play(4000); } }
       else if (turnLock('route')) {}
-      else if (HO.orderMove(G, f, tgt)) Sound.play(4001);
+      else if (HO.orderMove(G, f, tgt)) { Sound.play(4001); emptyColonyAlert(f, tgt); }
       else if (autoRoute(f, tgt)) Sound.play(4001);
+      else if (ownFuelAlert()) {} // (the ruleset's own alert, as the mouse's drag: Crossover 59)
       else { rangeBeep(); if (!(T.outOfRangeAlert && T.outOfRangeAlert(f, tgt))) fuelAlert(); } // (a skin's own box, as the mouse's drag has it)
       save();
     }
@@ -1684,6 +1682,17 @@ List.t = null;
 // rs.fuelAlert '505' (FUN_1008c5f0: Alert String 30, shown once, then the drag just gives no orders;
 // the preference bit 1 at +0x290): the mouse drag shows it the first time and says nothing after
 // (T.quietRange(): the program says nothing as it refuses a drag, 3.0.1's and 4.0.5's FollowPathDrag)
+// (1.2: ALRT 3330 the first time in a session, FollowPathDrag's flag at A5-0x34a; no sound). True: the ruleset has its own words, whether or not they show this time
+function ownFuelAlert() {
+  const aw = alertWords('fuel'); if (!aw) return false;
+  if (!UI.fuelOnce) { UI.fuelOnce = true; alertOver(aw, (G.opts && G.opts.lang) || HO.ownLanguage(HO.ownRules(G))); }
+  return true;
+}
+// (1.2's FollowPathDrag @c69d6: an empty colony ship sent away from your colony to a star not yours: ALRT 3300)
+function emptyColonyAlert(f, tgt) {
+  const aw = alertWords('emptyColony'), from = G.stars[f.star];
+  if (aw && from && from.owner === ME && G.stars[tgt].owner !== ME && !(f.colonists > 0) && HO.fleetDesigns(G, f).some(d => d.type === 'colony')) alertOver(aw, (G.opts && G.opts.lang) || HO.ownLanguage(HO.ownRules(G)));
+}
 function rangeBeep() { if (!(T.quietRange && T.quietRange())) Sound.play(7016); }
 function fuelAlert(text, key) {
   key = key || 'ho5.fuelAlert';

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // A budget bar dragged slowly shares out the money as the program does (HO.barDragPm, rs.barPixels; Jake, 26 Dec 2026).
 //   node tools/bar-drag-check.js [--rules=12] [--skins=mac12,mac2c,dos,classic]      (5.0.5: --rules=original --skins=mac5; the same with palm, ios, android) (needs Playwright's Chromium)
-// A game with 18 colonies, shares set by hand; Tech is dragged from 33% to 8% by the mouse in steps of a quarter of a pixel. Every share asked for must be one the program's 77-pixel bar can ask for,
+// A game with 18 colonies, shares set by hand; Tech is dragged from 33% to 8% by the mouse in steps of a quarter of a pixel. Every share asked for must be one the program's bar (rs.barPixels, 77 by default) can ask for,
 // and each of the other bars must end within 1.5% of its fair part of what was let go.
 'use strict';
 const path = require('path'), { spawn } = require('child_process'), PORT = +(process.env.PORT || 9280 + (process.pid % 90)), arg = (k, d) => { const a = process.argv.find(x => x.startsWith('--' + k + '=')); return a ? a.slice(k.length + 3) : d; };
@@ -22,10 +22,10 @@ const SKINS = arg('skins', 'mac12,mac2c,dos,classic').split(','), RULES = arg('r
     // Tech's bar: the page's own row, or a drawn pane's (its data-bars)
     const at = () => p.evaluate(() => { const see = (n) => { const r = n.getBoundingClientRect(); return r.width > 20 && document.elementFromPoint(r.left + 3, r.top + r.height / 2) && n.contains(document.elementFromPoint(r.left + 3, r.top + r.height / 2)) ? r : null; };
       for (const n of document.querySelectorAll('.track[data-key="b:tech"]')) { n.scrollIntoView({ block: 'nearest' }); const r = see(n); if (r) return { x: r.left, y: r.top + r.height / 2, w: r.width }; }
-      for (const c of document.querySelectorAll('canvas.low12')) { const b = JSON.parse(c.dataset.bars || '[]').find(x => /^tech/i.test(x.label)), r = c.getBoundingClientRect(), k = r.width / +c.dataset.w; if (b) return { x: r.left + b.x * k, y: r.top + (b.y + b.h / 2) * r.height / +c.dataset.h, w: b.w * k }; } // (drawn, with data-bars)
+      for (const c of document.querySelectorAll('canvas.low12, canvas[data-help="budget"][data-bars]')) { const b = JSON.parse(c.dataset.bars || '[]').find(x => /^tech/i.test(x.label)), r = c.getBoundingClientRect(), k = r.width / +c.dataset.w; if (b) return { x: r.left + b.x * k, y: r.top + (b.y + b.h / 2) * r.height / +c.dataset.h, w: b.w * k }; } // (drawn, with data-bars)
       for (const n of document.querySelectorAll('[data-kbar^="low:"]')) if (/^tech/i.test(n.getAttribute('aria-label') || '')) { const r = n.getBoundingClientRect(); return { x: r.left + r.width * 2 / 81, y: r.top + r.height / 2, w: r.width * 77 / 81 }; } // (keyBars301: 2 round the bar)
       return null; });
-    await p.waitForTimeout(700); let T = await at(); for (let i = 0; !T && i < 24; i++) { const q = await p.evaluate(() => { const n = document.querySelector('canvas.low12'); if (!n) return null; const r = n.getBoundingClientRect(); return [r.left + r.width * 220 / 226, r.bottom - r.height * 6 / +n.dataset.h]; }); if (!q) break; await p.mouse.move(q[0], q[1]); await p.mouse.down(); await p.mouse.up(); /* (the pane's own down arrow) */ await p.waitForTimeout(100); T = await at(); }
+    await p.waitForTimeout(700); let T = await at(); for (let i = 0; !T && i < 24; i++) { const q = await p.evaluate(() => { const n = document.querySelector('canvas.low12, canvas[data-help="budget"][data-bars]'); if (!n) return null; const r = n.getBoundingClientRect(); return [r.right - r.width * 6 / +n.dataset.w, r.bottom - r.height * 6 / +n.dataset.h]; }); if (!q) break; await p.mouse.move(q[0], q[1]); await p.mouse.down(); await p.mouse.up(); /* (the pane's own down arrow) */ await p.waitForTimeout(100); T = await at(); }
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
     if (!T) wrong.push('no Tech bar found'); else {
       const shares = () => p.evaluate(() => { const q = HOAPI.me().budget, o = { savings: Math.round(q.savings * 1000), tech: Math.round(q.tech * 1000) }; for (const k in q.col) if (q.col[k]) o[HOAPI.G.stars[k].id] = Math.round(q.col[k] * 1000); return o; });

@@ -346,3 +346,7 @@ rules are 1.2's, warnings included, so it takes 1.2's answers (`WHY[10]`, `ASK[1
 come / won't come" and each piece of advice against real turns). The reports pass by unseen into the Report Window here, so the button is at
 the end of the report's line there; in the question's alert it is at the bottom left, clear of Cancel and Let 'em Die. The Budget Window draws
 the black line, so the answers speak of it (`why: { line: true }`). Seen in Chromium with a starving colony.
+
+## The map's drag and line (26 Dec 2026, Crossover 57)
+
+A fleet's drag and its line are now 1.2F's here too (`DRAG12`, `starLine` in `js/skins/mac12/ui.js`): a drop on empty space keeps the fleet's orders, a press on any star starts the line, the edges scroll, the line and its number are 1.2F's size. **By 1.2's code, not 1.0's**, which isn't here to read; the number is the leg's distance, as 1.2's, where it was the turns (1.0's manual doesn't say). Checked by `tools/drag-check.js --skins=mac10`; `tools/bar-drag-check.js --rules=10 --skins=mac10` finds the Budget Window's bars now and passes (Crossover 55).

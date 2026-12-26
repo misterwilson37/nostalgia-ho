@@ -18,7 +18,7 @@ const MAC = { turn: 7000, first: false, stay: 4000, go: 4001, mark: null, evac: 
 const LOOKS = {
   mac12: Object.assign({ rules: '12', want: T12 }, MAC), mac2: Object.assign({ rules: 'mac20', want: T201 }, MAC), mac2c: Object.assign({ rules: 'mac20', want: T201 }, MAC),
   dos: Object.assign({ rules: 'dos', want: T20 }, MAC, { turn: null }), 'dos:win31': Object.assign({ rules: 'dos', want: T20 }, MAC),
-  mac10: Object.assign({ rules: '10', want: T12 }, MAC, { about: false }), // (Mac 1.0, amiga's: no program to read, so 1.2's sounds by design, docs/mac10-skin.md; its Report Window is the manual's plain text, no credits row: about false)
+  mac10: Object.assign({ rules: '10', want: T12 }, MAC, { about: false, noStep: true }), // (its reports go by themselves, no bubble to click) (Mac 1.0, amiga's: no program to read, so 1.2's sounds by design, docs/mac10-skin.md; its Report Window is the manual's plain text, no credits row: about false)
 };
 const args = process.argv.slice(2), br = (args.find(a => a.startsWith('--browser=')) || '=chromium').split('=')[1];
 const looks = args.filter(a => !a.startsWith('--')), PORT = 8900 + (process.pid % 90);
@@ -55,7 +55,7 @@ const looks = args.filter(a => !a.startsWith('--')), PORT = 8900 + (process.pid 
         if (!m) { R.reports[c] = 'not made'; continue; }
         const won = [1009, 1033, 1034, 1035].includes(c) ? { battle: -9, _reviewed: true, won: c === 1033 ? true : c === 1034 ? false : undefined } : {}, x = Object.assign({ text: m[0] }, m[1], won);
         R.reports[c] = { text: m[0], kind: HO.report20Kind && HO.report20Kind(m[0]), pl: await show([filler, x], 1) };
-        if (c === 1010) R.first = await show([x], 0);
+        if (c === 1010) { R.first = await show([x], 0); await show([filler, x], 0); const go = () => document.querySelector('#msg .card').click(); R.step = await play(go); R.last = await play(go); R.left = A.UI.inbox.length - A.UI.msgIdx; }
       }
       R.explore = {}; for (const s of G.stars) { const q = HO.rules(G).exploreQuality(G, me, s); if (R.explore[q]) continue; const m = word(1031, s.id); R.explore[q] = await show([filler, Object.assign({ text: m[0] }, m[1])], 1); }
       A.UI.inbox = []; A.UI.msgIdx = 0; A.renderMsg();
@@ -87,6 +87,7 @@ const looks = args.filter(a => !a.startsWith('--')), PORT = 8900 + (process.pid 
     let n = 0; const notMade = [];
     for (const [c, r] of Object.entries(got.reports)) { if (typeof r === 'string') { notMade.push(c + (r === 'not made' ? '' : ' (' + r + ')')); continue; } n++; const w = L.want(+c); if (w !== 'explore') line('report ' + c, w, r.pl, r.text); }
     for (const [q, pl] of Object.entries(got.explore)) line('explored, ' + q, q === 'good' ? 6000 : q === 'mediocre' ? 6002 : 6001, pl);
+    if (!L.noStep) { line('a click to the next report (1010)', L.want(1010), got.step); line('a click on the last', null, got.last); if (got.left) out.push(`the clicks left ${got.left} report(s)`); }
     line('the first report (1010)', L.first ? 2000 : null, got.first);
     for (const [k, pl] of Object.entries(got.clicks)) line('a click on ' + k, L.want(1007), pl);
     for (const k of ['quiet', 'rowQuiet']) if (got[k]) line(k === 'quiet' ? 'a click in the fleet pane' : "another report's row", null, got[k]);

@@ -528,3 +528,5 @@ Read in Windows 2.0 (`FUN_1080_0163`, `0931`, `09e5`, `0ba7`, `10ee`; `FUN_1100_
 Compared pixel by pixel: DOS at its four zooms, its lines at the four zooms, the same but for the remake's own marks of fleets in flight; Windows' pictures, names, dots and lines at all four zooms, in 16 and in 256 colours, the same
 (`docs/win20-findings.md`, "26 December 2026"). **The Macs, seen running later the same day**, 1.2F and 2.0.1 in black and white: the line from any star, the line that stays over empty space, the short and the long press, the edge that
 scrolls under a still pointer; their stars and lines were drawn wrong and are now the program's (`docs/mac201-findings.md`, "The map's stars and lines").
+
+**The battle window with modern conveniences on (26 Dec 2026, Crossover 58):** the program's own, here and in the Windows look; the remake's plain one had come up in its place.

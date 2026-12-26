@@ -364,7 +364,8 @@ window.HOTHEME = {
   // (the DOS program, recorded 20 Dec 2026 in DOSBox-X: --more-- plays only the next report's own sound and the click that closes the
   // bubble none, so no "next message" click; and a turn ends in silence, Ctrl+T in four turns there and six in DOSBox 0.74. The 7000 at the
   // end of a turn is the Windows program's (FUN_1050_1216, docs/dos-findings.md, "Sounds"), kept in the Windows look.)
-  quietNext: () => /\bos-dos\b/.test(document.documentElement.className),
+  // (Windows: FUN_10c0_116b, the step to the next report, calls the report's own sound and nothing else, and none as the last goes. The page's click came with it until 26 Dec 2026: Crossover 56)
+  quietNext: true,
   quietTurnEnd: () => /\bos-dos\b/.test(document.documentElement.className),
   // (a click on the map away from every star: the DOS program plays 1000, the click, and the star stays selected; a star's click is silent.
   // Recorded 20 Dec 2026 in DOSBox-X, with the report bubble up and without; which routine plays it was not found: docs/dos20-findings.md item 3)
@@ -483,6 +484,7 @@ window.HOTHEME = {
   panel(panel, B) { panelDos(panel, B); },
   mapPixel() { return frameOn() ? [U, U] : null; },
   battleWindow(b, k) { battleDos(b, k); },
+  battleWindowAlways: true, // (with modern conveniences on too: the remake's plain window came up in its place until 26 Dec 2026, Crossover 58)
   mapInset() { return winOn() ? [17 * U, 17 * U] : frameOn() ? [8 * U, 14 * U] : [0, 0] ; }, // (the Windows program's scroll bars are 17 pixels)
   modernPan() { return frameOn(); },
   planetPx(s) { return frameOn() ? Math.round(s * 12 / 17) : Math.max(18, Math.min(52, s * 0.9)); }, // (measured: a star's ball is about 24 pixels at the zoom of 17 and 15 at 12)

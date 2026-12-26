@@ -1,16 +1,16 @@
 // Dragging on the galaxy map in the looks of Mac 1.2F, Mac 2.0.1, DOS 2.0 and Windows 2.0, by the mouse: a press on any star starts the line, with a fleet of yours or without; over empty space it
 // stays on the last star; let go there and nothing changes; on the fleet's own star a short press changes nothing and one of 16 ticks or more clears its orders; at the pane's edge the map
 // scrolls (FollowPathDrag, 1.2F @c69d6; FUN_1080_09e5 and 0ba7). (26 Dec 2026)
-//   NODE_PATH=$(npm root -g) node tools/drag-check.js [--skins=mac12,mac2,mac2c,dos,win31] [--modern] [--shots=folder]
+//   NODE_PATH=$(npm root -g) node tools/drag-check.js [--skins=mac10,mac12,mac2,mac2c,dos,win31] [--modern] [--shots=folder]
 'use strict';
 const path = require('path'), { chromium } = require('playwright'), { spawn } = require('child_process');
 const HO = require('../js/engine.js'); Object.assign(HO.DATA, require('../js/data.js'));
 const arg = (k, d) => (process.argv.find(a => a.startsWith('--' + k + '=')) || '=' + d).split('=').slice(1).join('='), modern = process.argv.includes('--modern');
-const RULES = { mac2: 'mac20', mac2c: 'mac20', mac12: '12', dos: 'dos', win31: 'dos' };
+const RULES = { mac10: '10', mac2: 'mac20', mac2c: 'mac20', mac12: '12', dos: 'dos', win31: 'dos' };
 (async () => {
   const port = 8700 + process.pid % 90, sv = spawn('python3', ['-m', 'http.server', '' + port, '--bind', '127.0.0.1'], { cwd: path.join(__dirname, '..'), stdio: 'ignore' });
   await new Promise(r => setTimeout(r, 700)); const b = await chromium.launch(); let bad = 0;
-  try { await Promise.all(arg('skins', 'mac12,mac2,mac2c,dos,win31').split(',').map(one)); } finally { await b.close(); sv.kill(); }
+  try { await Promise.all(arg('skins', 'mac10,mac12,mac2,mac2c,dos,win31').split(',').map(one)); } finally { await b.close(); sv.kill(); }
   async function one(sk) {
     const no = [], p = await (await b.newContext({ viewport: { width: sk.startsWith('mac') ? 660 : 1100, height: sk.startsWith('mac') ? 500 : 760 } })).newPage(); p.setDefaultTimeout(4000); p.on('pageerror', e => no.push('error ' + e.message));
     await p.goto(`http://127.0.0.1:${port}/?skin=${sk === 'win31' ? 'dos&os=win31' : sk === 'dos' ? 'dos&os=dos' : sk}`, { timeout: 25000 });

@@ -3717,7 +3717,7 @@ function legRegion12(x1, y1, x2, y2, ok, back) { // the region's pixels as [x, y
 }
 // a star's cell on the map: its corner and the pixels it is wide (the program's four zooms), and k, the size of a pixel (the closer zooms, the remake's, in proportion)
 function cell12(x, y, u) { const z = u < 7.5 ? 6 : u < 10.5 ? 9 : u < 14.5 ? 12 : 17; return { z, k: z === 17 ? u / 17 : 1, h: Math.round(x - u / 2), v: Math.round(y - u / 2) }; }
-function starLine12(cx, d) {
+function starLine(cx, d) {
   const u = A().UI.view.s / LY, p = cell12(d.x1, d.y1, u), q = cell12(d.x2, d.y2, u), k = p.k, half = Math.trunc(p.z / 2), at = (c) => [Math.round(c.h / k) + half, Math.round(c.v / k) + half];
   const [x1, y1] = at(p), [x2, y2] = at(q); if (x1 === x2 && y1 === y2) return true;
   const r = legRegion12(x1, y1, x2, y2, !!d.ok, !!d.round);
@@ -3775,43 +3775,6 @@ function drawStar12(cx, i) {
   const thin = r.z === 9, w = Math.round(cx.measureText(i.s.name).width) - (thin ? i.s.name.length : 0);
   cx.letterSpacing = thin ? '-1px' : '0px'; cx.fillText(i.s.name, r.x + Math.round(r.w / 2) - Math.trunc(w / 2), r.y + r.w + 8);
   cx.restore(); return 'all';
-}
-// (Mac 1.0's look, js/skins/mac10: the line as it was drawn for 1.2F until 26 Dec 2026, two of the map's pixels to one of the program's; its own program's not compared yet)
-function starLine(cx, d) {
-  if (!window.HOMAC10) return starLine12(cx, d);
-  const k = LY, dx = d.x2 - d.x1, dy = d.y2 - d.y1, len = Math.hypot(dx, dy);
-  if (len < 1) return true;
-  const ux = dx / len, uy = dy / len, nx = -uy, ny = ux, mx = (d.x1 + d.x2) / 2, my = (d.y1 + d.y2) / 2, L = len / 2 / k, w = 1;
-  const pts = [[w, L - w], [w, -L + w]];
-  if (d.ok) pts.push([w + 10, -L + 12 - w], [w + 12, -L + 10 - w], [0, -L], [-w - 12, -L + 10 - w], [-w - 10, -L + 12 - w]);
-  pts.push([-w, -L + w], [-w, L - w]);
-  if (d.ok && d.round) pts.push([-w - 10, L - 12 + w], [-w - 12, L - 10 + w], [0, L], [w + 12, L - 10 + w], [w + 10, L - 12 + w]);
-  // (a region is whole pixels: the shape is filled at the program's own pixel size, each pixel on or off, the grey one every other pixel, then
-  // laid on the map two of the page's to one of the program's with no smoothing; filled at the page's size the browser softened its edges)
-  const P = pts.map(([h, v]) => [(mx + k * (h * nx - v * ux)) / k, (my + k * (h * ny - v * uy)) / k]);
-  const t = d.turns != null ? String(!window.HOMAC10 && d.dist != null ? d.dist : d.turns) : null; // (the label is the leg's distance: Mac 2.0.1 captures, "Dist 5; Time 3" under a line marked 5; 1.2F's MapLine, StarLine and DeterminePath are the same code)
-  const X0 = Math.floor(Math.min(...P.map(p => p[0]))) - 1, Y0 = Math.floor(Math.min(my / k - 12, ...P.map(p => p[1]))) - 1;
-  const X1 = Math.ceil(Math.max(mx / k + 40, ...P.map(p => p[0]))) + 1, Y1 = Math.ceil(Math.max(...P.map(p => p[1]))) + 1;
-  const W = X1 - X0, Hh = Y1 - Y0, c = document.createElement('canvas'); c.width = W; c.height = Hh;
-  const q = c.getContext('2d');
-  q.fillStyle = '#fff'; q.beginPath(); P.forEach(([x, y], i) => (i ? q.lineTo(x - X0, y - Y0) : q.moveTo(x - X0, y - Y0))); q.closePath(); q.fill();
-  const img = q.getImageData(0, 0, W, Hh), px = img.data;
-  for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, on = px[i + 3] >= 128 && (d.ok || ((x + X0 + y + Y0) & 1) === 0); px[i] = px[i + 1] = px[i + 2] = 255; px[i + 3] = on ? 255 : 0; }
-  q.putImageData(img, 0, 0);
-  if (t != null) {
-    const bx = Math.floor(mx / k) - X0, by = Math.floor(my / k) - Y0;
-    q.font = G9; q.textAlign = 'left'; q.textBaseline = 'alphabetic';
-    const tw = Math.ceil(q.measureText(t).width);
-    q.fillStyle = '#000'; q.fillRect(bx, by - 11, tw + 4, 11);
-    // (the number in the Mac's bitmap Geneva 9, each pixel on or off)
-    const tc = document.createElement('canvas'); tc.width = tw + 4; tc.height = 11; const tq = tc.getContext('2d');
-    tq.font = G9; tq.textBaseline = 'alphabetic'; tq.fillStyle = '#fff'; tq.fillText(t, 3, 9);
-    const ti = tq.getImageData(0, 0, tw + 4, 11), td = ti.data;
-    for (let i = 0; i < td.length; i += 4) { const on = td[i + 3] >= 128; td[i] = td[i + 1] = td[i + 2] = 255; td[i + 3] = on ? 255 : 0; }
-    tq.putImageData(ti, 0, 0); q.drawImage(tc, bx, by - 11);
-  }
-  cx.save(); cx.imageSmoothingEnabled = false; cx.drawImage(c, X0 * k, Y0 * k, W * k, Hh * k); cx.restore();
-  return true;
 }
 
 // ---------- the map window's boxes as 1.2 draws them (MapWinProc; the rects from the program's initial data: planet 0,0-226,68,
@@ -6439,7 +6402,7 @@ function drawStar301(cx, i) {
 // path), unless it leaves a colony of yours being abandoned (slot +0xf, 4.0.5 +0x11). (4.0.5's turn-ended branch, GiveTurnEndedWarning, is
 // for a network game whose turn has been ended; the remake has none.)
 const DRAG301 = () => own() && !!G() && ['301', 'mac405'].includes(H().rules(G()).id);
-const DRAG12 = () => !V3 && !V4 && !window.HOMAC10 && own() && !!G(); // (1.2's and 2.0.1's: the older code, the same but for the edges' step)
+const DRAG12 = () => !V3 && !V4 && own() && !!G(); // (1.2's and 2.0.1's: the older code, the same but for the edges' step. Mac 1.0's look too since 26 Dec 2026: its program isn't here to read, and 1.2's is the nearest; Crossover 57)
 // let go over empty space: nothing changes; on the fleet's own star, pressed 16 ticks or more: its orders cleared, sound 4000 (orders or none); anything else is the page's (classic ui.js onUp)
 function drop12(f, tgt, o) {
   const a = A(); if (tgt == null) return true; if (tgt !== f.star) return false;
@@ -6757,6 +6720,7 @@ window.HOMAC12 = {
   ...(V2 ? { identify: (o) => { if (!G()) return false; identifyMac(o, 50); return true; } } : {}), // (2.0.1's DLOG 4000 is 3.0.1's, item for item)
   alertBox: (paras) => { const b = G() && own12Rules() ? alert20(paras) : null; if (b) b.setAttribute('translate', 'no'); return b; },
   battleWindow,
+  quietNext: true, // (turning to the next report plays that report's own sound and nothing else, and the last one goes in silence: GoToNextAnnouncement, 1.2F @131406, 2.0.1 @13135e; Crossover 56)
   ...(window.HOMAC10 ? {} : { chartFont: G9 }), // (Compare Players' chart in Geneva 9, as the running 2.0.1 has it; it was the page's own 9 pixels, small and soft. 26 Dec 2026)
   battleWindowAlways: true,
   // (the Edit menu's French title is 1.2F's "Edition", which the interface would take for its English word "Edition": written as it is)
@@ -6828,8 +6792,8 @@ window.HOMAC12 = {
   // 26 Dec 2026 a way through your colonies was one straight arrow with the straight distance, as if it could be flown: Jake)
   dragRoute(cx, d) {
     if (!own()) return false; dragOn301(); if (!d.star) return true;
-    if (d.legs && d.legs.length > 2) { const back = window.HOMAC10 ? d.back : window.HOAPI.legsBack20(d); for (let i = 1; i < d.legs.length; i++) { const p = d.legs[i - 1], q = d.legs[i]; starLine(cx, { x1: p.x, y1: p.y, x2: q.x, y2: q.y, ok: true, round: back, turns: q.turns, dist: q.dist }); } return true; }
-    return starLine(cx, { x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2, ok: d.ok, round: window.HOMAC10 ? d.round : d.back, turns: d.turns, dist: d.dist });
+    if (d.legs && d.legs.length > 2) { const back = window.HOAPI.legsBack20(d); for (let i = 1; i < d.legs.length; i++) { const p = d.legs[i - 1], q = d.legs[i]; starLine(cx, { x1: p.x, y1: p.y, x2: q.x, y2: q.y, ok: true, round: back, turns: q.turns, dist: q.dist }); } return true; }
+    return starLine(cx, { x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2, ok: d.ok, round: d.back, turns: d.turns, dist: d.dist });
   },
   routeLine(cx, d) { if (!own()) return false; return starLine(cx, { x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2, ok: true, round: d.round, turns: d.turns, dist: d.dist }); },
   nameStarLayout,
