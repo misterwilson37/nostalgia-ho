@@ -151,12 +151,17 @@ Two helpers in `js/engine.js` read them for the New Game window:
 The New Game window (`js/skins/classic/ui.js`, `newGameDialog`) has the original game's
 own window above a line: name, galaxy, hat, players, computers, IQ, home systems, shape,
 size, density, years per turn, best buddies with the game difficulty rating beside it, and
-the game options (each shown only for the rulesets that had it). Below the line are the
+the game options (each shown only for the rulesets that had it), and Create galaxy. Below the
+line, folded away until "Version, skin and options" is opened (26 Dec 2026; its heading says what
+is chosen; a look with its version's own window has a button for it instead), are the
 remake's own choices: **Version**, **Edition**, **Skin** and **OS look** in a row, then the
 unofficial patch, the modern conveniences and Choose sounds. The Skin menu lists the
 edition's own skins first (`rs.skins`), then a line, then the others; choosing an edition
 picks its first skin unless a skin was picked by hand this session. A ruleset without the
-fields above yet is placed by its `rs.version` (and a small table in `ui.js`).
+fields above yet is placed by its `rs.version` (and a small table in `ui.js`). After changing the
+window: `node tools/newgame-check.js` (its margins and size in every look with every version's rules;
+`--open`, `--w=390 --h=780`, `--shots=`) and `node tools/newgame-pick-check.js` (the folded choices,
+by real clicks).
 
 ## Fonts
 

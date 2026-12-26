@@ -29,7 +29,7 @@ const FIRST = (o) => { // (o: { clock, lang, scheme })
 };
 // ---- in the page, when asked: the elements of a locator's steps, with Playwright's own words in a selector (:visible, :has-text, :text-is, :text, text=, xpath=, nth=, >>)
 const IN = `
-const seen = (e) => { if (!e.isConnected) return false; const s = getComputedStyle(e); if (s.visibility !== 'visible') return false; if (s.display === 'contents') return [...e.children].some(seen); const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+const seen = (e) => { if (!e.isConnected) return false; const s = getComputedStyle(e); if (s.visibility !== 'visible') return false; if (s.display === 'contents') return [...e.children].some(seen); if (e.checkVisibility && !e.checkVisibility()) return false; /* (in a closed details: Firefox keeps its boxes) */ const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
 const norm = (t) => String(t || '').replace(/\\s+/g, ' ').trim(), textOf = (e) => e.tagName === 'INPUT' && /^(submit|button)$/.test(e.type) ? e.value : e.textContent;
 const has = (e, t) => t && t.re !== undefined ? new RegExp(t.re, t.fl).test(norm(textOf(e))) : norm(textOf(e)).toLowerCase().includes(norm(t).toLowerCase()), PS = /:(visible|has-text|text-is|text)\\b/;
 const css = (root, sel) => {

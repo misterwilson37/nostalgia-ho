@@ -131,6 +131,7 @@ html.mac301 .tcard .tskin:not([hidden]) { display: block; margin-top: 12px; }
 .cl20 .c20.sel img { filter: invert(1); }
 .cl20 .c20.off { opacity: .45; }
 .cg20 .dl20 { margin: 0 auto; }
+form.newgame:not(.m5ng) > .cg20 { grid-column: 1 / -1; } /* (New game options…: the program's box over the whole form's width, not on the first field beside it) */
 /* Create New Galaxy alone (cgDress: File > New Game…): the window is the dialog box, as wide as DITL 6080 */
 .win.ngwin.cgsolo { width: max-content; max-width: none; }
 .win.ngwin.cgsolo form.newgame { display: block; margin: 0; padding: 0; gap: 0; }

@@ -221,7 +221,7 @@ async function playOne(browser, rules, url) {
   // (an edition the window can't start yet is made through its version's other edition: FORM_AS)
   const knows = !FORM_AS[rules] || await page.evaluate(() => !!window.HONEWGAME_EDITIONS);
   if (!knows) await page.evaluate(() => { window.__hpEdition = true; });
-  await form.locator('select[name=rules]').selectOption(knows ? rules : FORM_AS[rules], { force: true });
+  await form.evaluate(f => { const d = f.querySelector('details.ngmore'); if (d) d.open = true; }).catch(() => {}); await form.locator('select[name=rules]').selectOption(knows ? rules : FORM_AS[rules], { force: true });
   // stay in the classic skin: picking a ruleset offers its own skin first (Cozy for the
   // Claude rules, Gemini's for Gemini's), which would reload the page into it; this test
   // is about the rules, and runs through the classic page

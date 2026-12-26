@@ -34,7 +34,7 @@ const submitForm = async (form) => { const b = form.locator('button[type=submit]
       { const lic = page.locator('[aria-label="Spaceward Ho! License"]').first(); if (await lic.isVisible().catch(() => false)) { await lic.locator('input').first().fill('Player'); await page.keyboard.press('Enter'); await sleep(600); } } // (DOS 2.0's licence window)
       await page.click('#tnew');
       const form = page.locator('form.newgame'); await form.waitFor({ state: 'attached' }); // (the iOS skin draws its own New Game screen over the form, which it fills)
-    await form.locator('select[name=rules]').selectOption(rules, { force: true });
+    await form.evaluate(f => { const d = f.querySelector('details.ngmore'); if (d) d.open = true; }).catch(() => {}); await form.locator('select[name=rules]').selectOption(rules, { force: true });
       { const sk = form.locator('select[name=skin]'); if (await sk.count()) await sk.selectOption(SKIN, { force: true }); }
       await form.locator('select[name=computers]').selectOption('2', { force: true }).catch(() => {});
       await (async (l) => { if (await l.locator('button[type=submit]:visible').count()) await l.locator('button[type=submit]:visible').first().click(); else await l.evaluate(f => f.requestSubmit()); })(form); await page.waitForFunction(() => window.HOAPI && HOAPI.G, null, { timeout: 15000 }); await sleep(600);

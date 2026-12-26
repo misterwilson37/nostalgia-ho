@@ -2120,7 +2120,7 @@ function dress(name) {
   // Preferences (PPob 139, shot 012): the program's part in its 429 x 300 at the layout's places; the remake's own options stay under the
   // line, as they are (no 5.0.5 window has them)
   if (name === 'prefs') {
-    const pr = w.querySelector('.prefs'); if (!pr || pr.querySelector('.m5prefs')) return;
+    const pr = w.querySelector('.prefs'); if (!pr || pr.querySelector('.m5prefs')) return; if (pr.querySelectorAll('fieldset.prefs5').length < 2) return; /* (rules without 5.0.5's own Preferences, Claude's: their plain list; laid out as 5.0.5's it threw, 26 Dec 2026) */
     const hr = pr.querySelector('hr.ngline'), box = elx('div', 'm5prefs'); box.style.width = U(429); box.style.height = U(300);
     const kids = [...pr.children]; const upto = hr ? kids.indexOf(hr) : kids.length;
     const part = kids.slice(0, upto); pr.insertBefore(box, pr.firstChild);

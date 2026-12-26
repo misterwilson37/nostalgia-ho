@@ -1804,6 +1804,13 @@ function dragBudget(p, key, f) {
   if (r.savings != null) b.savings = r.savings / 1000;
   for (const k in r.col || {}) b.col[k] = r.col[k] / 1000;
 }
+// A research bar dragged to a share (per mille), for the skins' own Tech Spending windows: the ruleset's own drag (rs.dragTech), or, for one without it (Claude's, Gemini's), the others in
+// proportion, as in the panel (until 26 Dec 2026 those windows threw an error with such rules)
+function dragTech(p, key, pm) {
+  const own = HO.rules(G).dragTech; if (own) return own(G, p, key, pm);
+  const ents = HO.TECHS.filter(k => !(k === 'radical' && HO.feature(G, 'noRadical'))).map(k => ({ key: k, get: () => p.talloc[k] || 0, set: (v) => { p.talloc[k] = v; } })), t = ents.reduce((a, e) => a + e.get(), 0) || 1;
+  ents.forEach(e => e.set(e.get() / t)); setShare(ents, ents.findIndex(e => e.key === key), Math.max(0, Math.min(1, pm / 1000)));
+}
 function budgetEntries() {
   const p = me(), b = p.budget;
   const norm = () => { let t = b.tech + b.savings; for (const k in b.col) t += b.col[k]; return t || 1; };
@@ -7934,7 +7941,8 @@ function newGameDialog() {
   // the shared names for the edition chosen, fetched now (at most once a day)
   // so they are there by Create galaxy; New Game itself never waits for them
   fetchSharedNames(edSel.value);
-  famSel.addEventListener('change', () => { fillEditions(famSel.value, null); pick.forEdition(edSel.value); fetchSharedNames(edSel.value); });
+  // (the version picks its edition, and says so as if the edition had been picked: a skin's own window for its version's rules goes by that; until 26 Dec 2026 it stayed up, over another version's fields)
+  famSel.addEventListener('change', () => { fillEditions(famSel.value, null); edSel.dispatchEvent(new Event('change', { bubbles: true })); });
   edSel.addEventListener('change', () => {
     const fm = edSel.selectedOptions[0] && edSel.selectedOptions[0].dataset.family;
     if (fm && fm !== famSel.value) { famSel.value = fm; fillEditions(fm, edSel.value); }
@@ -7961,6 +7969,20 @@ function newGameDialog() {
     lookOptions('newgame'));
   if (!window.HOSKINS || HOSKINS.list.length < 2) pick.skinSel.closest('label').hidden = true;
   if (!window.HOSKINS || !HOSKINS.osChoices) pick.osSel.closest('label').hidden = true;
+  // all of the remake's own choices, folded away until asked for, so as not to clutter the window of somebody who has already picked (Jake, 26 Dec 2026);
+  // the heading says what is chosen (moreNow, filled by refresh). A skin with a button of its own for them opens the fold too
+  const moreNow = el('span', { class: 'ngnow' });
+  const moreBox = el('details', { class: 'ngmore' }, el('summary', null, el('span', null, 'Version, skin and options'), moreNow),
+    el('div', { class: 'ngmorein' },
+      pickRow,
+      langNote,
+      lookRow,
+      patchBox,
+      el('label', { class: 'chk modern' }, el('input', { type: 'checkbox', name: 'modern', checked: localStorage.getItem('ho5.modern') === '1' ? 'checked' : false }),
+        el('span', null, MODERN_TEXT)),
+      hoBox,
+      hoAllBox,
+      sounds));
   f.append(
     // above the line: the original game's own New Game window
     el('label', null, el('span', null, 'Your name'), el('input', { name: 'name', value: localStorage.getItem('ho5.name') || accountName(), maxlength: 20 })),
@@ -7983,16 +8005,8 @@ function newGameDialog() {
     el('div', { class: 'btns right ngtop' }, el('button', { type: 'submit', class: 'ngcreate' }, 'Create galaxy')),
     // the line: below it, the remake's own choices
     el('hr', { class: 'ngline' }),
-    pickRow,
-    langNote,
-    lookRow,
-    patchBox,
-    el('label', { class: 'chk modern' }, el('input', { type: 'checkbox', name: 'modern', checked: localStorage.getItem('ho5.modern') === '1' ? 'checked' : false }),
-      el('span', null, MODERN_TEXT)),
-    hoBox,
-    hoAllBox,
-    sounds,
-    el('div', { class: 'btns right' },
+    moreBox,
+    el('div', { class: 'btns right ngfoot' },
       // online play (js/cloud.js): several people, each on their own computer
       CLOUD ? el('button', { type: 'button', class: 'quiet', onclick: () => openOnlineGames() }, 'My online games…') : null,
       CLOUD ? el('button', { type: 'button', class: 'quiet', onclick: () => hostOnline(options) }, 'Play online…') : null,
@@ -8033,6 +8047,7 @@ function newGameDialog() {
     // (rs.rankGrey: 5.0.5 keeps a locked choice in its menu, greyed, " (Need more MPs)" after it, and greys the Best Buddies box,
     // FUN_10059570; the Palm's Creation lists only what the rank allows and shows the box from rank 22)
     const RL0 = ngr.rankLimits ? ngr.rankLimits(rankOf(profile().points)) : null, grey = !!(RL0 && ngr.rankGrey);
+    buddyRow.querySelector('.buddies').hidden = !orig && k !== 'claude'; // (the rating then stands at the left, with no hole before it)
     buddyO.hidden = !orig || (!!RL0 && !RL0.buddies && !grey); buddyO.querySelector('input').disabled = grey && !RL0.buddies; buddyC.hidden = k !== 'claude';
     // 1.2 fixes the computers (one) and has no women
     f.querySelector('select[name=computers]').closest('label').hidden = mac12;
@@ -8092,7 +8107,7 @@ function newGameDialog() {
     rating.textContent = orig ? String(rater(d.rules, 'original').difficulty(Object.assign(origOpts(d), TLr ? { timeLimit: +d.timelimit } : {})))
       : w95 ? String(rater(d.rules, '405').difficulty({ computers: d.computers === 'any' ? 4 : +d.computers, iq: d.w_iq, start: d.w_skill, shape: d.w_shape, size: d.w_size, density: d.w_density, timeLimit: +d.timelimit || 0 }))
       : mac3 ? String(rater(d.rules, '301').difficulty({ computers: d.computers === 'any' ? 4 : +d.computers, iq: d.m_iq, start: d.m_skill, shape: d.m_shape, size: d.m_size, density: d.m_density }))
-      : `Not rated with ${dos ? '2.0' : mac12 ? '1.2' : 'Claude'} rules`;
+      : `Not rated with ${dos ? '2.0' : mac12 ? '1.2' : ten ? '1.0' : 'Claude'} rules`;
     rating.className = orig || w95 || mac3 ? '' : 'none';
     // the language: only for rules with more than one (rs.languages)
     const langs = HO.languages(ngr);
@@ -8123,6 +8138,9 @@ function newGameDialog() {
       patchSum.textContent = `What the ${HO.patchVersion(prs)} patch fixes (${nfx})`;
       patchFixes.replaceChildren(...[inEnglish(null, fixLines(prs)), fixList(prs)].filter(Boolean));
     }
+    // what is chosen, beside the fold's heading: the edition, the skin, and what changes the game
+    { const word = (s) => (s && !s.closest('label').hidden && s.selectedOptions[0] ? s.selectedOptions[0].textContent : null);
+      moreNow.replaceChildren(...[word(edSel), word(pick.skinSel), nfx && d.patch ? 'patched' : null, d.modern ? 'modern conveniences' : null].filter(Boolean).map(t => el('span', null, t))); }
   };
   f.addEventListener('input', refresh); f.addEventListener('change', refresh);
   // a default name (the galaxy's, the players') follows the window's language
@@ -8811,7 +8829,7 @@ window.addEventListener('DOMContentLoaded', () => {
   T.api = {
     get G() { return G; }, get ME() { return ME; }, UI, IMG, A, el, $, me, money, fmt, degF, gravF, toC, degText, panelFig,
     afterAlert, joinPassword: (pw) => { UI.joinPw = pw; }, loginRules: (id) => (id ? HO.RULESETS[id] || {} : G ? HO.rules(G) : {}).login || null, // (a skin's own Please Identify Yourself in its New Game, and its Preferences' password)
-    toast, programNote, modal, closeModal, winDrag, winPlace, winKeep, winHome, confirmBox, markYesNo, alertOver, turnLock, renderPanel, prefReview, budgetScale: () => HO.barScale(G, 'budget', barPick()), flipBarScale, renderMsg, draw, save, Sound, beep, guard,
+    toast, programNote, modal, closeModal, winDrag, winPlace, winKeep, winHome, confirmBox, markYesNo, alertOver, turnLock, renderPanel, dragTech, prefReview, budgetScale: () => HO.barScale(G, 'budget', barPick()), flipBarScale, renderMsg, draw, save, Sound, beep, guard,
     shipPic, shipImgEl, starLook, fleetOrder, reportAction, msgIconEl, msgReportNo: (m) => { const l = originalLook(m); return l ? l.id : null; }, curFleet, centerOn, zoomAt, markInferred, resize, map: () => ({ w: mapW, h: mapH, ready: !!cv }),
     fit() { UI.fitted = false; fit(); draw(); }, clampView, nextFleet: guard(() => nextFleet()),
     openBuild, openSplit, openOrganize, organizeStyle, openPlayers, openCompare, openSkills, openScrapTypes, openBattle, bview, lastBattles, battleName, openReports, openAbout, openHelp, openWinHelp,

@@ -1859,8 +1859,8 @@ function chat20() {
 let NG_FULL = false;
 function cgDress(f, holder, box, on) {
   const win = f.closest('.win'), full = NG_FULL; NG_FULL = false;
-  const rest = [...f.childNodes].filter(n => n !== holder);
-  const dress = () => { const mine = on(), solo = mine && !full; box.style.display = mine ? '' : 'none';
+  const rest = [...f.childNodes].filter(n => n !== holder), mb = f.querySelector('.ngmore'); if (full && mb) mb.open = true; // ("New game options…" asks for them)
+  const dress = () => { const mine = on(), solo = mine && !full; box.style.display = holder.style.display = mine ? '' : 'none'; // (the holder too: empty, it had left a hole in the form's first place)
     if (win) { win.classList.toggle('dl20w', solo); win.classList.toggle('cgsolo', solo); }
     for (const n of rest) if (n.style) n.style.display = solo ? 'none' : '';
     // (placed as System 7 puts 4.0.5's dialogs, place405: 3.0.1's DLOG 6080 has no position word, but its shots 005, 006 and 165 all show
@@ -3774,7 +3774,8 @@ function planetBox12(old) {
   beepOn(q, () => !!s && s.owner !== a.ME); // (yours: DoVBarClick)
   if (s) {
     q.text(s.name, 0, 11, SYS12, { center: 43 });
-    const R = (k) => kvText(old, k);
+    // (rules without words of their own for this pane, Claude's and Gemini's: 1.2's, which fit it; the page's "Population" lost its first letter. 26 Dec 2026)
+    const PK = { planetIncome: 'income', population: 'pop', temp: 'temp', gravity: 'grav', planetMetal: 'metal' }, R = (k) => { const r = kvText(old, k); return r && !rs.planetInfo && W[PK[k]] ? { ...r, label: W[PK[k]] } : r; };
     const note = old && old.querySelector('p.note');
     if (s.owner !== a.ME && R('temp') == null) q.text(W.noInfo || (note && note.textContent) || '', 3, 22);
     else {
@@ -3905,7 +3906,7 @@ function techBox12() {
     vbars(q, x0, 15, vals(), 2, names, toPix, geo);
   };
   draw();
-  dragBars(q, x0, 15, vals, 2, (v, end) => { if (v) draw(); if (end) { a.save(); a.renderPanel(); } }, fromPix, geo, (i, v) => { H().rules(g).dragTech(g, p, keys[i], v); return vals(); }); // (DoVBarClick kind 2: rs.dragTech)
+  dragBars(q, x0, 15, vals, 2, (v, end) => { if (v) draw(); if (end) { a.save(); a.renderPanel(); } }, fromPix, geo, (i, v) => { a.dragTech(p, keys[i], v); return vals(); }); // (DoVBarClick kind 2: rs.dragTech)
   beepOn(q, (pt) => pt.h < 80 || pt.v < 15);
   if (rad) q.c.classList.add('remake12');
   const tb = titleBar12(bw), box = a.el('section', { class: 'box tech12', 'aria-label': W.head }, tb, keys12(q.c, 'tech', bw, 96, vals().map((v, i) => ({ x: x0 + (rad ? 8 + 22 * i : 9 + 27 * i), y: 15, w: rad ? 14 : 18, h: 50, vert: true, frac: (v <= 0 ? 0 : toPix(v)) / 50, label: names[i] }))));
@@ -4217,13 +4218,13 @@ function techBox301() {
     if ((A().turnLock && A().turnLock('tech'))) return; // (ClickInTechWin's GiveTurnEndedWarning)
     const sc = H().barScale(G(), 'tech');
     // (DoVBarClick kind 2 @d0582, 4.0.5's @5060c: each step from the shares as they stand, rs.dragTech)
-    const move = (e) => { const px = Math.max(0, Math.min(50, 66 - q.at(e).v)); H().rules(G()).dragTech(G(), p, keys[i], Math.trunc(sc.toValue(px / 50))); draw(); };
+    const move = (e) => { const px = Math.max(0, Math.min(50, 66 - q.at(e).v)); A().dragTech(p, keys[i], Math.trunc(sc.toValue(px / 50))); draw(); };
     const up = (e) => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); move(e); a.save(); a.renderPanel(); };
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); move(ev);
   });
   return keyBars301(a.el('section', { class: 'box tech12 tech301', 'aria-label': W.head }, q.c), q, 'tech', (i, f) => {
     if (a.turnLock && a.turnLock('tech')) return false; const v0 = vals()[i];
-    H().rules(G()).dragTech(G(), p, keys[i], Math.trunc(H().barScale(G(), 'tech').toValue(Math.round(f * 50) / 50))); return v0 !== vals()[i];
+    A().dragTech(p, keys[i], Math.trunc(H().barScale(G(), 'tech').toValue(Math.round(f * 50) / 50))); return v0 !== vals()[i];
   }, { share: (i) => vals()[i] / 1000 });
 }
 // 3.0.1's words: its STR# lists (English 3.0.1; in French 3.0.1F's), js/lang-data.js

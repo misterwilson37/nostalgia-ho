@@ -184,10 +184,9 @@ W.newGame = function (f) {
   let opened = false, step = null;
   const more = el('button', { type: 'button', class: 'dd-more', onclick: () => { opened = !opened; dress(); } }, tl('Remake options…'));
   const put = (dlg) => { holder.textContent = ''; holder.append(dlg.el, more); step = dlg; dlg.focus(); };
-  const keep = (n) => n.classList && (n.classList.contains('picks') || n.classList.contains('langnote') || n.classList.contains('btns'));
   const rs = field('rules');
   const dress = () => { const on = !rs || rs.value === 'dos'; holder.style.display = on ? '' : 'none'; win.classList.toggle('dosw', on && !opened); // (the DOS look's frame for its own Create New Galaxy: style.css .win.dosw:has(.cg-dos))
-    for (const n of rest) if (n.style && !keep(n)) n.style.display = on && !opened ? 'none' : ''; };
+    const mb = f.querySelector('.ngmore'); if (mb && opened) mb.open = true; for (const n of rest) if (n.style) n.style.display = on && !opened ? 'none' : ''; };
   const green = () => (document.documentElement.classList.contains('w31-256') ? '#008200' : '#00aa55');
   function create() {
     const comp = field('computers'), n0 = comp && /^\d+$/.test(comp.value) ? +comp.value : 1;

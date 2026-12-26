@@ -136,7 +136,7 @@ html.dosframe #msg .clock.pic { padding: 0; }
 /* One scale for every window (Jake, November 2026: "Our windows should match the scale of the game"): the remake's own windows, the ones neither program had
    (Preferences, How to play, the online windows ...), are drawn at the frame's unit as the program's dialogs are: zoomed by --u, so their CSS pixels are the
    640 x 480 screen's pixels, at most the screen's size, and what does not fit scrolls inside the window. */
-html.dosframe .scrim > .win:not(.dosw):not(.dosx):not(.w31dlg) { zoom: var(--u); max-width: 624px; max-height: 464px; }
+html.dosframe .scrim > .win:not(.dosw):not(.dosx):not(.w31dlg) { zoom: var(--u); max-width: min(624px, calc((100vw - 24px) / var(--u, 1))); max-height: 464px; } /* (never wider than the screen: on a phone's title screen the frame's scale is not a phone's. 26 Dec 2026) */
 html.dosframe .scrim > .win:not(.dosw):not(.dosx):not(.w31dlg) .wbody { min-height: 0; overflow: auto; }
 /* (the Windows 3.1 look: in the chrome of the Windows program's dialogs, js/skins/dos/win31/dialog.js: a black line and four of the caption's navy around the
    white client; the caption, its white line and the black line under it, the control-menu box, no minimize or maximize (a dialog has none); the stand-in font) */
@@ -177,7 +177,7 @@ html.dosframe.os-win31 .scrim > .win.notitle:not(.dosw):not(.dosx):not(.w31dlg) 
 .dd-cn { text-align: center; white-space: nowrap; overflow: visible; line-height: calc(14 * var(--du)); font: calc(12 * var(--du))/calc(14 * var(--du)) "DOS Geneva 9", sans-serif; }
 .dd-more { background: none; border: 0; padding: 0; margin: 0; font: inherit; font-size: calc(11 * var(--du)); color: #000; text-align: left; text-decoration: underline; cursor: pointer; min-width: 0; box-shadow: none; }
 .win.ngwin:has(.cg-dos) { max-width: none; }
-.cg-dos { margin: 0 auto; }
+.cg-dos { margin: 0 auto; grid-column: 1 / -1; justify-self: center; } /* (the whole form's width, so in the middle: it had stood in the first of two columns, at the left. 26 Dec 2026) */
 .scrim:has(.win.dosw .cg-dos) { background: #000; }
 .win.dosw:has(.cg-dos) .picks, .win.dosw:has(.cg-dos) .picks label, .win.dosw:has(.cg-dos) .langnote { color: #ccc; }
 .win.dosw:has(.cg-dos) { display: flex; flex-direction: column; align-items: center; }

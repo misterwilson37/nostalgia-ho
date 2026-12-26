@@ -27,7 +27,7 @@ const OUT = process.env.OUT || path.join(os.tmpdir(), 'ho-route-compare');
   await page.addInitScript(() => { try { localStorage.clear(); for (const k of ['rules.claude', 'rules.gemini']) localStorage.setItem('ho5.homage.hide.' + k, '1'); } catch (e) {} });
   await page.goto('http://localhost:8000/?skin=mac12'); await page.waitForSelector('#tnew', { state: 'visible' }); await page.click('#tnew');
   const form = page.locator('form.newgame'); await form.waitFor({ state: 'attached' }); // (the iOS skin draws its own New Game screen over the form, which it fills)
-    await form.locator('select[name=rules]').selectOption(rules, { force: true });
+    await form.evaluate(f => { const d = f.querySelector('details.ngmore'); if (d) d.open = true; }).catch(() => {}); await form.locator('select[name=rules]').selectOption(rules, { force: true });
   { const sk = form.locator('select[name=skin]'); if (await sk.count()) await sk.selectOption('mac12'); }
   for (const [n, v] of [['computers', '1'], ['size', 'small'], ['density', 'dense'], ['shape', 'random']]) { const el = form.locator(`select[name=${n}]`); if (await el.count()) await el.selectOption(v).catch(() => {}); }
   const mc = form.locator('input[name=modern]'); if (await mc.count()) { if (MOD) await mc.check().catch(() => {}); else await mc.uncheck().catch(() => {}); }

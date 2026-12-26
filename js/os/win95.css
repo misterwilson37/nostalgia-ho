@@ -11,10 +11,11 @@
 }
 /* Windows 95's own MS Sans Serif 8 (11px; the bold as GDI drew it), from its setup disks (tools/extract/winfon.py, docs/archive/brief-bitmap-fonts.md), answers to "MS Sans Serif"
    wherever the skin uses it. (Windows 95 shipped no Tahoma.) */
-@font-face { font-family: "MS Sans Serif"; src: url("../../assets/skins/w95/fonts/mssansserif8.ttf") format("truetype"); font-weight: 400; font-display: block; }
-@font-face { font-family: "MS Sans Serif"; src: url("../../assets/skins/w95/fonts/mssansserif8-bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
-@font-face { font-family: "Microsoft Sans Serif"; src: url("../../assets/skins/w95/fonts/mssansserif8.ttf") format("truetype"); font-weight: 400; font-display: block; }
-@font-face { font-family: "Microsoft Sans Serif"; src: url("../../assets/skins/w95/fonts/mssansserif8-bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+/* (the Windows fonts have no … – — “ ” • œ € and the like: they draw their "no such character" block, and the remake's own words use them; those characters come from the next font. 26 Dec 2026) */
+@font-face { font-family: "MS Sans Serif"; src: url("../../assets/skins/w95/fonts/mssansserif8.ttf") format("truetype"); font-weight: 400; font-display: block; unicode-range: U+0-7E, U+80-151, U+154-15F, U+162-177, U+179-17C, U+17F-191, U+193-2C5, U+2C7-2DB, U+2DD-2012, U+2015-2019, U+201B, U+201F, U+2023-2025, U+2027-202F, U+2031-2038, U+203B-20AB, U+20AD-2121, U+2123-10FFFF; }
+@font-face { font-family: "MS Sans Serif"; src: url("../../assets/skins/w95/fonts/mssansserif8-bold.ttf") format("truetype"); font-weight: 700; font-display: block; unicode-range: U+0-7E, U+80-151, U+154-15F, U+162-177, U+179-17C, U+17F-191, U+193-2C5, U+2C7-2DB, U+2DD-2012, U+2015-2019, U+201B, U+201F, U+2023-2025, U+2027-202F, U+2031-2038, U+203B-20AB, U+20AD-2121, U+2123-10FFFF; }
+@font-face { font-family: "Microsoft Sans Serif"; src: url("../../assets/skins/w95/fonts/mssansserif8.ttf") format("truetype"); font-weight: 400; font-display: block; unicode-range: U+0-7E, U+80-151, U+154-15F, U+162-177, U+179-17C, U+17F-191, U+193-2C5, U+2C7-2DB, U+2DD-2012, U+2015-2019, U+201B, U+201F, U+2023-2025, U+2027-202F, U+2031-2038, U+203B-20AB, U+20AD-2121, U+2123-10FFFF; }
+@font-face { font-family: "Microsoft Sans Serif"; src: url("../../assets/skins/w95/fonts/mssansserif8-bold.ttf") format("truetype"); font-weight: 700; font-display: block; unicode-range: U+0-7E, U+80-151, U+154-15F, U+162-177, U+179-17C, U+17F-191, U+193-2C5, U+2C7-2DB, U+2DD-2012, U+2015-2019, U+201B, U+201F, U+2023-2025, U+2027-202F, U+2031-2038, U+203B-20AB, U+20AD-2121, U+2123-10FFFF; }
 html { font-synthesis: none; -webkit-font-smoothing: none; -moz-osx-font-smoothing: grayscale; font-smooth: never; text-rendering: optimizeSpeed; }
 body { font-size: 11px; }
 .box, .designer { background: var(--plat); border: 2px solid; border-color: #fff #404040 #404040 #fff; box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf; }

@@ -92,6 +92,13 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
 
 ## Across every version
 
+- **The New Game window, every look with every version's rules: done 26 Dec 2026** (Jake's recording: no margins and far too wide in every look but 5.0.5's own). Margins and a sensible width everywhere; the version,
+  edition, language, skin, OS look, patch, conveniences and sounds are folded away under "Version, skin and options", whose heading says what is chosen (the looks with their own window have their own button for it, or
+  the iOS and Android line). Also found and fixed: a look's own window stayed up over another version's fields when only the version was changed; 1.0's rules said "Not rated with Claude rules"; … – “ ” œ € drew as blocks in the
+  Windows looks (their fonts have none: the next font draws them); Preferences in the 5.0.5 look had no margins with another version's rules and threw an error with Claude's.
+  With Claude's or Gemini's rules, dragging a research bar threw an error in the Mac 1.0 to 4.0.5 and DOS looks (now `dragTech` in `js/skins/classic/ui.js`), and "Population" was cut off in the 1.2 and 2.0.1 looks.
+  `tools/newgame-check.js`, `tools/newgame-pick-check.js`; `README.md`, "The New Game window".
+  Not run since: `tools/online-test.js` and `tools/chat-check.js` (they need the Firebase emulators); Safari.
 - **Keyboard shortcuts (Shift + the original's key): done 9 Dec 2026** (Jake: "let's just make them all shift"; the brief and plan are history,
   `docs/archive/brief-shortcuts.md`, `docs/archive/shortcuts-plan.md`). Every menu item that shows a key (⌘T, `[Ctrl+T]`, Ctrl+M in the Windows
   look, Alt+1) is run by Shift + that key, in every skin that has menus (`shiftItem` in `js/skins/classic/ui.js`: it reads the key from what the

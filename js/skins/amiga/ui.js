@@ -2102,7 +2102,7 @@ function newGame(f, ctx) {
       slider,
       el('button', { type: 'button', class: 'am-arrow am-sr', 'aria-label': '+', tabindex: -1, onclick: () => { slider.value = String(Math.min(+slider.max, +slider.value + 1)); slider.dispatchEvent(new Event('input')); } }))),
     el('div', { class: 'am-ngbtns' },
-      btn(w('moreSettings'), () => { win.classList.toggle('am-showmore'); }, 'am-small am-morebtn'),
+      btn(w('moreSettings'), () => { const mb = f.querySelector('.ngmore'); if (win.classList.toggle('am-showmore') && mb) mb.open = true; }, 'am-small am-morebtn'),
       btn(w('bang'), () => { if (dosOn()) showEntry(); else f.requestSubmit(); }),
       btn(w('cancel'), () => a.closeModal(), 'am-default')));
   // the player

@@ -287,6 +287,15 @@ ul.reports li { padding: 4px 6px; border-bottom: 1px solid rgba(128,128,128,.3);
 .newgame .picks > * { min-width: 0; }
 @media (max-width: 640px) { .newgame .picks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .newgame option.sep { color: var(--sub); }
+/* the remake's own choices, folded (Jake, 26 Dec 2026): the heading, and what is chosen beside it; Create galaxy stands just above the line, so its
+   twin at the foot shows only with the fold open */
+.newgame .ngmore { grid-column: 1 / -1; min-width: 0; }
+.newgame .ngmore > summary { cursor: pointer; }
+.newgame .ngmorein { display: grid; gap: 8px; margin-top: 8px; }
+.newgame .ngnow { color: var(--sub); }
+.newgame .ngnow > span::before { content: ' / '; white-space: pre; }
+.newgame .ngnow > span:first-child::before { content: ': '; }
+.newgame .ngmore:not([open]) ~ .ngfoot > button[type=submit] { display: none; }
 .win.ngwin { width: 680px; }
 /* the Ho menu's Skin and OS look window: one column */
 .newgame.skinos { grid-template-columns: minmax(0, 1fr); }
@@ -351,7 +360,7 @@ button[data-help] { cursor: pointer; }
 .clock.pic:active .clockyear { transform: translate(1px, 1px); }
 /* the auto play settings: Friendly–Aggressive, Dig In–No Defense */
 .apsettings { display: grid; gap: 8px; margin: 6px 0; grid-column: 1 / -1; }
-.newgame > .sub, .namestar > p, .namestar > label { grid-column: 1 / -1; }
+.newgame > .sub, .newgame .ngmorein > .sub, .namestar > p, .namestar > label { grid-column: 1 / -1; }
 .apsettings .aplabel { display: block; }
 .apsettings .apslider { display: grid; grid-template-columns: 5.5em minmax(0, 1fr) 5.5em; align-items: center; gap: 6px; }
 .apsettings .apslider span:last-child { text-align: right; }

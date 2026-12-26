@@ -173,7 +173,7 @@ async function audit(browser, url, run) {
   const grab = async (where) => { const t = await page.evaluate(pageText); seen.push({ where, t }); };
   await grab('title screen');
   // New Game: the version, its language, this skin
-  await page.evaluate(() => HOAPI.newGameDialog());
+  await page.evaluate(() => HOAPI.newGameDialog()); await page.evaluate(() => { const d = document.querySelector('form.newgame details.ngmore'); if (d) d.open = true; });
   await page.waitForSelector('form.newgame', { state: 'attached' });
   if (await page.locator('.ios-ng').count()) { await sleep(300); await grab('New Game screen (the app\'s own)'); await page.evaluate(() => { const b = document.querySelector('.ios-ng .ios-bbtn'); if (b) b.click(); }); await sleep(300); } // (iOS and Android: the app\'s own New Game screen, then the remake\'s own options, which hold the form)
   await page.evaluate(([r, l, s]) => {

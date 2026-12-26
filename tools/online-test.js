@@ -87,6 +87,7 @@ async function putGame(page, o) {
 async function newGameVia(page, o) {
   await page.click('#tnew');
   await page.waitForSelector('.ngwin form.newgame');
+  await page.evaluate(() => { const d = document.querySelector('form.newgame details.ngmore'); if (d) d.open = true; }); // (the version, the skin and the options are folded away: 26 Dec 2026)
   await page.selectOption('.ngwin select[name=version]', o.version);
   await page.selectOption('.ngwin select[name=rules]', o.rules);
   await page.fill('.ngwin input[name=name]', o.name);
@@ -563,7 +564,7 @@ async function onlineGame(browser, o) {
   for (let i = 0; i < o.seats; i++) { P.push(await fresh(browser, { name: 'P' + (i + 1), url: urlOf(i) })); await guest(P[i].page); }
   const host = P[0].page;
   // New Game, then Play online…: the window's settings, the seats
-  await host.click('#tnew'); await host.waitForSelector('.ngwin form.newgame');
+  await host.click('#tnew'); await host.waitForSelector('.ngwin form.newgame'); await host.evaluate(() => { const d = document.querySelector('form.newgame details.ngmore'); if (d) d.open = true; });
   await host.selectOption('.ngwin select[name=version]', o.version); await host.selectOption('.ngwin select[name=rules]', o.rules);
   await host.fill('.ngwin input[name=name]', 'Host');
   if (o.setup) await o.setup(host);

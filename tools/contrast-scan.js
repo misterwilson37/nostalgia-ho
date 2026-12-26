@@ -121,7 +121,7 @@ const SCAN = () => {
     await page.waitForFunction(() => window.HOAPI && window.HOSKINS && document.querySelector('#titlescreen') && !document.querySelector('#titlescreen').classList.contains('loading'), null, { timeout: 40000 });
     const looks = onlyLooks || await page.evaluate(() => HOSKINS.oses.map(o => o.id));
     for (const l of looks) { await setLook(l); await record(l, 'title'); }
-    await page.evaluate(() => HOAPI.newGameDialog()); await page.waitForSelector('form.newgame', { timeout: 10000 });
+    await page.evaluate(() => HOAPI.newGameDialog()); await page.waitForSelector('form.newgame', { timeout: 10000 }); await page.evaluate(() => { const d = document.querySelector('form.newgame details.ngmore'); if (d) d.open = true; });
     for (const l of looks) { await setLook(l); await record(l, 'newgame'); }
     await page.evaluate(() => { const f = document.querySelector('form.newgame'); f.requestSubmit ? f.requestSubmit() : f.querySelector('button[type=submit]').click(); });
     await page.waitForFunction(() => HOAPI.G, null, { timeout: 20000 }); await sleep(900);

@@ -1961,6 +1961,7 @@ function newGameIOS(f) {
   const ownBtn = textButton(tr("The remake's own options"), Math.min(W / 3 - 4 * a, 24 * a), 4 * a, gd.a38, () => openOwn());
   add(put(ownBtn, 3 * a, a, 0, 0));
   const openOwn = () => {
+    const mb = f.querySelector('.ngmore'); if (mb) mb.open = true; // (they are what was asked for)
     const L = appDialog({ message: null, label: tr("The remake's own options"), cross: false,
       build(dlg, cw, ch) { const sc = UIEl('div', 'ios-ngown'); sc.style.cssText = `position:absolute;left:${bpt(a * 2)};right:${bpt(a * 2)};top:${bpt(a * 2)};bottom:${bpt(a * 10)}`; sc.append(f); dlg.append(sc); } });
     // (the form's own Create galaxy starts the game from here too: the layer goes with it, as it stayed over the game until 20 Dec 2026)

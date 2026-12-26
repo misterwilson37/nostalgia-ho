@@ -1487,7 +1487,7 @@ function techBoxDos() {
     vbars(q, 80, y0, vals(), 2, names, toPix, rad ? { b: 14, g: 8 } : null);
   };
   draw();
-  dragBars(q, 80, y0, vals, 2, (v, end) => { if (v) draw(); if (end) { a.save(); a.renderPanel(); } }, fromPix, rad ? { b: 14, g: 8 } : null, { outsideClick: true, step: (i, v) => { H.rules(g).dragTech(g, p, keys[i], v); return vals(); } }); // (FUN_1010_060a: rs.dragTech)
+  dragBars(q, 80, y0, vals, 2, (v, end) => { if (v) draw(); if (end) { a.save(); a.renderPanel(); } }, fromPix, rad ? { b: 14, g: 8 } : null, { outsideClick: true, step: (i, v) => { a.dragTech(p, keys[i], v); return vals(); } }); // (FUN_1010_060a: rs.dragTech)
   return keys12(q.c, 'tech', TW, TH, vals().map((v, i) => ({ x: 80 + (rad ? 8 + 22 * i : 9 + 27 * i), y: y0, w: rad ? 14 : 18, h: 50, vert: true, frac: (v <= 0 ? 0 : toPix(v)) / 50, label: names[i] })));
 }
 function rosterDos() {
@@ -1958,8 +1958,8 @@ function createGalaxyDos(f) {
   // white, the map black with its scroll bars; the window at (48, 99) on it): nothing in the panes yet, as before a game exists
   const stage = stageDos(); stage.append(dAt(box, 48, 98, 536, 280));
   const holder = el('div', { class: 'cg-dos' }, stage, el('div', { class: 'dd-morerow' }, more)); f.prepend(holder);
-  const keep = (n) => n.classList && opened && (n.classList.contains('picks') || n.classList.contains('langnote') || n.classList.contains('btns'));
-  const rs = field('rules'), dress = () => { const on = !rs || rs.value === 'dos'; stage.style.display = on && opened ? 'none' : ''; more.textContent = opened ? tx('Back to Create New Galaxy') : tx('Remake options…'); more.parentNode.style.position = opened ? 'static' : ''; more.style.fontSize = opened ? '13px' : ''; box.style.display = on ? '' : 'none'; win.classList.toggle('dosw', on && !opened); for (const n of rest) if (n.style && !keep(n)) n.style.display = on && !opened ? 'none' : ''; };
+  // (all of the form shows once asked for: until 26 Dec 2026 its version, skin and buttons stayed hidden even then)
+  const rs = field('rules'), dress = () => { const on = !rs || rs.value === 'dos', mb = f.querySelector('.ngmore'); holder.style.display = on ? '' : 'none'; if (mb && opened) mb.open = true; stage.style.display = on && opened ? 'none' : ''; more.textContent = opened ? tx('Back to Create New Galaxy') : tx('Remake options…'); more.parentNode.style.position = opened ? 'static' : ''; more.style.fontSize = opened ? '13px' : ''; box.style.display = on ? '' : 'none'; win.classList.toggle('dosw', on && !opened); for (const n of rest) if (n.style) n.style.display = on && !opened ? 'none' : ''; };
   if (rs) rs.addEventListener('change', dress); dress();
   // Create goes on to the program's Player Entry, then New Player Registration (FUN_a000_b60f / FUN_b000_53a0 and FUN_a000_ba93 / FUN_b000_44f0; captured,
   // v20dos-orig-playerentry, -playerentry-name, -registration): each a window of the program on the same screen, placed by its rule (placeDos's cells).

@@ -328,7 +328,7 @@ window.HOMAC10_BUILD = (K) => {
     draw();
     q.c.dataset.bars = JSON.stringify(vals().map((v, i) => ({ x: bx + step * i, y: 7, w: bw, h: 50, vert: true, frac: toPix(v) / 50, label: names[i] })));
     q.c.dataset.w = String(Wd); q.c.dataset.h = String(HT);
-    K.dragBars(q, 96, 7, vals, 2, (v, end) => { if (v) draw(); if (end) { a.save(); a.renderPanel(); } }, fromPix, geo, (i, v) => { H().rules(g).dragTech(g, p, keys[i], v); return vals(); }); // (DoVBarClick kind 2: rs.dragTech)
+    K.dragBars(q, 96, 7, vals, 2, (v, end) => { if (v) draw(); if (end) { a.save(); a.renderPanel(); } }, fromPix, geo, (i, v) => { a.dragTech(p, keys[i], v); return vals(); }); // (DoVBarClick kind 2: rs.dragTech)
     return q.c;
   }
 
@@ -769,8 +769,8 @@ window.HOMAC10_BUILD = (K) => {
       el('div', { style: 'position:absolute;inset:0' }, ...parts));
     const holder = el('div', { class: 'cg20 cg10' }, box);
     const rest = [...f.childNodes]; f.prepend(holder); K.fit20(holder, box);
-    const keep = (n) => n.classList && (n.classList.contains('picks') || n.classList.contains('langnote') || n.classList.contains('btns'));
-    const rs = field('rules'), dress = () => { const on = !rs || rs.value === '10'; box.style.display = on ? '' : 'none'; win.classList.toggle('mac10dlg', on && !opened); for (const n of rest) if (n.style && !keep(n)) n.style.display = on && !opened ? 'none' : ''; };
+    const rs = field('rules'), dress = () => { const on = !rs || rs.value === '10'; box.style.display = on ? '' : 'none'; holder.style.display = on ? '' : 'none'; win.classList.toggle('mac10dlg', on && !opened); const mb = f.querySelector('.ngmore'); if (mb && opened) mb.open = true;
+      for (const n of rest) if (n.style) n.style.display = on && !opened ? 'none' : ''; };
     if (rs) rs.addEventListener('change', dress); dress();
   }
   // Create New Ship Type (pp. 24, 28-29; no figure): "You just move the scroll bars around to set the qualities of the new ship. The rightmost

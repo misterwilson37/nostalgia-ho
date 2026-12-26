@@ -40,7 +40,7 @@ return (async () => {
   const host = P[0].pg;
   // New Game, Play online…
   await host.click('#tnew'); const form = host.locator('form.newgame'); await form.waitFor();
-  await form.locator('select[name=rules]').selectOption(RULES, { force: true }); await form.locator('input[name=name]').fill('Host');
+  await form.evaluate(f => { const d = f.querySelector('details.ngmore'); if (d) d.open = true; }).catch(() => {}); await form.locator('select[name=rules]').selectOption(RULES, { force: true }); await form.locator('input[name=name]').fill('Host');
   { const sk = form.locator('select[name=skin]'); if (await sk.count()) await sk.selectOption(SKIN, { force: true }); }
   await form.locator('select[name=computers]').selectOption(process.env.COMP || '1', { force: true }).catch(() => {});
   if (RULES === 'original') await host.evaluate(() => { const e = document.querySelector('form.newgame input[name=o_size]'); if (e) { e.value = '0'; e.dispatchEvent(new Event('input', { bubbles: true })); } });
@@ -106,7 +106,7 @@ return (async () => {
     await page.keyboard.press('Escape'); await sleep(300);
     out.push('title account button: ' + JSON.stringify(await page.evaluate(() => (document.querySelector('#tacct') || {}).textContent)));
     await page.click('#tnew'); const form = page.locator('form.newgame'); await form.waitFor({ state: 'attached' }); // (the iOS skin draws its own New Game screen over the form, which it fills)
-    await form.locator('select[name=rules]').selectOption(RULES, { force: true });
+    await form.evaluate(f => { const d = f.querySelector('details.ngmore'); if (d) d.open = true; }).catch(() => {}); await form.locator('select[name=rules]').selectOption(RULES, { force: true });
     { const sk = form.locator('select[name=skin]'); if (await sk.count()) await sk.selectOption(skin, { force: true }); }
     await form.locator('select[name=computers]').selectOption('2', { force: true }).catch(() => {});
     await (async (l) => { if (await l.locator('button[type=submit]:visible').count()) await l.locator('button[type=submit]:visible').first().click(); else await l.evaluate(f => f.requestSubmit()); })(form); await page.waitForFunction(() => window.HOAPI && HOAPI.G, null, { timeout: 15000 }); await sleep(800);

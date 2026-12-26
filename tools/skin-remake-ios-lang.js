@@ -18,7 +18,7 @@ const OPEN = [['give', 'HOAPI.openGive()'], ['chat', 'HOAPI.openChat()'], ['surr
     await page.addInitScript(([l]) => { try { localStorage.clear(); localStorage.setItem('ho5.language', l); localStorage.setItem('ho5.language.at', String(Date.now())); } catch (e) {} }, [lang]);
     await page.goto('http://localhost:8000/?skin=ios'); await page.waitForSelector('#tnew', { state: 'visible' }); await page.click('#tnew');
     const form = page.locator('form.newgame'); await form.waitFor({ state: 'attached' }); // (the iOS skin draws its own New Game screen over the form, which it fills)
-    await form.locator('select[name=rules]').selectOption(rules, { force: true });
+    await form.evaluate(f => { const d = f.querySelector('details.ngmore'); if (d) d.open = true; }).catch(() => {}); await form.locator('select[name=rules]').selectOption(rules, { force: true });
     const lg = form.locator('select[name=lang]'); if (await lg.count() && await lg.isVisible()) { if (!await lg.locator(`option[value=${lang}]`).count()) { await page.context().close(); return null; } await lg.selectOption(lang); }
     else if (lang !== 'en') { await page.context().close(); return null; }
     { const sk = form.locator('select[name=skin]'); if (await sk.count()) await sk.selectOption('ios'); } await form.locator('select[name=computers]').selectOption('2', { force: true }).catch(() => {});

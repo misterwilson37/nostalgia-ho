@@ -31,7 +31,7 @@ const GOOD = { mac: /^(DOS Chicago 12|DOS Geneva 9( Bold)?)$/, dos: /^(DOS Bios|
   stages.push(await collect('title'));
   await page.keyboard.press('Escape').catch(()=>{}); await page.evaluate(() => document.querySelectorAll('.scrim').forEach(x => x.remove())); await page.click('#tnew'); const form = page.locator('form.newgame'); await form.waitFor({ state: 'attached' }); // (the iOS skin draws its own New Game screen over the form, which it fills)
     await sleep(300); stages.push(await collect('newgame'));
-  await form.locator('select[name=rules]').selectOption(RULES, { force: true }); { const sk = form.locator('select[name=skin]'); if (await sk.count() && await sk.isVisible()) await sk.selectOption(SKIN, { force: true }); }
+  await form.evaluate(f => { const d = f.querySelector('details.ngmore'); if (d) d.open = true; }).catch(() => {}); await form.locator('select[name=rules]').selectOption(RULES, { force: true }); { const sk = form.locator('select[name=skin]'); if (await sk.count() && await sk.isVisible()) await sk.selectOption(SKIN, { force: true }); }
   if (OSID) { const o = form.locator('select[name=os]'); if (await o.count()) await o.selectOption(OSID).catch(() => {}); await sleep(600); }
   await form.locator('select[name=computers]').selectOption('2', { force: true }).catch(() => {});
   await page.evaluate(() => document.querySelector('form.newgame').requestSubmit()); await page.waitForFunction(() => window.HOAPI && HOAPI.G, null, { timeout: 15000 }); await sleep(800);

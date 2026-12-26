@@ -2099,10 +2099,10 @@ function createGalaxy95(f) {
   const more = document.createElement('button'); more.type = 'button'; more.className = 'pb cngmore'; more.textContent = TL('More…'); more.title = TL('More… (the remake’s own)'); dl.el.append(more);
   const holder = document.createElement('div'); holder.className = 'w95cngh'; holder.append(dl.el);
   const rest = [...f.childNodes]; f.prepend(holder);
-  const keep = (n) => n.classList && (n.classList.contains('picks') || n.classList.contains('langnote'));
   const rs = field('rules');
-  const dress = () => { const on = !rs || rs.value === '405'; holder.style.display = on ? '' : 'none'; win.classList.toggle('w95cngw', on);
-    for (const n of rest) if (n.style && !keep(n)) n.style.display = on && !opened ? 'none' : ''; boxes.forEach(d => d && d()); };
+  const dress = () => { const on = !rs || rs.value === '405'; holder.style.display = on ? '' : 'none'; win.classList.toggle('w95cngw', on); win.classList.toggle('w95cngo', opened); // (opened: the plain window's width, the program's in the middle)
+   
+    const mb = f.querySelector('.ngmore'); if (mb && opened) mb.open = true; for (const n of rest) if (n.style) n.style.display = on && !opened ? 'none' : ''; boxes.forEach(d => d && d()); };
   more.addEventListener('click', () => { opened = !opened; dress(); });
   if (rs) rs.addEventListener('change', dress); dress();
 }

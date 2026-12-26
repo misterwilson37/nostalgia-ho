@@ -14,7 +14,7 @@ const RULES = (process.argv[2] || '301,405,original').split(','), LANGS = (proce
       await page.addInitScript(() => { try { localStorage.clear(); } catch (e) {} });
       await page.goto('http://localhost:8000/?skin=mac12'); await page.waitForSelector('#tnew', { state: 'visible' }); await page.click('#tnew');
       const form = page.locator('form.newgame'); await form.waitFor({ state: 'attached' }); // (the iOS skin draws its own New Game screen over the form, which it fills)
-    await form.locator('select[name=rules]').selectOption(rules, { force: true }); await sleep(200);
+    await form.evaluate(f => { const d = f.querySelector('details.ngmore'); if (d) d.open = true; }).catch(() => {}); await form.locator('select[name=rules]').selectOption(rules, { force: true }); await sleep(200);
       { const sk = form.locator('select[name=skin]'); if (await sk.count()) await sk.selectOption('mac12'); }
       if (process.env.PATCH) { const pc = form.locator('input[name=patch]'); if (await pc.count()) await pc.check().catch(() => {}); }
       const lg = form.locator('select[name=lang]'); if (await lg.isVisible()) { if (await lg.locator(`option[value=${lang}]`).count()) await lg.selectOption(lang); else if (lang !== 'en') { await page.close(); continue; } }
