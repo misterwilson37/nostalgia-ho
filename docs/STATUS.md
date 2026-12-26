@@ -100,6 +100,8 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
 - **Budget bars dragged slowly: fixed 26 Dec 2026 for 1.2, 2.0.1, DOS and Windows 2.0, 3.0.1 and 4.0.5** (Jake, 1.2 with 21 colonies: dragging a bar down didn't bring the others up). The programs' drag reads the mouse in whole pixels of
   a 77-pixel bar, some 1.3% a step (`DoHBarClick`); the page's finer pointer asked for steps of 0.1 to 0.4%, and the programs' own rounding then gives nearly all of it to the first and the last few bars. Now in whole
   pixels (`rs.barPixels`, `HO.barDragPm`; `node tools/bar-drag-check.js`). Windows' and DOS's drag loops themselves aren't in our decompiles under a name we found: their bar is 77 long too. Left: 5.0.x, Palm, iOS, Android and Mac 1.0 (CROSSOVER.md 44, 45).
+- **List Ship Types in the 2.0.1 looks, and the 1.2 look in English, took no clicks in its list: fixed 26 Dec 2026** (Jake). A see-through layer lay over the list and its scroll bar since 0ddf0fb5 (25 Dec). `node tools/types-click-check.js` clicks every type
+  with the mouse in the 1.2, 2.0.1, DOS and Windows 2.0 looks.
 - **Name a Star in the 1.2 and 2.0.1 looks: the program's own box since 26 Dec 2026** (Jake's win): no close box, the ringed OK, its own size, as the capture of 1.2F has it.
 - **Space, Return and Enter on the reports: fixed 26 Dec 2026** (Jake). They worked only while the report had the keyboard, and any window that opened took it (Shift+L, a menu); the 1.x and 2.0.1 looks' Fix Spending bubble took no
   keys at all. Now they go to the next report, and the next Fix Spending step, in every look that shows the bubble (not Palm, which draws its own screens), as 1.2F's `KeyTheHo` @150b2e does with Return and Enter (`node tools/report-keys-check.js`).

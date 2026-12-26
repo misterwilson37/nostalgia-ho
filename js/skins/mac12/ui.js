@@ -474,7 +474,7 @@ function shipTypes20(selId) {
   // (the list: 53-pixel cells, each the small picture over its words in Geneva 9, the picked one inverted, and the scroll bar: Jake's captures 022 and System 6's 029; it had been
   // words alone. 25 Dec 2026)
   const list = el('div', { class: 'types301 types20', role: 'listbox', 'aria-label': 'Ship types', style: at20([4, 4, 216, 124]) });
-  const pane = el('div', { style: 'position:absolute;left:0;top:0;width:430px;height:301px' });
+  const pane = el('div', { style: 'position:absolute;left:0;top:0;width:430px;height:301px;pointer-events:none' }); // (over the whole window, so the clicks go through it to the list and its bar: Jake, 26 Dec 2026)
   const T = (t, r, right) => raw('span', String(t), { class: 'dt20', style: at20(r) + (right ? ';text-align:right' : '') });
   const show = () => {
     const at = list.scrollTop; list.textContent = '';
@@ -497,7 +497,7 @@ function shipTypes20(selId) {
   const CHK = el('label', { class: 'chk' }, el('input', { type: 'checkbox', checked: cur.scrap301 ? 'checked' : false, onchange: (e) => { if (rs.flagScrapDesign) { rs.flagScrapDesign(G(), p, cur, 'command'); a.save(); show(); return; }
           // (a ruleset that marks nothing, Gemini: scrapped at once, after the question the classic window asks)
           e.target.checked = false; const n = shipCount(cur.id); a.confirmBox(`Scrap this ship type and all ${n} existing ship${n === 1 ? '' : 's'} of it?`, () => { const m = H().scrapDesign(G(), a.ME, cur.id); a.Sound.play(7003); a.toast(`Scrapped 1 type for ${a.fmt(m)} metal.`); a.renderPanel(); a.draw(); a.save(); show(); }); } }), el('span', null, 'Scrap This Type'));
-  CHK.classList.add('chk6000');
+  CHK.classList.add('chk6000'); CHK.style.pointerEvents = 'auto';
   show();
   a.modal('', dlog20(430, 301, el('div', { style: at20([3, 3, 217, 140]) + ';border:1px solid #000;box-sizing:border-box' }), list, listBar20(list, [3, 124, 217, 140], 53), pane, put20(el('button', { type: 'button', class: 'ok20', onclick: () => renameType(cur, show) }, raw('span', 'Rename')), [271, 253, 291, 311]),
     put20(el('button', { type: 'button', class: 'ok20 def20', onclick: () => a.closeModal() }, raw('span', 'OK')), [271, 343, 291, 401])), { cls: 'mac12 dl20w', label: 'List Ship Types' });
