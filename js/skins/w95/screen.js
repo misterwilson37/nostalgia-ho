@@ -568,6 +568,7 @@ T.panel = (panel, B) => {
   if (B && B.budget) B.budget.remove();
   panel.prepend(starPane(), head, list, moneyPane(), low);
   listBar('fleets', list, 16, 13); { const pl = low.querySelector('.w95players'), bc = low.querySelector('.bcols'); if (pl) listBar('players', pl, 12, 24); if (bc) listBar('budget', bc, 12, 13); }
+  fitPanes95(panel);
   techWindow(B);
   reportWindow();
   chatWindow(false);
@@ -829,6 +830,13 @@ const DU = (x, y) => [x * 1.5, y * 1.625];
 const TW = (t) => { const w = TL(t); if (w !== t) return w; const f = t.replace(/\s+/g, ' ').trim(), x = TL(f); return x !== f ? x : t; };
 // The program was English alone (26 Dec 2026, Crossover 47): in another language a label or a button's words that would run into the next control, or out of the button, are drawn narrower.
 const pageLang = () => (window.HOUI && HOUI.lang) || 'en';
+// (the left panes' labels too: right-aligned, so what doesn't fit ran out of the window at its left)
+function fitPanes95(panel) {
+  if (pageLang() === 'en') return;
+  const x0 = panel.getBoundingClientRect().left, L = [...panel.querySelectorAll('.w95star > .lb, .w95money > .lb')].map(e => [e, x0 + 2]).concat([...panel.querySelectorAll('.w95budget .blabel')].map(e => [e, e.closest('.w95budget').getBoundingClientRect().left + 1]));
+  for (const [e, left] of L) { const g = document.createRange(); g.selectNodeContents(e); const w = g.getBoundingClientRect().width, right = e.getBoundingClientRect().right, k = (right - left) / w; if (!(w > 0) || k >= 1 || k < 0.3) continue;
+    const i = document.createElement('span'); i.textContent = e.textContent; i.style.cssText = `position:absolute;right:0;white-space:pre;transform:scaleX(${k.toFixed(3)});transform-origin:right`; if (getComputedStyle(e).position === 'static') continue; const h = document.createElement('span'); h.style.cssText = 'visibility:hidden'; h.textContent = '\u00a0'; e.replaceChildren(h, i); }
+}
 function fitW95(win) {
   if (pageLang() === 'en') return;
   const squeeze = (e, room) => { // room: in the page's pixels, as the rectangles are
@@ -836,6 +844,7 @@ function fitW95(win) {
     const k = Math.max(0.5, room / w), i = document.createElement('span'); i.textContent = e.textContent; i.style.cssText = `display:inline-block;white-space:pre;transform:scaleX(${k.toFixed(3)});transform-origin:${e.matches('button') ? 'center' : 'left'}`; if (e.matches('button')) i.style.margin = '0 -200px'; e.replaceChildren(i);
   };
   for (const b of win.querySelectorAll('.w95dlg > button.pb, .origdlg button, button.bw95b')) { if (b.children.length) continue; b.style.whiteSpace = 'nowrap'; if (b.matches('.bw95b')) b.style.padding = '0'; squeeze(b, b.getBoundingClientRect().width * (1 - 8 / Math.max(b.offsetWidth, 9))); }
+  for (const e of win.querySelectorAll('.hall-sum .hl')) { e.style.whiteSpace = 'nowrap'; squeeze(e, e.getBoundingClientRect().width); }
   for (const d of win.querySelectorAll('.w95dlg')) {
     const all = [...d.children].filter(x => x.offsetWidth).map(x => [x, x.getBoundingClientRect()]);
     for (const [e, q] of all) {
@@ -845,7 +854,7 @@ function fitW95(win) {
     }
   }
 }
-new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && n.querySelector && n.querySelector('.w95dlg, .origdlg, .bw95b')) requestAnimationFrame(() => fitW95(n)); }).observe(document.body || document.documentElement, { childList: true, subtree: true });
+new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && n.querySelector && n.querySelector('.w95dlg, .origdlg, .bw95b, .hall-sum')) requestAnimationFrame(() => fitW95(n)); }).observe(document.body || document.documentElement, { childList: true, subtree: true });
 function W95DLG(id) {
   const D = (window.W95DLGS || {})[id]; if (!D) return null;
   // (a dialog unit is a quarter of the font's average width and an eighth of its height: MS Sans Serif 8, 13 pixels, 1.5 x 1.625; Arial 8,
@@ -1994,13 +2003,16 @@ T.nameStarLayout = (f, o) => {
 };
 
 
+// (a taken name, asked about by the patch and by other versions' rules: the program's message box, then the window again, empty)
+T.starTaken = (words, again) => W95ON() && T.confirm(words, () => {}, [TL('OK')], () => setTimeout(again, 0));
+
 // The remake's plain questions (T.confirm): the armageddon device's (4.0.5's two lists, rs.armageddonAsk) as dialog 376 (shots 086, 298, 299:
 // the words (control 1106) at (7, 3), the picture (1138: bitmap 3520) at (7, 46), Cancel at (83, 79), OK at (151, 79); shot 299's question
 // has Abort and Party Pooper); every other one as the program's message box (shots 033, 034, 311): the caption "V4.0.5", the warning
 // sign, the words, the buttons centred.
 const CAPTURED_BUTTONS = { 'Are you sure you want to start a new game?': ['Yes', 'No'], 'Are you sure you want to open a game?': ['Yes', 'No'], 'Are you sure you want to leave Spaceward Ho?': ['Yes', 'No'], "Are you just doing this because you think you'll win but it's really late and so you want to go to bed?": ['Party Pooper', 'Abort'] };
 const prevConfirm = T.confirm;
-T.confirm = (text, yes, labels) => {
+T.confirm = (text, yes, labels, onClose) => { // (onClose: run however the box is shut)
   if (!W95ON() || (text && text.nodeType)) return prevConfirm ? prevConfirm(text, yes, labels) : false;
   const a = A(), t = String(text), AA = H().rules(a.G).armageddonAsk || [];
   const norm = (u) => String(u).replace(/\s+/g, ' ').trim();
@@ -2021,7 +2033,7 @@ T.confirm = (text, yes, labels) => {
   const ok = mk(L2 ? L2[0] : 'OK', () => { a.closeModal(); yes(); }), no = mk(L2 ? L2[1] : 'Cancel', () => a.closeModal());
   box.querySelector('.mbtns').append(...(L2 && L2.length === 1 ? [ok] : [ok, no])); // (one button: the "saved" box, OK alone)
   box.querySelector('.x').addEventListener('click', () => a.closeModal());
-  const w = a.modal('', box, { cls: 'w95msgwin', label: 'V4.0.5' }); if (a.markYesNo) try { a.markYesNo(w, ok, no); } catch (e) {}
+  const w = a.modal('', box, { cls: 'w95msgwin', label: 'V4.0.5', ...(onClose ? { onClose } : {}) }); if (a.markYesNo) try { a.markYesNo(w, ok, no); } catch (e) {}
   ok.focus(); return true;
 };
 // The abandon warning at End Turn, which only older versions' rules ask (Windows 4.0.5 has no such question of its own): their words, in the program's message box. (Crossover 51, 26 Dec 2026)

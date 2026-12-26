@@ -287,6 +287,7 @@ root.HOVERSIONS = {
       { text: 'In a network game, File > Save chosen before a slower computer has worked out the new year hangs the game for good: End Turn is refused from then on.', fix: 'earlySave' },
       'In a network game an error with the shared file shows an alert with no words in it (the text is missing from the program), and now and then the program ends itself.',
       { text: 'The stars winners named are put in later galaxies one place late: the first becomes “Hope”, the game’s own 191st name, and the last one named is never used.', fix: 'keptStarNames' },
+      { text: 'Name a Star says 2 to 7 letters, but the game checks nothing: one letter is kept, and so is the name of a star there is already.', fix: 'starNameCheck' },
       'A fifth star name replaces the fourth kept and goes first, so the newest of the four is the one dropped.',
     ],
     differs: [
