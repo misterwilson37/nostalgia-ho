@@ -44,7 +44,7 @@ html.palmscr.palmmoney:not(.palmtech) #panel > .palmbudget, html.palmscr.palmmon
 html.palmscr.palmmoney #panel .palmbars > :not(.barrow) { display: none; }
 /* the bar that has the keyboard, marked as the buttons are (the remake's own): the page's controls, unseen over the drawn bars, show their outline and nothing else */
 html.palmscr.palmmoney #panel:has([role=slider]:focus-visible) { opacity: 1; }
-html.palmscr.palmmoney #panel .barrow > :not(.track), html.palmscr.palmmoney #panel .track > * { opacity: 0; }
+html.palmscr.palmmoney #panel .barrow > :not(.track), html.palmscr.palmmoney #panel .track > * { opacity: 0; pointer-events: none; } /* (the amount lay over the bar's left end and took its presses) */
 html.palmscr.palmmoney #panel, html.palmscr.palmmoney #panel .palmbars, html.palmscr.palmmoney #panel .barrow, html.palmscr.palmmoney #panel .track { background: none !important; border-color: transparent !important; box-shadow: none !important; }
 html.palmscr.palmmoney #panel .track:focus-visible { outline: 3px dotted #000; outline-offset: 1px; }
 html.palmscr #msg { z-index: 6; }

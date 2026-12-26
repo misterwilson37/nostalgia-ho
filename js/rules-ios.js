@@ -394,6 +394,9 @@ const rs = Object.assign(base, { ppcCosts: false, nameByFirst: false, // (its su
       ['buddies', 'Best Buddies', 'On', 'Off'], ['celsius', 'Temp:', '\u00baC', '\u00baF'], ['sound', 'Sound', 'On', 'Off'], ['male', 'Gender', 'Male', 'Female']],
     speed: 'Review Battle Speed:', slow: 'Slow', fast: 'Fast', range: [0, 30], def: 10, defaults: { review: true }, cancel: 'Cancel', ok: 'OK', okPic: 'button-check', cancelPic: 'button-x' },
   autoPlayWindow: 'ios', autoPlayRange: { aggr: [0, 100], where: 'autoplay' }, autoPlayDefaults: AUTO_DEFAULTS,
+  // CONFIRMED (-[HoBarLayer handleTouch] 0x10000a734, initHLogBarAmts 0x10000ad78): the touch, held to 0..mBarWidth and cut to a whole point, looks up the table; both kinds of bar. mBarWidth is
+  // the bar item's width less its offset and a80, so it goes by the screen (the look gives its own: barPoints); 151 is a 1024 x 768 iPad's
+  barPixels: { budget: 151, tech: 151, look: true, every: true },
   // the Radical Research window (RadicalResearchLayer; Misc Strings 107, 108:
   // "Radical Research", "Don't Cancel Any Programs"; Radical Tech Strings,
   // 5.0.5's names)

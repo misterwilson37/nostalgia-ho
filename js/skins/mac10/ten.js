@@ -203,7 +203,7 @@ window.HOMAC10_BUILD = (K) => {
       const lk = rs.barLocked ? rs.barLocked(g, p, e.key) : null; if (lk) { a.beep(); return; }
       // (each move from the shares as the last move left them, as 1.2's DoHBarClick does)
       const set = (e2) => {
-        const f = Math.max(0, Math.min(1, (q.at(e2).h - x0) / L)), pm = Math.round(f * 1000);
+        const f = Math.max(0, Math.min(1, (q.at(e2).h - x0) / L)), pm = H().barDragPm(g, H().BAR_SCALES.linear, f); // (in the bar's whole pixels, rs.barPixels: Crossover 45)
         if (rs.dragShare) { const b = p.budget; const r = rs.dragShare(g, p, e.key, pm); if (r) { if (r.tech != null) b.tech = r.tech / 1000; if (r.savings != null) b.savings = r.savings / 1000; for (const k in r.col || {}) b.col[k] = r.col[k] / 1000; } }
         else e.set(pm / 1000);
         const c = budgetBox(); box.replaceWith(c); box = c;
@@ -849,6 +849,21 @@ window.HOMAC10_BUILD = (K) => {
     setTimeout(() => ok.focus(), 0);
     return true;
   }
+  // The question at End Turn when colonies are left short (Spending Warnings, p. 38: "Warns you when you end your turn if you're not spending
+  // enough money to support some of your planets"; the manual shows neither its words nor its box). The same alert, with 1.2's two buttons
+  // (ALRT 5060: "Let 'em Die", the default, at the right, "Cancel" 12 to its left, 79 and 77 wide), and the words the rules give (1.0's rules take
+  // 1.2's, rs.alertWords.spend). Until 26 Dec 2026 it came in the remake's "Are you sure?" box (Crossover 51). Return lets them die, Escape cancels.
+  function ask10(text, yes, labels) {
+    const a = A(), el = a.el, W = 340, [y, n] = labels;
+    const p = el('p', { style: `position:absolute;left:14px;top:12px;width:${W - 28}px;margin:0;font:15px/16px 'Mac Chicago 12', Chicago, sans-serif;color:#000;white-space:normal` });
+    p.append(a.degText(text)); p.setAttribute('translate', 'no');
+    const lines = Math.max(1, Math.ceil(text.length / 38)), Hh = 12 + 16 * lines + 46;
+    const go = button(y, [Hh - 32, W - 101, Hh - 12, W - 22], () => { a.closeModal(); yes(); }, { def: true });
+    const no = button(n, [Hh - 32, W - 190, Hh - 12, W - 113], () => a.closeModal());
+    a.modal('', K.dlog20(W, Hh, no, go, p), { cls: 'mac12 dl20w mac10dlg', label: text.slice(0, 60) });
+    setTimeout(() => go.focus(), 0);
+    return true;
+  }
   // About Spaceward Ho! 1.0…: no copy of 1.0 survives, so its own About box is unknown (the manual names none). This one is the remake's: it says
   // how this version was made and opens the manual it was made from (Jake, 7 Dec 2026). The alerts' box and Chicago 12, as alert10.
   function about10() {
@@ -871,6 +886,7 @@ window.HOMAC10_BUILD = (K) => {
   }
   const important = (m) => !!(m.tech || m.big || /colonized|new colony|eliminated|won the game|has just become a profitable colony|destroyed your colony|supernova|has gone nova/i.test(String(m.text || '')));
   const afterMsg0 = window.HOMAC12 && window.HOMAC12.afterMsg;
+  const alert0 = window.HOMAC12 && window.HOMAC12.alert;
   function afterMsg10(box, ctx) {
     if (afterMsg0) afterMsg0(box, ctx);
     const on = K.own() && en() && document.documentElement.classList.contains('mac10lay');
@@ -1018,6 +1034,14 @@ window.HOMAC10_BUILD = (K) => {
     afterMsg: afterMsg10,
     showMsgsPref: true, // (Announce Events off: the reports go only to the Report Window, as the page does for a version with that option)
     quietNext: true, // (no "next message" click: 1.0's reports went by unseen, into the Report Window)
+    // the colonies-left-short question in the alert above, whatever rules are played (as 1.2's and 2.0.1's looks ask it in ALRT 5060); Full Hoedown's
+    // jokes (theirs) keep the plain box. English only, as this look's other windows
+    alert(kind, text, yes, theirs) {
+      if (kind !== 'underfunded' || theirs || !K.own() || !en() || !G()) return alert0 ? alert0(kind, text, yes, theirs) : false;
+      // (a ruleset with no words of its own for it, DOS 2.0's for one: 1.2's, as 1.2's and 2.0.1's looks put ALRT 5060's in their box)
+      const own0 = (H().rules(G()).alertWords || {}).spend, r12 = H().rulesById && H().rulesById('12'), w = (own0 && own0.en) || (r12 && r12.alertWords && r12.alertWords.spend && r12.alertWords.spend.en);
+      return w ? ask10(w[0], yes, [w[1], w[2]]) : (alert0 ? alert0(kind, text, yes, theirs) : false);
+    },
     youWonLayout(kind, Y, done) { if (K.own() && en() && G()) return alert10(Y.text, done); const f = window.HOMAC12 && youWon0; return f ? f(kind, Y, done) : false; },
     // an ally's star (a later ruleset's alliances; 1.0 had none): a white ring over the picture, the remake's own (tools/skins/mac10_icons.py)
     allyAt: ({ x, y, view }) => (view.s / 2 >= 17 ? { x: Math.round(x - 14), y: Math.round(y - 21), w: 28, h: 8, small: false } : null),

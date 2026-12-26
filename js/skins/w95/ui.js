@@ -83,6 +83,7 @@ window.HOTHEME = {
   // by the report's text
   // The sound by the report's number (FUN_0046fe1b; js/ho4-save.js soundOf), else by its words, below. The report the bubble opens with has none:
   // FUN_004703da only puts the bubble at the year's report; FUN_0046fe1b is called going on to the next, and by a click in Report Messages (js/skins/w95/screen.js). 25 Dec 2026
+  quietNext: true, // (turning to the next report plays that report's own sound and nothing else, and the last one goes in silence: FUN_004709ca. A click more was heard until 26 Dec 2026: two of them before a report whose own sound is the click)
   messageLook(m, cur, ctx) {
     const look = this.reportLook(m, cur, ctx), S = window.HO4SAVE, code = S && /405$/.test(window.HO.rules(ctx.G).id) ? S.codeOf(ctx.G, m) : null;
     if (code != null) { let s = S.soundOf(code); if (s === 'explore') s = m.explore === 'good' ? 6000 : m.explore === 'mediocre' ? 6002 : 6001; look.sound = s && SOUNDS405[s]; if (s === null) look.silent = true; }

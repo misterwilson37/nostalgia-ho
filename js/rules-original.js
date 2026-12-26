@@ -3405,7 +3405,12 @@ Object.defineProperties(E.RULESETS.original, Object.fromEntries(Object.entries({
   barScale: { budget: 'log', tech: 'log' }, barGrid: { n: 10, tick: 3, line: true, color: '#bbffff', tech: true } /* FUN_1008aff0: ten lines through both kinds of bar (budget and technology), a black tick 3 pixels long at the top, then the line in pen mode 0x24 (transparent: the fore colour, solid) in RGB (0xbb80, 0xffff, 0xffff), the palette's entry at +0x7e (PEF data 0x23788 + 0x7e); (187, 255, 255) on white, on the bars and on the technology box's blue in an OS 9 run (private audit/mac-5.0.5/claude-check/mac505-os9-03-main.png). The op colour (+0x1e) set with it doesn't count in that mode. (The Palm's own: rules-palm) */, barLocked: barLocked505, battlePanel: battlePanel505, battlePanelIn: battlePanel505In, battlePanelWords: words505,
   fleetFor: fleetFor505, shipsAdded: shipsAdded505, yardRoom: yardRoom505, buildFailed: buildFailed505, addMasterPoints: addMasterPoints505,
   dragTech: dragTech505,
+  // CONFIRMED (FUN_1008a7a0: the pointer less the bars' left edge, a whole number held to 0..+0xe6, looks up the table +0xf4 of FUN_100895a0; +0xe6 is PPob 136's Bar Width, 115 for 'PBAR' and 133
+  // for 'TBAR'): both kinds of bar are dragged by whole pixels, one step each time the mouse moves (TrackMouseLocation) (HO.barDragPm; crossover 44)
+  barPixels: { budget: 115, tech: 133 },
   bars: bars505, setBars: setBars505, slots301: slots505, colSlots: colSlots505, keyPm, setKeyPm, giveBarPercent: giveBar505, share505,
+  // (for js/why.js, on a copy of the game: a turn's money for one player as pass 1 spends it, and the people and the income after it)
+  payNow: (G, p) => { p.refund505 = 0; interest505(G, p); colonySupport505(G, p); terraMine505(G, p); for (const sid of colSlots505(G, p)) restoreBars505(G, p, G.stars[sid]); }, growNow: (G, p) => { G.meteors = {}; G.battleAt505 = {}; income505(G, p); },
   terraLeft: (G, p, s) => bars505(s)[0] !== -1,
   // the windows (the skin builds them; docs/coverage-505.md)
   // the Auto Play window (PPob 159, FUN_1005ec40; above): the settings on it,

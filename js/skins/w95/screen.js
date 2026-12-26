@@ -1967,6 +1967,8 @@ function battleWindow95(b, k) {
   })();
 }
 // (a getter: the classic page uses any T.battleWindow it finds, so it exists only while the window layout is on and the ruleset has the words)
+// (the program's own window with modern conveniences on too, as the Mac looks have it: with them on, the remake's plain battle window came up, Jake, 26 Dec 2026)
+T.battleWindowAlways = true;
 Object.defineProperty(T, 'battleWindow', { configurable: true, get: () => (W95ON() && H().rules(A().G).battlePanel ? battleWindow95 : undefined) });
 
 

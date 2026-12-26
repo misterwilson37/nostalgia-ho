@@ -614,8 +614,8 @@ html.amiga .am-rbtns .am-btn.am-default { box-shadow: inset calc(1 * var(--u)) 0
 html.amiga .win.am-wyard { width: calc(528 * var(--u)); height: calc(256 * var(--v)); }
 html.amiga .am-yard, html.amiga .am-types, html.amiga .am-compare, html.amiga .am-split, html.amiga .am-about { position: absolute; inset: 0; }
 html.amiga .am-yard > *, html.amiga .am-types > *, html.amiga .am-compare > *, html.amiga .am-split > *, html.amiga .am-about > * { position: absolute; }
-html.amiga .am-yleft, html.amiga .am-yright { inset: 0; }
-html.amiga .am-yleft > *, html.amiga .am-yright > * { position: absolute; }
+html.amiga .am-yleft, html.amiga .am-yright { inset: 0; pointer-events: none; } /* (the two halves lie over the whole window: each passes clicks to what is under it, its own parts take them, Crossover 49) */
+html.amiga .am-yleft > *, html.amiga .am-yright > * { position: absolute; pointer-events: auto; }
 html.amiga .am-yleft > .am-ytitle { left: calc(60 * var(--u)); top: calc(11 * var(--v)); } /* (Ship Building lined up with the emulator, 22 Dec 2026: the table's 60,10 and 360,10; the queue label 4 rows higher) */
 html.amiga .am-ybig { left: calc(58 * var(--u)); top: calc(25 * var(--v)); width: calc(247 * var(--u)); height: calc(78 * var(--v)); background: #fff; box-shadow: inset 0 calc(-1 * var(--v)) 0 #fff, inset calc(2 * var(--u)) 0 0 #000, inset 0 var(--v) 0 #000; cursor: pointer; } /* (247 x 78, a black line at its top and two pixels at its left, none at its right or bottom: the emulator) */
 html.amiga .am-ybig .am-ship { position: absolute; left: calc(2 * var(--u)); top: calc(1 * var(--v)); }
@@ -641,8 +641,8 @@ html.amiga .am-ybtns .am-btn { pointer-events: auto; top: calc(210 * var(--v)); 
 html.amiga .am-ybtns .am-btn:nth-child(1) { left: calc(58 * var(--u)); width: auto; min-width: calc(90 * var(--u)); padding: 0 calc(6 * var(--u)); white-space: nowrap; } /* (the remake's "New type…": one line in every language) */ html.amiga .am-ybtns .am-btn:nth-child(2) { left: calc(320 * var(--u)); } html.amiga .am-ybtns .am-btn:nth-child(3) { left: calc(420 * var(--u)); }
 /* Typen Manager (528 x 200) */
 html.amiga .win.am-wtypes { width: calc(528 * var(--u)); height: calc(200 * var(--v)); }
-html.amiga .am-tleft, html.amiga .am-tright { inset: 0; }
-html.amiga .am-tleft > *, html.amiga .am-tright > * { position: absolute; }
+html.amiga .am-tleft, html.amiga .am-tright { inset: 0; pointer-events: none; } /* (the two halves lie over the whole window: each passes clicks to what is under it, its own parts take them, Crossover 49) */
+html.amiga .am-tleft > *, html.amiga .am-tright > * { position: absolute; pointer-events: auto; }
 /* (the Type Manager on its table, 202634, as the emulator draws it, 22 Dec 2026: frames 16,8 149 x 113 and 16,126 144 x 26, the items at
    20,10 and 20,65, 124 x 54, the scroll bar 145,10 h 110, the picture 228,7, the figures' frame 200,88 304 x 64) */
 html.amiga .am-tlistf { left: calc(16 * var(--u)); top: calc(8 * var(--v)); width: calc(149 * var(--u)); height: calc(113 * var(--v)); }

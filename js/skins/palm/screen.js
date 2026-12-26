@@ -435,7 +435,8 @@ const nearestPal = (c) => { let best = 0, bd = 1e9; for (let i = 0; i < 231; i++
 const pm = (f) => Math.max(0, Math.min(1000, Math.round((f || 0) * 1000)));
 // The bars' room (FUN_0004884a): the list's 135 wide less the names' 50 and one, so 84 pixels, and a share's place in it (FUN_00049e32's table, FUN_00049db4: the first pixel worth
 // more than the share, less one). Jake's captures and CloudPilot have the ten lines at 76, 90, 100, 108, 114, 120, 124, 129, 132 and 136 (it was 90 wide here until 24 Dec 2026)
-const MBW = () => 84 + DX;
+T.why = () => ({ nofix: true, evac: ['Evacuate Planet', 'Galaxy'], dip: ['Dip Into Savings…', 'Galaxy'] });
+const MBW = () => 84 + DX; T.barPoints = () => (ON() ? MBW() : 84); // (a drag goes by the bar's whole pixels, rs.barPixels: 84, more only where the screen is wider)
 const barAt = (w) => (share) => { for (let i = 1; i <= w; i++) if (share < (i === w ? 1000 : Math.trunc((Math.exp(77 * i / w / 32.11 + 2.302) - 10) * 10))) return i - 1; return w; };
 function moneyRows(a, G, ME) {
   const H = window.HO, p = G.players[ME], rows = [];
@@ -614,6 +615,8 @@ function historyButtons(a, G, m) {
   else if ((m.star != null && n !== 1012) || SEE(n)) out.push({ id: 'gosee', label: TL('Go See'), x: 90, y: 26, w: 50 });
   if (m.battle != null || [1011, 1036, 1037, 1038, 1151].includes(n)) out.push({ id: 'battle', label: TL('Battle Info'), x: 90, y: 42, w: 50 });
   const ME2 = window.HO.rules(G).messageEvacuate;
+  // (the remake's "Why?", js/why.js, a modern convenience: on this turn's reports, whose numbers still stand; its place is Battle Info's, which these never have)
+  { const i = PS.hNum, I = (G.players[ME] || {}).inbox || []; if (i <= I.length && a.whyOf && a.whyOf(m)) out.push({ id: 'why', label: TL('Why?'), x: 90, y: 42, w: 50 }); }
   if (ME2 && (n === 1015 || n === 1029) && m.star != null && G.stars[m.star].owner === ME) out.push({ id: 'evac', label: TL(ME2.words[ME2.marked(G, m.star) ? 1 : 0]), x: 70, y: 58, w: 70 });
   return out;
 }
@@ -667,6 +670,7 @@ function historyTap(x, y) {
   if (b.id === 'gosee') { if (m.star == null) return goSeeNoStar(a, G, m); setForm('G'); goStar(a, m.star); return; }
   if (b.id === 'research') return a.openRadicalHand();
   if (b.id === 'battle') { if (m.battle != null) return a.openBattle(m.battle); return palmAlert(2300, [window.HO.say(a.G, window.HO.DATA.alerts[8])]) || a.openBattleList(); } // (no record: tSTL 6004.8, FUN_00031d5c)
+  if (b.id === 'why') { const w = a.whyOf(m); if (w) a.showWhy(w); return; }
   if (b.id === 'evac') { a.evacuateClick(m.star, window.HO.rules(G).messageEvacuate); paint(); }
 }
 
