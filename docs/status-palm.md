@@ -555,3 +555,5 @@ every colony showed the third or the torn hat), and a star never explored but kn
 no map, Tab with nothing chosen goes to the first bar, not the next fleet, and from the Tech button on to the bars under it; the bar that has the keyboard is marked with the buttons' dotted line. `node tools/menu-keys-check.js --only=palm`, Chromium and Firefox.
 
 **Later the same day:** the strip's terraform / mine bar takes the keyboard too (Tab to it, the arrows a row at a time), and Tab goes through the $ form's bars in the order they are seen (it left Tech out after Savings). `node tools/gauge-keys-check.js`, Chromium and Firefox.
+
+**26 Dec 2026, the bars' drag:** by the handheld's whole pixels (84), research bars too (`docs/status-505.md` item 56). The hidden amount lay over each bar's left end, so the pen did nothing there: fixed.

@@ -496,6 +496,7 @@ const rs = Object.assign(base, { ppcCosts: false, // (its sums, FUN_0004ce40, ro
   pileMove,
   // 5.0.5's one-time fuel alert is a mouse drag's (FUN_1008c5f0); the Palm's stylus drag wasn't traced
   fuelAlert: null, interestShort: null, // 5.0.5's income view (the Palm's wasn't traced)
+  barPixels: { budget: 84, tech: 84, look: true }, // CONFIRMED (FUN_00049496 with the table of FUN_00049e32; +0x10 is 135 - 50 - 1, FUN_0004884a): the pen's whole pixels, both kinds of bar
   dragTech: O.dragTech, msgText: msgTextPalm, messageEvacuate,
   // CONFIRMED (FUN_0004435a, the Build Ships form's capacity; FUN_0004248a, the check box 0x709 sets
   // the dialog's byte +0x1aa, left 0 when the form opens): "Allow Debt" off, the most you can order is

@@ -1714,10 +1714,13 @@ function bar(label, val, max, onSet, opts) {
   // color: the line drawn solid in that colour, tech: the technology bars too (the Palm's)
   if (opts.grid) { const g = opts.grid; for (let k = 1; k <= g.n; k++) track.append(el('i', { class: 'grid' + (g.line ? '' : ' tickonly') + (g.above ? ' above' : ''), style: `left:${barWidth(k / g.n, sc)};--tick:${g.tick}px` + (g.color ? `;background:${g.color}` : '') })); }
   if (lk && lk.text) track.append(el('span', { class: 'locktext' }, lk.text));
-  const set = (ev) => {
+  const set = (ev, moved) => {
     const r = track.getBoundingClientRect();
     const x = Math.max(0, Math.min(1, opts.vertical ? (r.bottom - ev.clientY) / r.height : (ev.clientX - r.left) / r.width));
-    const f = opts.act === 'budget' && HO.rules(G).dragShare ? HO.barDragPm(G, sc, x) / 1000 : sc.toValue(x) / 1000; // (in the program's own whole pixels: rs.barPixels)
+    const bp = HO.rules(G).barPixels, whole = opts.act === 'budget' ? HO.rules(G).dragShare : opts.act === 'tech' && bp && typeof bp === 'object';
+    // (5.0.5 and the Palm take a step each time the mouse or the pen goes to another of their pixels, across or down; a page's pointer moves in parts of one. The rounding makes a step more matter)
+    if (whole && bp && typeof bp === 'object' && !bp.every) { const n = (bp.look && T.barPoints && T.barPoints()) || (opts.act === 'tech' ? bp.tech : bp.budget), at = Math.floor(x * n + 1e-6) + ' ' + Math.floor((ev.clientY - r.top) * n / (r.width || 1)); if (moved && at === track._px) return; track._px = at; }
+    const f = whole ? HO.barDragPm(G, sc, x, opts.act, T.barPoints && T.barPoints()) / 1000 : sc.toValue(x) / 1000; // (in the program's own whole pixels: rs.barPixels)
     track._v = f; setFill(fill, f, sc);
     onSet(f, false);
   };
@@ -1732,7 +1735,7 @@ function bar(label, val, max, onSet, opts) {
   track.addEventListener('pointermove', guard((ev) => {
     if (!track._drag) return;
     if (isTouch(ev) && !opts.vertical) { const r = track.parentElement.getBoundingClientRect(), sl = document.documentElement.classList.contains('skin-ios') ? r.height : 0; if (ev.clientY < r.top - sl || ev.clientY > r.bottom + sl) return; } // the iOS box of a dragged bar is one bar height taller each way (BarMenuItem isTouched:begin: 0x100010ec0)
-    set(ev);
+    set(ev, true);
   }));
   track.addEventListener('pointerup', guard((ev) => { if (!track._drag) return; track._drag = false; onSet(null, true); }));
   track.addEventListener('pointercancel', guard((ev) => { if (track._drag) { track._drag = false; onSet(null, true); } }));
