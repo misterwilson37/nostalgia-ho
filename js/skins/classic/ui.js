@@ -34,7 +34,10 @@ const A = window.ASSETS || { img: {}, snd: {}, jpg: [], theme: 'assets/theme.mp3
 // it (see js/skins/dos/ui.js): its own art and sounds come from T.dir, and
 // a few hooks let it draw planets, ships, the selection and the title its
 // own way. Anything it leaves out looks and sounds as here.
-const T = window.HOTHEME || {};
+const T = window.HOTHEME || { why: () => ({ line: false, dip: ['Dip into savings…', 'Galaxy'] }) }; // (why: the Classic layout's "Why?", js/why.js; Cozy's and Gemini's are the same)
+// Safari's engine as Linux has it (WebKitGTK) drops rows of a pixel font's dots where unsmoothed letters (-webkit-font-smoothing: none, the old systems' looks) are enlarged by a fraction; smoothed, they are whole. A Mac's
+// Safari draws them right (Jake, 25 Dec 2026) and keeps the setting. (Crossover 52)
+if (/Linux/.test(navigator.userAgent) && /AppleWebKit/.test(navigator.userAgent) && !/Chrom|Android/.test(navigator.userAgent)) { const st = document.createElement('style'); st.textContent = ':is(html, #a#a#a), :is(html, #a#a#a) * { -webkit-font-smoothing: antialiased !important; }'; document.head.append(st); }
 function loadManifest(done) {
   const fin = () => { Object.assign(BASE_SND, A.snd); loadTheme(() => useSounds(soundsWanted(), done)); };
   if (window.ASSETS) return fin();
@@ -4965,7 +4968,7 @@ function openFleetList() {
     const where = f.star != null ? G.stars[f.star].name : `${G.stars[f.from].name} → ${G.stars[f.to].name}`;
     const go = f.dest != null ? G.stars[f.dest].name + (f.path && f.path.length ? ' → …' : '') : f.to != null ? arrivesText(f, true) : '';
     return el('tr', { class: 'click' + (f.scrap301 ? ' scrap' : ''), title: f.scrap301 ? markedLine() : null, onclick: () => { UI.selFleet = f.id; UI.sel = f.star != null ? f.star : f.to; closeModal(); renderPanel(); draw(); } },
-      el('td', null, HO.rules(G).fleetDesc ? HO.fleetText(G, f) : HO.fleetWordsText(G, f) || HO.fleetLabel(G, f)), el('td', null, where), el('td', null, f.scrap301 ? 'to be scrapped' : go), el('td', null, f.sat ? '' : `${Math.floor(f.fuel)}/${HO.fleetMaxRange(G, f)}`));
+      el('td', null, HO.rules(G).fleetDesc ? HO.fleetText(G, f) : HO.fleetWordsText(G, f) || HO.fleetText(G, f)), el('td', null, where), el('td', null, f.scrap301 ? 'to be scrapped' : go), el('td', null, f.sat ? '' : `${Math.floor(f.fuel)}/${HO.fleetMaxRange(G, f)}`));
   });
   // 5.0.5's List All Fleets (PPob 166): its title and its line under the list
   const W = winWords('fleets');
@@ -6180,7 +6183,7 @@ const MODERN_TEXT = [
   'Fleet route lines kept on the map after you let go',
   'The map follows the news',
   'Written battle reports',
-  'A Why? button on the spending warnings of 1.0 to 5.0.5, the Amiga, the Palm, iOS and Android',
+  'A Why? button on the spending warnings',
   'Game Info in the DOS and Windows 3.1 Window menu',
   'Answering a question by typing yes or no',
   'Playing a game on by another version’s rules',

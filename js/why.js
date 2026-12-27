@@ -162,12 +162,50 @@ function why50(G, p, m, F) {
   const none = !rs.share505(q.tm || 0, rs.keyPm(p, 'tech'));
   return { say: [first, ...(!none ? [over] : [...now, ['Nothing is left for your bars, whatever they show.']])], can: none ? [...(need > 0 ? [leaveAny] : []), ships, ...dip] : [], over: !none };
 }
+// The AI-made rules, Claude's and Gemini's (27 Dec 2026, Crossover 46): js/rules-claude.js economy, neglect; js/rules-gemini.js economy. Whether a warning comes back is asked of the rules' own economy, played on a copy.
+// Claude's: every colony costs its upkeep, whatever it earns, and interest is counted in; what is missing comes out of the savings, and with none left all your colonies suffer. Gemini's: past five times your income the bank steps in.
+function whyAI(G, p, m, F) {
+  const t = String(m.text || ''), rs = root.HO.rules(G), is = (re) => re.test(t), over = ['As things stand now, this warning won’t come back.'], ships = ['Buy no more ships until you have the money.'],
+    leaveAny = ['Evacuate colonies that lose money.'], save = ['Give Savings a bigger share when there is money left over.'];
+  const next = (f) => { const H = JSON.parse(JSON.stringify(G)), q = H.players[p.id]; q.inbox = []; if (f) f(q, H); rs.economy(H, q); return [q.inbox.map(x => String(x.text)), q, H]; };
+  const s = m.star != null ? G.stars[m.star] : null;
+  const SHORT = /^After supporting your colonies you were .* short this turn\. It came out of savings\.$/, UNPAID = /^Your income doesn’t cover your colonies and your interest/, DEEP = /^You’re past your credit limit and your colonies are going unpaid\./;
+  if (rs.id === 'gemini') {
+    if (!is(/^BANKRUPTCY! /)) return null;
+    const again = (f) => next(f)[0].some(x => /^BANKRUPTCY! /.test(x)), say = [['You owed more than five times what your colonies earn, so the bank stepped in: at least half your ships of every type, most of your metal, the research under way and three in ten of your people are gone.']];
+    const lose = (c) => rs.planetIncome(G, p, c) < 0;
+    if (!again()) return { say: [...say, over], can: [], over: true };
+    // (its debt is set to four fifths of the limit, but the limit falls with the people: so it is over the limit again every turn, all to Savings or not, until nobody is left; node tools/why-check-ai.js gemini)
+    return { say: [...say, ...(p.savings < 0 ? [['You owe %1$s, and a turn’s interest on that is %2$s.', F.money(-p.savings), F.money(-rs.projected(G, p).interest)]] : []), ['Your people leave faster than the debt shrinks, so as things stand now, it will happen again next turn.']], can: [...(again((q, H) => { q.savings = 0; root.HO.colonies(H, p.id).filter(lose).forEach(c => root.HO.evacuate(H, p.id, c.id)); }) ? [] : [['Ask another player for money. Saving alone won’t end it.']]), ...(root.HO.colonies(G, p.id).some(lose) ? [leaveAny] : [])] };
+  }
+  const terra = is(/^You’re terraforming .*, which at .*G will never turn a profit, however nice the weather\./), spent = is(/ has no metal left, and it’ll never make a profit, either\. You could Evacuate it\.$/);
+  if (terra || spent) {
+    if (!s || s.owner !== p.id) return null;
+    const z = Object.assign({}, s, { t: p.homeT, cel: null }); z.pop = rs.maxPop(G, p, z); if (rs.planetIncome(G, p, z) > 0) return null; // (Radical discoveries can make even such a planet pay: then the report is wrong, and nothing is said)
+    if (spent) return { say: [grav30(s, p, F), ['Its metal was all it was good for.']], can: [['Evacuate it.']] };
+    return { say: [grav30(s, p, F)], can: [...(s.metal > 0.5 && s.terra > 0 ? [['Move its slider from %1$s to %2$s.', F.tr('Terraform'), F.tr('Mine')]] : []), ['Evacuate it.']], any: s.metal > 0.5 && s.terra > 0 };
+  }
+  const walk = is(/^Your unpaid crews have walked off with a fleet of /), debt = is(/^Your debt has passed six million\./); if (!(SHORT.test(t) || UNPAID.test(t) || DEEP.test(t) || walk || debt)) return null;
+  const [got, q] = next(), now = got.some(x => DEEP.test(x)) ? 'deep' : got.some(x => UNPAID.test(x)) ? 'unpaid' : got.some(x => SHORT.test(x)) ? 'short' : null, pr = rs.projected(G, p);
+  const owe = p.savings < 0 ? [['You owe %1$s, and a turn’s interest on that is %2$s.', F.money(-p.savings), F.money(-pr.interest)]] : pr.interest >= 1 ? [['Interest on your savings adds %s.', F.money(pr.interest)]] : [];
+  if (debt) return p.savings < 0 ? { say: owe, can: [ships, save] } : { say: [over], can: [], over: true };
+  const say = [['Together your colonies earn %1$s a turn, and supporting them costs %2$s.', F.money(pr.gross), F.money(pr.upkeep)], ...owe], short = F.money(-pr.net);
+  if (!now) return { say: [...say, over], can: [], over: true };
+  if (now === 'short') say.push(['That leaves you %s short. It comes out of your savings, and your bars get nothing.', short]);
+  else { say.push(['That leaves you %s short, and you have no savings to pay it with.', short], ['When that happens, people leave all your colonies, and their temperatures move away from what your people like.']); if (now === 'deep') say.push(['You owe more than five times what your colonies earn. Then even more people leave, and a fleet can walk off.']); }
+  const can = [ships]; if (root.HO.colonies(G, p.id).some(c => rs.planetIncome(G, p, c) < 0)) can.push(leaveAny); if (p.savings < 0) can.push(save);
+  if (now === 'short') { // waiting: its economy played on, nothing else changed
+    const W = JSON.parse(JSON.stringify(G)), w = W.players[p.id]; let n = 0; for (; n < 40; n++) { w.inbox = []; if (rs.projected(W, w).net > 0) break; rs.economy(W, w); if (w.savings < 0) { n = 99; break; } }
+    if (n < 40) can.push(n > 2 ? ['Or wait: colonies cost less as they grow. In about %s turns your money should cover them.', String(n)] : ['Or wait: colonies cost less as they grow. Your money should cover them soon.']);
+  }
+  return { say, can };
+}
 // 2.0 plays the same routines (js/rules-dos.js shipyard, terraMine20, economy20 are its own, which 1.2 takes; every turn of the kept saves of Mac 2.0.1, DOS and Windows 2.0 is exact), so the same words hold for the Mac 2.0.1's
 // rules and for DOS's and Windows' ('dos'); node tools/why-check.js mac20 and dos (26 Dec 2026)
 // (Mac 1.0, 10: its rules are 1.2's with the manual's differences, none in the warnings, js/rules-10.js; the Amiga 2.0 and 2.1: DOS 2.0's, every warning's routine
 // read against Windows 2.0 line by line, TerraformMineStars and EndTurn among them, docs/coverage-amiga20.md; its Fix Spending's every slot at once is fixes()'s
 // loop. 26 Dec 2026, Crossover 46)
-const WHY = { 10: why12, 12: why12, mac20: why12, dos: why12, amiga: why12, amiga21: why12, 301: why30, mac405: why30, 405: why30, original: why50, palm: why50, ios: why50, android: why50 },
+const WHY = { 10: why12, 12: why12, mac20: why12, dos: why12, amiga: why12, amiga21: why12, 301: why30, mac405: why30, 405: why30, original: why50, palm: why50, ios: why50, android: why50, claude: whyAI, gemini: whyAI },
   ASK = { 10: ask12, 12: ask12, mac20: ask12, dos: ask12, amiga: ask12, amiga21: ask12 };
 root.HOWHYASK = (G, p, stars, F) => { const f = G && ASK[root.HO.rules(G).id]; return f && stars && stars.length ? f(G, p, stars, F) : null; };
 root.HOWHY = (G, p, m, F) => { const f = G && WHY[root.HO.rules(G).id]; return f ? f(G, p, m, F) : null; };

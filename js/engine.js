@@ -1106,7 +1106,8 @@ function fleetLabel(G, f) {
 // say.fleet puts the English label into the language's order and class names), else as fleetLabel.
 function fleetText(G, f) {
   const t = fleetLabel(G, f);
-  const L = rules(G).fleetDesc ? sayRules(G) : null;
+  const L = sayRules(G);
+  if (!rules(G).fleetDesc) return L ? sayArgIn(L, sayOf(L), t, null) : t; // ("3 Scouts" in the words its reports have for it: the AI rules)
   return L && L.fleet ? (L.fleet(t) ?? t) : t;
 }
 // A version's own words for a fleet (rs.fleetWords, with the report flag: 5.0.5's FUN_1007c080 as its windows write it), in the game's

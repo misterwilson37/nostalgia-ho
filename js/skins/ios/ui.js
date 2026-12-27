@@ -2531,7 +2531,7 @@ function openFleetsRemake() {
     rows: mine.map(f => {
       const where = f.star != null ? G.stars[f.star].name : `${G.stars[f.from].name} → ${G.stars[f.to].name}`;
       const go = f.dest != null ? G.stars[f.dest].name + (f.path && f.path.length ? ' → …' : '') : f.to != null ? a.arrivesText(f, true) : '';
-      return { cells: [rs.fleetDesc ? HO.fleetText(G, f) : HO.fleetWordsText(G, f) || HO.fleetLabel(G, f), where, f.scrap301 ? rtr('to be scrapped') : go, f.sat ? '' : `${Math.floor(f.fuel)}/${HO.fleetMaxRange(G, f)}`], cls: f.scrap301 ? 'scrap' : '',
+      return { cells: [rs.fleetDesc ? HO.fleetText(G, f) : HO.fleetWordsText(G, f) || HO.fleetText(G, f), where, f.scrap301 ? rtr('to be scrapped') : go, f.sat ? '' : `${Math.floor(f.fuel)}/${HO.fleetMaxRange(G, f)}`], cls: f.scrap301 ? 'scrap' : '',
         tap: () => { a.UI.selFleet = f.id; a.UI.sel = f.star != null ? f.star : f.to; c.close(); a.renderPanel(); a.draw(); } };
     }) });
   return true;

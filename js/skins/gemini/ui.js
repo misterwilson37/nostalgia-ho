@@ -4,6 +4,7 @@
  */
 
 window.HOTHEME = window.HOTHEME || {};
+HOTHEME.why = () => ({ line: false, dip: ['Dip into savings…', 'Galaxy'] }); // ("Why?" on a report, js/why.js)
 
 HOTHEME.starLook = function(look, context) {
     if (!context) return look;
