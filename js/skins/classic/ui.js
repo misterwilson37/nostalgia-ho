@@ -5804,6 +5804,16 @@ function openYouWon(done) {
   if (!T.wonQuiet) Sound.play(7021); // (T.wonQuiet: the window has no sound of its own, only the report that opens it)
   modal(Y.title != null ? Y.title : 'You won', body, { cls: 'small', sticky: true, label: 'You won', onClose: done });
 }
+// The licensee, for the originals' "Licensed to:" (DOS and Windows 2.0's About, Startup and licence window; Mac 2.0.1's About, 27 Dec 2026): why it is
+// these names, and never the e-mail address, is told in js/skins/dos/ui.js, at its licensee()
+function licensee() {
+  const ls = (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+  const own = (n, u) => !!n && !/@/.test(n) && n !== 'Guest' && n !== 'Signed in' && (!u || n !== u.email);
+  const C = window.HOCLOUD, u = C && C.user;
+  let name = '';
+  if (u) { if (!u.anonymous && own(u.name, u)) name = u.name; } else if (!(C && C.known) && own(ls('ho5.cloud.name'))) name = ls('ho5.cloud.name');
+  return { name: name || ls('ho5.name'), org: ls('ho5.w31.org') };
+}
 function openYouLost(done) {
   const Y = youLostWords();
   if (!Y) { if (done) done(); return; }
@@ -8926,7 +8936,7 @@ window.addEventListener('DOMContentLoaded', () => {
     shipPic, shipImgEl, starLook, fleetOrder, reportAction, msgIconEl, msgReportNo: (m) => { const l = originalLook(m); return l ? l.id : null; }, curFleet, centerOn, zoomAt, markInferred, resize, map: () => ({ w: mapW, h: mapH, ready: !!cv }),
     fit() { UI.fitted = false; fit(); draw(); }, clampView, nextFleet: guard(() => nextFleet()),
     openBuild, openSplit, openOrganize, organizeStyle, openPlayers, openCompare, openSkills, openScrapTypes, openBattle, bview, lastBattles, battleName, openReports, openAbout, openHelp, openWinHelp,
-    openRadicalHand, showRank, openWinWindows, openYouWon, openYouLost, // (the originals' own windows, for the tests)
+    openRadicalHand, showRank, openWinWindows, openYouWon, openYouLost, licensee, // (the originals' own windows, for the tests)
     appFleetPaths: (c) => { if (G && UI.view) appFleetPaths(c); },
     quitToTitle, evacuateClick, evacuateHere, evacuateLabel, evacuateShown, // (the iOS skin's evacuate button beside the selected colony's bar)
     newGameDialog, saveCopy, savedGames, titleScreen, hideTitle, continueChecked, importGame, exportGame, amigaSplit, amigaJoin, visibleTo, seesFleet, doEndTurn, flipBarScale, marksScrap, scrapWords, toggleScrapFleet,

@@ -81,10 +81,10 @@ html.macfam #msg:has(.bub12) { left: 3px; bottom: 3px; max-width: none; }
 html.macfam.bars12 #msg:has(.bub12) { bottom: 19px; }
 #msg .card.bub12 { position: relative; width: 185px; height: 79px; box-sizing: border-box; padding: 0; margin: 0; border: 0; outline: 0; box-shadow: none; border-radius: 0; background: #fff 0 0 / 185px 79px no-repeat; color: #000; display: block; image-rendering: pixelated; }
 #msg .card.bub12 > img { position: absolute; left: 18px; top: 15px; width: 32px; height: 32px; margin: 0; }
-#msg .card.bub12 .mtext { position: absolute; left: 58px; top: 10px; right: 10px; bottom: 4px; overflow: hidden; margin: 0; padding: 0; }
+#msg .card.bub12 .mtext { position: absolute; left: 58px; top: 9px; right: 10px; bottom: 4px; overflow: hidden; margin: 0; padding: 0; }
 #msg .card.bub12 .mtext p { margin: 0; font: 12px/10px 'Mac Geneva 9', Geneva, Verdana, sans-serif; color: #000; }
 #msg .card.bub12 .mbtns { display: none; }
-#msg .card.bub12 .count { position: absolute; left: 58px; bottom: 3px; margin: 0; font: 12px/10px 'Mac Geneva 9', Geneva, Verdana, sans-serif; color: #000; opacity: 1; }
+#msg .card.bub12 .count { position: absolute; left: 58px; bottom: 4px; margin: 0; font: 12px/10px 'Mac Geneva 9', Geneva, Verdana, sans-serif; color: #000; opacity: 1; }
 /* "Why?" on a report (the remake's own, js/why.js): a small button in the bubble's type, level with "more..." */
 #msg .card:is(.bub12, .bub301) > .whyb { position: absolute; right: 9px; bottom: 5px; height: 13px; min-height: 0; min-width: 0; margin: 0; padding: 0 6px; box-sizing: border-box; border: 1px solid #000; border-radius: 4px; box-shadow: none; background: #fff; color: #000; font: 12px/11px 'Mac Geneva 9', Geneva, Verdana, sans-serif; text-shadow: none; }
 html.macfam .win.dl20w .dl20 > button.whyb.whyal { position: absolute; height: 16px; min-height: 0; min-width: 0; margin: 0; padding: 0 8px; box-sizing: border-box; border: 1px solid #000; border-radius: 4px; box-shadow: none; background: #fff; color: #000; font: 12px/14px 'Mac Geneva 9', Geneva, Verdana, sans-serif; text-shadow: none; }
@@ -205,6 +205,8 @@ html:is(.mac301, .mac201, .mac12f) .dl20 .ok20 { white-space: nowrap; }
    tx301, then the rest: Surrender, Dip, Preferences, Abandon, captures 197-208, and 4.0.5's): a pixel further right, on TextEdit's 16-pixel line for
    Chicago 12 (the 1.2 line put them a pixel low). 2.0.1's words and buttons the same: its Create New Galaxy, captures 006 and System 6's 005, 25 Dec 2026; 1.2's too: the 1.2F's 01, 05 and 06-2250, 25 Dec 2026 */
 html:is(.mac301, .mac201, .mac12f) .win.dl20w .dl20 .dt20 { translate: 1px 0; line-height: 16px; }
+html:is(.mac301, .mac201, .mac12f) .win.dl20w .namestar.dl20 :is(p, p + span, img + span) { translate: 1px 0; } /* (Name a Star's static texts, a pixel in as the others': its picture, field and button had stood a pixel right of them beside the running 2.0.1, 27 Dec 2026) */
+html:is(.mac201, .mac12f) .win.dl20w.alert .dl20 .dt20 { box-sizing: border-box; padding-right: 1px; } /* (TextEdit breaks a line as wide as its rectangle: ALRT 3010's "…not the correct", 216 in 216, puts "correct" on the next; the running 2.0.1, 27 Dec 2026) */
 html:is(.mac301, .mac201, .mac12f) .win.dl20w .dl20 button.ok20 > span { display: inline-block; translate: 0 -1px; margin: 0 -8px; } /* (the margins: a title as wide as its button centred over the whole of it, as the Control Manager does: Next Type, capture 069) */ /* (the buttons' words a pixel higher, the same captures) */
 /* 3.0.1's Build / Design Ships: the type list's rows (the picture over its words), the picked one inverted, a marked one in the grey */
 .types301 .tr301 { height: 53px; box-sizing: border-box; padding: 2px 0 1px; text-align: center; cursor: default; overflow: hidden; } /* (InitShipTypesList's cell, 53 high) */

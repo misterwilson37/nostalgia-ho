@@ -159,6 +159,7 @@ E.registerRules('mac20', Object.assign({}, D, {
   // fewer than 16 colours, ALRT "You lost...": no title, "Unfortunately, you
   // have been eliminated from the game…" over PICT 3040 (3540) and "Oh,
   // well…" (DITL 5050, 5051: the same words)
+  bubbleMore: { en: 'more…' }, // CONFIRMED (DrawAnnounceBubble @13109c, the literal at 131356; the running colour program, 26 Dec 2026). DOS's “--more--” came through until 27 Dec 2026
   youLost: { text: 'Unfortunately, you have been eliminated from the game…', ok: 'Oh, well…', title: '', align: 'center', looks: null },
   // CONFIRMED (the win report's alert, ALRT 5040 "YOU WON!", 5041 on fewer
   // than 16 colours; DITL 5040): no title, "Congratulations! You have

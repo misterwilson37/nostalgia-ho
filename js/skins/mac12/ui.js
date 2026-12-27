@@ -726,11 +726,12 @@ function alertById20(id, paras, ok, done, own) {
   const [w, h, items] = own || alertTables().map(T => T[id]).find(Boolean), a = A(), el = a.el; let ti = 0;
   const close = () => { back.remove(); if (done) done(); };
   const kids = items.map(it => {
-    if (it[0] === 't') return raw('span', paras[ti++], { class: 'dt20', style: at20(it[1]) + ';white-space:pre-line' });
+    if (it[0] === 't') return raw('span', paras[ti++], { class: 'dt20', style: at20(it[1]) + ';white-space:pre-wrap' });
     if (it[0] === 'p') { const im = a.IMG['dos:p' + it[2]] || a.IMG['dos:p' + ({ 3030: 3530, 3040: 3540 })[it[2]]]; /* (a colour skin keeps its 3030 and 3040 under the black and white ones' numbers) */ return im ? el('img', { src: it[2] === 3020 ? PIC3020(im) : im.src, alt: '', style: at20(it[1]) + ';image-rendering:pixelated' }) : null; }
     return el('button', { type: 'button', class: 'ok20' + (it === items.find(x => x[0] === 'b') ? ' def20' : ''), style: at20(it[1]) + ';min-width:0;padding:0', onclick: close }, raw('span', ok || it[2]));
   });
-  const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.stopPropagation(); close(); } } },
+  // (preventDefault: without it the rest of the same key press went to whatever opened as this closed. Return on You Won answered Name a Star with a blank name, unseen, until 27 Dec 2026)
+  const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); close(); } } },
     el('div', { class: 'win small alert notitle mac12 dl20w', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': paras[0] }, dlog20(w, h, ...kids)));
   document.body.append(back); const b = back.querySelector('button'); if (b) b.focus();
   return back;
@@ -748,7 +749,7 @@ function alert20(paras) {
   const [w, h, items] = TB[id], a = A(), el = a.el; let ti = 0;
   const done = () => back.remove();
   const kids = items.map(it => {
-    if (it[0] === 't') return raw('span', paras[ti] != null && items.filter(x => x[0] === 't').length === paras.length ? paras[ti++] : (ti++, it[2]), { class: 'dt20', style: at20(it[1]) + ';white-space:pre-line;line-height:16px' });
+    if (it[0] === 't') return raw('span', paras[ti] != null && items.filter(x => x[0] === 't').length === paras.length ? paras[ti++] : (ti++, it[2]), { class: 'dt20', style: at20(it[1]) + ';white-space:pre-wrap;line-height:16px' });
     if (it[0] === 'p') { const im = a.IMG['dos:p' + it[2]]; return im ? el('img', { src: it[2] === 3020 ? PIC3020(im) : im.src, alt: '', style: at20(it[1]) + ';image-rendering:pixelated' }) : null; }
     return el('button', { type: 'button', class: 'ok20' + (it === items.find(x => x[0] === 'b') ? ' def20' : ''), style: at20(it[1]) + ';min-width:0;padding:0', onclick: done }, raw('span', it[2]));
   });
@@ -994,14 +995,14 @@ function ask12alert(text, yes, kind) {
   const [w, h, items] = hit, a = A(), el = a.el, bs = items.filter(x => x[0] === 'b');
   const close = (ok) => { back.remove(); if (ok) yes(); };
   const kids = items.map(it => {
-    if (it[0] === 't') return raw('span', it[2], { class: 'dt20', style: at20(it[1]) + ';white-space:pre-line' });
+    if (it[0] === 't') return raw('span', it[2], { class: 'dt20', style: at20(it[1]) + ';white-space:pre-wrap' });
     if (it[0] === 'p') { const im = a.IMG['dos:p' + it[2]]; return im ? el('img', { src: it[2] === 3020 ? PIC3020(im) : im.src, alt: '', style: at20(it[1]) + ';image-rendering:pixelated' }) : null; }
     return el('button', { type: 'button', class: 'ok20' + (it === bs[0] ? ' def20' : ''), style: at20(it[1]) + ';min-width:0;padding:0', onclick: () => close(it === bs[0]) }, raw('span', it[2]));
   });
   // (the remake's "Why?", over the default button, a modern convenience: js/why.js; the keyboard comes back to it, not to the default button, so a second Return can't answer the question)
   const why = kind === 'underfunded' && a.whyAsk ? a.whyAsk(bs[0][2], bs[1][2]) : null, r = bs[0][1];
   const wb = why ? el('button', { type: 'button', class: 'whyb whyal', style: `right:${w - r[3]}px;top:${r[0] - 28}px`, onclick: () => a.showWhy(why, () => { if (back.isConnected) wb.focus(); }) }, 'Why?') : null; if (wb) kids.push(wb);
-  const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(false); } else if (e.key === 'Enter') { e.stopPropagation(); if (e.target !== wb) close(true); } else if (e.key === '?' && wb) { e.preventDefault(); e.stopPropagation(); wb.click(); } } },
+  const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(false); } else if (e.key === 'Enter') { e.stopPropagation(); if (e.target !== wb) { e.preventDefault(); close(true); } } else if (e.key === '?' && wb) { e.preventDefault(); e.stopPropagation(); wb.click(); } } },
     el('div', { class: 'win small alert notitle mac12 dl20w', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': text }, dlog20(w, h, ...kids)));
   document.body.append(back); const b = back.querySelector('button.def20'); if (b) b.focus();
   return true;
@@ -1436,10 +1437,14 @@ function bars(panel, B) {
   }
 }
 
+// WaitForInput (1.2F @e2672, 2.0.1 @e2b88, 3.0.1 @f3c24: a mouse-down or a key-down ends it): any key shuts the window, as a click does
+function anyKey(d) {
+  d.tabIndex = -1; d.style.outline = 'none'; setTimeout(() => d.focus({ preventScroll: true }), 0);
+  d.addEventListener('keydown', (e) => { if (e.metaKey || e.ctrlKey || e.altKey || /^(Shift|Meta|Control|Alt|CapsLock|Tab)$/.test(e.key)) return; e.preventDefault(); e.stopPropagation(); A().closeModal(); });
+}
 // the Apple menu's "About Spaceward Ho! 1.2…" (DoAppleMenu @e2604: DLOG 1101, PICT 1001 over PICT 4010; a click closes it, WaitForInput)
 function aboutBox() {
   const a = A(), el = a.el, im = a.IMG['dos:p1001'], pl = a.IMG['dos:p4010'];
-  const body = el('div', { class: 'about12', onclick: () => a.closeModal() }, im ? el('img', { src: im.src, alt: 'Spaceward Ho!' }) : null, pl ? el('img', { src: pl.src, alt: '' }) : null);
   // (3.0.1: DLOG 1101 (1100 in colour) is a plain dialog box (procID 1), no title bar or close box: 383 x 304, PICT 1001 at (-2, -1) to (384, 257)
   // and the licensee's plate, PICT 4010, below it from 258 (1100: 384 x 316, PICT 1000 at 0, 0 to 384, 270, the plate from 270). Captured 6 Dec 2026
   // on Mac OS 9 in black and white. The plate is the program's licence, "Licensed to:" and the registration: the remake has none, so it stays blank)
@@ -1447,11 +1452,21 @@ function aboutBox() {
     const c = COLOUR3 && a.IMG['dos:p1000'] && a.IMG['dos:p1000'].src, src = c ? a.IMG['dos:p1000'].src : im && im.src, pr = c ? [0, 0, 270, 384] : [-1, -2, 257, 384];
     const d = dlog20(c ? 384 : 383, c ? 316 : 304, src ? el('img', { src, alt: 'Spaceward Ho!', style: at20(pr) + ';image-rendering:pixelated' }) : null);
     d.addEventListener('click', () => a.closeModal());
-    a.modal('', d, { cls: 'mac12 dl20w', label: 'About Spaceward Ho! 3.0…' });
+    a.modal('', d, { cls: 'mac12 dl20w', label: 'About Spaceward Ho! 3.0…' }); anyKey(d);
     if (COLOUR3) a.Sound.play(10000);
     return;
   }
-  a.modal('', body, { cls: 'mac12 about', label: V4 ? 'About Spaceward Ho! 4.0…' : V2 ? 'About Spaceward Ho! 2.0…' : 'About Spaceward Ho! 1.2…' });
+  // 2.0.1 and 1.2F (DoAppleMenu @e2b1a; DLOG 1100 in colour, 385 x 284, 1101 in black and white, 383 x 282: the plain dialog box, procID 1): the picture 1000 / 1001 at (0, 0, 236, 383) and
+  // under it the licensee's plate, PICT 4010, at (238, 0) or (236, -1), 384 x 46. 1.2F's file has its plate. 2.0.1's CreateLicensePict @b0238 draws it: "Licensed to:" in Chicago 12 condensed in the
+  // left 94, then, red (ForeColor 205) on a colour screen, the name, the organisation and "Spaceward Ho! Version 2.0.1" from 94 (GetLicenseStrings @b006a, asked for once: "Personalize"; the
+  // remake doesn't ask, its licensee is DOS 2.0's: a.licensee()). A click or a key shuts it (WaitForInput). Beside the running colour program 27 Dec 2026; until then the page's own window, with a close box
+  const c = V2 && window.HOMAC2_COLOUR, L = V2 ? a.licensee() : null, [t, l] = c ? [238, 0] : [236, -1], w = c ? 385 : 383, h = c ? 284 : 282;
+  const line = (s, i) => raw('span', s, { class: 'dt20', style: at20([t + 16 * i, l + 94, t + 16 * i + 16, 384]) + ';white-space:nowrap' + (c ? ';color:#d00' : '') });
+  const d = dlog20(w, h, im ? el('img', { src: im.src, alt: 'Spaceward Ho!', style: at20([0, 0, 236, 383]) + ';image-rendering:pixelated' }) : null,
+    ...(L ? [raw('span', 'Licensed to:', { class: 'dt20', style: at20([t, l, t + 16, l + 94]) + ';letter-spacing:-1px;white-space:nowrap' }), line(L.name, 0), line(L.org, 1), line('Spaceward Ho! Version 2.0.1', 2)]
+      : [pl ? el('img', { src: pl.src, alt: '', style: at20([t, l, t + 46, l + 384]) + ';image-rendering:pixelated' }) : null]));
+  d.style.overflow = 'hidden'; d.addEventListener('click', () => a.closeModal());
+  a.modal('', d, { cls: 'mac12 dl20w', label: V2 ? 'About Spaceward Ho! 2.0…' : 'About Spaceward Ho! 1.2…' }); anyKey(d);
   // (3.0.1's DoAppleMenu @f3b48: the colour box, DLOG 1100, plays sound 10000, "Move 'em out!"; the black-and-white one, 1101, none. Its
   // licensee's plate, PICT 4010, is drawn by the program (GetLicensePict) and isn't in the resources: not drawn here)
 }
@@ -1939,6 +1954,8 @@ function createGalaxy20(f, ctx) {
     { sel: 'd_density', rect: [52, 13, 99, 105], icons: [3050, 3051], names: ['Dense', 'Sparse'], label: ['Galaxy Density:', [26, 13, 49, 153]] },
     { sel: 'd_iq', rect: [143, 13, 190, 150], icons: [3030, 3031, 3032], names: ['Dumb', 'Average', 'Smart'], label: ['Computer Intelligence:', [117, 13, 135, 193]] },
     { sel: 'd_size', rect: [143, 221, 190, 448], icons: [3040, 3041, 3042, 3043, 3044], names: ['Small', 'Medium', 'Large', 'Extra Large', 'Humongous'], label: ['Galaxy Size:', [117, 221, 136, 343]] }];
+  // (the form's untouched choices become the program's: 'Stup' 1000, +$2c on: Medium, Random, Dense, Dumb, one computer player, as the running program opens it, 27 Dec 2026; the DOS and Windows looks do the same with theirs)
+  if ((field('rules') || {}).value === 'mac20') for (const [n, from, to] of [['d_shape', 'ring', 'random'], ['d_iq', 'average', 'dumb'], ['computers', '4', '1']]) { const e = field(n); if (e && e.value === from && [...e.options].some(o => o.value === to)) { e.value = to; fire(e); } }
   const comp = field('computers'), parts = [];
   const frame = (r) => el('div', { style: at20(r) + ';border:1px solid #000;box-sizing:border-box' }); // (the list's own rectangle, as 3.0.1's)
   const lists = LISTS.map((L) => {
@@ -2093,8 +2110,11 @@ function createGalaxy405(f) {
 function layer405(dl, label, z) {
   const a = A(), el = a.el;
   const back = el('div', { class: 'yp301', style: 'position:fixed;inset:0;z-index:' + (z || 1000) + ';display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0)' },
-    el('div', { class: 'win mac12 dl20w', role: 'dialog', 'aria-modal': 'true', 'aria-label': label, style: 'background:#fff;zoom:var(--mac, 1)' }, dl));
+    el('div', { class: 'win mac12 dl20w', role: 'dialog', 'aria-modal': 'true', 'aria-label': label, style: 'background-color:#fff;zoom:var(--mac, 1)' }, dl)); // (background-color: the colour frame is drawn as backgrounds, which the whole "background" had wiped from Join and the wait, 27 Dec 2026)
   document.body.append(back);
+  // (on whole pixels: centred, a window with an odd side stood half a pixel off and its letters were smeared: 2.0.1's sign-in beside the running program, 27 Dec 2026)
+  queueMicrotask(() => { // (once the caller has dressed it)
+    const w = back.firstChild, r = w.getBoundingClientRect(), k = r.width / (w.offsetWidth || 1) || 1; w.style.marginLeft = 2 * (Math.round(r.left) - r.left) / k + 'px'; w.style.marginTop = 2 * (Math.round(r.top) - r.top) / k + 'px'; snapTitles301(back); }); // (centred: a margin moves it by its half; a translate had left it smeared)
   return { el: back, close: () => back.remove() };
 }
 // DLOG / DITL 4000 (201 x 197; Jake's captures 005, 189): "Please Identify Yourself:" (13, 13), "Player Name:" (13, 39) and its field (13, 65,
@@ -2119,7 +2139,7 @@ function identifyMac(o, z) {
     txt20('Player Password:', [91, 13, 108, 133]), pw, ok20('Cancel', [160, 39, 180, 97], no),
     el('button', { type: 'button', class: 'ok20 def20', style: at20([160, 117, 180, 175]) + ';min-width:0;padding:0', onclick: ok }, raw('span', 'OK'))), 'Please Identify Yourself', z);
   for (const i of [name, pw]) i.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); ok(); } if (e.key === 'Escape') { e.preventDefault(); no(); } });
-  if (V2) { const w = L.el.querySelector('.win'); w.style.border = '1px solid #000'; w.style.outline = '0'; w.style.boxShadow = '2px 2px 0 #000'; w.style.padding = '0'; w.style.borderImage = 'none'; const D = L.el.querySelector('.dl20'); D.style.margin = '0'; D.querySelectorAll('.dt20').forEach(t => { t.style.translate = '1px -2px'; t.style.overflow = 'visible'; }); L.el.querySelectorAll('.ok20').forEach(b => { b.style.setProperty('border', '1px solid #000', 'important'); b.style.setProperty('padding', '0 1px 1px 0', 'important'); }); [[name, [62, 10, 84, 163]], [pw, [114, 10, 136, 163]]].forEach(([i, r]) => i.setAttribute('style', at20(r) + ';border:1px solid #000;border-radius:0;outline:0;box-shadow:none;padding:0 3px;box-sizing:border-box')); } // (2.0.1's is the plain window with a shadow, a field's frame 3 pixels outside it: Jake's shot 007)
+  if (V2) { const w = L.el.querySelector('.win'); w.style.border = '1px solid #000'; w.style.outline = '0'; w.style.boxShadow = '2px 2px 0 #000'; w.style.padding = '0'; w.style.borderImage = 'none'; const D = L.el.querySelector('.dl20'); D.style.margin = '0'; D.querySelectorAll('.dt20').forEach(t => { t.style.translate = '1px 0'; t.style.overflow = 'visible'; }); [[name, [62, 10, 84, 163]], [pw, [114, 10, 136, 163]]].forEach(([i, r]) => i.setAttribute('style', at20(r) + ';border:1px solid #000;border-radius:0;outline:0;box-shadow:none;padding:0 3px 2px;box-sizing:border-box')); } // (2.0.1's is the plain window with a shadow, a field's frame 3 pixels outside it: Jake's shot 007; the words and buttons beside the running program 27 Dec 2026: the words had been 2 pixels high and the buttons' corners square)
   setTimeout(() => { name.focus(); name.select(); allSel405(name); }, 0);
 }
 // DLOG / DITL 4010, the Join window (DoNewPlayerDlg @144696: 360 x 223; Jake's captures 006, 191): "Your Name:" (8, 4) and the name (116, 4),
@@ -2452,7 +2472,7 @@ function build405(sid) {
 // ALRT 5010 (3.0.1: 240 x 200; "^0^1^2^3" at (8, 12, 116, 236), PICT 3020 at (117, 13), OK at (156, 156)): the program's alert of a line
 function alert5010(text) {
   const a = A(), el = a.el, im = V3 ? { src: BW3020() } : a.IMG['dos:p3020'];
-  const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.stopPropagation(); back.remove(); } } },
+  const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); back.remove(); } } },
     el('div', { class: 'win small alert notitle mac12 dl20w', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': text },
       dlog20(240, 200, txt20(text, [8, 12, 116, 236]), im ? el('img', { src: im.src, alt: '', style: at20([117, 13, 191, 87]) + ';image-rendering:pixelated' }) : null,
         el('button', { type: 'button', class: 'ok20 def20', style: at20([156, 156, 176, 214]) + ';min-width:0;padding:0', onclick: () => back.remove() }, raw('span', 'OK')))));
@@ -3058,7 +3078,7 @@ function graph301() {
 function youWon405(kind, Y, done) {
   const a = A(), el = a.el, won = kind === 'won', im = a.IMG['dos:p' + (won ? 3530 : 3540)];
   const close = () => { back.remove(); if (done) done(); };
-  const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.stopPropagation(); close(); } } },
+  const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); close(); } } },
     el('div', { class: 'win small alert notitle mac12 dl20w', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': Y.text },
       dlog20(226, 262, el('button', { type: 'button', 'data-ends': 1, class: 'ok20 def20', style: at20(won ? [220, 92, 240, 150] : [220, 80, 240, 151]) + ';min-width:0;padding:0', onclick: close }, raw('span', won ? 'OK' : tr12('Oh, well…'))),
         txt20(tr12(won ? 'Congratulations! You have conquered the galaxy!' : 'Unfortunately, you have been eliminated from the game…'), won ? [13, 13, 49, 215] : [13, 13, 47, 222]),
@@ -3416,7 +3436,7 @@ function alert301(id, acts = [], done, own, words) {
     const i = btns.length, b = el('button', { type: 'button', class: 'ok20' + (i ? '' : ' def20'), style: at20(R[n]) + ';min-width:0;padding:0', onclick: () => close(i) }, raw('span', it[1]));
     btns.push(b); return b;
   });
-  const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Enter') { e.stopPropagation(); close(0); } else if (e.key === 'Escape') { e.stopPropagation(); close(btns.length > 1 ? 1 : 0); } } },
+  const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); close(0); } else if (e.key === 'Escape') { e.stopPropagation(); close(btns.length > 1 ? 1 : 0); } } },
     el('div', { class: 'win small alert notitle mac12 dl20w tx301', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': (D.find(x => x[0] === 'text') || [0, ''])[1] }, dlog20(w, h, ...kids)));
   document.body.append(back); btns[0].focus();
   // (a translation too long for the English places takes 3.0.1F's: Joshua's greeting in German and Spanish)
@@ -3537,7 +3557,7 @@ const tooLong301 = (b) => { const t = b.querySelector('.dt20'); return !!t && t.
 function std301(text, done, inferred) { // (inferred: the screen's id on the master list of uncaptured screens, docs/missing-screenshots.md: the "i")
   text = say301(text);
   const a = A(), el = a.el, im = a.IMG['dos:p3020'], place = (R) => [...back.querySelectorAll('.dt20, .dl20 img, .ok20')].forEach((n, i) => { const [t, l, b, r] = R[n.matches('.dt20') ? 0 : n.matches('img') ? 1 : 2]; Object.assign(n.style, { top: t + 'px', left: l + 'px', height: b - t + 'px', width: r - l + 'px' }); });
-  const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.stopPropagation(); close(); } } },
+  const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); close(); } } },
     el('div', { class: 'win small alert notitle mac12 dl20w', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': text },
       dlog20(240, 200, txt20(text, STD301[0]), im ? el('img', { src: im.src, alt: '', style: at20(STD301[1]) + ';image-rendering:pixelated' }) : null,
         el('button', { type: 'button', class: 'ok20 def20', style: at20(STD301[2]) + ';min-width:0;padding:0', onclick: () => close() }, raw('span', 'OK')))));
@@ -3673,7 +3693,7 @@ function nameStarLayout(f, o) {
     el('button', { type: 'submit', class: 'ok20 def20', style: at(196, 179, 58, 20) + ';min-width:0;padding:0' }, raw('span', NS.ok || 'OK')));
   [...f.childNodes].forEach(n => { if (n.nodeType === 3 && n.textContent === 'null') n.remove(); }); // (1.2 has no picture there: append wrote its null as the word "null", 17 Dec 2026)
   { // (Chicago 12 with its 16-pixel lines; the field a plain box 3 pixels round its DITL rect (97, 144, 187, 160): shot 164)
-    f.querySelectorAll('p, span').forEach(q => { q.style.font = "15px/16px 'Mac Chicago 12', Chicago, sans-serif"; });
+    f.querySelectorAll('p, span:not(button span)').forEach(q => { q.style.font = "15px/16px 'Mac Chicago 12', Chicago, sans-serif"; });
     o.inp.setAttribute('style', at(94, 141, 96, 22) + ";box-sizing:border-box;padding:0 3px;border:1px solid #000;border-radius:0;background:#fff;color:#000;font:15px/16px 'Mac Chicago 12', Chicago, sans-serif;outline:none");
   }
   if (V3) french301(f, 281, 217); // (4.0.5's window is the same)
@@ -5645,6 +5665,9 @@ function battleWindow(b, k) {
   const setBtn = (t) => { btn.textContent = ''; btn.append(document.createTextNode(t)); btn.setAttribute('translate', 'no');
     if (LOC()) requestAnimationFrame(() => { const w = btn.scrollWidth, c = btn.clientWidth - 6; if (c > 0 && w > btn.clientWidth) { const e = el('span', { style: `display:inline-block;white-space:nowrap;transform-origin:center;margin:0 -100px;transform:scaleX(${(c / Math.max(w, 1)).toFixed(3)})` }, btn.textContent); btn.replaceChildren(e); const q = e.getBoundingClientRect(), z = btn.getBoundingClientRect(), k = c / btn.clientWidth * z.width; if (q.width > k) e.style.transform = `scaleX(${(c / btn.clientWidth * z.width / (q.width / (c / Math.max(w, 1)))).toFixed(3)})`; } }); };
   setBtn(fr ? 'Passe' : loc('Skip'));
+  // (while it is fought only the mouse stops it: CheckForButtonClick (1.2F @d3bf0, 2.0.1 @d3c26, 3.0.1 @e451c, 4.0.5 @63ace) takes mouse-downs alone, and Return did nothing in the running 2.0.1, 27 Dec
+  // 2026. The remake's keys stay with the modern conveniences, and Escape always)
+  for (const n of ['keydown', 'keyup']) btn.addEventListener(n, (e) => { if (!done && (e.key === 'Enter' || e.key === ' ') && !a.modern()) { e.preventDefault(); e.stopPropagation(); } });
   const box0 = el('div', { class: 'bw12w' + (V4 ? ' bw405' : '') }, c, btn);
   // (4.0.5, shot 033: four rings round a 4-pixel black margin, white; #ccccff over #666699; #bbbbbb; #666699 over #ccccff)
   const ring = (inner, tl, br) => el('div', { style: `border:1px solid;border-color:${tl} ${br} ${br} ${tl};background:#000` }, inner);

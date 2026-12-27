@@ -2459,14 +2459,7 @@ function closingGameDos(go) {
 // e-mail address js/cloud.js describe() falls back to), else, while the account is not back yet this visit, the name this browser kept from it
 // ("ho5.cloud.name", unless it is an e-mail address), else the name last typed at New Game ("ho5.name"). The organisation is the one typed in the
 // licence window ("ho5.w31.org"; the program keeps both in THE_HO!.PRF). Read when a window opens; nothing waits for the account or is sent anywhere.
-function licensee() {
-  const ls = (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
-  const own = (n, u) => !!n && !/@/.test(n) && n !== 'Guest' && n !== 'Signed in' && (!u || n !== u.email);
-  const C = window.HOCLOUD, u = C && C.user;
-  let name = '';
-  if (u) { if (!u.anonymous && own(u.name, u)) name = u.name; } else if (!(C && C.known) && own(ls('ho5.cloud.name'))) name = ls('ho5.cloud.name');
-  return { name: name || ls('ho5.name'), org: ls('ho5.w31.org') };
-}
+function licensee() { return window.HOAPI.licensee(); } // (js/skins/classic/ui.js, 27 Dec 2026: the Macs' About uses it too)
 // The licence window: LicenseeBox (53 x 16 cells, 424 x 224; read in DOSHO.EXE's templates 15 Dec 2026), title "Spaceward Ho! License" (v20dos-orig-license.png,
 // at the program's start, before Startup): "Please Personalize Your Copy of Spaceward Ho! 2.0" at cell 1, 1; "N~ame:" and its field (100) at cells 1, 3 and 14, 3 (30
 // cells); "~Organization:" and its field (101) at 1, 5 and 14, 5; "Have you sent in your / Warranty Registration/Survey?" at 1, 8 in 29 cells; ~Yes, ~No, No, but I

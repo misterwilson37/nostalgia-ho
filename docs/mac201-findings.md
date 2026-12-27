@@ -177,4 +177,17 @@ program's to the pixel, the scroll bars aside (the emulated Macs run System 7.5,
 - "Review Announced Battles" is on at the start (the programs' first preferences: Windows and DOS [0x22] = 1, the Macs' Startup). 1.0's own start isn't known: left as it was.
 - Send Message lists the players by face and your planets in the colony slots' order; planets equally far come Z to A (@121910; 3.0.1 @141c08, 4.0.5 @101c74, Windows 1070:1246; the Amiga's not checked). Compare Players' skills go by face. System 7's buttons, check boxes and lavender scroll bars.
 
-Not compared in colour: About, New Game and Create New Galaxy, the sign-in, Organize with several piles, the alerts, a report's bubble, You Won and You Lost. Known and left: the remake's menu rows are 19 pixels high where the program's (System 7.5) are 16, its separators dotted where they are grey.
+**The rest of them (27 Dec 2026; the same way, the private repo's `audit/mac-2.0.1/colour-windows-2026-12-27/`).** Compared pixel by pixel: About, Create New Galaxy, Please Identify Yourself, Join, Organize with one and two piles, a report's bubble, You Won, Name a Star, You Lost, and the alerts for a type with no name, a type left at its first levels, colonies without money, a wrong password and an unknown name. All the same now but for the pointer, the text cursor and one shade of the frame's inner line. Found and fixed:
+
+- **Return on You Won answered Name a Star too**, with a blank name, before it was seen: no star to name for whoever used the key. The same press went on to the next window from the other boxes of 1.2F, 2.0.1, 3.0.1 and 4.0.x that Return shuts.
+- **About** was the page's own window with a close box, and without the licence lines: now the program's dialog, "Licensed to:" and the name DOS 2.0's About gives (`licensee()`), 1.2F's with its own plate; any key shuts it (3.0.1's and 4.0.x's too: `WaitForInput`).
+- **A report's bubble** said DOS's "--more--" for "more…", and its words were a pixel low (1.2F's too).
+- **Create New Galaxy** opens on the program's choices: Random, Dumb and one computer player ('Stup' 1000), not Ring, Average and four.
+- **The sign-in and Join** stood half a pixel off, their letters smeared; the sign-in's words were 2 pixels high and its buttons' corners square; Join had lost its colour frame (3.0.1's and 4.0.x's share the code).
+- **Name a Star's** picture, field and button were a pixel to the right.
+- **Two alerts' words:** a line exactly as wide as its box breaks a word sooner, and "has  progressed" has its two spaces.
+- **Return during a battle** skipped it; the program takes only the mouse (`CheckForButtonClick`). With modern conveniences on the key still does, and Escape always.
+
+Seen in the program: a second type may have a name already in use ("Slasher" twice), as here. Not made: its questions at Close, Quit and Revert, as the remake saves every turn. After Cancel at the sign-in, New… crashed the program (error 3) both times it was tried; why wasn't looked for, and the remake doesn't do it.
+
+Known and left: the remake's menu rows are 19 pixels high where the program's (System 7.5) are 16, its separators dotted where they are grey.
