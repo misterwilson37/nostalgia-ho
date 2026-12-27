@@ -120,6 +120,7 @@ html.dimpop .scrim:not(:has(.cg-dos, .w95busy)):not(.loginbox), html.dimpop .ios
 .drow .shippic { max-width: 70px; height: auto !important; max-height: 30px; }
 .dtext b { display: block; }
 .pm { display: flex; align-items: center; gap: 6px; }
+.drow .pm button:not([aria-label]) { max-width: 8.5em; } /* ("Alle verschrotten" on two lines leaves the ship's own words room) */
 .pm .n { min-width: 20px; text-align: center; font-weight: bold; }
 .designer h4 { margin: 0 0 6px; }
 .types { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
@@ -362,7 +363,7 @@ button[data-help] { cursor: pointer; }
 .apsettings { display: grid; gap: 8px; margin: 6px 0; grid-column: 1 / -1; }
 .newgame > .sub, .newgame .ngmorein > .sub, .namestar > p, .namestar > label { grid-column: 1 / -1; }
 .apsettings .aplabel { display: block; }
-.apsettings .apslider { display: grid; grid-template-columns: 5.5em minmax(0, 1fr) 5.5em; align-items: center; gap: 6px; }
+.apsettings .apslider { display: grid; grid-template-columns: 7em minmax(0, 1fr) 7em; align-items: center; gap: 6px; }
 .apsettings .apslider span:last-child { text-align: right; }
 .apsettings .apslider input { width: 100%; min-width: 0; }
 /* the radical hand */
@@ -496,7 +497,7 @@ html.fleetdrag #panel .planet > .btns, html.fleetdrag.fleetdrag-pad #panel .plan
 .dip505 .dipbox { display: flex; gap: 1em; align-items: flex-start; }
 .dip505 .dipbox p { flex: 1; margin: 0; }
 .dip505 .dipslider { display: flex; gap: .4em; align-items: stretch; height: 7em; }
-.dip505 .dipslider input[type=range] { writing-mode: vertical-lr; direction: rtl; width: 1.6em; height: 7em; margin: 0; }
+.dip505 .dipslider input[type=range] { writing-mode: vertical-lr; direction: rtl; width: 1.6em; height: 100%; margin: 0; }
 .dip505 .dipmarks { display: flex; flex-direction: column; justify-content: space-between; font-size: .85em; }
 .origwin > p, .origwin > .btns { margin: .5em 0 0; }
 /* the Give windows (js/skins/classic/ui.js openGiveWindow) */

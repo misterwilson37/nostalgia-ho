@@ -2238,7 +2238,7 @@ function canned405(words) {
   const P = w.prompts || ['Send Message\nTo Whom?', 'Saying What?', 'Which Star?', 'When?', 'Who?', 'Where?'];
   const star = [[P[2], 'nearby']], who = [[P[4], 'players']];
   return E.cannedSteps({
-    base: 0x40e, order: order405, own: (m) => m.b != null && m.code === 0x411 || m.a != null && [0x413, 0x414, 0x416, 0x417, 0x418].includes(m.code), // (a computer's: js/ho4-save.js, OWN)
+    base: 0x40e, order: numbered405, own: (m) => m.b != null && m.code === 0x411 || m.a != null && [0x413, 0x414, 0x416, 0x417, 0x418].includes(m.code), // (a computer's: js/ho4-save.js, OWN)
     explore: (G, q, sid) => exploreStar(G, q, sid),
     // (My Stats, 0x419: Mac DoOneTurn @c0142 puts the sender's home gravity and temperature in the receiver's header (+0x77c, +0x7a4): a human's
     // players list then shows them under the sender's name, as for a best buddy)
@@ -2375,6 +2375,10 @@ function tellOut(G) {
 // device has just been turned on!" (1062) / "Whew!  %s's armageddon device
 // was just turned off." (1063).
 // (ConformPlayerAlliances goes through the players by the galaxy's +0x318, the order dealt once a game: the k-th is the one whose number is there; Windows the same)
+// The windows' lists (Give, Surrender, Send Message: FUN_00499ee9, Mac SetCellsToPlayers @10188c; Alliances: FUN_0045797d, Mac @103880; the Mac's
+// skills, @1027c8) go by the players' own numbers there, 0 up, the number that is also the player's picture (Jake's shots, Mac 020 to 022, Windows
+// 082 to 084). Windows' skills (FUN_00456202, a list box that doesn't sort: dialog 353) are in the players' own order, computers first (shot 077).
+const numbered405 = (G) => { const n = (q) => (q.face == null ? 99 : q.face); return order405(G).sort((x, y) => n(x) - n(y)); };
 function dealt405(G) { const O = order405(G), L = O.map(q => O[q.face]); return L.every((q, i) => q && L.indexOf(q) === i) ? L : O; }
 function pactNews405(G, p) {
   const prev = G.pactPrev405 || {}, cur = G.pactCur405 || {};
@@ -2706,7 +2710,7 @@ E.registerRules('405', Object.assign({}, D, {
   // says "Sorry no comparisons until the year 2010."; out, "You were eliminated in %d." with the galaxy's year for state 1, else the year kept.
   // Windows: dialog 352 is 343 x 218 dialog units (MS Sans Serif 8: 1.5 x 1.625 pixels), the chart item (6, 15) 329 x 175 deflated by (2, 4)
   // (FUN_004182b9), the axes at +50 and -14 as the Mac's.
-  compare: { stored: false, won: false, own: false, style: 'mac', units: [1.5, 1.625], deflate: [2, 4],
+  compare: { stored: false, won: false, own: false, order: order405, style: 'mac', units: [1.5, 1.625], deflate: [2, 4],
     layout: { w: 343, h: 218, title: [5, 4, 195, 8], chart: [6, 15, 329, 175], skills: [197, 196, 50, 14], ok: [259, 196, 50, 14] },
     texts: { none: 'Sorry no comparisons until the year 2010.', out: 'You were eliminated in %d.', ranks: 'Your ranking among the %d remaining players in %d.' },
     skillsLayout: { w: 304, h: 176, title: [4, 5, 133, 8], list: [4, 15, 290, 138], label: [3, 160, 69, 8], iq: [75, 160, 78, 8], ok: [253, 157, 38, 14] }, // (dialog 353)
@@ -2952,7 +2956,7 @@ E.registerRules('405', Object.assign({}, D, {
   // 45 cells, GetCellForPlayer(+100), STR# 6140.10). The giver hears in pass
   // 2 (giftNews below), not at once (rs.giftNewsAtEnd)
   giveWindow: { style: 'grid', to: 'Give Stuff To:', money: 'Give How Much Money?', metal: 'Give How Much Metal?', cancel: 'Cancel', ok: 'Give',
-    remember: 'giveTo', cols: 5, rows: 4, cell: 60, order: order405, limit: 'Sorry, you can only give three gifts per turn.' },
+    remember: 'giveTo', cols: 5, rows: 4, cell: 60, order: numbered405, limit: 'Sorry, you can only give three gifts per turn.' },
   giftNewsAtEnd: true,
   // CONFIRMED (FUN_00456047, dialog 378): the winner names a star, 7 letters at
   // most (DDV_MaxChars), blank for none. The dialog says 2 to 7, and string 513

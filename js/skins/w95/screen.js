@@ -1030,7 +1030,6 @@ function starsDialog() {
 // Surrender To (dialog 363, shot 084): "Surrender To:", the group box (control 1148) holding a face for each other player still in, its
 // name under it, then "No One"; a click picks one (outlined); OK asks dialog 364 ("Do you really, REALLY want to surrender?", Really /
 // Cancel) and surrenders (engine surrender) at the end of the turn. While you are surrendering, the classic page's question takes it back.
-// ("No One"'s dark planet is a stand-in: its bitmap is not identified.)
 function surrenderDialog() {
   const a = A(), g = a.G, p = a.me(); if (p.surrenderTo != null) return false;
   const dl = W95DLG(363); if (!dl) return false;
@@ -1043,11 +1042,12 @@ function surrenderDialog() {
     c.addEventListener('click', () => { pick = id; grid.querySelectorAll('.sc').forEach(x => x.classList.toggle('on', x === c)); });
     grid.append(c);
   };
-  g.players.filter(q => q.id !== a.ME && q.alive !== false && !q.surrendered).forEach(q => {
+  const GW = H().rules(g).giveWindow; // (by the players' numbers: FUN_00499ee9, shot 084)
+  (GW && GW.order ? GW.order(g) : g.players).filter(q => q.id !== a.ME && q.alive !== false && !q.surrendered).forEach(q => {
     const n = q.human ? (q.female ? 1905 : 1405) : (q.female ? 2500 : 2000) + (q.face || 0) % 20, im = a.IMG['w95:b' + n];
     cell(q.id, q.name, im && im.src);
   });
-  cell(-1, 'No One', null);
+  const none = a.IMG['w95:b1402']; cell(-1, TL('No One'), none && none.src); // (FUN_00458060: picture 0x57a, the words 0x533's 29)
   dl.by[2].addEventListener('click', () => a.closeModal());
   dl.by[1].addEventListener('click', () => {
     if (pick == null) return;
@@ -1072,13 +1072,14 @@ function allianceDialog() {
   const dl = W95DLG(361); if (!dl) return;
   const L = [dl.by[1141], dl.by[1142], dl.by[1143]];
   const want = {};
-  g.players.filter(q => q.id !== a.ME && q.alive !== false).forEach(q => { want[q.id] = (me.buddies || []).includes(q.id) ? 0 : (me.allies || []).includes(q.id) ? 1 : 2; });
+  const GW = H().rules(g).giveWindow, order = GW && GW.order ? GW.order(g) : g.players; // (by the players' numbers: FUN_0045797d, shot 082)
+  order.filter(q => q.id !== a.ME && q.alive !== false && !q.surrendered).forEach(q => { want[q.id] = (me.buddies || []).includes(q.id) ? 0 : (me.allies || []).includes(q.id) ? 1 : 2; });
   // each picture is that player's own wish for you (shot 082: 4021 smiling for a best buddy, 4020 for an ally, 4019 frowning for neither);
   // you stand in the first list, smiling, and don't move
   const opinion = (q) => (q.id === a.ME ? 4021 : (q.buddies || []).includes(a.ME) ? 4021 : (q.allies || []).includes(a.ME) ? 4020 : 4019);
   const draw = () => {
     L.forEach(l => { l.innerHTML = ''; l.classList.add('agrid'); });
-    [me].concat(g.players.filter(q => want[q.id] != null)).forEach(q => {
+    order.filter(q => q.id === a.ME || want[q.id] != null).forEach(q => {
       const im = a.IMG['w95:b' + opinion(q)];
       const c = document.createElement('div'); c.className = 'ac'; c.setAttribute('role', 'button'); c.tabIndex = 0; c.title = q.name;
       const f = document.createElement('i'); f.className = 'af'; if (im && im.src) f.style.backgroundImage = `url("${im.src}")`;
@@ -1738,8 +1739,21 @@ function helpTopics() {
   return true;
 }
 
+// Show Skills (dialog 353, FUN_00456202; shot 077): a list box, each player's name and, at a tab stop of 70 units (105 pixels), their skill, in the players' own
+// order; under it the computers' intelligence (1110), its label wrapped by the template's width so that only "Computer" shows.
+function skillsDialog() {
+  const a = A(), dl = W95DLG(353); if (!dl || !a.skillList) return false;
+  dl.by[1108].classList.add('sk95l'); const L = dl.by[1108], { rows, iq } = a.skillList(), en = ((a.G.opts || {}).lang || 'en') === 'en';
+  rows.forEach(([n, k]) => { const r = document.createElement('div'); r.className = 'sk95'; r.setAttribute('role', 'option'); r.append(span('', n), span('', k)); L.append(r); });
+  dl.by[1110].textContent = iq;
+  const lb = dl.by['Computer Intelligence:']; if (lb && en) lb.textContent = 'Computer';
+  dl.by[1].addEventListener('click', () => a.closeModal());
+  showDlg(dl, 'List of all players and their skill levels:');
+  return true;
+}
+
 T.window = (name, ...args) => {
-  if (W95ON()) { if (name === 'fleets') return fleetsDialog(); if (name === 'stars') return starsDialog(); if (name === 'surrender' && surrenderDialog()) return true; if (name === 'give') return giveDialog(); if (name === 'players') return graphDialog(); if (name === 'chat' && sendDialog()) return true; if (name === 'build' && buildDialog(args[0])) return true; }
+  if (W95ON()) { if (name === 'fleets') return fleetsDialog(); if (name === 'stars') return starsDialog(); if (name === 'surrender' && surrenderDialog()) return true; if (name === 'give') return giveDialog(); if (name === 'players') return graphDialog(); if (name === 'skills') return skillsDialog(); if (name === 'chat' && sendDialog()) return true; if (name === 'build' && buildDialog(args[0])) return true; }
   return prevWindow ? prevWindow(name, ...args) : false;
 };
 
@@ -1809,7 +1823,7 @@ function battleWindow95(b, k) {
   const a = A(), g = a.G, rs = H().rules(g), IMG = a.IMG, ME = a.ME;
   const W = 499, Hh = 302, S = 2, TICK = 1000 / 60;
   const pic = (n) => { const im = IMG['w95:b' + n]; return im && im.complete && im.naturalWidth ? im : null; };
-  const VB = k.verBattle(), speed = Math.max(1, Math.round(30 * VB.f));
+  const VB = k.verBattle(), speed = VB.ticks || Math.max(1, Math.round(10 * VB.f));
   const alive = b.start.map(() => true), hurt = []; let seq = 0, pop = b.pop0;
   const P0 = rs.battlePanel(g, b, { alive, hurt, pop, over: false, won: false }, ME);
   const leftSide = P0.leftSide, rightSide = b.sides.find(o => o !== leftSide);
@@ -1836,7 +1850,7 @@ function battleWindow95(b, k) {
   const x = c.getContext('2d'); x.setTransform(S, 0, 0, S, 0, 0); x.imageSmoothingEnabled = false;
   const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'bw95b'; btn.textContent = TL('Skip');
   const box = document.createElement('div'); box.className = 'bw95w'; box.append(c, btn);
-  let stop = false, skip = false, done = false;
+  let stop = false, skip = false, done = false, planetSeen = false; // (planetSeen: DAT_005abd68, the planet has been shot)
   btn.addEventListener('click', () => { if (done) a.closeModal(); else skip = true; });
   a.modal('', box, { cls: 'w95dlgwin bw95m', label: 'Summary of battle', onClose: () => { stop = true; } });
   const text = (t, h, v, font) => { x.font = font || BAT_FONT; x.fillStyle = '#fff'; x.textAlign = 'left'; x.textBaseline = 'top'; x.fillText(t, h, v); };
@@ -1867,7 +1881,8 @@ function battleWindow95(b, k) {
       if (gr.ci === 1 && !gr.planet) { x.save(); x.translate(dx + w * sc, dy); x.scale(-1, 1); x.drawImage(im, 0, 0, w * sc, h * sc); x.restore(); } else x.drawImage(im, dx, dy, w * sc, h * sc); }
   };
   const groupWords = (gr) => {
-    if (gr.planet) return P0.planetWords(pop);
+    // (FUN_004251cd: the planet's people only when it is its side's one group, the defender is looking, or it has been shot in this battle)
+    if (gr.planet) return planetSeen || b.planetOwner === ME || cols[gr.ci].length === 1 ? P0.planetWords(pop) : '';
     const u = b.start[gr.units[0]], d = H().getDesign(g, u.o, u.did) || { type: u.t, name: '', W: 1, S: 1 };
     return P0.shipWords(d, gr.units.filter(i => alive[i]).length, gr.units.length, u.o === ME);
   };
@@ -1921,8 +1936,8 @@ function battleWindow95(b, k) {
   // from the largest in.
   async function explosion(tg, ev, until) {
     const l = colX[tg.ci], tp = GY(tg.row), dm = ev.dm | 0, W0 = 120, H0 = 40;
+    if (!VB.full) return; // (FUN_00428118: nothing at all unless Fully Animated, preferences +0x88)
     if (ev.snd !== 3003) { const im = pic(12000 + (dm % 3)); if (im) x.drawImage(im, l + (dm % 103), tp + (dm % 23), 17, 17); return; }
-    if (!VB.full) return;
     const oval = (i, style) => { const a = l + i, b2 = l + W0 - i, t = tp + Math.trunc(i * 40 / 120), bt = tp + H0 - Math.trunc(i * 40 / 120); if (b2 <= a || bt <= t) return;
       x.fillStyle = style; x.beginPath(); x.ellipse((a + b2) / 2, (t + bt) / 2, (b2 - a) / 2, (bt - t) / 2, 0, 0, Math.PI * 2); x.fill(); };
     for (let i = 59; i > 0 && !stop && !skip; i--) { oval(i, hsv((59 - i) * 175, 1)); if (i % 2 === 0 && performance.now() < until) await wait(performance.now() + TICK); }
@@ -1944,26 +1959,37 @@ function battleWindow95(b, k) {
     const im = pic(won ? 3000 : 3010); if (im) x.drawImage(im, 185, 164, 74, 74);
     btn.textContent = TL('Done');
   };
+  // FUN_00424088, the Mac's HaveGroupShoot (volleys3 in js/skins/mac12/ui.js is the same, there from the Mac's code). The time D is now + T (preferences +0x90, "shipShootDelay",
+  // 10 sixtieths unless Set Battle Speed changed it) as a group starts to fire. For each shot: T more for a ship or the planet destroyed when Fully
+  // Animated (+0x88) and (shooting apart, or the volley's last shot); shooting apart (Groups Shoot Together, +0x8a, off) every shot is drawn,
+  // together only one that empties its target's group (sound 3003, T more) and the volley's last (T more for a kill); then the wait until D,
+  // a kill when Fully Animated draws the group whole again, and D is now + T again after a drawn shot
   (async () => {
-    let deadline = performance.now() + speed * TICK;
+    const T = speed * TICK, TOG = a.Prefs.groupsTogether !== false, marks = b.rounds.some(R => R.some(E => E.l)); // (another version's battle doesn't mark a volley's last shot: each shot is one)
+    let D = performance.now() + T, shooter;
     for (let r = 0; r < b.rounds.length && !stop && !skip; r++) {
-      roundLabel(r + 1);
-      const R = b.rounds[r];
-      for (let e = 0; e < R.length && !stop && !skip;) {
-        let n = 1;
-        if (!VB.full) while (R[e + n] && R[e + n].si === R[e].si && R[e + n].a === R[e].a && !R[e + n - 1].k) n++;
-        for (let j = 0; j < n - 1; j++) apply(R[e + j]);
-        const ev = R[e + n - 1], sg = cellOf(ev, true), tg = cellOf(ev, false);
-        if (ev.q) apply(ev); // (a ship killed between the drawn shots: counted, not drawn; rules-405 shoot)
-        else if (sg && tg && !hidden[tg.ci] && !hidden[sg.ci]) {
+      roundLabel(r + 1); shooter = null;
+      const shots = []; for (const E of b.rounds[r]) { for (const p of E.pre || []) shots.push(Object.assign({ a: E.a, t: E.t, q: 1, pre: 1 }, p)); shots.push(E); }
+      for (const ev of shots) {
+        if (stop || skip) break;
+        const sg = cellOf(ev, true), tg = cellOf(ev, false);
+        if (!sg || !tg || hidden[tg.ci] || hidden[sg.ci]) { apply(ev); continue; }
+        if (sg !== shooter) { shooter = sg; D = performance.now() + T; }
+        const kill = ev.p ? ev.snd === 3003 : !!ev.k, last = !!ev.l || !marks;
+        apply(ev);
+        if (ev.p) planetSeen = true;
+        const emptied = ev.p ? ev.php === 0 : !tg.units.some(i => alive[i]);
+        if (kill && VB.full && (!TOG || last)) D += T;
+        if (!TOG || !ev.q) {
+          const snd = !TOG ? (kill ? 3003 : ev.s1 || ev.snd) : emptied ? 3003 : ev.snd;
+          if (TOG && (emptied || kill)) D += T;
           await laser(sg, tg); if (stop || skip) break;
-          a.Sound.play(k.shotSnd(ev, 3000)); apply(ev); drawGroup(tg, true);
-          const kill = ev.snd === 3003 && VB.full; // (FUN_00424088: the time again, preferences +0x90, for a ship or the planet destroyed)
-          if (kill) deadline += speed * TICK;
-          deadline += speed * TICK; await explosion(tg, ev, deadline); await wait(deadline);
-          if (kill && !stop && !skip) drawGroup(tg); // (then the group again, the ovals gone)
-        } else apply(ev);
-        e += n;
+          a.Sound.play(k.shotSnd(Object.assign({}, ev, { snd }), 3000)); drawGroup(tg, true);
+          await explosion(tg, Object.assign({}, ev, { snd }), D);
+        }
+        await wait(D);
+        if (VB.full && kill && !stop && !skip) drawGroup(tg);
+        if (!TOG || emptied || last) D = performance.now() + T;
       }
       if (b.popR && b.popR[r] != null) pop = b.popR[r];
     }

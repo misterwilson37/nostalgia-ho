@@ -190,3 +190,5 @@ over windows: the port's bug, kept as released 9 Dec, patch `windowsOnTop`), A2 
 
 **26 Dec 2026, ship types in the game's language** (iOS and Android; crossover 47 and 50): Scrap Ship Types, the fleets' popup rows ("1 Sco (4/2)") and the remake's fleet list had the class in English; the app takes it from its own dictionary's "Ship Class Names", which its French and Turkish translate (`FUN_1000358c8`, `FUN_100035be4`). The fleet list now has the app's whole wording ("one Columbus (1/1) Scout").
 The app itself has no fleet, star or player lists, chat, surrender, reports, hall or rank window: its gear menu has Dip, Auto Play, Armageddon, Give, Scrap Ship Types, Main Menu and Preferences. Those are the remake's, in the app's dress. "Grav:" and "Messages" are the French app's own.
+
+**27 Dec 2026, the app's battle screen with modern conveniences on** (iOS and Android; crossover 58): the remake's plain battle window came up in its place. Seen in Chromium with the conveniences on and off, and with 4.0.5's rules in this look.

@@ -52,6 +52,7 @@ let titleState = 'loading';
 })();
 
 window.HOTHEME = {
+  why: () => ({ line: false, dip: ['Dip into savings…', 'Galaxy'] }), // ("Why?" on a report, js/why.js)
   dir: DIR,
   prefix: 'cozy:',
   images,

@@ -12,6 +12,10 @@ Sources (private repo `nostalgia-ho-sources`):
 - Decompile: `decompiled/mac-3.0.1/` (`all.c`, `c/<segment>/<address>-<routine>.c`, `asm/`, `index.tsv`; remade 16 Nov 2026).
   Mac 2.0.1's is `decompiled/mac-2.0.1/`, for side-by-side reading of a routine that changed.
 
+**27 Dec 2026 (Crossover 61), the players' order in the windows:** Give, Surrender To, Send Message, Alliances and the skills list go by the player's number at galaxy +0x2f4, which is also the picture
+(SetCellsToPlayers @141776, SetAllianceLists @143600, InitSkillsList @1427e6; shots 074, 075); the remake had them in the order they joined (`numbered301`, `js/rules-301.js`). Surrender's chosen cell counts the players
+as the program numbers them, computers first.
+
 **26 Dec 2026, bars dragged (Jake's recording):** the spending bars and the planet's terraform/mine dial stood still while dragged and moved only when let go; the original's loop (DoHBarClick @d18a0) sets and draws at every move while the button is down, and so does the remake again. Its fault: each step replaced the pane's first box, by then off the page. `tools/bar-live-check.js` holds it (Chromium, Firefox, WebKitGTK).
 
 **26 Dec 2026, by touch:** a double tap on a fleet opens the program's Organize window (it was the remake's Split), and a fleet dragged past its fuel has ALRT 3330 as with the mouse, with no sound (FollowPathDrag @15118e plays none). `tools/own-windows-check.js` holds them, modern conveniences on.

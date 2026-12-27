@@ -2707,7 +2707,8 @@ function really405(text, go, no) { // (no: what Cancel does besides closing, 3.0
 function surrender405() {
   const a = A(), el = a.el, g = G(), me = a.me(), ME = a.ME;
   const hat = (q) => 'dos:i' + ((q.female ? 2500 : 2000) + ((q.face || 0) % 20));
-  const ps = g.players.filter(q => q.id !== ME && q.alive && !q.surrendered);
+  const order = (H().rules(g).giveWindow && H().rules(g).giveWindow.order) ? H().rules(g).giveWindow.order(g) : g.players; // (SetCellsToPlayers @10188c: by the players' numbers)
+  const ps = order.filter(q => q.id !== ME && q.alive && !q.surrendered);
   const cells = ps.map((q, i) => ({ icon: hat(q), name: q.name, id: i })).concat([{ icon: 'dos:i1402', name: STR405(6170)[29] || 'No One', id: ps.length }]);
   const cur = me.surrenderTo, at0 = cur == null ? null : cur === -1 ? ps.length : ps.findIndex(q => q.id === cur);
   let pick = at0 != null && at0 >= 0 ? at0 : null;
@@ -2897,7 +2898,7 @@ function config301(back) {
   return true;
 }
 // DoSurrenderToDlg @143c14 (DLOG 6130, 357 x 211, 4.0.5's same resource; capture 208). "Surrender To:" (0, 20) over the Give window's list
-// (InitGTPlayerList, SetCellsToPlayers: the other players still in the game, in the players' order, five across), then a cell of its own: ICON
+// (InitGTPlayerList, SetCellsToPlayers: the other players still in the game, by the players' numbers (+0x2f4), five across), then a cell of its own: ICON
 // 1009 and "No One" (STR# 4000.38), whose number is the count of players (the three constants 4.0.5's routine lacks). The player's choice (+0x5a)
 // is selected as it opens, at the cell of that number (No One's: the count less one): the original's own indexing, which misses when you come
 // before the one chosen. OK (180, 274): nothing selected, no surrender; No One, ALRT 3380 "Do you really, really, REALLY want to surrender?",
@@ -2908,7 +2909,7 @@ function surrender301() {
   const order = (H().rules(g).giveWindow && H().rules(g).giveWindow.order) ? H().rules(g).giveWindow.order(g) : g.players;
   const ps = order.filter(q => q.id !== ME && q.alive && !q.surrendered);
   const cells = ps.map((q, i) => ({ icon: hat(q), name: q.name, id: i })).concat([{ icon: 'dos:i1009', name: STR301(4000)[37] || 'No One', id: ps.length }]);
-  const cur = me.surrenderTo, at0 = cur == null ? null : cur === -1 ? g.players.length - 1 : cur;
+  const cur = me.surrenderTo, own0 = g.players.filter(q => !q.human).concat(g.players.filter(q => q.human)), at0 = cur == null ? null : cur === -1 ? g.players.length - 1 : own0.findIndex(q => q.id === cur); // (+0x5a: the player's place in the program's own order, computers first)
   let pick = at0 != null && at0 < cells.length ? at0 : null;
   const cl = cells20(5, 4, cells, { sel: pick, pick: (c) => { pick = c.id; } });
   cl.el.setAttribute('style', cl.el.getAttribute('style') + ';' + at20([21, 21, 201, 246]));
@@ -5846,7 +5847,7 @@ function battleWindow(b, k) {
   // a kill when Fully Animated draws the group whole again; and D is now + T again after a drawn shot (apart: every shot)
   async function volleys3() {
     const T = speed * TICK;
-    let D = performance.now() + T, shooter = null;
+    let D = performance.now() + T, shooter = null; const marks = b.rounds.some(R => R.some(E => E.l)); // (another version's battle doesn't mark a volley's last shot: each shot is one)
     for (let r = 0; r < b.rounds.length && !stop && !skip; r++) {
       roundLabel(r + 1);
       shooter = null;
@@ -5857,7 +5858,7 @@ function battleWindow(b, k) {
         if (!s || !t || hidden[t.ci] || hidden[s.ci]) { apply(ev); continue; }
         if (s !== shooter) { shooter = s; D = performance.now() + T; }
         if (V4) dreadIdle();
-        const kill = ev.p ? ev.snd === 3003 : !!ev.k, last = !!ev.l;
+        const kill = ev.p ? ev.snd === 3003 : !!ev.k, last = !!ev.l || !marks;
         apply(ev);
         if (ev.p) planetSeen = true;
         const emptied = ev.p ? ev.php === 0 : !t.units.some(i => alive[i]);
