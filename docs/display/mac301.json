@@ -2738,9 +2738,9 @@
    "status": "matched",
    "shows": "The title's licence lines: \"Licensed to:\" and the owner's name and company drawn on the title picture.",
    "remake": [
-    "js/skins/mac12/ui.js:std301"
+    "js/skins/mac12/ui.js:function plate("
    ],
-   "how": "docs/status-301.md, row \"Compare Players (067, 070) and the other dialogs in the program's dress\": the 3.0.1 skin's screen, checked there beside Jake's 3.0.1 captures. Read by its name beside 4.0.5's row (docs/display/mac405.json)."
+   "how": "About's plate, built from CreateLicensePict and set beside the Mac OS 9 captures (27 Dec 2026). The start-up window's is not drawn (docs/status-301.md)."
   },
   {
    "r": "LicenseThisApp",
@@ -2777,9 +2777,9 @@
    "status": "matched",
    "shows": "The title's licence lines: \"Licensed to:\" and the owner's name and company drawn on the title picture.",
    "remake": [
-    "js/skins/mac12/ui.js:std301"
+    "js/skins/mac12/ui.js:function plate("
    ],
-   "how": "docs/status-301.md, row \"Compare Players (067, 070) and the other dialogs in the program's dress\": the 3.0.1 skin's screen, checked there beside Jake's 3.0.1 captures. Read by its name beside 4.0.5's row (docs/display/mac405.json)."
+   "how": "About's plate, built from CreateLicensePict and set beside the Mac OS 9 captures (27 Dec 2026). The start-up window's is not drawn (docs/status-301.md)."
   },
   {
    "r": "Initialize",

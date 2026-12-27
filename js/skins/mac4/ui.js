@@ -186,13 +186,45 @@ window.HOMAC4 = {
     for (const pt of parts) { x.drawImage(pt, at, (h - pt.height) / 2); at += pt.width; }
     return c;
   },
+  // The cowboy of the start-up window (OPENNEWQUITMODALFILTER @a0932) and of About (WaitForInputAndAnimate @83136), the same machine: the frames 7000 to 7023 at the splash's
+  // lower right corner, a tick a 60th of a second. He stands 90 to 120 ticks; two times in three he taps his foot, one to three taps (7021 to 7023 and back, 7024 as it comes
+  // down) and stands again; unfolds his arms (7001 to 7008, resting on 7004 and 7008); spins the gun twice, each time either way and two to five turns (7009 to 7019, by way of
+  // 7008 or 7020, 2 ticks a frame, 7023 a turn), resting where it stopped; and folds them again (7022 at 7004), to stand 60 to 90. Mac OS 9 and 7.5 captures of the start-up
+  // window are frames 7000, 7004, 7008, 7012 and 7020 at this place, every pixel. (From the code 27 Dec 2026: it had been the Windows program's, a turn too few)
+  cowboy(x, IMG, Sound, alive) {
+    const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+    const seq = [[7000, rnd(90, 120)]]; // [frame, ticks, sound]
+    const build = () => {
+      if (rnd(1, 3) !== 3) {
+        seq.push([7021, 5]);
+        for (let t = rnd(1, 3); t > 0; t--) seq.push([7022, 5], [7023, 5], [7022, 5, 7024], [7021, 5]);
+        seq.push([7021, rnd(90, 120)]);
+      }
+      seq.push([7001, 5], [7002, 5], [7003, 5], [7004, rnd(60, 90)], [7005, 5], [7006, 5], [7007, 5], [7008, rnd(60, 90)]);
+      for (let spin = 0; spin < 2; spin++) {
+        const fwd = rnd(0, 1), turns = rnd(1, 4) + 1;
+        for (let r = 0; r < turns; r++) {
+          if (r) seq.push([fwd ? 7008 : 7020, 2, 7023]);
+          for (let i = 0; i < 11; i++) seq.push([fwd ? 7009 + i : 7019 - i, 2, r || i ? null : 7023]);
+        }
+        seq.push([spin || !fwd ? 7008 : 7020, rnd(60, 90)]);
+      }
+      for (let n = 7007; n > 7000; n--) seq.push(n === 7004 ? [n, rnd(15, 30), 7022] : [n, 5]);
+      seq.push([7000, rnd(60, 90)]);
+    };
+    const step = () => {
+      if (!alive()) return;
+      if (!seq.length) build();
+      const [n, ticks, snd] = seq.shift(), im = IMG[PIC(n)];
+      if (im && im.width) x.drawImage(im, 304 - im.width, 200 - im.height);
+      if (snd) Sound.play(M(snd));
+      setTimeout(step, ticks * 1000 / 60);
+    };
+    step();
+  },
   // The title: 4.0's start-up window (DLOG 1200), its splash (PICT 1003,
   // 304x200: "Spaceward Ho! Version 4" and the cowboy planet) over Open
-  // Game, New Game and Quit. In colour the cowboy moves: the Color Picts'
-  // frames 7000-7020 (231x128, the splash's lower right, at 73,72) and the
-  // tapping foot 7021-7023 (83x73, bottom right), played as the Windows
-  // 4.0.5 plays its frames 200-223, with 4.0's tap-foot (7024), spin-gun
-  // (7023) and holster (7022) sounds.
+  // Game, New Game and Quit. In colour the cowboy moves (cowboy, above).
   title(frame, IMG, Sound) {
     const splash = IMG[PIC(1003)];
     if (!splash || !splash.width) return false;
@@ -201,34 +233,9 @@ window.HOMAC4 = {
     x.drawImage(splash, 0, 0);
     Sound.play(M(10000)); // "Move 'em out!", as 3.0.1 opens
     if (!colour || !IMG[PIC(7000)] || !IMG[PIC(7000)].width) return true;
-    const show = (n) => {
-      const im = IMG[PIC(n)]; if (!im) return;
-      if (n >= 7021) { x.drawImage(splash, 221, 127, 83, 73, 221, 127, 83, 73); x.drawImage(im, 304 - im.width, 200 - im.height); return; }
-      x.drawImage(im, 73, 72);
-    };
-    const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-    const seq = []; // [frame, ticks (1/60 s), sound]
-    const build = () => {
-      seq.push([7000, rnd(90, 120)]);
-      if (rnd(1, 3) !== 3) { for (let t = rnd(1, 3); t > 0; t--) seq.push([7021, 5], [7022, 5], [7023, 5], [7022, 5, 7024]); seq.push([7000, rnd(90, 120)]); }
-      seq.push([7001, 5], [7002, 5], [7003, 5], [7004, rnd(60, 90)], [7005, 5], [7006, 5], [7007, 5], [7008, rnd(60, 90)]);
-      for (let spin = 0; spin < 2; spin++) {
-        const fwd = Math.random() < 0.5;
-        for (let r = rnd(1, 4); r > 0; r--) { const fr = [...Array(12).keys()].map(i => fwd ? 7009 + i : 7019 - i); fr.forEach((n, i) => seq.push([n, 2, i === 0 ? 7023 : null])); }
-        seq.push([7008, rnd(60, 90)]);
-      }
-      for (let n = 7007; n >= 7000; n--) seq.push([n, n === 7004 ? rnd(15, 30) : 5, n === 7004 ? 7022 : null]);
-    };
     const ts = document.getElementById('titlescreen');
     const gen = frame._gen = (frame._gen || 0) + 1; // a newer title screen takes over
-    const tick = () => {
-      if (!ts || ts.hidden || frame._gen !== gen) return; // the title screen has closed
-      if (!seq.length) build();
-      const [n, ticks, snd] = seq.shift();
-      show(n); if (snd) Sound.play(M(snd));
-      setTimeout(tick, ticks * 1000 / 60);
-    };
-    show(7000); setTimeout(tick, 600);
+    window.HOMAC4.cowboy(x, IMG, Sound, () => ts && !ts.hidden && frame._gen === gen);
     return true;
   },
   page(doc) {

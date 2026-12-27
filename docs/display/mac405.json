@@ -1516,9 +1516,10 @@
    "status": "matched",
    "shows": "The title's licence lines: \"Licensed to:\" and the owner's name and company drawn on the title picture.",
    "remake": [
+    "js/skins/mac12/ui.js:function plate(",
     "js/skins/mac4/ui.js:Licensed to:"
    ],
-   "how": "docs/status-mac405.md, row \"Title (start-up window)\": built from this routine and set beside shot 001.",
+   "how": "About's plate, built from CreateLicensePict and set beside shot 026 (27 Dec 2026). The start-up window's: docs/status-mac405.md, row \"Title (start-up window)\".",
    "diff": "The name is the signed-in account's (blank when no one is signed in): Jake, 20 Nov."
   },
   {
@@ -1556,9 +1557,10 @@
    "status": "matched",
    "shows": "The title's licence lines: \"Licensed to:\" and the owner's name and company drawn on the title picture.",
    "remake": [
+    "js/skins/mac12/ui.js:function plate(",
     "js/skins/mac4/ui.js:Licensed to:"
    ],
-   "how": "docs/status-mac405.md, row \"Title (start-up window)\": built from this routine and set beside shot 001.",
+   "how": "About's plate, built from CreateLicensePict and set beside shot 026 (27 Dec 2026). The start-up window's: docs/status-mac405.md, row \"Title (start-up window)\".",
    "diff": "The name is the signed-in account's (blank when no one is signed in): Jake, 20 Nov."
   },
   {
@@ -2712,7 +2714,7 @@
    "remake": [
     "js/skins/mac12/ui.js:aboutBox"
    ],
-   "how": "docs/status-mac405.md, row \"Title\": built from this routine and set beside shot 001."
+   "how": "Built from this routine and DLOG 1100 / 1101; every pixel of the plate and all but 3 of the rest are shot 026's (27 Dec 2026)."
   },
   {
    "r": "PlayAsyncSound",
@@ -2732,12 +2734,12 @@
    "seg": "Rare",
    "size": 1228,
    "status": "matched",
-   "shows": "The title window's animation while waiting for a click (CopyBits).",
+   "shows": "About's wait for a key or a click, the cowboy moving meanwhile (CopyBits).",
    "remake": [
-    "js/skins/mac4/ui.js:title(frame",
-    "js/skins/classic/ui.js:title"
+    "js/skins/mac4/ui.js:cowboy(",
+    "js/skins/mac12/ui.js:aboutBox"
    ],
-   "how": "docs/status-mac405.md, row \"Title (start-up window)\": built from this routine and set beside shot 001.",
+   "how": "Its order, frames, ticks and sounds read from the code, 27 Dec 2026; frames 7000 to 7020 at this place are the captures' own pixels.",
    "diff": "The title's animation is the page's own."
   },
   {
@@ -3275,7 +3277,8 @@
    "status": "matched",
    "shows": "The start-up dialog's keys and its animation.",
    "remake": [
-    "js/skins/mac4/ui.js:title(frame"
+    "js/skins/mac4/ui.js:title(frame",
+    "js/skins/mac4/ui.js:cowboy("
    ],
    "how": "docs/status-mac405.md, row \"Title (start-up window)\": built from this routine and set beside shot 001."
   },

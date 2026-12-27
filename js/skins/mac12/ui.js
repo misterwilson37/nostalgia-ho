@@ -1442,17 +1442,42 @@ function anyKey(d) {
   d.tabIndex = -1; d.style.outline = 'none'; setTimeout(() => d.focus({ preventScroll: true }), 0);
   d.addEventListener('keydown', (e) => { if (e.metaKey || e.ctrlKey || e.altKey || /^(Shift|Meta|Control|Alt|CapsLock|Tab)$/.test(e.key)) return; e.preventDefault(); e.stopPropagation(); A().closeModal(); });
 }
+// The licensee's plate of 3.0.1 and 4.0.5, PICT 4010 (CreateLicensePict 3.0.1 @c036a, 4.0.5 @40364), 384 x 46: "Licensed to:" in Chicago 12 condensed in the left 74, then, red (ForeColor 205) on
+// a colour screen, "%P\r%P\rSpaceward Ho! 3.0.1 (%3.3d-%3.3d-%2.2d)" from 74: the name, the organisation and a number the program makes once, when it is personalized (GetLicenseStrings @c0112,
+// @40126): the years since 1992 and the month, and two random ones. 4.0.5's own string says 4.0.3. The remake doesn't ask: the licensee is DOS 2.0's (a.licensee()), the number is made
+// the first time the plate is seen and kept on the device
+function licence301() {
+  const k = V4 ? 'ho5.licence.mac405' : 'ho5.licence.mac301', z = (n, w) => String(n).padStart(w, '0'), D = new Date();
+  let n = null; try { n = localStorage.getItem(k); } catch (e) { /* no storage */ }
+  if (!/^\d{3,}-\d{3}-\d\d$/.test(n || '')) {
+    n = z(Math.max(1, D.getFullYear() - 1992) * 100 + D.getMonth() + 1, 3) + '-' + z(Math.floor(Math.random() * 1000), 3) + '-' + z(Math.floor(Math.random() * 100), 2);
+    try { localStorage.setItem(k, n); } catch (e) { /* no storage */ }
+  }
+  return `Spaceward Ho! ${V4 ? '4.0.3' : '3.0.1'} (${n})`;
+}
+function plate(t, l, colour) {
+  const L = A().licensee(), line = (s, i) => raw('span', s, { class: 'dt20', translate: 'no', style: at20([t + 16 * i, l + 74, t + 16 * i + 16, l + 384]) + ';white-space:nowrap' + (colour ? ';color:#d00' : '') });
+  return [raw('span', 'Licensed to:', { class: 'dt20', style: at20([t, l, t + 16, l + 74]) + ';letter-spacing:-1px;white-space:nowrap' }), line(L.name, 0), line(L.org, 1), line(licence301(), 2)];
+}
 // the Apple menu's "About Spaceward Ho! 1.2…" (DoAppleMenu @e2604: DLOG 1101, PICT 1001 over PICT 4010; a click closes it, WaitForInput)
 function aboutBox() {
   const a = A(), el = a.el, im = a.IMG['dos:p1001'], pl = a.IMG['dos:p4010'];
-  // (3.0.1: DLOG 1101 (1100 in colour) is a plain dialog box (procID 1), no title bar or close box: 383 x 304, PICT 1001 at (-2, -1) to (384, 257)
-  // and the licensee's plate, PICT 4010, below it from 258 (1100: 384 x 316, PICT 1000 at 0, 0 to 384, 270, the plate from 270). Captured 6 Dec 2026
-  // on Mac OS 9 in black and white. The plate is the program's licence, "Licensed to:" and the registration: the remake has none, so it stays blank)
+  // 3.0.1 (DoAppleMenu @f3b48): a plain dialog box (procID 1), no title bar or close box; in black and white DLOG 1101, 383 x 304: PICT 1001 at (-2, -1) to (384, 257), the licensee's
+  // plate, PICT 4010, at (258, -1); in colour 1100, 384 x 316: PICT 1000 at (0, 0) to (384, 270), the plate at (270, -1). 4.0.5 (@82f9e): 1101 and 1100 are both 304 x 310: the start-up
+  // window's splash (PICT 1003 / 1002), the credits, PICT 1001, at (200, 0, 264, 261), New World Computing's mark, PICT 7081 / 7080, at (208, 236, 250, 305), the plate at (264, 0),
+  // cut off by the window. In colour both play 10000, "Move 'em out!", and 4.0.5's cowboy moves (WaitForInputAndAnimate @83136). Any key or a click shuts them (WaitForInput @f3c24).
+  // Beside Jake's shot 026 and the Mac OS 9 captures of 3.0.1 27 Dec 2026: until then the plate was blank, 3.0.1's colour picture was squeezed into the black-and-white window, and 4.0.5's was 3.0.1's window with 4.0.5's credits stretched over it
   if (V3) {
-    const c = COLOUR3 && a.IMG['dos:p1000'] && a.IMG['dos:p1000'].src, src = c ? a.IMG['dos:p1000'].src : im && im.src, pr = c ? [0, 0, 270, 384] : [-1, -2, 257, 384];
-    const d = dlog20(c ? 384 : 383, c ? 316 : 304, src ? el('img', { src, alt: 'Spaceward Ho!', style: at20(pr) + ';image-rendering:pixelated' }) : null);
-    d.addEventListener('click', () => a.closeModal());
-    a.modal('', d, { cls: 'mac12 dl20w', label: 'About Spaceward Ho! 3.0…' }); anyKey(d);
+    const src = (n) => { const i = a.IMG['dos:p' + n]; return i && i.src; }, pic = (n, r, alt) => src(n) ? el('img', { src: src(n), alt: alt || '', style: at20(r) + ';image-rendering:pixelated' }) : null;
+    const c = COLOUR3; // (the colour skins have PICT 1000 as p1001, 1002 as p1003)
+    let d;
+    if (V4) {
+      const cv = el('canvas', { width: 304, height: 200, 'aria-hidden': 'true', style: at20([0, 0, 200, 304]) + ';image-rendering:pixelated' });
+      d = dlog20(304, 310, pic(1003, [0, 0, 200, 304], 'Spaceward Ho!'), c ? cv : null, pic(1001, [200, 0, 264, 261]), pic(c ? 7080 : 7081, [208, 236, 250, 305]), ...plate(264, 0, c));
+      if (c) setTimeout(() => window.HOMAC4.cowboy(cv.getContext('2d'), a.IMG, a.Sound, () => cv.isConnected), 0);
+    } else d = dlog20(c ? 384 : 383, c ? 316 : 304, pic(1001, c ? [0, 0, 270, 384] : [-1, -2, 257, 384], 'Spaceward Ho!'), ...plate(c ? 270 : 258, -1, c));
+    d.style.overflow = 'hidden'; d.addEventListener('click', () => a.closeModal());
+    a.modal('', d, { cls: 'mac12 dl20w', label: V4 ? 'About Spaceward Ho! 4.0…' : 'About Spaceward Ho! 3.0…' }); anyKey(d);
     if (COLOUR3) a.Sound.play(10000);
     return;
   }
@@ -1467,8 +1492,6 @@ function aboutBox() {
       : [pl ? el('img', { src: pl.src, alt: '', style: at20([t, l, t + 46, l + 384]) + ';image-rendering:pixelated' }) : null]));
   d.style.overflow = 'hidden'; d.addEventListener('click', () => a.closeModal());
   a.modal('', d, { cls: 'mac12 dl20w', label: V2 ? 'About Spaceward Ho! 2.0…' : 'About Spaceward Ho! 1.2…' }); anyKey(d);
-  // (3.0.1's DoAppleMenu @f3b48: the colour box, DLOG 1100, plays sound 10000, "Move 'em out!"; the black-and-white one, 1101, none. Its
-  // licensee's plate, PICT 4010, is drawn by the program (GetLicensePict) and isn't in the resources: not drawn here)
 }
 
 // DLOG 6060 "Organize “<type>” Fleets…" (OrganizeFleets @113896): the fleets of the selected fleet's design at the star as piles of ship
@@ -6583,7 +6606,6 @@ function menus12(M, ho) {
     M[k].length = 0; M[k].push(...keep);
   }
   // (View's sound and music, Help's How to play and the manual stay reachable)
-  // (3.0.1's About box: DLOG 1100 / 1101, PICT 1000 / 1001, which the skins have as p1001)
   ho.unshift([V4 ? 'About Spaceward Ho! 4.0…' : V3 ? 'About Spaceward Ho! 3.0…' : V2 ? 'About Spaceward Ho! 2.0…' : 'About Spaceward Ho! 1.2…', aboutBox], ['-']);
   // (the remake's New Game window with all its choices: File's New Game… is the program's Create New Galaxy alone, cgDress)
   if (V2 || V3) ho.splice(2, 0, ['New game options…', () => { NG_FULL = true; A().newGameDialog(); }], ['-']);
