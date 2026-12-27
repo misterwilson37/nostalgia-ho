@@ -162,10 +162,11 @@ const setBox = (on) => { de.classList.toggle('m5nobox', !on); const a = A(); if 
 T.openingSel = (G, me) => { const p = G.players[me], rs = H().rules(G), L = rs.slots301 ? rs.slots301(G, p).filter(k => typeof k === 'number') : []; return L.length ? L[0] : G.stars[p.homeStar].owner === me ? p.homeStar : (H().colonies(G, me)[0] || G.stars[p.homeStar]).id; };
 const LAYOUT9 = {
   // (the Apple menu: MENU 128; the page's Ho! button stands in its place, its own items after these two)
-  File: [[lab('New Local Game…'), 'Game/New game…', null, null, null], [lab('Open Local Game…'), () => A().importGame(), null, null, null, 'O'], [lab('Connect To Server...'), () => {}, null, null, dim], '-',
+  File: [[lab('New Local Game…'), 'Game/New game…', null, null, null], [lab('Open Local Game…'), () => A().openSavedGames(), null, null, null, 'O'], [lab('Connect To Server...'), () => {}, null, null, dim], '-',
     [lab('End Turn'), clickEndTurn, null, null, () => noGame() || over(), 'T'], '-',
     [lab('Close'), () => A().quitToTitle(), null, null, noGame, 'W'], '-',
-    [lab('Save'), 'Game/Export this game…'], [lab('Save As…'), () => A().exportGame(), null, null, noGame], '-',
+    // (Save writes the game's own file and asks nothing; only Save As… asks where: FUN_1000f514. Here a copy beside the saved games, which Open Local Game… lists, and the account's copy)
+    [lab('Save'), () => { const a = A(); if (a.saveCopy()) a.save(true); }, null, null, () => noGame() || !!A().G.online, 'S'], [lab('Save As…'), () => A().exportGame(), null, null, noGame], '-',
     [lab('Quit'), 'Game/Quit to title']],
   Edit: [[lab("Can't Undo"), () => {}, null, null, dim, 'Z'], /* (MENU 130's first item as the menu shows it with nothing to undo: shot 011) */ '-', [lab('Cut'), () => {}, null, null, dim, 'X'], [lab('Copy'), () => {}, null, null, dim, 'C'], [lab('Paste'), () => {}, null, null, dim, 'V'],
     [lab('Clear'), () => {}, null, null, dim], [lab('Select All'), () => {}, null, null, dim, 'A'], '-',
@@ -200,7 +201,7 @@ T.menuLayout = LAYOUT9;
 function logoWord() { const l = document.querySelector('#menubar .logo'); if (!l || !de.classList.contains('m5win')) return; const w = aqua() ? 'Spaceward Ho!' : 'Ho!'; if (l.textContent !== w) l.textContent = w; }
 document.addEventListener('ho-os', logoWord);
 // the keys MENU 129-136 give the items the page already has (the layout's own items carry theirs above)
-const KEYS = { 'New game…': 'N', 'Saved games…': 'O', 'Export this game…': 'S', 'Quit to title': 'Q', 'Build ships at selected colony…': 'B',
+const KEYS = { 'New game…': 'N', 'Saved games…': 'O', 'Quit to title': 'Q', 'Build ships at selected colony…': 'B',
   'Review battle…': 'R', 'List explored stars…': 'L', 'Auto-play this turn': 'U', 'Zoom in': '=', 'Zoom out': '-' };
 const DIMS = { 'Review battle…': () => !battleHere(), 'Zoom in': () => !!(A() && A().G && near(A().UI.view.s) >= CELLS.length - 1), 'Zoom out': () => !!(A() && A().G && near(A().UI.view.s) <= 0) }; // (Zoom In dimmed at the closest cell, 24: shot 031)
 let M5MENUS = null, M5AGAIN = false;
