@@ -8201,7 +8201,7 @@ function newGameDialog() {
     rating.textContent = orig ? String(rater(d.rules, 'original').difficulty(Object.assign(origOpts(d), TLr ? { timeLimit: +d.timelimit } : {})))
       : w95 ? String(rater(d.rules, '405').difficulty({ computers: d.computers === 'any' ? 4 : +d.computers, iq: d.w_iq, start: d.w_skill, shape: d.w_shape, size: d.w_size, density: d.w_density, timeLimit: +d.timelimit || 0 }))
       : mac3 ? String(rater(d.rules, '301').difficulty({ computers: d.computers === 'any' ? 4 : +d.computers, iq: d.m_iq, start: d.m_skill, shape: d.m_shape, size: d.m_size, density: d.m_density }))
-      : `Not rated with ${dos ? '2.0' : mac12 ? '1.2' : ten ? '1.0' : 'Claude'} rules`;
+      : `Not rated with ${dos ? '2.0' : mac12 ? '1.2' : ten ? '1.0' : d.rules === 'gemini' ? 'Gemini' : 'Claude'} rules`;
     rating.className = orig || w95 || mac3 ? '' : 'none';
     // the language: only for rules with more than one (rs.languages)
     const langs = HO.languages(ngr);

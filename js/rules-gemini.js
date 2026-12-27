@@ -30,14 +30,16 @@
         ai: 'gemini',
         playsOn: false, // (its own rule: the game ends when somebody wins)
         // Claude's patch (added by Claude, 20 Dec 2026, at Jake's request; Gemini's game with the patch off is unchanged).
-        // Both fixes are in js/ai-gemini.js (manageDesigns, manageFleets).
+        // The first two are in js/ai-gemini.js (manageDesigns, manageFleets), the third (27 Dec 2026) in economy below.
         patchVersion: 'Claude',
-        patchLine: 'Apply Claude’s patch: the computer players keep building warships after they breed a Space Monster, and hunt down a beaten player’s last ships, so far fewer games stall',
+        patchLine: 'Apply Claude’s patch: the computer players keep building warships after they breed a Space Monster, and hunt down a beaten player’s last ships, so far fewer games stall; and a bankrupt player can recover',
         fixes: [
             { id: 'monsterBudget', title: 'Warships after the first Space Monster',
               text: 'Once a computer player’s mad scientists bred a Space Monster, the monster became its only warship for good. A monster costs no metal but a lot of money, and grows dearer than a fighter as tech rises, so the computer stopped building warships at all, and many games never ended. With Claude’s patch the computer builds the monster only while it is no dearer than a fighter, and fighters otherwise. (Claude saving the Gemini again.)' },
             { id: 'huntFleets', title: 'Fighters hunt the last ships',
               text: 'A player is out of the game only when they have no colonies and no colony ships left. Gemini’s fighters only ever attacked colonies, never ships, so a beaten player’s last colony ships, parked at an empty star or even at the winner’s own colony, kept them in the game for ever, and the game never ended. With Claude’s patch the computer’s fighters also go after enemy ships wherever they have seen them.' },
+            { id: 'bankruptOnce', title: 'Bankruptcy ends',
+              text: 'When a player’s debts passed the limit, Gemini’s bank set the debt to four fifths of that limit, and then three in ten of the people left. With fewer people the limit fell too, below the debt, so the bank came back every turn until hardly anybody was left. With Claude’s patch the bank works out the new debt after the people have left, so a player gets the turn to recover that Gemini’s own note in the code speaks of. (That makes three, Gemini.)' },
         ],
         yearsPerTurn: 10,
         maxDesigns: 30,
@@ -225,6 +227,9 @@
                 for (let k of E.TECHS) p.techProg[k] = 0;
 
                 for (let s of cols) s.pop = Math.max(0.01, s.pop * 0.7);
+
+                // Claude's patch, 'bankruptOnce': the limit has fallen with the people, so the debt is set from the new one
+                if (E.fixed(G, 'bankruptOnce')) { limit = this.borrowLimit(G, p); p.savings = limit * 0.8; }
 
                 let bailout = 0;
                 for (let i = G.fleets.length - 1; i >= 0; i--) {
