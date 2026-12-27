@@ -55,6 +55,11 @@ this skin, now sorts the list as each turn opens (FUN_00480291, FUN_0042f29d).
 **24 Dec 2026:** a saved game whose player was on Auto Play opens with it off (FUN_0047537d never turns it on, FUN_00476f1e takes the player's bit away); the remake had left it on without saying so, and the computer gave the
 orders at End Turn. The Mac's 4.0.5 turns it on. Under Auto Play the radical cards (FUN_00471587) and a battle's result (FUN_00422339) take OK by themselves after the Auto Play seconds; before, they stopped it.
 
+**27 Dec 2026 (Crossover 61), battles and the players' order:** a battle ran three times too slow: the wait is 10 sixtieths of a second a shot ("shipShootDelay", FUN_0047c32b's default), not 30, begun again after each drawn shot.
+The whole of FUN_00424088's timing is now the look's (Groups Shoot Together had been read from the wrong box; no burst at all unless Fully Animated, FUN_00428118; a defended planet's people only once it is shot, FUN_004251cd): `tools/battle-pace-check.js`.
+Give, Surrender To, Send Message and Alliances go by the player's number (galaxy +0x318: FUN_00499ee9, FUN_0045797d; shots 082 to 084). Show Skills is the program's own window (dialog 353, FUN_00456202, shot 077), in the
+players' own order, computers first. "No One" in Surrender To has its own picture (1402). Not tried: a game of two people in one of these windows.
+
 **26 Dec 2026 (Jake), battles:** with modern conveniences on, the remake's plain battle window came up in place of the program's (`T.battleWindowAlways` was missing here); now the program's always does, looked at beside captures 094 and 097. The bursts had white round them: `tools/extract/win95.py` had paired pictures 12000-12003 and 13000-13001 with the masks at N+3000 (another picture's plain discs) where FUN_0042e908 takes N+7000 for a small picture; the six are redone (12000's shape is capture 094's). The remake's other titled windows have Windows 95's one-colour caption and the X in the close box.
 
 **26 Dec 2026 (Jake), Save Game:** it opened the remake's export window. Now, by the menu or Ctrl+S, it keeps a copy beside the saved games (Open Game lists it), as the Mac looks' Save does, sends the account's copy if there is one, and shows "Game has been saved successfully", as the program does with no window first (FUN_0040bea3). Exporting is in the Ho! menu.

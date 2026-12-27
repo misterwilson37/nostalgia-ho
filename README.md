@@ -423,6 +423,7 @@ The optional ruleset flags the skins read (`rs.evacuateCommand`, `rs.barScale`, 
 - `tools/switch-check.js`: a game going on by another version's rules (`js/switch-rules.js`: 1.0, 1.2, 2.0.1, DOS and the Amiga; Mac and Windows 4.0.5; 5.0.5, the Palm, iOS and Android): every two of them, there and back with nothing changed, and played on.
 - `tools/save-turns.js`: all the originals' kept turns (3,433, from the private repo beside this one) played again and compared, in one go: run it after a change to the rules, the engine or a save reader
 - `tools/autoplay-check.js`: a saved game with Auto Play on, opened in a browser (3.0.1, both 4.0.5s): unpatched it plays on, patched it asks first
+- `tools/battle-pace-check.js`: 4.0.5's battle takes the time the program's routine takes, in the `w95` and `mac4c` looks.
 - `tools/bar-live-check.js`: a spending bar, and the planet's gauge, follow the pointer while dragged, not only when let go.
 - `tools/own-windows-check.js`: with modern conveniences on, the windows of 3.0.1 and 4.0.5 no menu leads to (a battle, a double tap on a fleet, a fleet past its fuel, Radical Research) are the program's own.
 - `tools/ok-after-check.js`: the windows that take OK by themselves after five minutes with Auto Play off (3.0.1, 4.0.x; ten in 5.0.5, Build Ships and Organize Fleets too), in a browser with its clock wound on

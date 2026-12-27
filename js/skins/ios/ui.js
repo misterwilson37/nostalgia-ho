@@ -3885,6 +3885,7 @@ window.HOTHEME = {
   },
   battleDead(cx, at) { const im = A().IMG[P + 'deadship']; if (im && im.width) cx.drawImage(im, at.x - im.width / 4, at.y - im.height / 4, im.width / 2, im.height / 2); },
   shipPic(d, IMG) { return shipPic(d, IMG, false); }, // (the app's ShipNode has no rust: ship-rust is in the sheet but no code names it)
+  battleWindowAlways: true, // (with modern conveniences on too: the remake's plain window came up in its place until 27 Dec 2026, Crossover 58)
   battleWindow(b, k) { return openBattleIOS(b, k); }, // the Battle screen (BattleStageLayer; openBattleIOS)
   // the app's own windows in this skin: Build (BuildShipsDialog, ShipClassMenu, ShipMenuItem, BuildSingleShipDialog); a ruleset whose ships are queued (DOS 2.0) keeps the remake's window
   window(name, ...x) {
