@@ -398,6 +398,8 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
     this look's own (`mac5:` rows of `js/ui-text.js`): Savings and Income in the top box and the star box, "Myself", the Build window's "Ship Build Capacity Left:" and buttons, Auto Play's two long lines, Rank History's figures.
     Players, Reports and "About this version" are the remake's own: 5.0.5 has the panel's pop-ups, Message History and its own About box, all here. "Tanker", "Satellite" and "Description" are the same words in the other language. Report turned to: its sound alone
     (`quietNext`, crossover 56; `tools/sounds-check-5.js`). No border picture is on a zoomed element in this look, the Palm's, iOS's or Android's (crossover 53: ten windows at three sizes), so nothing to change for Firefox.
+59. **File, Save only saves (27 Dec 2026, crossover 60)**: it opened the remake's export window. The program writes the game's own file without a question or a word, and asks where only in Save As… (`FUN_1000f514`, `FUN_1000f850`). Now ⌘S keeps a copy beside the saved games and sends the account's copy; the remake
+    says so in its line at the foot of the page, as the other Mac looks do. Save As… still makes a file. Open Local Game… lists the saved copies, with "Open a game file…" under them (it asked for a file at once). Save is grey in an online game. Played in Chromium: saved by the menu and by the key, opened again.
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 
