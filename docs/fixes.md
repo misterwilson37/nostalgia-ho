@@ -1116,8 +1116,11 @@ after (`docs/gemini-rules/tests/test-gemini.js 24 400`, outputs compared line by
   beaten player's last colony ships kept them in the game for ever (test game 1, turn 400: the loser's last three colony
   ships sat at the winner's own colonies Moria and Adhara). *Fix:* a star where the player has seen enemy ships (`know().enemyShips`)
   counts as a target too.
+- **`bankruptOnce`: a bankruptcy every turn** (27 Dec 2026). `economy` set the debt to 80% of the borrow limit ("to provide a 1-turn cushion against looping", its own comment) and then took 30% of
+  every colony's people, and the limit is five times their income, so it fell below the debt and the next turn was bankrupt again. *Fix:* the limit is worked out again after the people have left, and the debt is 80% of that.
+  Measured: 30 games, the debt put just past the limit on turn 6. Unpatched: bankrupt every turn until knocked out, 30 of 30. Patched: once in 29, twice in one. `node tools/why-check-ai.js` plays half its Gemini games patched.
 
-Measured (`test-gemini.js 60 400`): 32 of 60 games end within 400 turns unpatched, 41 of 60 patched. No broken numbers either way.
+Measured with the first two (`test-gemini.js 60 400`): 32 of 60 games end within 400 turns unpatched, 41 of 60 patched. No broken numbers either way.
 
 ### Design, kept
 
