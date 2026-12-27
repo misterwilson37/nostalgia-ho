@@ -628,3 +628,7 @@ html.w95win .w95lb .tr { position: relative; flex: 1 1 auto; }
 html.w95win .w95lb .th { position: absolute; left: 0; right: 0; top: 0; }
 html.w95win .w95lb.off .th { display: none; }
 html.w95win .w95lb[hidden] { display: none; }
+/* Show Skills (dialog 353, shot 077): rows of 13 pixels, the skill at the list's tab stop, 105 pixels in */
+html.w95win .w95dlg .lbx.sk95l { border: 0; box-shadow: none; } /* (its style has no border) */
+html.w95win .w95dlg .sk95 { display: flex; height: 13px; line-height: 13px; padding-left: 2px; white-space: pre; cursor: default; }
+html.w95win .w95dlg .sk95 span:first-child { flex: 0 0 104px; overflow: hidden; }

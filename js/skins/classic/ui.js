@@ -4570,10 +4570,9 @@ function openCompare() {
   }
 }
 // Show Skills: every player's skill level, and the computers' intelligence (ListPlayerSkills @122164: InitSkillsList; Windows dialogs 16 and 353)
-function openSkills() {
-  const C = G && HO.rules(G).compare;
-  if (!C) return;
-  if (skinWindow('skills')) return;
+// the players and their skills in the version's order, and the computers' intelligence, in the game's words (a look's own window takes them from here too)
+function skillList() {
+  const C = HO.rules(G).compare;
   const SKK = ['novice', 'beginner', 'normal', 'advanced', 'expert'], IQK = ['dumb', 'average', 'smart', 'diabolical'];
   const SK = ['Novice', 'Beginner', 'Normal', 'Advanced', 'Expert'], IQ = ['Dumb', 'Average', 'Smart', 'Diabolical'];
   // the official names where the game's language has them: 3.0.1F's STR# 1007 and 1009 (French), DOS 2.0's strings 96 to 100 and 16 to 18 (German)
@@ -4582,17 +4581,17 @@ function openSkills() {
     : L && lang === 'de' && L.dosDe && L.dosDe.s ? { sk: [96, 97, 98, 99, 100].map(i => L.dosDe.s[i]), iq: [16, 17, 18].map(i => L.dosDe.s[i]) } : null;
   const skillName = (k) => { const i = SKK.indexOf(k) < 0 ? 2 : SKK.indexOf(k); return off && off.sk && off.sk[i] ? off.sk[i] : tl(SK[i]); };
   const iqi = Math.max(0, IQK.indexOf((G.opts && G.opts.iq) || 'average')), iq = off && off.iq && off.iq[iqi] ? off.iq[iqi] : tl(IQ[iqi]);
-  // (C.dealt, Mac 4.0.5: InitSkillsList puts player i in row galaxy +0x318[i], an order DoGameSolidificationStuff deals once a game, each place
-  // swapped with a random one; the remake deals it the first time the list is shown, from the browser's random numbers, not the game's, and
-  // keeps it with the game: G.deal318)
-  let rows = G.players;
-  if (C.dealt) {
-    const n = G.players.length;
-    if (!Array.isArray(G.deal318) || G.deal318.length !== n) { const d = G.players.map((q, i) => i); for (let i = 0; i < n; i++) { const j = Math.floor(Math.random() * n), t = d[i]; d[i] = d[j]; d[j] = t; } G.deal318 = d; save(); }
-    rows = G.players.slice().sort((x, y) => G.deal318[x.id] - G.deal318[y.id]);
-  }
-  if (C.seats) rows = G.players.slice().sort((x, y) => (x.face == null ? 99 : x.face) - (y.face == null ? 99 : y.face) || x.id - y.id); // (Mac 2.0.1's InitSkillsList: row galaxy +0x2d2[i], the face's number; the running program, 26 Dec 2026)
-  const list = el('div', { class: 'skillist', role: 'list' }, ...rows.map(q => el('div', { class: 'skillrow', role: 'listitem' }, el('span', { translate: 'no' }, q.name), el('span', { translate: 'no' }, skillName(q.skill)))));
+  let rows = C.order ? C.order(G) : G.players; // (C.order: Windows 4.0.5's, the players' own order with the computers first, FUN_00456202)
+  // (C.seats: row galaxy +0x2d2[i] (Mac 2.0.1's InitSkillsList; the running program, 26 Dec 2026), +0x2f4 (3.0.1's @1427e6), +0x318 (Mac 4.0.5's @1027c8), the number of the player's picture)
+  if (C.seats) rows = G.players.slice().sort((x, y) => (x.face == null ? 99 : x.face) - (y.face == null ? 99 : y.face) || x.id - y.id);
+  return { rows: rows.map(q => [q.name, skillName(q.skill)]), iq };
+}
+function openSkills() {
+  const C = G && HO.rules(G).compare;
+  if (!C) return;
+  if (skinWindow('skills')) return;
+  const { rows, iq } = skillList();
+  const list = el('div', { class: 'skillist', role: 'list' }, ...rows.map(([n, k]) => el('div', { class: 'skillrow', role: 'listitem' }, el('span', { translate: 'no' }, n), el('span', { translate: 'no' }, k))));
   const S = C.skillsLayout, U = C.units;
   const box = origDialog(S.w, S.h, U, [[S.title, el('div', { class: 'cmptitle' }, tl('List of all players and their skill levels:'))], [S.list, list],
     [S.label, el('div', { class: 'cmptitle' }, tl('Computer Intelligence:'))], [S.iq, el('div', { class: 'cmptitle', translate: 'no' }, iq)],
@@ -8933,7 +8932,7 @@ window.addEventListener('DOMContentLoaded', () => {
     verOpts, modern, wheelRows, wheelList, wheelBox, hotSeat, openGameText, Prefs, savePrefs, switchPlayers, forceEndTurn, openBattleList, openFixSpending, lastBattles, playOneTurn, showMessages,
     // (and the windows tools/ui-lang-audit.js opens in every skin and language)
     openPrefs, openAccount, openHall, hasHall, openMasterList, openRanks, openPoints, awardEditionPoints, recordHall, aiHallRecord, openAIHall, to405, to505, profile, rankOf, renamePlayer, renameChoice, leftoverGate, autoPlayOwn, openAutoPlayPicker, gameCenterRec, // (profile, rankOf: the rank window a skin draws itself)
-    arrivesText, markedLine, hallTables, playAgain, openTemperature, compareWords, tl, CMP_EN, CMP_ICONS, openSkillsList: () => openSkills(), hasCloud: () => !!CLOUD, cloudHall: (kind, order, rules) => CLOUD.hallTop(rules || G.rules, kind, order), hallRulesets, hallLocal, hallDate, hallOf, hallEdition, cloudError: (e) => CLOUD.errorText(e), cloudUser: () => cloudUser(), // (what the iOS skin's own fleet list, Hall and Master Point List need)
+    arrivesText, markedLine, hallTables, playAgain, openTemperature, compareWords, tl, CMP_EN, CMP_ICONS, openSkillsList: () => openSkills(), skillList, hasCloud: () => !!CLOUD, cloudHall: (kind, order, rules) => CLOUD.hallTop(rules || G.rules, kind, order), hallRulesets, hallLocal, hallDate, hallOf, hallEdition, cloudError: (e) => CLOUD.errorText(e), cloudUser: () => cloudUser(), // (what the iOS skin's own fleet list, Hall and Master Point List need)
     openGameCenter, switchPlayers, autoState, setAutoState, battleOver: battleDone, keepsAuto, openFleetList, openStarList, exploredText, exploredData, openGive, openChat, winWords, others, menuDim, chatLimitToast, openNameStar, findRoute, autoRoute, autoNow, runAutoPlay, autoPlaySliders, autoPlayWhere, openAutoPlaySettings, // (what a skin's own Give, Message, Dip and Surrender windows need)
     toggleArmageddon, openSkin, openSounds, openLanguage, openAutoPlay, openDip, openSurrender, openSavedGames, closeScreen, openPatchNotes, openSwitchRules,
     shiftItem, chatShiftNote, translationNotice, translationUrl, sendChatLine,

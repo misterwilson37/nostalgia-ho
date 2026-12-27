@@ -20,6 +20,8 @@ The display audit (`docs/display/mac405.json`, begun 30 Nov 2026, finished 2 Dec
 
 Done 26 Dec 2026: the program's own windows in German, Spanish and Turkish, the Window menu's Tech Spending and Report windows shown and hidden (@83eec, @1a1304), "Let 'em Die" in 3.0.1's alert and "Why?": `docs/status-301.md`, "What is left", has them with 3.0.1's.
 
+Done 27 Dec 2026 (Crossover 61): Give, Surrender To, Send Message, Alliances and the skills list go by the player's number (galaxy +0x318, also the picture: SetCellsToPlayers @10188c, SetAllianceLists @103880; shots 020 to 022), not the order they joined (`numbered405`, `js/rules-405.js`).
+
 Done 26 Dec 2026 (Jake's recording of 3.0.1): a spending bar, and the planet's slider, stood still while dragged and moved only when let go: each step replaced the pane's first box, by then off the page (since 32feb9d0 at the latest, 17 Dec). Now drawn at every step, as DoHBarClick's loop does. `tools/bar-live-check.js` holds it.
 
 Done 26 Dec 2026: Radical Research was still the remake's window; now the program's (DLOG 6170, DoRadicalChoiceDlg @1529e2, its icon and struck-out words @152d7a and @152cb8). Matches Jake's captures 009 and 010 to the pixel (this file said there was no capture: wrong, Jake put it right the same day); they showed the Mac has no full stop after a program's name, as Windows has, and the line through it one pixel longer. A fleet dragged past its fuel makes no sound (the remake's beep is gone), and by touch it has the program's alert as the mouse has. `tools/own-windows-check.js` holds them, modern conveniences on.
@@ -254,8 +256,8 @@ labels from 12 on were a few places off (from thumbnails): corrected in the priv
 - **Compare Players and the skills list:** placed as the other dialogs (place405 now takes the classic page's origDialog windows), no
   dimming; the chart's words in Geneva 9 (they were 9 CSS pixels of Chicago: a theme `chartFont`); the skills list's rows 16 high, the
   skill at 150 (InitSkillsList). Its scroll bar: done (`skbar405`). Its order is the galaxy's +0x318 table (a random order dealt once a game,
-  DoGameSolidificationStuff): the remake now deals one the first time the list is shown (the browser's random numbers, not the game's,
-  so the digests stay) and keeps it with the game (`G.deal318`; Jake, 21 Nov: "give them a random number at the start").
+  DoGameSolidificationStuff). ~~The remake deals one the first time the list is shown and keeps it with the game (`G.deal318`)~~: **27 Dec 2026:** the
+  table is the number of the player's picture, which the game deals already; the list goes by that.
 - Checked the same: Master Points, Hall of Fame / Shame (empty), Preferences, Surrender, Organize, List All Fleets, You won (5041), Name a
   Star (4050), the eliminated and won bubbles. The Hall's "All editions…" stays (Jake, 21 Nov: always), opening on this game's edition each time. (Surrender's names, once "a size smaller": the same size as the Mac OS 9 capture, 7 Dec.) the battle frames (12-66) compared (21 Nov): the frame, sides, Round line, the won ending and OK match; a group just wiped out now keeps its grey over the whole cell (the redraw after a kill ran only with the kill sound 3003, and the explosion put the picture back). The filled Master Points (73), Hall of Fame (74) and Summary of Game Victory (75) match (21 Nov); the Hall now opens with its first game picked, as 74 shows.
 - **Shot 204's players list without Jake: answered.** DrawIconRect @11537c sorts the players before drawing: those still in by Total

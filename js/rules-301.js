@@ -1438,7 +1438,7 @@ function pass2(G) {
 // ...", 1000.49-62, code + 0xe), sender by sender; an "I own" about a star
 // the sender does own marks it as the sender's on the receiver's map, and
 // Star Stats explores the star for the receiver (ExploreStar).
-const canned301 = () => E.cannedSteps({ order: order301, explore: (...a) => exploreStar(...a) });
+const canned301 = () => E.cannedSteps({ order: numbered301, explore: (...a) => exploreStar(...a) });
 // CONFIRMED (CheckForArmageddon @a3268): when every human has the device on
 // (a human who is out counts as on, EndTurn @a0450) and at least one still in
 // does, half the stars that aren't turning red (shuffled) start a supernova at
@@ -1937,6 +1937,9 @@ function doSurrenders(G, p) {
 // Armageddon switch turned on or off ("%s's armageddon device has just been
 // turned on!" / "Whew! %s's armageddon device was just turned off.", .113-.114)
 // Both loops go through the others by the galaxy's +0x2f4, the order dealt once a game: the k-th is the one whose number is there.
+// The windows' lists (Give, Surrender, Send Message: SetCellsToPlayers @141776; Alliances: SetAllianceLists @143600; the skills: InitSkillsList
+// @1427e6) go by the players' own numbers there, 0 up, the number that is also the player's picture (Jake's shots 074, 075).
+const numbered301 = (G) => { const n = (q) => (q.face == null ? 99 : q.face); return order301(G).sort((x, y) => n(x) - n(y)); };
 function dealt301(G) { const O = order301(G), L = O.map(q => O[q.face]); return L.every((q, i) => q && L.indexOf(q) === i) ? L : O; }
 function pactNews(G) {
   const prev = G.pactPrev || {}, cur = {};
@@ -2253,7 +2256,7 @@ E.registerRules('301', Object.assign({}, D, {
   // (ICN# 3110, 3162, 3150, 4011, then 3100 to 3104: Income, Metal, Planets, Ships, the techs) and no "You won" line (only .5, .18 and .20 are
   // loaded). The table is saved when each player's second pass ends: Income is Total Money (+0, the profitable colonies' income), Metal +0x1c,
   // Planets +0x28 (the colonies), Ships the strength of all the fleets, the technologies +0x34.
-  compare: { stored: true, won: false, own: false, style: 'mac', units: [1, 1],
+  compare: { stored: true, won: false, own: false, seats: true, style: 'mac', units: [1, 1],
     layout: { w: 478, h: 292, title: [13, 2, 454, 19], chart: [13, 26, 455, 225], skills: [290, 260, 87, 20], ok: [400, 260, 58, 20] },
     texts: { none: 'Sorry, no comparisons until the year 2010.', out: 'You were elminated in %d.', ranks: 'Your rankings among the %d remaining players in %d:' },
     skillsLayout: { w: 377, h: 294, title: [13, 2, 286, 20], list: [13, 26, 350, 226], label: [13, 260, 155, 19], iq: [169, 260, 97, 20], ok: [277, 262, 82, 20] }, // (DLOG/DITL 6100)
@@ -2426,7 +2429,7 @@ E.registerRules('301', Object.assign({}, D, {
   // giver hears too (EndTurn @a0a94-a0b7e: rs.giftNewsAtEnd)
   giftNewsAtEnd: true,
   giveWindow: { style: 'grid', to: 'Give Stuff To:', money: 'Give How Much Money?', metal: 'Give How Much Metal?', cancel: 'Cancel', ok: 'Give',
-    remember: false, cols: 5, rows: 4, cell: 45, order: order301, limit: 'Sorry, you can only give three gifts per turn.' },
+    remember: false, cols: 5, rows: 4, cell: 45, order: numbered301, limit: 'Sorry, you can only give three gifts per turn.' },
   SKILLS, HIT, hit, SHAPES: W.SHAPES, SIZES: W.SIZES, interestOn, techLevelCost, research, aiSpec,
   setupPlayer, defaultDesigns, afterSetup, computerSetup, makeGalaxy, distance: W.distance, galaxySizes: O.galaxySizes,
   designCost, designLimits, designMin, paysPrototype, shotsPerShip, planetShots, borrowLimit,
