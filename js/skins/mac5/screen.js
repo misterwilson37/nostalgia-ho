@@ -2231,6 +2231,17 @@ T.battleKill = (x, t, i) => {
   return 'wait';
 };
 T.battleSkip = (skip, isOver, b) => { BSKIP = { skip, isOver, b }; };
+// Its keys (LDialogBox's, FUN_1004fbf0; the window listens while the battle plays, FUN_100af710): Return and Enter press OK, Escape and Command-period
+// press Skip, and a button that is hidden or dimmed takes no key (FUN_10015470): so Return does nothing until the battle is over. Space does nothing.
+// (Escape once it is over: nothing in the program; here it closes the window, as it does every window of the page.)
+window.addEventListener('keydown', (e) => {
+  const top = [...document.querySelectorAll('.scrim')].pop(), w = top && top.querySelector('.m5battle'); if (!w || !BSKIP || e.isComposing || e.altKey) return;
+  const cmd = e.metaKey || e.ctrlKey, over = BSKIP.isOver(), t = e.target;
+  const ok = e.key === 'Enter' && !cmd, stop = e.key === 'Escape' && !cmd || e.key === '.' && cmd; if (!ok && !stop) return;
+  if (ok && t && t.closest && t.closest('.scrim button, .scrim a, .scrim summary')) return; // (a button the keyboard is on keeps its own)
+  if (stop && over && e.key === 'Escape' && !e.repeat) return;
+  e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat && (ok ? over : !over)) BSKIP.skip();
+}, true);
 function dressBattle(w) {
   const cv = w.querySelector('canvas.bcv'), st = w.querySelector('.wbody p.sub'); if (!cv || !st || w.classList.contains('m5battle')) return;
   w.classList.add('m5dlg', 'm5battle');

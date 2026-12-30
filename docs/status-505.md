@@ -400,6 +400,8 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
     (`quietNext`, crossover 56; `tools/sounds-check-5.js`). No border picture is on a zoomed element in this look, the Palm's, iOS's or Android's (crossover 53: ten windows at three sizes), so nothing to change for Firefox.
 59. **File, Save only saves (27 Dec 2026, crossover 60)**: it opened the remake's export window. The program writes the game's own file without a question or a word, and asks where only in Save As… (`FUN_1000f514`, `FUN_1000f850`). Now ⌘S keeps a copy beside the saved games and sends the account's copy; the remake
     says so in its line at the foot of the page, as the other Mac looks do. Save As… still makes a file. Open Local Game… lists the saved copies, with "Open a game file…" under them (it asked for a file at once). Save is grey in an online game. Played in Chromium: saved by the menu and by the key, opened again.
+60. **The battle window's keys (30 Dec 2026, Jake asked)**: the remake had none but Escape, which shut the window in the middle of a battle. The program's (`FUN_1004fbf0`, `FUN_10015470`, `FUN_100af710`, PPob 141): Return and Enter press OK, once the battle is over; Escape and Command-period press Skip,
+    which shows the end and leaves OK; Space nothing. Now the same (Ctrl with the period too, for a PC). Left as the remake's own: Escape closes the window once the battle is over (nothing in the program). Read in the code, not tried in the running original; played in Chromium, conveniences on and off.
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 
