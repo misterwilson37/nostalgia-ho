@@ -1288,7 +1288,7 @@ function onUp(e) {
     Sound.play(4001);
     emptyColonyAlert(f, tgt);
   }
-  else if (autoRoute(f, tgt)) Sound.play(4001);
+  else if (autoRoute(f, tgt)) { Sound.play(4001); emptyShipNote(f); }
   else if (ownFuelAlert()) {}
   else { rangeBeep(); if (HO.rules(G).fuelAlert === '505') fuelAlert(HO.say(G, HO.DATA.alerts[29]), 'ho5.fuelAlert505'); else if (!(T.outOfRangeAlert && T.outOfRangeAlert(f, tgt))) toast(outOfRange(f, tgt)); } // (T.outOfRangeAlert: a skin's own box, the Amiga's "Hm? Quo vadis?")
   UI.hover = null; draw(); renderPanel(); save();
@@ -1674,7 +1674,7 @@ Object.assign(List, {
       else if (tgt === f.star) { if (f.dest != null) { HO.cancelMove(G, f); Sound.play(4000); } }
       else if (turnLock('route')) {}
       else if (HO.orderMove(G, f, tgt)) { Sound.play(4001); emptyColonyAlert(f, tgt); }
-      else if (autoRoute(f, tgt)) Sound.play(4001);
+      else if (autoRoute(f, tgt)) { Sound.play(4001); emptyShipNote(f); }
       else if (ownFuelAlert()) {} // (the ruleset's own alert, as the mouse's drag: Crossover 59)
       else { rangeBeep(); if (!(T.outOfRangeAlert && T.outOfRangeAlert(f, tgt))) fuelAlert(); } // (a skin's own box, as the mouse's drag has it)
       save();
@@ -1694,8 +1694,18 @@ function ownFuelAlert() {
 }
 // (1.2's FollowPathDrag @c69d6: an empty colony ship sent away from your colony to a star not yours: ALRT 3300)
 function emptyColonyAlert(f, tgt) {
+  emptyShipNote(f);
   const aw = alertWords('emptyColony'), from = G.stars[f.star];
   if (aw && from && from.owner === ME && G.stars[tgt].owner !== ME && !(f.colonists > 0) && HO.fleetDesigns(G, f).some(d => d.type === 'colony')) alertOver(aw, (G.opts && G.opts.lang) || HO.ownLanguage(HO.ownRules(G)));
+}
+// (the 5 group's patch, `emptyColony`: the same words 3.0.1 and 4.0.5 have, and how to fill the ship here; not for a trip that calls at a colony of yours, nor from one being evacuated. T.tell: a look's own message box)
+function emptyShipNote(f) {
+  if (!HO.fixed(G, 'emptyColony') || f.dest == null || f.colonists > 0 || !HO.fleetHas(G, f, 'colony') || [f.dest, ...(f.path || [])].some(i => G.stars[i].owner === ME)) return;
+  const s = G.stars[f.star], own = s.owner === ME; if (own && s.abandon301) return;
+  let stays = own; if (own) { const H = JSON.parse(JSON.stringify(G)), q = H.players[ME]; q.inbox = []; HO.rules(H).payNow(H, q); stays = H.stars[s.id].owner === ME; }
+  const t = ['There are no colonists aboard that colony ship.'].map(x => tl(x)).concat(!own ? (HO.colonies(G, ME).length ? [tl('Send the fleet to one of your colonies.')] : [])
+    : stays ? [tl('To refill it, wait one turn or evacuate %s.', s.name)] : [tl('There isn’t enough money to support %s, so next turn nobody will be left there to come aboard.', s.name), tl('Evacuate %s now, and its people come aboard.', s.name)]);
+  if (T.tell) T.tell(t.join(' ')); else if (!(T.notice && T.notice(t.join(' ')))) alertOver([t[0], t.slice(1).join(' ')].filter(Boolean));
 }
 function rangeBeep() { if (!(T.quietRange && T.quietRange())) Sound.play(7016); }
 function fuelAlert(text, key) {
@@ -2232,7 +2242,7 @@ function finishRoute() {
   if (!UI.route) return;
   const f = G.fleets.find(x => x.id === UI.route.fleet);
   if (f && UI.route.stops.length && turnLock('route')) {}
-  else if (f && UI.route.stops.length && HO.orderPath(G, f, UI.route.stops)) Sound.play(4001); else if (UI.route.stops.length) toast('The first stop is out of range.');
+  else if (f && UI.route.stops.length && HO.orderPath(G, f, UI.route.stops)) { Sound.play(4001); emptyShipNote(f); } else if (UI.route.stops.length) toast('The first stop is out of range.');
   UI.route = null; renderRouteBar(); renderPanel(); draw(); save();
 }
 function renderRouteBar() {

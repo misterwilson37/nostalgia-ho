@@ -1787,7 +1787,13 @@ const fillT = (t, ...v) => t.replace(/%(?:l|h)?[dus@]/g, () => String(v.shift())
 function appDialog(o) {
   const { cw, ch, k } = dlgGeom(), gd = BGD(), pad = SCREEN.pad;
   const L = dialogLayer(cw, ch, k, o.label || o.message || 'Dialog', () => L.close());
-  const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); L.close(); } }; // (the browser's Escape stands for Android's Back: the app has no keyboard)
+  // (the browser's Escape stands for Android's Back: the app has no keyboard. Return or Enter is the check, as it is OK in 5.0.5 and on the Palm: Jake, 30 Dec 2026; a field, or another button with the keyboard, keeps its own; a question with its own two words: the first, data-yn; no check showing: nothing)
+  const esc = (e) => {
+    if (e.key === 'Escape') { e.stopPropagation(); L.close(); return; }
+    if (e.key !== 'Enter' || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || !L.scrim.isConnected || [...document.querySelectorAll('.ios-gscrim')].pop() !== L.scrim) return;
+    const t = document.activeElement; if (t && L.scrim.contains(t) && t !== L.bk && /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(t.tagName)) return;
+    e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return; const own = L.dlg.querySelector('[data-yn="yes"]'); if (own) own.click(); else if (L.bk.offsetParent && getComputedStyle(L.bk).visibility !== 'hidden') L.bk.click();
+  };
   L.close = () => { L.scrim.remove(); document.removeEventListener('keydown', esc, true); };
   document.addEventListener('keydown', esc, true);
   if (o.message != null) {
@@ -3896,7 +3902,7 @@ function dotShape(ctx, im, x, y, s) {
   ctx.restore(); return true;
 }
 window.HOTHEME = {
-  dir: 'assets/skins/ios/', haloPic,
+  dir: 'assets/skins/ios/', haloPic, tell: (t) => appMessage(t),
   prefix: P,
   // its sounds are 5.0.5's recordings as MP3s: SOUNDS.ios in js/skins.js
   images,
@@ -3905,7 +3911,8 @@ window.HOTHEME = {
   mapName: starName,
   interfaceSize: { values: SIZES, get: sizeStored, set: sizeSet }, // the remake's option under modern conveniences (remakeOptions in js/skins/classic/ui.js)
   // (the Interface size in the Ho! menu too: in Preferences it is behind a small button; Jake looked for it, 30 Dec 2026. The window stays open while the sizes are tried)
-  menus: (menus, ho) => { PMENUS = menus; const i = ho.findIndex(x => typeof x[0] === 'string' && /^Auto play, any version/.test(x[0])); ho.splice(i < 0 ? ho.length : i, 0, ['Interface size…', openSize, () => { const a = A(); return !!(a && a.G && a.G.opts && a.G.opts.modern); }]); },
+  // (Export and Import are in the page's Game menu, which these looks hide: Jake, 30 Dec 2026)
+  menus: (menus, ho) => { PMENUS = menus; { const own = () => document.documentElement.classList.contains('skin-ios'), a = () => A(), k = ho.findIndex(x => x[0] === 'Players and history'); ho.splice(k < 0 ? 0 : k + 1, 0, ['Export this game…', () => a().exportGame(), () => own() && !!(a() && a().G)], ['Import a game…', () => a().importGame(), own]); } const i = ho.findIndex(x => typeof x[0] === 'string' && /^Auto play, any version/.test(x[0])); ho.splice(i < 0 ? ho.length : i, 0, ['Interface size…', openSize, () => { const a = A(); return !!(a && a.G && a.G.opts && a.G.opts.modern); }]); },
   dragShip, // the ship carried out of the fleets list
   flingLists: true, // the app's lists are CCInertialMenus (the saved games, the news, the players, the stars' bars, the fleets: InertialScroller touchEnded 0x1000a9c0c): the classic page's fling (js/skins/classic/ui.js List) carries each on
   fleetPath: 'ios', // a dragged fleet's route line (js/skins/classic/ui.js iosFleetPath)
