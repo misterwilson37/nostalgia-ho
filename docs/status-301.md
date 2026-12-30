@@ -30,6 +30,8 @@ as the program numbers them, computers first.
 
 ## What is left (inventory, 7 Dec 2026; each item checked against the code that day; keep it current)
 
+Done 30 Dec 2026: the menus as the program's, beside shots 032-037 (`docs/status-mac405.md`, "What is left", has them with 4.0.5's).
+
 Done 30 Dec 2026 (4.0.5's too): **Escape during a battle** no longer shuts it before the result is seen (the program takes only a press on Skip, `CheckForButtonClick` @e451c, 4.0.5 @63ace). With modern
 conveniences Space, Return or a tap anywhere skips to the result and then closes it, Escape skips to it, and Space presses OK in a box of words (`spaceBox12`, `js/skins/mac12/ui.js`; every Mac look has both). **The remake's own way
 finder**, for a fleet sent too far for the program's (`path301`), stops where the program's may: your own planets in 3.0.1, your best buddies' too in 4.0.5, never one being abandoned (`rs.routeStop`).

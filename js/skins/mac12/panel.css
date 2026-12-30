@@ -296,24 +296,45 @@ html.macscale .win .bw12w button.bw12b { font-size: 15px !important; }
 html.macscale .win .bw12w button.bw12b.done { outline-width: 3px; outline-offset: 1px; }
 /* the menu bar and menus in the Mac's own bitmap Chicago 12 (the DOS program's copy, as the dialogs and panes), in the Mac skins' System 6 and
    System 7 looks: the same pixels as the game's windows, as on the Mac itself (Jake, 19 Nov); the bitmap is Chicago's own weight, so no bold */
-html.macfam:is(.os-system6, .os-system7) :is(#menubar, #menubar .logo, #menubar #title, .mbtn, .dropdown button), html.macfam.os-system75 :is(#menubar .logo, #menubar .mbtn) { font: 15px/1 'Mac Chicago 12', Chicago, Charcoal, Geneva, sans-serif; font-weight: normal; font-synthesis: none; letter-spacing: 0; -webkit-font-smoothing: none; }
+html.macfam:is(.os-system6, .os-system7) :is(#menubar, #menubar .logo, #menubar #title, .mbtn, .dropdown button), html.macfam.os-system75 :is(#menubar .logo, #menubar .mbtn, .dropdown button) { font: 15px/1 'Mac Chicago 12', Chicago, Charcoal, Geneva, sans-serif; font-weight: normal; font-synthesis: none; letter-spacing: 0; -webkit-font-smoothing: none; }
 /* (the menu titles' text 15 pixels apart, the System's spacing: 3.0.1's shot 012, File 43-63, Edit from 79) */
 html.macfam:is(.os-system6, .os-system7, .os-system75) #menubar { gap: 1px; }
 html.macfam:is(.os-system6, .os-system7, .os-system75) #menubar .mbtn { padding-left: 6px; padding-right: 6px; }
-html.macfam:is(.os-system6, .os-system7) .dropdown { width: max-content; min-width: 0; max-width: none; }
-html.macfam:is(.os-system6, .os-system7) .dropdown button { white-space: nowrap; }
+html.macfam:is(.os-system6, .os-system7, .os-system75) .dropdown { width: max-content; min-width: 0; max-width: none; }
+html.macfam:is(.os-system6, .os-system7, .os-system75) .dropdown button { white-space: nowrap; }
 /* (the System's own menus, measured in the running 1.2F and 2.0.1, 30 Dec 2026: every row 16 pixels, a separator's too, its line on the row's 9th;
    the words 15 from the frame, the keys' column 23 before the right edge. A finger keeps the taller rows) */
 @media not all and (pointer: coarse) {
-  html.macfam:is(.os-system6, .os-system7) .dropdown button { height: 16px; line-height: 14px; padding: 0 10px 2px 14px; }
-  html.macfam:is(.os-system6, .os-system7) .dropdown hr { height: 16px; margin: 0; border: 0; background: linear-gradient(#a5a5a5, #a5a5a5) 0 8px / 100% 1px no-repeat; }
+  html.macfam:is(.os-system6, .os-system7, .os-system75) .dropdown button { height: 16px; line-height: 14px; padding: 0 10px 2px 14px; }
+  html.macfam:is(.os-system6, .os-system7, .os-system75) .dropdown hr { height: 16px; margin: 0; border: 0; background: linear-gradient(#a5a5a5, #a5a5a5) 0 8px / 100% 1px no-repeat; }
   html.macfam.os-system6 .dropdown hr { background: repeating-linear-gradient(90deg, #000 0 1px, transparent 1px 2px) 0 8px / 100% 1px no-repeat; }
-  html.macfam:is(.os-system6, .os-system7) .dropdown .mkey { width: 23px; margin: 0 -10px 0 12px; }
+  html.macfam:is(.os-system6, .os-system7, .os-system75) .dropdown .mkey { width: 23px; margin: 0 -10px 0 12px; }
 }
-html.macfam:is(.os-system6, .os-system7) .dropdown button:disabled { color: #a5a5a5; opacity: 1; }
+html.macfam:is(.os-system6, .os-system7, .os-system75) .dropdown button:disabled { color: #a5a5a5; opacity: 1; }
 /* (System 6 has no grey: every other pixel of the words left out) */
 html.macfam.os-system6 .dropdown button:disabled { color: #000; position: relative; }
 html.macfam.os-system6 .dropdown button:disabled::after { content: ''; position: absolute; inset: 0; background: conic-gradient(#fff 25%, transparent 0 50%, #fff 0 75%, transparent 0) 0 0 / 2px 2px; }
+/* (3.0.1's and 4.0.5's, from Jake's shots 031-039 and 011-023: the greys 136; one-two's 165 above is the same grey through Basilisk's gamma. Their black
+   and white looks have no grey, as System 6 (`captures-system75-bw/`, shot 06). System 7.5's own look had the bar grey and the chosen title blue: white
+   and black in every shot. 30 Dec 2026) */
+@media not all and (pointer: coarse) {
+  html.macfam.mac301:is(.os-system7, .os-system75) .dropdown .mkey { width: 24px; margin-left: 10px; } /* (the keys 13 past the longest words, 23 before the edge) */
+  html.macfam.mac301.col20 .dropdown hr { background-image: linear-gradient(#888, #888); }
+  html.macfam.mac301:not(.col20):is(.os-system7, .os-system75) .dropdown hr { background-image: repeating-linear-gradient(90deg, #000 0 1px, transparent 1px 2px); }
+}
+html.macfam.mac301.col20 .dropdown button:disabled { color: #888; }
+html.macfam.mac301:not(.col20):is(.os-system7, .os-system75) .dropdown button:disabled { color: #000; position: relative; }
+html.macfam.mac301:not(.col20):is(.os-system7, .os-system75) .dropdown button:disabled::after { content: ''; position: absolute; inset: 0; background: conic-gradient(#fff 25%, transparent 0 50%, #fff 0 75%, transparent 0) 0 0 / 2px 2px; }
+html.macfam.os-system75 :is(#menubar, .dropdown) { background: #fff; }
+html.macfam.os-system75 #menubar { box-shadow: none; }
+html.macfam.os-system75 .dropdown { box-shadow: 1px 1px 0 #000; }
+html.macfam.os-system75 :is(.mbtn, .dropdown button):is(:hover, :focus-visible) { background: #000; color: #fff; }
+html.macfam.os-system75 .dropdown button:disabled:hover { background: none; }
+/* (the chosen title's black runs 10 pixels either side of its word, from the bar's second row, and stays while the menu is down; the menu hangs from its left edge) */
+html.macfam.mac301:is(.os-system7, .os-system75) #menubar .mbtn { position: relative; z-index: 0; }
+html.macfam.mac301:is(.os-system7, .os-system75) #menubar .mbtn:is(:hover, :focus-visible, [aria-expanded=true]) { background: none; color: #fff; }
+html.macfam.mac301:is(.os-system7, .os-system75) #menubar .mbtn:is(:hover, :focus-visible, [aria-expanded=true])::before { content: ''; position: absolute; inset: 1px -3px 0; z-index: -1; background: #000; }
+html.macfam.mac301:is(.os-system7, .os-system75) #menubar .dropdown { margin-left: -3px; }
 /* 3.0.1 and 4.0.5 as the original's 640 x 480 System 7.5 screen (html.mac75: js/skins/mac12/ui.js frame75), measured in Jake's 4.0.5 shot 008
    and 3.0.1's shot 012 (the same ResetWindows): the menu bar's 20 rows; the desktop's pattern (System 7.5's: one black dot in four, the next row
    offset by two) between the windows; the map window's frame from (1, 21) to (638, 370), its shadow one pixel right and down, its title bar 17
