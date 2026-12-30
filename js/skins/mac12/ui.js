@@ -321,9 +321,9 @@ function menuLayout12() {
       it('End Turn', () => { const b = document.querySelector('#msg .clock'); if (b) b.click(); else if (G()) A().doEndTurn(); }, { ghost: noGame, key: 'T' }),
       '-',
       it('Quit', run('Quit to title'), { key: 'Q' })],
-    // (for desk accessories; never enabled in a game window)
-    Edit: [it('Undo', () => {}, { ghost: () => true, key: 'Z' }), '-', it('Cut', () => {}, { ghost: () => true, key: 'X' }), it('Copy', () => {}, { ghost: () => true, key: 'C' }),
-      it('Paste', () => {}, { ghost: () => true, key: 'V' }), it('Clear', () => {}, { ghost: () => true })],
+    // (for desk accessories: they do nothing in the game, but are never dimmed: SetMenuItems @e29aa / @e2f2e, 1.2F's MENU 130, the running 2.0.1, 30 Dec 2026)
+    Edit: [it('Undo', () => {}, { key: 'Z' }), '-', it('Cut', () => {}, { key: 'X' }), it('Copy', () => {}, { key: 'C' }),
+      it('Paste', () => {}, { key: 'V' }), it('Clear', () => {})],
     Options: [
       it('Set Battle Speed…', () => battleSpeed12(), { ghost: noGame }),
       '-',
