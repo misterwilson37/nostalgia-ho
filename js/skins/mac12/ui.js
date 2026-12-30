@@ -5689,15 +5689,15 @@ function battleWindow(b, k) {
   const setBtn = (t) => { btn.textContent = ''; btn.append(document.createTextNode(t)); btn.setAttribute('translate', 'no');
     if (LOC()) requestAnimationFrame(() => { const w = btn.scrollWidth, c = btn.clientWidth - 6; if (c > 0 && w > btn.clientWidth) { const e = el('span', { style: `display:inline-block;white-space:nowrap;transform-origin:center;margin:0 -100px;transform:scaleX(${(c / Math.max(w, 1)).toFixed(3)})` }, btn.textContent); btn.replaceChildren(e); const q = e.getBoundingClientRect(), z = btn.getBoundingClientRect(), k = c / btn.clientWidth * z.width; if (q.width > k) e.style.transform = `scaleX(${(c / btn.clientWidth * z.width / (q.width / (c / Math.max(w, 1)))).toFixed(3)})`; } }); };
   setBtn(fr ? 'Passe' : loc('Skip'));
-  // (while it is fought only the mouse stops it: CheckForButtonClick (1.2F @d3bf0, 2.0.1 @d3c26, 3.0.1 @e451c, 4.0.5 @63ace) takes mouse-downs alone, and Return did nothing in the running 2.0.1, 27 Dec
-  // 2026. The remake's keys stay with the modern conveniences, and Escape always)
-  for (const n of ['keydown', 'keyup']) btn.addEventListener(n, (e) => { if (!done && (e.key === 'Enter' || e.key === ' ') && !a.modern()) { e.preventDefault(); e.stopPropagation(); } });
   const box0 = el('div', { class: 'bw12w' + (V4 ? ' bw405' : '') }, c, btn);
   // (4.0.5, shot 033: four rings round a 4-pixel black margin, white; #ccccff over #666699; #bbbbbb; #666699 over #ccccff)
   const ring = (inner, tl, br) => el('div', { style: `border:1px solid;border-color:${tl} ${br} ${br} ${tl};background:#000` }, inner);
   const box = V4 ? ring(ring(ring(ring(el('div', { style: 'padding:4px;background:#000' }, box0), '#669', '#ccf'), '#bbb', '#bbb'), '#ccf', '#669'), '#fff', '#fff') : box0;
   let stop = false, skip = false, done = false;
   a.modal('', box, { cls: 'bw12m', label: 'Summary of battle', onClose: () => { stop = true; } });
+  // (while it is fought only the mouse stops it: CheckForButtonClick (1.2F @d3bf0, 2.0.1 @d3c26, 3.0.1 @e451c, 4.0.5 @63ace) takes mouse-downs alone, and Return did nothing in the running 2.0.1, 27 Dec
+  // 2026. With modern conveniences the keys and a tap skip it: battleKeys)
+  a.battleKeys(box, { over: () => done, press: () => btn.click(), keys: [] });
   // (4.0.5 puts the window with its frame's corner at (89, 48) on the 640 x 480 screen, shot 033; the remake's own windows stay centred)
   if (V4) { const w = box.closest('.win'), m = document.getElementById('main'); if (w && m && document.documentElement.classList.contains('mac75')) { const r = m.getBoundingClientRect(), k = MACS.s || 1, sc = w.closest('.scrim'); if (sc) { sc.style.placeItems = 'start'; sc.style.padding = '0'; sc.style.background = 'none'; } w.style.position = 'fixed'; w.style.margin = '0'; w.style.left = (r.left / k + 89) + 'px'; w.style.top = ((r.top - 20 * k) / k + 48) + 'px'; } }
   // QuickDraw's qd.gray in patOr with black: every other pixel black
@@ -6021,7 +6021,15 @@ dressLaterWindows();
 // a bordered list with a heading line, 1.2's check boxes, the history drawn as the Tech Spending window draws, 1 bit, and its buttons.
 // The same rules as the classic window's (HO.setPact, HO.score, HO.isAllied ...); a pact still starts when both sides have ticked it.
 const HIST12 = [['pop', []], ['inc', [4, 3]], ['tech', [1, 3]]]; // solid, dashed, dotted
-function playersWindow() {
+// (a press on an alert's words, or beside it, leaves the keyboard on its button: the program's Return works wherever the pointer last clicked (TIMEDOKMODALFILTER), and it was lost to the page. 30 Dec 2026)
+document.addEventListener('mousedown', (e) => {
+  const b = own() && [...document.querySelectorAll('.scrim')].pop(); if (!b || !b.contains(e.target) || !b.querySelector('[role=alertdialog], .win.alert, .ask12w') || b.querySelector('input, textarea, select')) return;
+  if (!e.target.closest('button, a, summary')) e.preventDefault();
+}, true);
+// (a window drawn anew in place: each part's scroll, and the box the keyboard was on)
+const scrollsOf = (w, at) => (w ? { at, L: [w, ...w.querySelectorAll('*')].map((e, i) => [i, e.scrollTop, e.scrollLeft]).filter(x => x[1] || x[2]) } : null);
+const scrollsTo = (w, k) => { if (!w) return; const n = [...w.querySelectorAll('[data-pact]')].find(e => e.dataset.pact === k.at); if (n) n.focus({ preventScroll: true }); const E = [w, ...w.querySelectorAll('*')]; k.L.forEach(([i, t, l]) => { if (E[i]) { E[i].scrollTop = t; E[i].scrollLeft = l; } }); };
+function playersWindow(keep) { // (keep: how far the list and the window were scrolled, when a ticked pact draws it anew: Crossover 68, 30 Dec 2026)
   const a = A(), el = a.el, g = G(), me = a.me(), ME = a.ME, rs = H().rules(g);
   const pacts = H().feature(g, 'alliances'), buddies = pacts && rs.bestBuddies !== false;
   const dim = () => { const m = ITEMS['Players and alliances…']; return !!(m && m[4] && m[4]()); }; // (a version dims some commands in its first year, rs.menuDimmed: the pact boxes are dimmed then, as the classic window's are)
@@ -6041,8 +6049,8 @@ function playersWindow() {
       else if (they) status = 'Offers to ally';
       else if (we) status = 'You offered to ally';
     }
-    const chk = (kind, on) => el('input', { type: 'checkbox', checked: on ? 'checked' : false, disabled: dim() ? 'disabled' : false, 'aria-label': (kind === 'ally' ? 'Ally with ' : 'Best buddies with ') + p.name,
-      onchange: (e) => { if ((A().turnLock && A().turnLock('alliances'))) { e.target.checked = !e.target.checked; return; } H().setPact(g, ME, p.id, kind, e.target.checked); a.save(); a.renderPanel(); playersWindow(); } });
+    const chk = (kind, on) => el('input', { type: 'checkbox', 'data-pact': p.id + kind, checked: on ? 'checked' : false, disabled: dim() ? 'disabled' : false, 'aria-label': (kind === 'ally' ? 'Ally with ' : 'Best buddies with ') + p.name,
+      onchange: (e) => { if ((A().turnLock && A().turnLock('alliances'))) { e.target.checked = !e.target.checked; return; } H().setPact(g, ME, p.id, kind, e.target.checked); a.save(); a.renderPanel(); playersWindow(scrollsOf(document.querySelector('.players12w'), p.id + kind)); } });
     const can = p.id !== ME && p.alive;
     list.append(cols(im ? el('img', { src: im.src, alt: '', width: 16, height: 16 }) : el('span'), raw('span', p.human ? p.name + ' (you)' : p.name, { class: 'pname' }), el('span', null, String(seen)), el('span', null, status),
       pacts ? el('span', null, can ? chk('ally', (me.allies || []).includes(p.id)) : '') : null, buddies ? el('span', null, can ? chk('buddy', (me.buddies || []).includes(p.id)) : '') : null));
@@ -6065,7 +6073,8 @@ function playersWindow() {
   // (rs.surrenderCommand false: iOS and Android have the rule but no command, so no button here either, as the Galaxy menu has none)
   if (H().feature(g, 'surrender') && rs.surrenderCommand !== false) btns.append(btn(me.surrenderTo != null ? 'Take back surrender' : 'Surrender…', () => { a.closeModal(); a.openSurrender(); }, { class: 'quiet' }));
   btns.append(el('span', { class: 'fill' }), btn('OK', () => a.closeModal()));
-  rwin('Players', el('div', { class: 'players12' }, list, note, el('p', { class: 'cap' }, 'Your history'), q.c, legend, btns), 'players12w');
+  const w = rwin('Players', el('div', { class: 'players12' }, list, note, el('p', { class: 'cap' }, 'Your history'), q.c, legend, btns), 'players12w');
+  if (keep) scrollsTo(w && w.nodeType ? w : document.querySelector('.players12w'), keep);
   return true;
 }
 

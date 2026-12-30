@@ -4103,6 +4103,32 @@ function battleReport(b) {
   const sum = b.sides.map(o => `${o === ME ? 'You' : G.players[o].name} lost ${b.lost[o] || 0}`).join('; ') + '.';
   return el('details', { class: 'breport-box' }, el('summary', null, `Written report (${b.rounds.length} round${b.rounds.length === 1 ? '' : 's'}): ${sum}`), list);
 }
+// The keys and taps of a skin's own battle window, c anything in it (Jake, 30 Dec 2026). o.over(): the result is shown; o.press(): its button, Skip then OK; o.keys: the keys ('Enter', 'Escape', ' ')
+// that skip the shooting in the original. With modern conveniences Space, Return, or a tap or click anywhere skips to the result and then closes it, and Escape skips too. Without them only the
+// original's keys do anything while it is fought; a finished battle's keys are left to the page. Nothing counts in the half second after the result comes, so a press meant to skip doesn't take it
+// away unread, and a held key counts once.
+function battleKeys(c, o) {
+  let at = 0, was = false;
+  const over = () => { const v = !!o.over(); if (v && !was) { was = true; at = performance.now(); } return v; }, soon = () => performance.now() - at < 500;
+  const mine = () => c.isConnected && !document.querySelector('.dropdown.open') && [...document.querySelectorAll('.scrim')].pop() === c.closest('.scrim');
+  const tick = setInterval(() => { if (!c.isConnected) { clearInterval(tick); window.removeEventListener('keydown', key, true); window.removeEventListener('keyup', up, true); window.removeEventListener('click', tap, true); } else over(); }, 50);
+  const eat = (e) => { e.preventDefault(); e.stopImmediatePropagation(); };
+  const NAME = { Enter: 1, Escape: 1, ' ': 1 };
+  function key(e) {
+    if (!NAME[e.key] || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.isComposing || !mine()) return;
+    const v = over(), m = modern();
+    if (v && !m) { if (e.repeat) eat(e); return; }
+    eat(e); if (e.repeat || (v && soon())) return;
+    if (m || (o.keys || []).includes(e.key)) o.press();
+  }
+  function up(e) { if (e.key === ' ' && mine() && (modern() || !over())) eat(e); } // (a button's own Space comes as the key is let go)
+  function tap(e) {
+    if (!mine() || !c.closest('.scrim').contains(e.target) || (e.target.closest && e.target.closest('button, input, a'))) return;
+    const v = over(); if (!modern()) { if (!v) eat(e); return; } // (a click beside the window is nothing to the program: the page's would shut a battle still being fought)
+    eat(e); if (!(v && soon())) o.press();
+  }
+  window.addEventListener('keydown', key, true); window.addEventListener('keyup', up, true); window.addEventListener('click', tap, true);
+}
 // the battle window's last line: the rounds, each side's losses, the colony
 function battleOver(b, sides) {
   const n = b.rounds.length;
@@ -9002,7 +9028,7 @@ window.addEventListener('DOMContentLoaded', () => {
     // (and the windows tools/ui-lang-audit.js opens in every skin and language)
     openPrefs, openAccount, openHall, hasHall, openMasterList, openRanks, openPoints, awardEditionPoints, recordHall, aiHallRecord, openAIHall, to405, to505, profile, rankOf, renamePlayer, renameChoice, leftoverGate, autoPlayOwn, openAutoPlayPicker, gameCenterRec, // (profile, rankOf: the rank window a skin draws itself)
     arrivesText, markedLine, hallTables, playAgain, openTemperature, compareWords, tl, CMP_EN, CMP_ICONS, openSkillsList: () => openSkills(), skillList, hasCloud: () => !!CLOUD, cloudHall: (kind, order, rules) => CLOUD.hallTop(rules || G.rules, kind, order), hallRulesets, hallLocal, hallDate, hallOf, hallEdition, cloudError: (e) => CLOUD.errorText(e), cloudUser: () => cloudUser(), // (what the iOS skin's own fleet list, Hall and Master Point List need)
-    openGameCenter, switchPlayers, autoState, setAutoState, battleOver: battleDone, keepsAuto, openFleetList, openStarList, exploredText, exploredData, openGive, openChat, winWords, others, menuDim, chatLimitToast, openNameStar, findRoute, autoRoute, autoNow, runAutoPlay, autoPlaySliders, autoPlayWhere, openAutoPlaySettings, // (what a skin's own Give, Message, Dip and Surrender windows need)
+    openGameCenter, switchPlayers, autoState, setAutoState, battleOver: battleDone, battleKeys, keepsAuto, openFleetList, openStarList, exploredText, exploredData, openGive, openChat, winWords, others, menuDim, chatLimitToast, openNameStar, findRoute, autoRoute, autoNow, runAutoPlay, autoPlaySliders, autoPlayWhere, openAutoPlaySettings, // (what a skin's own Give, Message, Dip and Surrender windows need)
     toggleArmageddon, openSkin, openSounds, openLanguage, openAutoPlay, openDip, openSurrender, openSavedGames, closeScreen, openPatchNotes, openSwitchRules,
     shiftItem, chatShiftNote, translationNotice, translationUrl, sendChatLine,
     classic(name, fn, ...a) { skipSkinWin = name; try { return fn(...a); } finally { skipSkinWin = null; } },
