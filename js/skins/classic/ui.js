@@ -3622,6 +3622,7 @@ function reportForm(o) {
     CLOUD.sendReport({ kind: o.kind, title: o.title(say.value.trim()), said: say.value.trim(), facts: o.facts, save: keep && keep.checked ? o.save : null }).then(() => { if (go.isConnected) o.done(); toast('Sent. Thank you!'); },
       (e) => { console.error('[HO report]', e); go.disabled = false; note.textContent = tl('It couldn’t be sent. Try again, or use GitHub.'); });
   } }, o.label);
+  setTimeout(() => { if (say.isConnected) say.focus(); }, 60); // (not on GitHub's button)
   return el('div', { class: 'reportform' }, say, keep ? el('label', { class: 'chk' }, keep, el('span', null, 'Send my saved game too: it helps us see it happen')) : null,
     el('p', { class: 'sub' }, 'No account needed. It goes privately to the people who make this remake, who can’t write back.'), note,
     el('div', { class: 'btns right' },
@@ -3634,10 +3635,10 @@ const reportFacts = (url) => { const b = new URL(url).searchParams.get('body') |
 function openFeedback(kind) {
   const game = kind === 'game', url = feedbackUrl(kind), head = new URL(url).searchParams.get('title').trim(); let save = null;
   if (game) try { const g = JSON.parse(HO.save(G)); g.players.forEach(p => { delete p.pw; }); save = JSON.stringify(g); } catch (e) {}
-  modal(game ? 'How did it go?' : 'Suggestion box', el('div', { class: 'about' },
+  modal(game ? 'How did it go?' : 'Suggestion box/bug report', el('div', { class: 'about' },
     el('p', null, game ? 'Win or lose, we’d love to hear how the game went: what was fun, what wasn’t, and anything that didn’t play like the version you remember.'
-      : 'Got an idea, a wish, or something that felt off? Drop it in the suggestion box.'),
-    reportForm({ kind: game ? 'game' : 'idea', url, need: true, label: 'Send', hint: game ? 'How did it go?' : 'Your suggestion', title: (t) => (head + ' ' + t.split('\n')[0].slice(0, 80)).trim(), facts: reportFacts(url), save, saveOn: false, no: 'Not now', done: closeModal })), { cls: 'mid' });
+      : 'Got an idea or a wish, or found something wrong? Tell us here.'),
+    reportForm({ kind: game ? 'game' : 'idea', url, need: true, label: 'Send', hint: game ? 'How did it go?' : 'Your suggestion or bug report', title: (t) => (head + ' ' + t.split('\n')[0].slice(0, 80)).trim(), facts: reportFacts(url), save, saveOn: false, no: 'Not now', done: closeModal })), { cls: 'mid' });
 }
 function downloadBytes(bytes, name) {
   const url = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
@@ -8719,7 +8720,7 @@ function setupMenus(again) {
     // (the boss key's screen for this look: F10 does it too; the DOS look has its own, always on: js/bosskey.js)
     ['Boss key', () => window.HOBOSS && HOBOSS.show(), () => !!(G && HO.hoedown(G) && window.HOBOSS), null],
     ['Every version’s jokes', () => setHoedownAll(!hoedownAllOn()), () => !!(G && !G.online && HO.ownRules(G).hoedown && hoedownOn()), () => hoedownAllOn()],
-    ['-'], ['Suggestion box…', () => openFeedback('idea')],
+    ['-'], ['Suggestion box/bug report…', () => openFeedback('idea')],
     // (not in English: the notice that the remake's own translations were written by an AI; the words: js/ui-text-notice.js)
     ['Translation notes…', () => translationNotice(), () => !!trWords()]];
   const bar = $('#menubar');

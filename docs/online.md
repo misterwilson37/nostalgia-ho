@@ -469,7 +469,7 @@ when it shows the Everyone list.
 
 ## Bug reports
 
-The crash window, the Suggestion box and "Tell us how it went" send from the game itself, with no account (`reportForm` in
+The crash window, Suggestion box/bug report (Ho! menu) and "Tell us how it went" send from the game itself, with no account (`reportForm` in
 `js/skins/classic/ui.js`, `HOCLOUD.sendReport`); GitHub stays as the other way. A report is `reports/{day}-{n}`: `kind` (`bug`, `idea`,
 `game`), `title`, `said` (the player's words), `facts` (the error, version, look, browser), and, if the player leaves it ticked,
 the saved game gzipped, without passwords. The id is the day since 1970 and a number under 200, so there can be 200 a day at most, from everyone together.
