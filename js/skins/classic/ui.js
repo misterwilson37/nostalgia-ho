@@ -3572,11 +3572,13 @@ function bugReportUrl(e, where, f) {
     '**Game**', '',
     `- Rules: ${f.ver} — ruleset \`${f.id}\``,
     `- Patch: ${f.patch}`,
-    `- Skin: ${f.skin}`,
+    G ? `- Modern conveniences: ${modern() ? 'on' : 'off'}` : null,
+    `- Skin: ${f.skin} · OS look: ${f.os} · language ${(document.documentElement.lang || '?')} · window ${innerWidth} × ${innerHeight}`,
+    G ? `- Galaxy: ${G.stars.length} stars, ${G.players.length} players${G.online ? ', online' : ''}` : null,
     f.year != null ? `- Year: ${f.year} (turn ${f.turn})` : '- No game in progress',
     `- Browser: ${navigator.userAgent}`, '',
     '**Saved game**', '', '(If you downloaded the saved game, drag the file in here.)',
-  ].join('\n');
+  ].filter(x => x != null).join('\n');
   const title = `[${f.id}] ${msg}`.slice(0, 120);
   return `${BUG_REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body.slice(0, 6000))}`;
 }
@@ -3634,11 +3636,11 @@ function reportForm(o) {
 const reportFacts = (url) => { const b = new URL(url).searchParams.get('body') || ''; return b.replace(/^\((What were you|If you downloaded|Fun\?|Which version|An idea).*\)$/gm, '').replace(/^\*\*(What happened|Saved game|Your suggestion|How did the game go\?|Did anything play.*|Anything else\?)\*\*$/gm, '').replace(/\n{3,}/g, '\n\n').trim(); };
 function openFeedback(kind) {
   const game = kind === 'game', url = feedbackUrl(kind), head = new URL(url).searchParams.get('title').trim(); let save = null;
-  if (game) try { const g = JSON.parse(HO.save(G)); g.players.forEach(p => { delete p.pw; }); save = JSON.stringify(g); } catch (e) {}
+  if (G) try { const g = JSON.parse(HO.save(G)); g.players.forEach(p => { delete p.pw; }); save = JSON.stringify(g); } catch (e) {}
   modal(game ? 'How did it go?' : 'Suggestion box/bug report', el('div', { class: 'about' },
     el('p', null, game ? 'Win or lose, we’d love to hear how the game went: what was fun, what wasn’t, and anything that didn’t play like the version you remember.'
       : 'Got an idea or a wish, or found something wrong? Tell us here.'),
-    reportForm({ kind: game ? 'game' : 'idea', url, need: true, label: 'Send', hint: game ? 'How did it go?' : 'Your suggestion or bug report', title: (t) => (head + ' ' + t.split('\n')[0].slice(0, 80)).trim(), facts: reportFacts(url), save, saveOn: false, no: 'Not now', done: closeModal })), { cls: 'mid' });
+    reportForm({ kind: game ? 'game' : 'idea', url, need: true, label: 'Send', hint: game ? 'How did it go?' : 'Your suggestion or bug report', title: (t) => (head + ' ' + t.split('\n')[0].slice(0, 80)).trim(), facts: reportFacts(url), save, saveOn: true, no: 'Not now', done: closeModal })), { cls: 'mid' });
 }
 function downloadBytes(bytes, name) {
   const url = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
@@ -3660,6 +3662,7 @@ function showBug(e, where, o) {
   const msg = String((e && e.message) || e);
   console.error('[HO bug]', where ? where + ':' : '', e);
   window.HOBUGS.push({ where, message: msg });
+  if (window.HOMISSED && window.HOMISSED.length) return; // (a file of the game's didn't arrive: index.html says so)
   if (UI.bug) return; // one window at a time
   // the same error over and over (drawn every frame, say): the window comes up three times at most
   const n = UI.bugSeen[msg] = (UI.bugSeen[msg] || 0) + 1;
@@ -3672,7 +3675,8 @@ function showBug(e, where, o) {
   const url = bugReportUrl(e, where, f);
   const done = () => { UI.bug = null; closeModal(); };
   const file = `spaceward-ho-${f.id}-${f.year != null ? f.year : 'save'}.json`;
-  const body = el('div', { class: 'about bugreport' },
+  const body = el('div', { class: 'about bugreport', 'data-nosnippet': '' }, // (not in a search engine's words about the site)
+   
     el('p', null, 'Nice find! Something happened that this version’s code didn’t plan for, or that our remake got wrong. Want to send a bug report?'),
     o.restored ? el('p', null, 'The turn didn’t go through: your game is just as it was before you ended the turn.') : null,
     o.text ? el('p', null, o.text) : null,
@@ -7289,7 +7293,7 @@ function openGameText(t, when) {
 // a game's text put in the browser as the one Continue opens. False, and said, when the browser has no room for it: the game on the screen stays (25 Dec 2026: the refusal had come up as a fault of the remake's)
 function putGame(t, when) {
   let g = {}; try { g = JSON.parse(t); } catch (e) {}
-  if (!storeGame(t, g.rules, g.gameId, g.online)) { toast('There’s no room left in this browser for another saved game. Delete one in Saved Games.'); return false; }
+  if (!storeGame(t, g.rules, g.gameId, g.online)) { toast(window.HONOSTORE ? 'To open a saved game, allow this site’s cookies and storage in your browser.' : 'There’s no room left in this browser for another saved game. Delete one in Saved Games.'); return false; }
   lsSet('ho5.save.when', String(when || Date.now())); return true;
 }
 const gameFileName = (g) => `${g.galaxy || 'Spaceward Ho'} ${g.year}.hogame`.replace(/[\\/:*?"<>|]+/g, '-');
@@ -8638,7 +8642,7 @@ function notKept(json) {
   const at = G.gameId + ':' + G.turn + ':' + G.year; if (G.online) return;
   if (NOTKEPT && NOTKEPT.at === at) { NOTKEPT.json = json; return; }
   const n = NOTKEPT = { at, json };
-  keepBox('notkept', 'This browser has no room left, so the game isn’t being saved. Keep it as a file (Import a game… brings it back), or delete a saved game.', () => n.json);
+  keepBox('notkept', window.HONOSTORE ? 'This browser doesn’t let the page keep anything, so the game isn’t being saved. Keep it as a file (Import a game… brings it back), or allow this site’s cookies and storage.' : 'This browser has no room left, so the game isn’t being saved. Keep it as a file (Import a game… brings it back), or delete a saved game.', () => n.json);
 }
 // a box that stays until it is answered, with the game to keep as a file (json(): its text at the click)
 function keepBox(cls, text, json) {

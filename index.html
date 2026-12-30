@@ -2,72 +2,99 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="ho-build" content="202612302210">
+<meta name="ho-build" content="202612302216">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <title>Spaceward Ho! 5.1 Alpha</title>
+<meta name="description" content="Play Spaceward Ho! in your browser: a remake of Delta Tao's classic game of space conquest, with every known version side by side, from the first Mac game of 1990 to 5.0.5, Palm, iOS and Android.">
+<script>
+// Before anything else. (1) A file of the game's that doesn't arrive (a poor connection; a search engine's visitor, which skips files) is not a fault in the game: the page loads itself again once, then says so, and no bug report comes up (showBug, js/skins/classic/ui.js).
+// (2) A browser that allows the page no storage: kept in memory instead, for as long as the page is open; a saved game is refused, so the player is told (notKept there).
+(function () {
+  var W = window, lost = W.HOMISSED = [], seen = null;
+  ['localStorage', 'sessionStorage'].forEach(function (k) {
+    try { var s = W[k]; s.getItem('ho5'); if (k === 'sessionStorage') seen = s; return; } catch (e) {}
+    var m = new Map(), big = function () { var e = new Error('no storage'); e.name = 'QuotaExceededError'; throw e; };
+    var mem = { getItem: function (n) { return m.has(String(n)) ? m.get(String(n)) : null; }, setItem: function (n, v) { v = String(v); if (v.length > 4000) big(); m.set(String(n), v); }, removeItem: function (n) { m.delete(String(n)); }, clear: function () { m.clear(); }, key: function (i) { return Array.from(m.keys())[i] || null; } };
+    Object.defineProperty(mem, 'length', { get: function () { return m.size; } });
+    try { Object.defineProperty(W, k, { value: mem, configurable: true }); W.HONOSTORE = true; } catch (e) {}
+  });
+  var early = function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT' && t.src && t.src.indexOf(location.origin + '/') === 0) lost.push(t.src); };
+  W.addEventListener('error', early, true);
+  W.addEventListener('load', function () {
+    W.removeEventListener('error', early, true);
+    try { if (!lost.length) { if (seen) seen.removeItem('ho5.again'); return; } if (seen && !seen.getItem('ho5.again')) { seen.setItem('ho5.again', '1'); location.reload(); return; } } catch (e) {}
+    var T = { en: ['Part of the game didn\u2019t load. Check your connection, then try again.', 'Try again'], fr: ['Une partie du jeu ne s\u2019est pas charg\u00e9e. V\u00e9rifiez votre connexion, puis r\u00e9essayez.', 'R\u00e9essayer'], de: ['Ein Teil des Spiels wurde nicht geladen. Pr\u00fcfen Sie Ihre Verbindung und versuchen Sie es erneut.', 'Erneut versuchen'], tr: ['Oyunun bir b\u00f6l\u00fcm\u00fc y\u00fcklenmedi. Ba\u011flant\u0131n\u0131 denetleyip yeniden dene.', 'Yeniden dene'], es: ['Una parte del juego no se ha cargado. Comprueba la conexi\u00f3n e int\u00e9ntalo de nuevo.', 'Reintentar'] };
+    var t = T[(navigator.language || 'en').slice(0, 2)] || T.en, d = document.createElement('div'), b = document.createElement('button');
+    d.id = 'holost'; d.setAttribute('role', 'alert'); d.setAttribute('data-nosnippet', '');
+    d.style.cssText = 'position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:99999;max-width:90vw;box-sizing:border-box;padding:14px 18px;background:#fff;color:#111;border:2px solid #111;font:16px/1.4 sans-serif;text-align:center';
+    b.type = 'button'; b.textContent = t[1]; b.style.cssText = 'display:block;margin:10px auto 0;padding:6px 14px;font:inherit'; b.onclick = function () { location.reload(); };
+    d.append(t[0], b); document.body.append(d);
+  });
+})();
+</script>
 </head>
 <body>
 <!-- the game: no drawing here -->
-<script src="js/data.js?v=202612302210"></script>
-<script src="js/engine.js?v=202612302210"></script>
-<script src="js/rules-claude.js?v=202612302210"></script>
-<script src="js/ai-claude.js?v=202612302210"></script>
-<script src="js/rules-original.js?v=202612302210"></script>
-<script src="js/ai-original.js?v=202612302210"></script>
-<script src="js/rules-dos.js?v=202612302210"></script>
-<script src="js/rules-amiga.js?v=202612302210"></script>
-<script src="js/rules-405.js?v=202612302210"></script>
-<script src="js/ai-405.js?v=202612302210"></script>
-<script src="js/rules-301.js?v=202612302210"></script>
-<script src="js/ai-301.js?v=202612302210"></script>
-<script src="js/rules-12.js?v=202612302210"></script>
-<script src="js/ai-12.js?v=202612302210"></script>
-<script src="js/rules-10.js?v=202612302210"></script>
-<script src="js/rules-palm.js?v=202612302210"></script>
-<script src="js/ai-palm.js?v=202612302210"></script>
-<script src="js/rules-ios.js?v=202612302210"></script>
-<script src="js/rules-android.js?v=202612302210"></script>
-<script src="js/rules-mac20.js?v=202612302210"></script>
-<script src="js/rules-mac405.js?v=202612302210"></script>
-<script src="js/rules-gemini.js?v=202612302210"></script>
-<script src="js/switch-rules.js?v=202612302210"></script>
-<script src="js/ai-gemini.js?v=202612302210"></script>
-<script src="js/lang-data.js?v=202612302210"></script>
-<script src="js/lang-remake.js?v=202612302210"></script>
-<script src="js/lang-ai.js?v=202612302210"></script>
-<script src="js/languages.js?v=202612302210"></script>
-<script src="js/hoedown.js?v=202612302210"></script>
-<script src="js/ho2-save.js?v=202612302210"></script>
-<script src="js/ho-mac-save.js?v=202612302210"></script>
-<script src="js/ho3-save.js?v=202612302210"></script>
-<script src="js/ho4-save.js?v=202612302210"></script>
-<script src="js/ho5-save.js?v=202612302210"></script>
-<script src="js/ho-palm-save.js?v=202612302210"></script>
-<script src="js/ho-ios-save.js?v=202612302210"></script>
-<script src="js/ho2-write.js?v=202612302210"></script>
-<script src="js/gamefile20.js?v=202612302210"></script>
+<script src="js/data.js?v=202612302216"></script>
+<script src="js/engine.js?v=202612302216"></script>
+<script src="js/rules-claude.js?v=202612302216"></script>
+<script src="js/ai-claude.js?v=202612302216"></script>
+<script src="js/rules-original.js?v=202612302216"></script>
+<script src="js/ai-original.js?v=202612302216"></script>
+<script src="js/rules-dos.js?v=202612302216"></script>
+<script src="js/rules-amiga.js?v=202612302216"></script>
+<script src="js/rules-405.js?v=202612302216"></script>
+<script src="js/ai-405.js?v=202612302216"></script>
+<script src="js/rules-301.js?v=202612302216"></script>
+<script src="js/ai-301.js?v=202612302216"></script>
+<script src="js/rules-12.js?v=202612302216"></script>
+<script src="js/ai-12.js?v=202612302216"></script>
+<script src="js/rules-10.js?v=202612302216"></script>
+<script src="js/rules-palm.js?v=202612302216"></script>
+<script src="js/ai-palm.js?v=202612302216"></script>
+<script src="js/rules-ios.js?v=202612302216"></script>
+<script src="js/rules-android.js?v=202612302216"></script>
+<script src="js/rules-mac20.js?v=202612302216"></script>
+<script src="js/rules-mac405.js?v=202612302216"></script>
+<script src="js/rules-gemini.js?v=202612302216"></script>
+<script src="js/switch-rules.js?v=202612302216"></script>
+<script src="js/ai-gemini.js?v=202612302216"></script>
+<script src="js/lang-data.js?v=202612302216"></script>
+<script src="js/lang-remake.js?v=202612302216"></script>
+<script src="js/lang-ai.js?v=202612302216"></script>
+<script src="js/languages.js?v=202612302216"></script>
+<script src="js/hoedown.js?v=202612302216"></script>
+<script src="js/ho2-save.js?v=202612302216"></script>
+<script src="js/ho-mac-save.js?v=202612302216"></script>
+<script src="js/ho3-save.js?v=202612302216"></script>
+<script src="js/ho4-save.js?v=202612302216"></script>
+<script src="js/ho5-save.js?v=202612302216"></script>
+<script src="js/ho-palm-save.js?v=202612302216"></script>
+<script src="js/ho-ios-save.js?v=202612302216"></script>
+<script src="js/ho2-write.js?v=202612302216"></script>
+<script src="js/gamefile20.js?v=202612302216"></script>
 <!-- the remake's own interface in the game's language (js/ui-lang.js) -->
-<script src="js/ui-lang.js?v=202612302210"></script>
-<script src="js/ui-text.js?v=202612302210"></script>
-<script src="js/ui-text-help.js?v=202612302210"></script>
-<script src="js/ui-text-notes-fr.js?v=202612302210"></script>
-<script src="js/ui-text-notes-de.js?v=202612302210"></script>
-<script src="js/ui-text-notes-es.js?v=202612302210"></script>
-<script src="js/ui-text-notes-tr.js?v=202612302210"></script>
-<script src="js/ui-text-notice.js?v=202612302210"></script>
+<script src="js/ui-lang.js?v=202612302216"></script>
+<script src="js/ui-text.js?v=202612302216"></script>
+<script src="js/ui-text-help.js?v=202612302216"></script>
+<script src="js/ui-text-notes-fr.js?v=202612302216"></script>
+<script src="js/ui-text-notes-de.js?v=202612302216"></script>
+<script src="js/ui-text-notes-es.js?v=202612302216"></script>
+<script src="js/ui-text-notes-tr.js?v=202612302216"></script>
+<script src="js/ui-text-notice.js?v=202612302216"></script>
 <!-- the online parts (accounts, saves in an account, the shared Hall): small,
      and they load the Firebase SDK only when a player asks; see js/cloud.js -->
-<script src="js/cloud.js?v=202612302210"></script>
+<script src="js/cloud.js?v=202612302216"></script>
 <!-- the skin: picks js/skins/<name>/ and loads its style.css and ui.js -->
-<script src="js/chat.js?v=202612302210"></script>
-<script src="js/help.js?v=202612302210"></script>
-<script src="js/why.js?v=202612302210"></script>
-<script src="js/version-notes.js?v=202612302210"></script>
-<script src="js/skins.js?v=202612302210"></script>
-<script src="js/homage.js?v=202612302210"></script>
-<script src="js/bosskey.js?v=202612302210"></script>
+<script src="js/chat.js?v=202612302216"></script>
+<script src="js/help.js?v=202612302216"></script>
+<script src="js/why.js?v=202612302216"></script>
+<script src="js/version-notes.js?v=202612302216"></script>
+<script src="js/skins.js?v=202612302216"></script>
+<script src="js/homage.js?v=202612302216"></script>
+<script src="js/bosskey.js?v=202612302216"></script>
 </body>
 </html>
