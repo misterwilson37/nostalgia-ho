@@ -2352,6 +2352,9 @@ function m5box(text, ok, cancel, labels, keep) { // (keep: the window under it s
 }
 T.confirm = (text, yes, labels) => { if (!M5ON()) return false; m5box(text, yes, true, labels); return true; };
 
+// (Space answers these as Return does, a modern convenience: js/skins/classic/ui.js, T.spaceBox; not a box with a field, How Many?)
+T.spaceBox = () => { if (!M5ON()) return null; const w = [...document.querySelectorAll('.scrim .win')].pop(); return w && w.matches('.m5boxwin, .m5hopewin') && !w.querySelector('input') ? w : null; };
+
 // Evacuate Planet's questions (FUN_10060eb0's block in FUN_10060fac): a profitable colony, alert 0x12 in the OK / Cancel box (1002); Kansas,
 // alert 0x26 in the OK box (1003), then evacuated; Hope, PPob 158 "Abandon Hope": a window titled "Misery, Sadness, Despair..." (277 x 124),
 // its words (10, 10, 247 x 49, the system font), Cancel (100, 82), OK (188, 81, the default); OK evacuates.

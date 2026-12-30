@@ -1796,6 +1796,7 @@ function appDialog(o) {
     e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return; const own = L.dlg.querySelector('[data-yn="yes"]'); if (own) own.click(); else if (L.bk.offsetParent && getComputedStyle(L.bk).visibility !== 'hidden') L.bk.click();
   };
   L.close = () => { L.scrim.remove(); document.removeEventListener('keydown', esc, true); };
+  if (!o.build && o.message) L.scrim.setAttribute('data-plain', ''); // (words alone: Space answers it too, spaceBox)
   document.addEventListener('keydown', esc, true);
   if (o.message != null) {
     const msg = UIEl('div', 'ios-omsg', { style: `width:${bpt(cw - gd.a80 * 4)};font-size:${bpt(pad ? 24 : 18)}` });
@@ -4041,6 +4042,7 @@ window.HOTHEME = {
   // (windows the app has no screen for are dressed too, in every ruleset: the account's, the points', 2.0's and 3.0.1's Auto Play)
   dress(win, title) { const own = /^(Account|Account saves|Your points|Auto Play)$/.test(title || ''); if (!dressNext && !own) return; win.classList.add('ios-remake'); win.setAttribute('data-remake', 'dressed:' + (dressNext || String(title).toLowerCase().replace(/\s+/g, ''))); dressNext = null; },
   // the remake's own plain "Are you sure?" box for a ruleset the app has no question for: the app's message box with the check and the cross (the button words of a ruleset's own alert are not shown)
+  spaceBox() { const s = [...document.querySelectorAll('.ios-gscrim')].pop(); return s && (s.hasAttribute('data-plain') || s.querySelector('[data-yn="yes"]')) ? s : null; }, // (Space answers it as Return does: js/skins/classic/ui.js)
   confirm(text, yes, labels) {
     const a = A(); if (!a || !a.G || /^(ios|android)$/.test(a.G.rules || '') || typeof text !== 'string') return false;
     confirmRemake(text, yes, labels); return true;

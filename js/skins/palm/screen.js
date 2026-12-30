@@ -820,6 +820,7 @@ function palmAlert(id, args, done) {
 }
 // the page's own questions and notes as the Palm's (CMiscUtilsPalm: FUN_0002c474 / FUN_0002c4e0 Talt 2400, OK / Cancel, the question
 // as ^1; FUN_0002c438 / FUN_0002c4b0 Talt 2300, OK). A question with its own button words (the page's) keeps the page's box.
+T.spaceBox = () => (ON() && PS.alert ? document.documentElement : null); // (Space answers an alert as Return does: js/skins/classic/ui.js)
 const prevConfirm = T.confirm, prevAlertBox = T.alertBox;
 T.confirm = (text, yes, labels) => (ON() && !labels ? palmAlert(2400, [text], (b) => { if (b === 0) yes(); }) : prevConfirm ? prevConfirm(text, yes, labels) : false);
 T.alert = (kind, text, yes) => (ON() ? palmAlert(2400, [text], (b) => { if (b === 0) yes(); }) : false); // (a question of its own kind: the Evacuate questions, FUN_0002c4e0)

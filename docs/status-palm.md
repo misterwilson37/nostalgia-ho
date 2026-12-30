@@ -564,4 +564,6 @@ Chromium and Firefox ok, and the pictures looked at. Not opened by it: the battl
 
 **30 Dec 2026, battles**: a fleet wiped out in the first round sees no other group and no shot (`docs/status-505.md` 61); Space, Return or a tap anywhere closes the result (62, a modern convenience); Escape in the middle skips to it.
 
+**31 Dec 2026, Space answers an alert as Return does** (modern conveniences): `docs/status-505.md` 71.
+
 **30 Dec 2026, an empty Colony Ship: a box when it is sent, a report only when its colony won't last** (patch): `docs/status-505.md` 66.

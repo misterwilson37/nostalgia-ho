@@ -206,6 +206,7 @@ The app itself has no fleet, star or player lists, chat, surrender, reports, hal
   phones' line stayed red (30 Dec 2026). What it still adds are longer ways round than the program looks for, and the phones' line now shows them (`iosFleetPath`).
 - **A computer never agrees to be a person's best buddy**, in any 5.x version: the only code that sets a computer's best-buddy bit is New Game's Best Buddies, between computers (iOS `FUN_10002a38c`; its turn, `FUN_100025a08`, sets the alliance bit alone).
 - **"Buddy?" no longer costs the alliance** (patch, `buddyKeepsAlly`, `docs/fixes.md` 20; 31 Dec 2026).
+- **Space answers a plain message or question** (modern conveniences, 31 Dec 2026): `docs/status-505.md` 71.
 - **Split fleet takes a typed number** (modern conveniences, 31 Dec 2026, Jake), in the page's box and in the app-styled one other rulesets get here.
 - **The remake's own controls in the fleets box** (Stay here, Split, Plan route, the stance, Arrive late, Dismantle) **are sized in the box's points** (30 Dec 2026, Jake): the buttons were 14 pixels at every zoom and ran out of
   a box made small by a zoomed-out map. Seen in Chromium (Android look) at three zooms, Interface size 100% and 150%, and at a phone's 844 x 390.

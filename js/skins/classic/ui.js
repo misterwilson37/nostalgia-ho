@@ -6240,6 +6240,7 @@ const MODERN_TEXT = [
   'In the iOS and Android looks, Spaceward Ho! 5’s keys with Shift: E (or A) evacuate the selected planet, B build, D dismantle and G group fleets, L stars, R battle, U play one turn, T end turn, S save, 1 reports, 2 graphs, = and - zoom',
   'In the 5.0.5, Palm, iOS and Android battles, Space, Return or a tap anywhere skips to the result, and then closes it',
   'In Split fleet, the number of ships can be typed',
+  'In the 5.0.5, Palm, iOS and Android looks, Space answers OK to a message or a question',
 ];
 function setModern(on) { if (!G) return; G.opts.modern = !!on; save(); renderPanel(); draw(); dimPops(); }
 // Full Hoedown (G.opts.hoedown, js/hoedown.js): Delta Tao's own jokes at
@@ -8769,6 +8770,18 @@ window.addEventListener('keydown', guard((e) => { // (the window, in the bubblin
   if (e.defaultPrevented) return;
   const fn = shiftItem(e); if (fn) { e.preventDefault(); fn(); }
 }));
+// Space answers a plain message or question as Return does (its OK), so the left hand can stay by the letters (Jake, 31 Dec 2026; modern conveniences). T.spaceBox(): the look's own box of words and buttons now
+// open, or null (a window with fields or sliders is not one); its Return is pressed. A button or field with the keyboard keeps its own Space. Held down, or within half a second of the last Space (reports
+// taken quickly one after another), it answers nothing: the question may have only just come up.
+let spaceAt = -1e9;
+window.addEventListener('keydown', guard((e) => {
+  if (e.key !== ' ' || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.isComposing) return;
+  const quick = e.repeat || performance.now() - spaceAt < 500; spaceAt = performance.now();
+  const box = G && modern() && T.spaceBox ? T.spaceBox() : null; if (!box) return;
+  const t = document.activeElement, page = box === document.documentElement; if (t && box.contains(t) && t.matches(page ? 'input, textarea' : 'input, textarea, select, button, a')) return;
+  e.preventDefault(); e.stopImmediatePropagation(); if (quick) return;
+  (!page && t && box.contains(t) ? t : document.body).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true }));
+}), true);
 // (a report that can be seen: the Palm look draws its own screens over the page's bubble, and its keys are its own)
 const inSight = (c) => { const r = c.getBoundingClientRect(); if (!r.width || !r.height) return false; const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!at && c.contains(at); };
 // Return, Enter and Space take the next report, and the next step of Fix Spending, whatever had the keyboard last (KeyTheHo: 1.2F @150b2e, 3.0.1 @180fcc; Jake, 26 Dec 2026). The card takes them itself
