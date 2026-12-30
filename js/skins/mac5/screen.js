@@ -738,7 +738,7 @@ const NAME_FONT = '9px "M5 Geneva 9", Geneva, "Lucida Grande", Verdana, sans-ser
 // (the canvas text waits for the pixel face: once it has loaded, the map and the panel are drawn again)
 if (document.fonts && document.fonts.load) document.fonts.load('9px "M5 Geneva 9"').then(() => { const a = A(); if (a && a.G && mapOn()) { try { a.draw(); a.renderPanel(); } catch (e) {} } }).catch(() => {});
 function name505(cx, s, x, y, cell, sel, G, ME) {
-  if (cell <= 4 || (s.nova || 0) > 209) return;
+  if (cell <= 4 || goneNova(s)) return;
   if (sel && cell >= 9 && !boxOff()) return;
   const half = cell >= 9 ? 20 : cell / 2, bottom = Math.round(y + half);
   cx.save(); cx.font = (sel ? 'bold ' : '') + NAME_FONT; cx.textAlign = 'left'; cx.textBaseline = 'alphabetic';
@@ -772,7 +772,7 @@ const prevDrawStar = T.drawStar;
 T.drawStar = (cx, i) => {
   if (!mapOn() || cellOf(i.view.s) >= 9) return prevDrawStar ? prevDrawStar(cx, i) : false;
   const p = i.G.players[i.ME], k = H().know(i.G, p, i.s.id), cell = cellOf(i.view.s), nova = i.s.nova || 0;
-  cx.fillStyle = nova > 209 ? PAL505[0] : nova ? PAL505[2] : i.sel ? '#02abea' : !(k && k.explored) && i.s.owner !== i.ME ? '#ffffff' : PAL505[window.HO5SAVE.face(i.G, p, i.s, k || {}, 0)];
+  cx.fillStyle = goneNova(i.s) ? PAL505[0] : nova ? PAL505[2] : i.sel ? '#02abea' : !(k && k.explored) && i.s.owner !== i.ME ? '#ffffff' : PAL505[window.HO5SAVE.face(i.G, p, i.s, k || {}, 0)];
   if (OVAL[cell]) OVAL[cell].forEach((a, r) => cx.fillRect(Math.round(i.x) - cell / 2 + a, Math.round(i.y) - cell / 2 + r, cell - 2 * a, 1));
   else { cx.beginPath(); cx.ellipse(i.x, i.y, cell / 2, cell / 2, 0, 0, Math.PI * 2); cx.fill(); }
   // (the name: after the fleets' paths, T.fleetPaths)
@@ -874,22 +874,53 @@ T.allyAt = (o) => (mapOn() ? null : prevAllyAt ? prevAllyAt(o) : ((ps) => ({ x: 
 // virtual slot 136, called by the report handler FUN_10060580 for 1083 "%s has just gone supernova..." and 1135 "The
 // armageddon device has caused half of the stars to supernova!" (read from the machine code), with that report's value, the year the stars
 // hold; play goes on meanwhile, as the idle routine's would.
-const NOVA = { val: 0, f: 0, timer: null }, NOVAIMG = new Image(); NOVAIMG.src = 'assets/skins/mac5/nova5000.png';
+// Gone or not (FUN_1008c180): past 209, and either its explosion has been played on this map (the view's own mark, +0xfc) or its year is a turn old. Until then the star
+// is still there, the swollen red one (its count, the year, is over 90): an Armageddon's stars all turn red as the turn comes, and go when the report plays them (Jake, 30 Dec 2026).
+const NOVA = { val: 0, f: 0, timer: null, G: null, ME: -1, gone: new Set() }, NOVAIMG = new Image(); NOVAIMG.src = 'assets/skins/mac5/nova5000.png';
+function goneNova(s) {
+  const a = A(), g = a.G, n = s.nova || 0; if (n <= 209) return false;
+  return n <= g.year - ((g.opts && +g.opts.yearsPerTurn) || 10) || (NOVA.G === g && NOVA.ME === a.ME && NOVA.gone.has(s.id + ':' + n));
+}
+// The dust (FUN_10090800, before everything else on the map, a cell of 9 or more): where a star has blown or a big battle was, for 20 turns (star +0x12, glow505), PICT 10000's 80 x 80
+// at (439, 426) through the mask at (704, 509), centred, blended at 3000 / 65535 a turn left; not at a star that is still to blow.
+let DUST = null;
+function dust505() {
+  if (DUST || !SHEET.complete || !SHEET.width) return DUST;
+  const c = document.createElement('canvas'); c.width = c.height = 80; const d = c.getContext('2d', { willReadFrequently: true });
+  try {
+    d.fillStyle = '#fff'; d.fillRect(0, 0, 80, 80); d.drawImage(SHEET, 704, 509, 80, 80, 0, 0, 80, 80); const m = d.getImageData(0, 0, 80, 80).data;
+    d.drawImage(SHEET, 439, 426, 80, 80, 0, 0, 80, 80); const p = d.getImageData(0, 0, 80, 80);
+    for (let i = 0; i < p.data.length; i += 4) p.data[i + 3] = 255 - Math.round((m[i] + m[i + 1] + m[i + 2]) / 3);
+    d.putImageData(p, 0, 0); DUST = c;
+  } catch (e) { DUST = document.createElement('canvas'); DUST.width = DUST.height = 1; } // (a page opened from a file may not read a picture back: no dust)
+  return DUST;
+}
+const prevUnderDust = T.mapUnder;
+T.mapUnder = (cx, i) => {
+  if (prevUnderDust) prevUnderDust(cx, i);
+  if (!mapOn() || cellOf(i.view.s) < 9) return;
+  for (const s of i.G.stars) {
+    if (!(s.glow505 > 0) || ((s.nova || 0) > 209 && !goneNova(s))) continue;
+    const pic = dust505(); if (!pic) return;
+    const o = T.picOff ? T.picOff(i.view) : 0;
+    cx.save(); cx.globalAlpha = Math.min(1, s.glow505 * 3000 / 65535); cx.drawImage(pic, Math.round(i.sx(s.x)) - 40 + o, Math.round(i.sy(s.y)) - 40 + o); cx.restore();
+  }
+};
 const prevDrawStar3 = T.drawStar;
 T.drawStar = (cx, i) => {
   const cell = cellOf(i.view.s), n = i.s.nova || 0;
   if (!mapOn() || cell < 9 || !n) return prevDrawStar3 ? prevDrawStar3(cx, i) : false;
   const x = Math.round(i.x), y = Math.round(i.y);
   if (NOVA.val && n === NOVA.val && NOVAIMG.complete && NOVAIMG.width) { cx.drawImage(NOVAIMG, NOVA.f * 80, 0, 80, 80, x - 40, y - 40, 80, 80); return 'all'; }
-  if (n > 209) return 'all'; // (black on the black sky)
+  if (goneNova(i.s)) return 'all'; // (black on the black sky)
   if (SHEET.complete && SHEET.width) { const sx = n > 70 ? 674 : 609, sy = n > 90 ? 149 : 84; cx.drawImage(SHEET, sx, sy, 64, 64, x - 32, y - 32, 64, 64); }
   return 'all';
 };
 function novaGo(val) {
   if (NOVA.timer) clearInterval(NOVA.timer);
   if (cellOf(A().UI.view.s) <= 15) return;
-  NOVA.val = val; NOVA.f = 0;
-  NOVA.timer = setInterval(() => { NOVA.f++; if (NOVA.f > 19) { clearInterval(NOVA.timer); NOVA.timer = null; NOVA.val = 0; } try { A().draw(); } catch (e) {} }, 100);
+  NOVA.val = val; NOVA.f = 0; const G0 = A().G, ME0 = A().ME; if (NOVA.G !== G0 || NOVA.ME !== ME0) { NOVA.G = G0; NOVA.ME = ME0; NOVA.gone.clear(); }
+  NOVA.timer = setInterval(() => { NOVA.f++; if (NOVA.f > 19) { clearInterval(NOVA.timer); NOVA.timer = null; NOVA.val = 0; if (A().G === G0) for (const s of G0.stars) if (s.nova === val) NOVA.gone.add(s.id + ':' + val); } try { A().draw(); } catch (e) {} }, 100);
   A().draw();
 }
 // Armageddon's shake (FUN_10092fe0, the map view's virtual slot 135, called by the report handler FUN_10060580 for report 1133 "Oh No!

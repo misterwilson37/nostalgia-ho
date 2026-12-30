@@ -666,7 +666,7 @@ html.m5win .win.m5end .conquered { position: relative; width: calc(225 * var(--u
 html.m5win .win.m5end .conquered p { position: absolute; left: calc(22 * var(--u)); top: calc(23 * var(--u)); width: calc(185 * var(--u)); margin: 0; text-align: center; font: bold calc(12 * var(--u)) / calc(16 * var(--u)) var(--m5sys); }
 html.m5win .win.m5end .conquered img { position: absolute; left: calc(38 * var(--u)); top: calc(73 * var(--u)); width: calc(151 * var(--u)); height: calc(149 * var(--u)); margin: 0; }
 html.m5win .win.m5end .conquered .btns { position: absolute; left: calc(138 * var(--u)); top: calc(242 * var(--u)); margin: 0; }
-html.m5win .win.m5end .conquered .btns button { min-width: calc(69 * var(--u)); box-shadow: 0 0 0 calc(2 * var(--u)) #dddddd, 0 0 0 calc(3 * var(--u)) #333, inset var(--u) var(--u) 0 #fff, inset calc(-1 * var(--u)) calc(-1 * var(--u)) 0 #999 !important; }
+html.m5win .win.m5end .conquered .btns button { box-sizing: border-box; width: calc(69 * var(--u)) !important; min-width: 0 !important; height: calc(20 * var(--u)) !important; padding: 0 !important; margin: 0 !important; box-shadow: 0 0 0 calc(2 * var(--u)) #dddddd, 0 0 0 calc(3 * var(--u)) #333, inset var(--u) var(--u) 0 #fff, inset calc(-1 * var(--u)) calc(-1 * var(--u)) 0 #999 !important; }
 /* Armageddon (PPob 152) */
 html.m5win .m5arm { font-size: calc(12 * var(--u)); }
 html.m5win .m5arm .m5big.b { font-weight: bold; }
