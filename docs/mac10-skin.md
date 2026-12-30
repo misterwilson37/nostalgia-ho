@@ -347,6 +347,16 @@ come / won't come" and each piece of advice against real turns). The reports pas
 the end of the report's line there; in the question's alert it is at the bottom left, clear of Cancel and Let 'em Die. The Budget Window draws
 the black line, so the answers speak of it (`why: { line: true }`). Seen in Chromium with a starving colony.
 
+## Keys of the battle and the alerts (30 Dec 2026, Crossovers 65, 66, 70)
+
+No 1.0 program survives, so the Mac's own rule, as 1.2F's code has it (`TIMEDOKMODALFILTER`): in the battle, Return and Enter press the outlined Done
+once the battle is over, and Escape and Return do nothing while it plays (the page's Escape had shut the window before the result, and Return pressed
+Skip, where the window had put the keyboard). Once it is over Escape closes it, as every window of the page. With modern conveniences Escape, Space and
+Return skip, and Space, Return or a click on the battle closes the finished one (not in the half second after the result comes; a held key counts once).
+The alerts and the colonies-left-short question: Return presses the outlined button wherever the keyboard is, and with modern conveniences Space does
+what Return does (`spaceBox`). The reports go into the Report Window, with no card for a key to take behind a window (Crossover 71 has nothing here).
+Tried in the page with and without the conveniences.
+
 ## The map's drag and line (26 Dec 2026, Crossover 57)
 
 A fleet's drag and its line are now 1.2F's here too (`DRAG12`, `starLine` in `js/skins/mac12/ui.js`): a drop on empty space keeps the fleet's orders, a press on any star starts the line, the edges scroll, the line and its number are 1.2F's size. **By 1.2's code, not 1.0's**, which isn't here to read; the number is the leg's distance, as 1.2's, where it was the turns (1.0's manual doesn't say). Checked by `tools/drag-check.js --skins=mac10`; `tools/bar-drag-check.js --rules=10 --skins=mac10` finds the Budget Window's bars now and passes (Crossover 55).

@@ -951,6 +951,33 @@ function boltColours(W) {
   };
   return [line(0, 255), line(7500, 45000 / 257), line(7500, 25000 / 257)];
 }
+// The keys and taps of the battle window, c anything in it (DOS and Windows; the Macs' own: js/skins/mac12/ui.js battleWindow) (Jake, 30 Dec 2026). o.over(): the result is shown; o.press(): its button, Skip then OK; o.keys: the keys ('Enter', 'Escape', ' ')
+// that skip the shooting in the original. With modern conveniences Space, Return, or a tap or click anywhere skips to the result and then closes it, and Escape skips too. Without them only the
+// original's keys do anything while it is fought; a finished battle's keys are left to the page. Nothing counts in the half second after the result comes, so a press meant to skip doesn't take it
+// away unread, and a held key counts once.
+function battleKeys(c, o) {
+  const modern = () => window.HOAPI.modern();
+  let at = 0, was = false;
+  const over = () => { const v = !!o.over(); if (v && !was) { was = true; at = performance.now(); } return v; }, soon = () => performance.now() - at < 500;
+  const mine = () => c.isConnected && !document.querySelector('.dropdown.open') && [...document.querySelectorAll('.scrim')].pop() === c.closest('.scrim');
+  const tick = setInterval(() => { if (!c.isConnected) { clearInterval(tick); window.removeEventListener('keydown', key, true); window.removeEventListener('keyup', up, true); window.removeEventListener('click', tap, true); } else over(); }, 50);
+  const eat = (e) => { e.preventDefault(); e.stopImmediatePropagation(); };
+  const NAME = { Enter: 1, Escape: 1, ' ': 1 };
+  function key(e) {
+    if (!NAME[e.key] || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.isComposing || !mine()) return;
+    const v = over(), m = modern();
+    if (v && !m) { if (e.repeat) eat(e); return; }
+    eat(e); if (e.repeat || (v && soon())) return;
+    if (m || (o.keys || []).includes(e.key)) o.press();
+  }
+  function up(e) { if (e.key === ' ' && mine() && (modern() || !over())) eat(e); } // (a button's own Space comes as the key is let go)
+  function tap(e) {
+    if (!mine() || !c.closest('.scrim').contains(e.target) || (e.target.closest && e.target.closest('button, input, a'))) return;
+    const v = over(); if (!modern()) { if (!v) eat(e); return; } // (a click beside the window is nothing to the program: the page's would shut a battle still being fought)
+    eat(e); if (!(v && soon())) o.press();
+  }
+  window.addEventListener('keydown', key, true); window.addEventListener('keyup', up, true); window.addEventListener('click', tap, true);
+}
 // ======== Review Battle: the program's battle window (Windows template 7, "Skip"; measured on the summary of a battle reviewed in DOSBox) ========
 // 456 x 364 with the program's frame (the interior black with 35 white stars): the two sides' faces (a red-brown cross over a side with nothing left), the viewer's group
 // pictures with a line of words under each (the Geneva 9, a lost group dimmed in a stipple), the title and the result in Geneva 9 Bold, the picture of the winner
@@ -1003,6 +1030,9 @@ function battleDos(b, k) {
   // window at 170, 157, and the frame's four corner pixels, which every button of the program leaves out, show white there; measured 16 Dec 2026,
   // v20dos-orig-battle-summary.png; it was a pixel smaller all round)
   if (!win) { btn = dButton('Skip', 200, 308, 56, 28, onBtn, { hot: -1, def: true }); d = dDialog(456, 364, null, [c, btn], 'Summary of battle'); d.classList.add('dd-black'); } // (placed as every window, by placeDos: 88 from the screen's left, 4 left of its middle)
+  // (DOS: Return and Escape skip the shooting, Space doesn't: tried in DOSBox, 30 Dec 2026. Windows: its messages go through IsDialogMessage while it is fought (FUN_1018_08cc), so Return presses the default
+  // button, Skip, Escape its Cancel, the same button, and Space the button that has the keyboard: read, not tried)
+  battleKeys(c, { over: () => done, press: onBtn, keys: win ? ['Enter', 'Escape', ' '] : ['Enter', 'Escape'] });
   const prevClose = () => { stop = true; };
   const mo = new MutationObserver(() => { if (!d.isConnected) { stop = true; mo.disconnect(); } }); mo.observe(document.body, { childList: true });
   const pat = (col) => { const p = document.createElement('canvas'); p.width = p.height = 2; const q = p.getContext('2d'); q.fillStyle = col; q.fillRect(0, 0, 1, 1); q.fillRect(1, 1, 1, 1); return x.createPattern(p, 'repeat'); };
@@ -2390,6 +2420,11 @@ function whyOn(own, yes, back) {
   d.append(b); back.addEventListener('keydown', (e) => { if (e.key === '?') { e.preventDefault(); e.stopPropagation(); b.click(); } });
   return true;
 }
+// (a press on an alert's words leaves the keyboard on its button, as in the programs: it was lost to the page, and Return with it. 30 Dec 2026)
+document.addEventListener('mousedown', (e) => {
+  const b = frameOn() && [...document.querySelectorAll('.scrim')].pop(); if (!b || !b.contains(e.target) || !b.querySelector('.dd-alert, .win.alert, [role=alertdialog]') || b.querySelector('input, textarea, select')) return;
+  if (!e.target.closest('button, a, summary')) e.preventDefault();
+}, true);
 function alertDos(paras, btns, o) {
   if (winOn() && window.HOWIN31 && window.HOWIN31.alert) { const w = window.HOWIN31.alert(paras, btns, o); if (w) return w; } // (the Windows program's alert box, template 4: js/skins/dos/win31/dialogs.js)
   const a = window.HOAPI, plain = !!(o && o.plain), wrap = (t) => { const out = []; String(t).split('\n').forEach(par => { let line = ''; par.split(' ').forEach(w => { if (line && (line + ' ' + w).length > 40) { out.push(line); line = w; } else line = line ? line + ' ' + w : w; }); out.push(line); }); return out; };

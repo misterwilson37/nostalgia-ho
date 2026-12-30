@@ -1852,7 +1852,19 @@ function battleWindow95(b, k) {
   const box = document.createElement('div'); box.className = 'bw95w'; box.append(c, btn);
   let stop = false, skip = false, done = false, planetSeen = false; // (planetSeen: DAT_005abd68, the planet has been shot)
   btn.addEventListener('click', () => { if (done) a.closeModal(); else skip = true; });
-  a.modal('', box, { cls: 'w95dlgwin bw95m', label: 'Summary of battle', onClose: () => { stop = true; } });
+  a.modal('', box, { cls: 'w95dlgwin bw95m', label: 'Summary of battle', sticky: true, onClose: () => { stop = true; } });
+  // Return presses Skip and then Done (FUN_004286e4), Escape does nothing. The remake's own, modern
+  // conveniences: Space, Return or a tap anywhere on the battle skips to the result and then closes it (not in the half second after the result comes, so that a press meant to skip doesn't take it
+  // away unread; a key held down counts once), and Escape skips to it too. Crossover 65 and 66, 30 Dec 2026: Escape had shut the window before the result was seen, conveniences or not
+  let doneAt = 0; const press = () => { if (!done) skip = true; else if (performance.now() - doneAt > 500) a.closeModal(); };
+  const keys = (e) => {
+    if (!box.isConnected) { for (const n of ['keydown', 'keyup']) window.removeEventListener(n, keys, true); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || [...document.querySelectorAll('.scrim')].pop() !== box.closest('.scrim')) return;
+    const easy = a.modern(), ok = e.key === 'Enter' || e.key === ' '; if (ok ? !(easy || false) || e.shiftKey : e.key !== 'Escape' || done) return;
+    e.preventDefault(); e.stopImmediatePropagation(); if (e.type === 'keydown' && !e.repeat && easy) press();
+  };
+  for (const n of ['keydown', 'keyup']) window.addEventListener(n, keys, true);
+  box.closest('.scrim').addEventListener('click', (e) => { if (a.modern() && !e.target.closest('button')) press(); });
   const text = (t, h, v, font) => { x.font = font || BAT_FONT; x.fillStyle = '#fff'; x.textAlign = 'left'; x.textBaseline = 'top'; x.fillText(t, h, v); };
   let seed = (b.id | 0) * 7919 + 13;
   const rnd = (lo, hi) => { seed = (seed * 16807) % 2147483647; return lo + (seed % (hi - lo + 1)); };
@@ -1947,7 +1959,7 @@ function battleWindow95(b, k) {
   const finish = () => {
     if (stop) return;
     for (const r of b.rounds) for (const ev of r) apply(ev);
-    pop = fPop; done = true; A().battleOver();
+    pop = fPop; done = true; doneAt = performance.now(); A().battleOver();
     [0, 1].forEach(ci => { if (!hidden[ci]) cols[ci].forEach(gr => drawGroup(gr)); });
     [0, 1].forEach(ci => {
       const o = owners[ci]; if (o == null) return;
@@ -2052,6 +2064,18 @@ T.starTaken = (words, again) => W95ON() && T.confirm(words, () => {}, [TL('OK')]
 // the words (control 1106) at (7, 3), the picture (1138: bitmap 3520) at (7, 46), Cancel at (83, 79), OK at (151, 79); shot 299's question
 // has Abort and Party Pooper); every other one as the program's message box (shots 033, 034, 311): the caption "V4.0.5", the warning
 // sign, the words, the buttons centred.
+// The front window, if it is a box of words and buttons (nothing to fill in, pick or drag; not a battle): when the keyboard isn't on one of its buttons the box takes it, and Return presses the
+// default, or OK where none is ringed, as Windows' own dialogs do. With modern conveniences Space does as Return (js/skins/classic/ui.js, T.spaceBox; Crossover 70, 30 Dec 2026)
+function boxKeys95() {
+  const w = W95ON() && [...document.querySelectorAll('.scrim')].pop(), box = w && w.querySelector('.win'); if (!box || w.querySelector('input, select, textarea, canvas, .hlist, [role=listbox], [role=option], [role=slider], [role=radio], [role=checkbox]')) return null;
+  const bs = [...w.querySelectorAll('button')].filter(b => !b.disabled && !b.matches('.close, .whyb') && b.getClientRects().length), def = bs.find(b => b.matches('[data-ok], [data-ends]')) || w.querySelector('.w95msg .mbtns button') || (bs.length === 1 ? bs[0] : null); if (!def) return null;
+  if (!w.contains(document.activeElement)) {
+    if (!box._keys95) { box._keys95 = true; box.tabIndex = -1; box.style.outline = 'none'; box.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target === box && !e.repeat) { e.preventDefault(); e.stopPropagation(); def.click(); } }); }
+    box.focus({ preventScroll: true });
+  }
+  return box;
+}
+T.spaceBox = boxKeys95;
 const CAPTURED_BUTTONS = { 'Are you sure you want to start a new game?': ['Yes', 'No'], 'Are you sure you want to open a game?': ['Yes', 'No'], 'Are you sure you want to leave Spaceward Ho?': ['Yes', 'No'], "Are you just doing this because you think you'll win but it's really late and so you want to go to bed?": ['Party Pooper', 'Abort'] };
 const prevConfirm = T.confirm;
 T.confirm = (text, yes, labels, onClose) => { // (onClose: run however the box is shut)
@@ -2066,7 +2090,7 @@ T.confirm = (text, yes, labels, onClose) => { // (onClose: run however the box i
     const im = a.IMG['w95:b3520']; if (im && im.src) dl.by[1138].style.background = `url("${edgeURL(im)}") left top / 80px 74px no-repeat`;
     dl.by[1].textContent = L2 ? L2[0] : 'OK'; dl.by[2].textContent = L2 ? L2[1] : 'Cancel';
     dl.by[1].addEventListener('click', () => { a.closeModal(); yes(); }); dl.by[2].addEventListener('click', () => a.closeModal());
-    showDlg(dl, 'Armageddon'); setTimeout(() => { const f = document.activeElement; if (f && dl.el.contains(f)) f.blur(); }, 0); return true; // (no button ringed: OK is a plain push button in template 376, shots 086, 298)
+    dl.by[1].dataset.ok = 1; showDlg(dl, 'Armageddon'); setTimeout(() => { const f = document.activeElement; if (f && dl.el.contains(f)) f.blur(); boxKeys95(); }, 0); return true; // (no button ringed: OK is a plain push button in template 376, shots 086, 298)
   }
   const box = document.createElement('div'); box.className = 'w95msg';
   box.innerHTML = '<div class="mcap"><span>V4.0.5</span><i class="x"></i></div><div class="mbody"><i class="warn"></i><p></p></div><div class="mbtns"></div>';
