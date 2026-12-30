@@ -317,6 +317,29 @@ await deny('nor type a line', setDoc(doc(chat(B), 'l4'), line(b, 1)));
 await deny('a player not in it deletes the game', deleteDoc(gref(C)));
 await allow('the host deletes the game', deleteDoc(gref(A)));
 
+// ---------- bug reports ----------
+{
+  const day = Math.floor(Date.now() / 86400000), R = (x, id) => doc(x.db, 'reports', id), rep = (o) => Object.assign({ kind: 'bug', title: 't', said: '', facts: 'f', day, n: 1, createdAt: serverTimestamp() }, o);
+  const bytes = (k) => ({ data: Bytes.fromUint8Array(new Uint8Array(k)), enc: 'gzip', size: k, raw: k });
+  await allow('a report with no account', setDoc(R(N, `${day}-1`), rep()));
+  await deny('the same number again', setDoc(R(N, `${day}-1`), rep({ title: 'other' })));
+  await allow('a report signed in, with a saved game', setDoc(R(A, `${day}-2`), rep({ n: 2, ...bytes(1000) })));
+  await deny('a number over 199', setDoc(R(N, `${day}-200`), rep({ n: 200 })));
+  await deny('an id that isn’t its number', setDoc(R(N, `${day}-3`), rep({ n: 4 })));
+  await deny('another day', setDoc(R(N, `${day + 3}-3`), rep({ day: day + 3, n: 3 })));
+  await deny('too long', setDoc(R(N, `${day}-5`), rep({ n: 5, said: 'x'.repeat(3001) })));
+  await deny('a field too many', setDoc(R(N, `${day}-5`), rep({ n: 5, x: 1 })));
+  await deny('a saved game too big', setDoc(R(N, `${day}-5`), rep({ n: 5, ...bytes(700001) })));
+  await deny('reading reports, no account', getDocs(collection(N.db, 'reports')));
+  await deny('a player reads reports', getDocs(collection(C.db, 'reports')));
+  await deny('a player deletes one', deleteDoc(R(C, `${day}-1`)));
+  await deny('a player makes themselves the robot', setDoc(doc(C.db, 'robots', C.auth.currentUser.uid), { a: 1 }));
+  await fetch(`${base}/v1/projects/${PROJECT}/databases/(default)/documents/robots?documentId=${C.auth.currentUser.uid}`, { method: 'POST', headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' }, body: '{"fields":{}}' });
+  await allow('the robot reads them', getDocs(collection(C.db, 'reports')));
+  await allow('and deletes one', deleteDoc(R(C, `${day}-1`)));
+  await deny('the robot is no admin', getDoc(doc(C.db, 'lists', 'blocked')));
+}
+
 // ---------- everything else ----------
 await deny('a document anywhere else', setDoc(doc(A.db, 'misc', 'x'), { a: 1 }));
 await deny('reading anywhere else', getDoc(doc(N.db, 'users', a.uid)));

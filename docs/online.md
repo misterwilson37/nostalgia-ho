@@ -467,6 +467,26 @@ The decency filter (`js/decency.js`, below) is a first line only; the rules can'
 names, so a changed client could post anything, and the game filters every name again
 when it shows the Everyone list.
 
+## Bug reports
+
+The crash window, the Suggestion box and "Tell us how it went" send from the game itself, with no account (`reportForm` in
+`js/skins/classic/ui.js`, `HOCLOUD.sendReport`); GitHub stays as the other way. A report is `reports/{day}-{n}`: `kind` (`bug`, `idea`,
+`game`), `title`, `said` (the player's words), `facts` (the error, version, look, browser), and, if the player leaves it ticked,
+the saved game gzipped, without passwords. The id is the day since 1970 and a number under 200, so there can be 200 a day at most, from everyone together.
+
+The private repository's `.github/workflows/bug-reports.yml` runs once an hour (`.github/scripts/bug-reports.mjs`): it signs in as the report robot, makes an
+issue there for each report (label "player report", assigned to the owner, so GitHub writes to them), puts the saved game on the branch `player-saves`, and
+deletes the report. If a run fails, GitHub writes too, and nothing is lost: the reports wait. An admin sees the waiting ones in the game: **Named stars…**,
+**Shared names (admin)…**, Bug reports waiting.
+
+Setting it up, once:
+
+1. Publish `firestore.rules`.
+2. Authentication → Users → **Add user**: `robot@spacewardho.com` and a long made-up password. Copy its **User UID**.
+3. Firestore Database → Data: a collection `robots`, with a document whose **Document ID is that uid**. (Not `admins`: the robot may only read and delete reports.)
+4. The private repository on GitHub → Settings → Secrets and variables → Actions → **New repository secret**: `REPORTS_PASSWORD`, the same password.
+5. Its Actions tab → **Bug reports** → **Run workflow**, to try it at once.
+
 ## The decency filter (`js/decency.js`)
 
 For every name another player will see: the Hall's player names, and the shared star,
@@ -525,7 +545,7 @@ just before one came up (4.0.5's Radical Research; the battle 5.0.5 opens 50 ms 
 (mac5, classic, and ios in Firefox; 206): bars moved by real keys, each other turn by the computers' code, a page loaded again in the middle of a turn in Chromium and in Firefox; after every turn the same game on all three pages, "ok: 195 checks" each, about
 half a second a turn. No fault in online play was found; `firestore.rules` needs nothing. Not run: WebKit, and Google's real server.
 
-30 Dec 2026 (named stars, admins, the blocked list): "rules ok: 217 cases".
+30 Dec 2026 (named stars, admins, the blocked list, bug reports): "rules ok: 233 cases".
 
 25 Dec 2026 (the chat, with the lobby's): "rules ok: 189 cases", `--four` "chat ok: 24 checks", and under the rules from before `--four --old-rules` 18 and `--mixed` 18. The run of 12 Dec 2026: "online ok: 133 checks" (Google sign-in skipped in the cloud sandbox), "rules ok: 141 cases", "online sim ok: 3488 checks"; the intermittent failure of that day was found and fixed on 14 Dec (`docs/STATUS.md`). In a cloud session start the emulators and the server in the same background job as the test: a background job is stopped after its time limit, and the test then fails partway.
 

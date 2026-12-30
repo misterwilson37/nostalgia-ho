@@ -698,3 +698,6 @@ html.fleetdrag #panel .planet > .btns, html.fleetdrag.fleetdrag-pad #panel .plan
 .starlist { list-style: none; margin: 0; padding: 0; columns: 12em auto; }
 .starlist li { break-inside: avoid; padding: 1px 0; }
 .starbyform td input[type=text] { width: 100%; box-sizing: border-box; min-width: 8em; }
+/* a bug report or suggestion sent from the game */
+.reportform textarea { box-sizing: border-box; width: 100%; font: inherit; resize: vertical; user-select: text; }
+.reportform .btns { flex-wrap: wrap; }

@@ -541,6 +541,20 @@ API.deleteAccount = (hallRules, namePools) => withSdk((F) => {
     store.set(sentKey(u.uid), null); store.set('ho5.cloud.was', null); store.set('ho5.cloud.name', null); refresh();
   });
 });
+// Bug reports and suggestions (reports/{day}-{n}): no account needed. A report's id is the day and a number under 200, so the rules can stop
+// at 200 a day; a number already taken is refused, and another is tried. The private repository's hourly job copies them into its issues.
+API.sendReport = (r) => {
+  const cut = (s, n) => String(s == null ? '' : s).slice(0, n);
+  const send = withSdk(F => (r.save ? gzip(r.save) : Promise.resolve(null)).then((z) => {
+    const base = { kind: r.kind, title: cut(r.title, 150) || 'Report', said: cut(r.said, 3000), facts: cut(r.facts, 6000), createdAt: F.serverTimestamp(), client: CLIENT };
+    if (z && z.bytes.length <= 700000) Object.assign(base, { data: F.Bytes.fromUint8Array(z.bytes), enc: z.enc, size: z.bytes.length, raw: r.save.length });
+    const go = (left) => { const day = Math.floor(Date.now() / 86400000), n = Math.floor(Math.random() * 200); return F.setDoc(F.doc(S.db, 'reports', day + '-' + n), Object.assign({ day, n }, base)).catch((e) => { if (left && e && e.code === 'permission-denied') return go(left - 1); throw e; }); };
+    return go(5);
+  }));
+  return Promise.race([send, new Promise((res, rej) => setTimeout(() => rej(fail('Couldn’t send it. Check your connection and try again.')), 20000))]);
+};
+API.listReports = () => withSdk(F => F.getDocs(F.query(F.collection(S.db, 'reports'), F.limit(100))).then(q => q.docs.map(d => { const v = d.data(); return { id: d.id, name: v.title, kind: v.kind, said: v.said, facts: v.facts, save: !!v.data }; })));
+API.deleteReport = (id) => withSdk(F => F.deleteDoc(F.doc(S.db, 'reports', id)));
 API.deleteHall = (rules, id) => withSdk(F => F.deleteDoc(F.doc(S.db, 'halls', String(rules), 'entries', id)));
 
 // ---------- online play (games/{id}, codes/{code}) ----------

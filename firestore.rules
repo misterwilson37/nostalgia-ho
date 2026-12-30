@@ -20,6 +20,12 @@ rules_version = '2';
 //   nothing else; an admin or its poster may delete it.
 // - lists/blocked: names nobody may add to the shared names or the Hall ({
 //   names: [lower case, ...] }), read and written only by an admin.
+// - reports/{id}: bug reports and suggestions sent from the game. Anyone may add
+//   one, signed in or not, checked field by field, 200 a day in all (the id is
+//   the day and a number under 200, and nobody may change one); only an admin
+//   and the report robot may read or delete them.
+// - robots/{uid}: the accounts that may do that and nothing more (made by hand,
+//   like admins).
 // - games/{id}: an online game's card, read and written only by its members
 //   (the uids in its members list). A player joins by a code: their join
 //   request (games/{id}/joins/{uid}) must carry the card's code, and the
@@ -67,6 +73,29 @@ service cloud.firestore {
 
     match /admins/{uid} {
       allow read, write: if false;
+    }
+
+    match /robots/{uid} {
+      allow read, write: if false;
+    }
+
+    match /reports/{id} {
+      function isRobot() { return signedIn() && exists(/databases/$(database)/documents/robots/$(request.auth.uid)); }
+      function validReport() {
+        let d = request.resource.data;
+        let today = int(request.time.toMillis() / 86400000);
+        return d.keys().hasOnly(['kind', 'title', 'said', 'facts', 'day', 'n', 'createdAt', 'client', 'data', 'enc', 'size', 'raw'])
+          && d.keys().hasAll(['kind', 'title', 'said', 'facts', 'day', 'n', 'createdAt'])
+          && d.kind in ['bug', 'idea', 'game'] && str(d.title, 1, 150) && str(d.said, 0, 3000) && str(d.facts, 0, 6000)
+          // (a computer's clock may be a day out)
+          && whole(d.day, today - 1, today + 1) && whole(d.n, 0, 199) && id == string(d.day) + '-' + string(d.n)
+          && d.createdAt == request.time && (!('client' in d) || str(d.client, 0, 40))
+          // the saved game, if the player sends it
+          && (!('data' in d) || (d.data is bytes && d.data.size() <= 700000 && d.size == d.data.size() && d.enc in ['gzip', 'json'] && whole(d.raw, 0, 100000000)));
+      }
+      allow read, delete: if isAdmin() || isRobot();
+      allow create: if validReport();
+      allow update: if false;
     }
 
     match /users/{uid}/saves/{id} {

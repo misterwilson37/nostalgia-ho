@@ -3612,16 +3612,32 @@ function releaseDateUrl(rs, id, now) {
     '**What you know, and where it comes from**', '', '(A date, and a link, a scan, a magazine issue, or a box or disk date.)', ''].join('\n');
   return `${BUG_REPO}/issues/new?title=${encodeURIComponent(`[release date] ${rs.label || id}`)}&labels=release-date&body=${encodeURIComponent(body.slice(0, 6000))}`;
 }
+// Sent from the game itself (Jake, 30 Dec 2026), no account needed: CLOUD.sendReport; GitHub stays as the other way. o: { kind, url (GitHub's), label, hint, title, facts, save (text), saveOn, saveFile, no, done }
+function reportForm(o) {
+  const say = el('textarea', { rows: 4, maxlength: 3000, 'aria-label': o.hint, placeholder: o.hint }), keep = o.save ? el('input', { type: 'checkbox', checked: o.saveOn ? 'checked' : false }) : null;
+  const note = el('p', { class: 'sub', role: 'status' }), hub = () => { window.open(o.url, '_blank', 'noopener'); o.done(); };
+  const go = el('button', { type: 'button', onclick: () => {
+    if (o.need && !say.value.trim()) { say.focus(); return; }
+    go.disabled = true; note.textContent = tl('Sending…');
+    CLOUD.sendReport({ kind: o.kind, title: o.title(say.value.trim()), said: say.value.trim(), facts: o.facts, save: keep && keep.checked ? o.save : null }).then(() => { if (go.isConnected) o.done(); toast('Sent. Thank you!'); },
+      (e) => { console.error('[HO report]', e); go.disabled = false; note.textContent = tl('It couldn’t be sent. Try again, or use GitHub.'); });
+  } }, o.label);
+  return el('div', { class: 'reportform' }, say, keep ? el('label', { class: 'chk' }, keep, el('span', null, 'Send my saved game too: it helps us see it happen')) : null,
+    el('p', { class: 'sub' }, 'No account needed. It goes privately to the people who make this remake, who can’t write back.'), note,
+    el('div', { class: 'btns right' },
+      o.save && o.saveFile ? el('button', { type: 'button', class: 'quiet', onclick: () => downloadText(o.save, o.saveFile) }, 'Download the saved game') : null,
+      el('button', { type: 'button', class: 'quiet', onclick: hub }, 'Use GitHub instead…'),
+      el('button', { type: 'button', class: 'quiet', onclick: o.done }, o.no), CLOUD ? go : null));
+}
+// the facts of a GitHub report, without its questions
+const reportFacts = (url) => { const b = new URL(url).searchParams.get('body') || ''; return b.replace(/^\((What were you|If you downloaded|Fun\?|Which version|An idea).*\)$/gm, '').replace(/^\*\*(What happened|Saved game|Your suggestion|How did the game go\?|Did anything play.*|Anything else\?)\*\*$/gm, '').replace(/\n{3,}/g, '\n\n').trim(); };
 function openFeedback(kind) {
-  const game = kind === 'game';
-  const body = el('div', { class: 'about' },
+  const game = kind === 'game', url = feedbackUrl(kind), head = new URL(url).searchParams.get('title').trim(); let save = null;
+  if (game) try { const g = JSON.parse(HO.save(G)); g.players.forEach(p => { delete p.pw; }); save = JSON.stringify(g); } catch (e) {}
+  modal(game ? 'How did it go?' : 'Suggestion box', el('div', { class: 'about' },
     el('p', null, game ? 'Win or lose, we’d love to hear how the game went: what was fun, what wasn’t, and anything that didn’t play like the version you remember.'
       : 'Got an idea, a wish, or something that felt off? Drop it in the suggestion box.'),
-    el('p', { class: 'sub' }, 'This opens a new issue on GitHub with the game’s details filled in; you write the rest and send it. A GitHub account is needed.'),
-    el('div', { class: 'btns right' },
-      el('button', { type: 'button', class: 'quiet', onclick: closeModal }, 'Not now'),
-      el('button', { type: 'button', onclick: () => { window.open(feedbackUrl(kind), '_blank', 'noopener'); closeModal(); } }, game ? 'Send feedback' : 'Open the suggestion box')));
-  modal(game ? 'How did it go?' : 'Suggestion box', body, { cls: 'small' });
+    reportForm({ kind: game ? 'game' : 'idea', url, need: true, label: 'Send', hint: game ? 'How did it go?' : 'Your suggestion', title: (t) => (head + ' ' + t.split('\n')[0].slice(0, 80)).trim(), facts: reportFacts(url), save, saveOn: false, no: 'Not now', done: closeModal })), { cls: 'mid' });
 }
 function downloadBytes(bytes, name) {
   const url = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
@@ -3659,13 +3675,9 @@ function showBug(e, where, o) {
     el('p', null, 'Nice find! Something happened that this version’s code didn’t plan for, or that our remake got wrong. Want to send a bug report?'),
     o.restored ? el('p', null, 'The turn didn’t go through: your game is just as it was before you ended the turn.') : null,
     o.text ? el('p', null, o.text) : null,
-    el('p', { class: 'sub' }, saved ? 'The report opens a new issue on GitHub with the details filled in. The saved game helps us see it happen: download it, then drag the file into the report.' : 'The report opens a new issue on GitHub with the details filled in.'),
     el('details', null, el('summary', null, 'What went wrong'),
       el('pre', { style: 'white-space: pre-wrap; font-size: 11px; max-height: 9em; overflow: auto; margin: 4px 0' }, `${where ? where + ': ' : ''}${msg}\nRules: ${f.ver} · patch ${f.patch} · skin ${f.skin}${f.year != null ? ` · ${f.year}` : ''}`)),
-    el('div', { class: 'btns right' },
-      saved ? el('button', { type: 'button', class: 'quiet', onclick: () => downloadText(saved, file) }, 'Download the saved game') : null,
-      el('button', { type: 'button', class: 'quiet', onclick: done }, o.keep || 'Keep playing'),
-      el('button', { type: 'button', onclick: () => { window.open(url, '_blank', 'noopener'); done(); } }, 'Send bug report')));
+    reportForm({ kind: 'bug', url, label: 'Send bug report', hint: 'What were you doing when it happened?', title: () => new URL(url).searchParams.get('title'), facts: reportFacts(url), save: saved, saveOn: true, saveFile: file, no: o.keep || 'Keep playing', done }));
   modal('Something unexpected happened', body, { cls: 'mid', onClose: () => { UI.bug = null; } });
   UI.bug = UI.modal;
 }
@@ -6020,7 +6032,7 @@ function openNamedStars(pool) {
   return w;
 }
 // An admin's window (firestore.rules: only an /admins/{uid} account's deletes are taken, whatever the page shows): every kind of name players share, as typed, past the decency filter
-const ADMIN_KINDS = [['stars', 'Stars'], ['men', 'Players (men)'], ['women', 'Players (women)'], ...['scout', 'fighter', 'dread', 'colony', 'tanker', 'satellite', 'bio', 'decoy'].map(c => ['ships-' + c, `Ship types (${c})`]), ['fame', 'Hall of Fame'], ['shame', 'Hall of Shame'], ['blocked', 'Blocked names']];
+const ADMIN_KINDS = [['stars', 'Stars'], ['men', 'Players (men)'], ['women', 'Players (women)'], ...['scout', 'fighter', 'dread', 'colony', 'tanker', 'satellite', 'bio', 'decoy'].map(c => ['ships-' + c, `Ship types (${c})`]), ['fame', 'Hall of Fame'], ['shame', 'Hall of Shame'], ['blocked', 'Blocked names'], ['reports', 'Bug reports waiting']];
 function openNamesAdmin(pool, kind) {
   const pools = {}; for (const id of Object.keys(HO.RULESETS)) (pools[namePool(id)] = pools[namePool(id)] || []).push(id);
   const pick = (opts, at, go) => { const s = el('select', { onchange: () => go(s.value) }, ...opts.map(([v, t]) => el('option', { value: v, selected: v === at ? 'selected' : false }, t))); return s; };
@@ -6029,14 +6041,15 @@ function openNamesAdmin(pool, kind) {
     el('p', null, pick(Object.keys(pools).sort().map(p => [p, poolLabel(p)]), pool, v => openNamesAdmin(v, kind)), ' ', pick(ADMIN_KINDS, kind, v => openNamesAdmin(pool, v))), box,
     el('div', { class: 'btns right' }, el('button', { class: 'quiet', onclick: () => openNamedStars(pool) }, 'Back'), el('button', { onclick: closeModal }, 'OK'))), { cls: 'mid' });
   const fail = (e) => { toast(CLOUD.errorText(e)); again(); };
-  const get = kind === 'blocked' ? CLOUD.blockedNames().then(B => (B || []).slice().sort().map(name => ({ name })))
+  const get = kind === 'reports' ? CLOUD.listReports() : kind === 'blocked' ? CLOUD.blockedNames().then(B => (B || []).slice().sort().map(name => ({ name })))
     : hall ? Promise.all(pools[pool].filter(id => HO.RULESETS[id].hall || familyOf(id) === 'remake' || familyOf(id) === 'claude').map(id => CLOUD.listHall(id, kind).then(L => L.map(x => Object.assign(x, { rules: id }))))).then(L => L.flat())
       : CLOUD.listNames(pool, kind, true);
   get.then((L) => {
     if (!box.isConnected) return; box.innerHTML = '';
     if (!L.length) { box.append(el('p', { class: 'sub' }, 'None yet.')); return; }
-    box.append(el('table', { class: 'ptable' }, el('tbody', null, ...L.map(x => el('tr', null, el('td', { translate: 'no' }, x.name), el('td', { class: 'sub' }, x.by ? tl('Named by %s', x.by) : ''),
-      el('td', null, kind === 'blocked' ? el('button', { class: 'quiet', onclick: () => CLOUD.setBlocked(x.name, false).then(again, fail) }, 'Allow again')
+    box.append(el('table', { class: 'ptable' }, el('tbody', null, ...L.map(x => el('tr', null, el('td', { translate: 'no' }, x.name), el('td', { class: 'sub' }, x.by ? tl('Named by %s', x.by) : x.said || ''),
+      el('td', null, kind === 'reports' ? [el('button', { class: 'quiet', onclick: () => navigator.clipboard.writeText(`${x.name}\n\n${x.said}\n\n${x.facts}`).then(() => toast('Copied.'), () => toast('It couldn’t be copied.')) }, 'Copy'), ' ', el('button', { class: 'quiet', onclick: () => confirmBox('Delete this report?', () => CLOUD.deleteReport(x.id).then(again, fail), 'careful') }, 'Delete…')]
+        : kind === 'blocked' ? el('button', { class: 'quiet', onclick: () => CLOUD.setBlocked(x.name, false).then(again, fail) }, 'Allow again')
         : [x.by ? el('button', { class: 'quiet', onclick: () => ask(x, true) }, 'Hide who named it…') : null, ' ', el('button', { class: 'quiet', onclick: () => ask(x) }, 'Delete…')]))))));
   }, (e) => { if (box.isConnected) { box.innerHTML = ''; box.append(el('p', { class: 'sub' }, CLOUD.errorText(e))); } });
   // asked first, with Cancel in hand; the name may be blocked with it
@@ -9192,7 +9205,7 @@ window.addEventListener('DOMContentLoaded', () => {
     // (and the windows tools/ui-lang-audit.js opens in every skin and language)
     openPrefs, openAccount, openHall, hasHall, openMasterList, openRanks, openPoints, awardEditionPoints, recordHall, aiHallRecord, openAIHall, to405, to505, profile, rankOf, renamePlayer, renameChoice, leftoverGate, autoPlayOwn, openAutoPlayPicker, gameCenterRec, // (profile, rankOf: the rank window a skin draws itself)
     arrivesText, markedLine, hallTables, playAgain, openTemperature, compareWords, tl, CMP_EN, CMP_ICONS, openSkillsList: () => openSkills(), skillList, hasCloud: () => !!CLOUD, cloudHall: (kind, order, rules) => CLOUD.hallTop(rules || G.rules, kind, order), hallRulesets, hallLocal, hallDate, hallOf, hallEdition, cloudError: (e) => CLOUD.errorText(e), cloudUser: () => cloudUser(), // (what the iOS skin's own fleet list, Hall and Master Point List need)
-    openGameCenter, switchPlayers, autoState, setAutoState, battleOver: battleDone, keepsAuto, openFleetList, openStarList, exploredText, exploredData, openGive, openChat, winWords, others, menuDim, chatLimitToast, openNameStar, openNamedStars, askStarBy, showRank, findRoute, autoRoute, autoNow, runAutoPlay, autoPlaySliders, autoPlayWhere, openAutoPlaySettings, // (what a skin's own Give, Message, Dip and Surrender windows need)
+    openGameCenter, switchPlayers, autoState, setAutoState, battleOver: battleDone, keepsAuto, openFleetList, openStarList, exploredText, exploredData, openGive, openChat, winWords, others, menuDim, chatLimitToast, openNameStar, openNamedStars, openNamesAdmin, openFeedback, askStarBy, showRank, findRoute, autoRoute, autoNow, runAutoPlay, autoPlaySliders, autoPlayWhere, openAutoPlaySettings, // (what a skin's own Give, Message, Dip and Surrender windows need)
     toggleArmageddon, openSkin, openSounds, openLanguage, openAutoPlay, openDip, openSurrender, openSavedGames, closeScreen, openPatchNotes, openSwitchRules,
     shiftItem, chatShiftNote, translationNotice, translationUrl, sendChatLine,
     classic(name, fn, ...a) { skipSkinWin = name; try { return fn(...a); } finally { skipSkinWin = null; } },
