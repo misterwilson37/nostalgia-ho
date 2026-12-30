@@ -1576,8 +1576,13 @@ ones of the English program to be compared. Put side by side with the remake at 
   loop (`FUN_00101916`) presses the current gadget when Return is let go (0xc3/0xc4, @101bc0); Return on the page, with the keyboard off the alert, now
   presses its default too, and with modern conveniences Space does what Return does (`spaceBox`). Tried in the page, in both Amiga looks, with and
   without the conveniences. Space on a button the keyboard is on presses it in every mode: the browser's own, as before. A report card stays where it is
-  behind Preferences, the Report Window and an open menu (71: already so, by the page's `IN_FRONT`). **Not built:** the finished battle closes itself once
-  a time runs out (`DAT_00200042`, from DateStamp in 50ths: 1500, 30 seconds, or prefs +0x40, depending on the player's +0x282, not read); the look waits.
+  behind Preferences, the Report Window and an open menu (71: already so, by the page's `IN_FRONT`). The finished battle closes itself once a time
+  runs out (2.0 @11e526-11e55e, 2.1 @11e6e2-11e71a: `DAT_00200042`, DateStamp in 50ths): 1500, 30 seconds, when you play yourself (the player's +0x282 is 1,
+  "Danke, ich spiele lieber selber", Autospiel's third choice) or with no game; under either autoplay (2, "Markiere meine Züge nur als beendet", or 3, "Spiel
+  Du für mich", windows.txt 203966-2039d2) the Autospiel window's seconds, prefs +0x40 (100, 2 seconds, when the prefs are made); after it the window is
+  closed (`FUN_0010c876`). Values above 3 are set by `FUN_0011ca36` and grey the Autospiel item. Already in the remake since public `870e2f6e` (25 Dec
+  2026) as the ruleset's `okAfter` (30 s; 300 with the patch's `okFive`), timed by the page: 30.3 s and, marking turns done at 3 seconds, 3.3 s after the
+  result, in both Amiga looks (30 Dec 2026; the entry of the same day had called it not built, wrongly: I had not looked).
 - **Read in the program, 26 Dec 2026 (Crossover 62):**
   - *The battle's pace.* After each shot the battle's loop waits Delay(the Battle Speed setting) in 50ths of a second (@11edc4: data+0x7254,
     copied from prefs +0x4c by the Battle Speed window, `thunk_FUN_00124f50`; skipped once the battle is skipped), 16 at first. The bolt before it is
