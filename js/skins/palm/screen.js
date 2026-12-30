@@ -2135,7 +2135,27 @@ function buildScreen() {
       const d = y < 30 ? -1 : 1; by(d); const on = () => { if (!ON() || (PS.form !== 'H' && PS.form !== '$')) return stop(); by(d); t = setTimeout(on, H1 ? 300 : 100); }; t = setTimeout(on, H1 ? 300 : 140); });
     for (const n of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(n, stop); }
   main.append(sc);
-  main.addEventListener('wheel', (e) => { if (!ON() || PS.form !== '$' || !PS.scrollOn) return; e.preventDefault(); moneyScroll(e.deltaY > 0 ? 1 : -1); }, { passive: false });
+// The mouse wheel and a trackpad (modern conveniences: Jake, 31 Dec 2026; the handheld had neither): a row at a time, as the arrows' own way, of whatever
+  // lies on top: the Tips, a form's list (Build's types or its open list of numbers, Organize's two by the pointer's side, Scrap, List All, Enemies and
+  // Allies, Rank History), a battle's rows once it is over, Message History (down is newer, as its bar) and the $ screen's colonies. The choice in a list stays.
+  const wheelBy = (e) => {
+    const a = API(), to = (v, n, last) => Math.max(0, Math.min(Math.max(0, last), (v || 0) + n));
+    if (PS.alert) { const A = PS.alert; return A.tips ? (n) => { A.top = to(A.top, n, A.lines.length - TIPS_ROWS); } : null; }
+    if (PM.open || FS.on) return null;
+    if (PD.on) { if (PD.pop) return null; const R = { types: () => scrapRows(a).length - 7, list: () => (PD.def.mode === 'stars' ? laStars(a) : laFleets(a)).length - 3, players: () => eaRows(a).length - 3,
+      ranks: () => rankRows(a).length - Math.floor(pdF().objects.find(o => o.id === 2801).frame[3] / 11) }, k = Object.keys(R).find(q => PDF[q].form === PD.def.form); return k ? (n) => { PD.st.top = to(PD.st.top, n, R[k]()); } : null; }
+    if (PS.form === 'build') { if (BS.open) { const [, items, , , sk] = BS.open; return sk ? (n) => { BS.vtop[sk] = to(BS.vtop[sk], n, items.length - 14); } : null; }
+      return (n) => { BS.scroll = to(BS.scroll, n, bsDesigns(a.G, a.G.players[a.ME]).length - 4); }; }
+    if (PS.form === 'organize') { if (OF.open) return null; const s = fat(e)[0] < 80 ? 'L' : 'R'; return (n) => { OF.top[s] = to(OF.top[s], n, ofPiles(a, ofF(a, OF[s])).length - 3); }; }
+    if (PS.form === 'battle') return BT.over && BT.mode !== 2 ? (n) => { BT.scroll = to(BT.scroll, n, Math.max(...btGroups().map(c => c.length)) - 3); } : null;
+    if (PS.form === 'H') return (n) => { PS.hNum -= n; };
+    if (PS.form === '$' && PS.scrollOn) return (n) => moneyScroll(n);
+    return null;
+  };
+  main.addEventListener('wheel', (e) => {
+    const a = API(); if (!ON() || e.ctrlKey || !(a && a.G && a.modern()) || a.UI.modal && !PD.on && PS.form !== 'battle' && PS.form !== 'build' && PS.form !== 'organize') return;
+    const by = wheelBy(e); if (!by) return; e.preventDefault(); e.stopPropagation(); const n = a.wheelRows(e, main); if (n) { by(n); paint(); }
+  }, { passive: false, capture: true });
   // the strip: a tap on a fleet's dot picks it
   const hit = document.createElement('div'); hit.className = 'palmstrip';
   hit.addEventListener('click', (e) => {
@@ -2659,7 +2679,10 @@ function palmRoutes(cx, o) {
 }
 function routeLabel(cx, l) {
   const w = width(l.d, true); let tx = Math.trunc(l.dx * l.dy >= 0 ? l.mx + 5 : l.mx - 5 - w), ty = Math.trunc(l.my - 5); // (FUN_0003cad2, 0x3cb7c-0x3cb92)
-  if (tx > 143) tx = 138; if (ty >= 135) ty = 134;
+  // (kept inside the map's edges, 143 and 135 on the handheld; on a grown screen they are where the grown map's are, and a leg whose middle is off the map has no
+  // number, where the handheld's sat at the edge as the map moved: Jake, 31 Dec 2026)
+  if (PS.grow && (l.mx < 0 || l.mx >= MW() || l.my < 0 || l.my >= 135 + DY)) return;
+  if (tx > 143 + DX) tx = 138 + DX; if (ty >= 135 + DY) ty = 134 + DY;
   cx.fillStyle = css(BLACK); for (let j = 0; j < 15; j++) { const n = j < 2 ? 2 - j : j > 12 ? j - 12 : 0; cx.fillRect(tx - 2 + n, ty - 2 + j, w + 4 - 2 * n, 1); }
   cxText(cx, l.d, tx, ty, WHITE, true);
 }
