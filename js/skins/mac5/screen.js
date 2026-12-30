@@ -2237,11 +2237,21 @@ T.battleSkip = (skip, isOver, b) => { BSKIP = { skip, isOver, b }; };
 window.addEventListener('keydown', (e) => {
   const top = [...document.querySelectorAll('.scrim')].pop(), w = top && top.querySelector('.m5battle'); if (!w || !BSKIP || e.isComposing || e.altKey) return;
   const cmd = e.metaKey || e.ctrlKey, over = BSKIP.isOver(), t = e.target;
+  if (BEASY() && !cmd && !e.shiftKey && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) battleEasy(); return; }
   const ok = e.key === 'Enter' && !cmd, stop = e.key === 'Escape' && !cmd || e.key === '.' && cmd; if (!ok && !stop) return;
   if (ok && t && t.closest && t.closest('.scrim button, .scrim a, .scrim summary')) return; // (a button the keyboard is on keeps its own)
   if (stop && over && e.key === 'Escape' && !e.repeat) return;
   e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat && (ok ? over : !over)) BSKIP.skip();
 }, true);
+// (modern conveniences, Jake, 30 Dec 2026: Space, Return or a tap anywhere on the battle skips to the result, and then closes it; not in the half
+// second after the end comes, so that a press meant to skip doesn't take the result away unread)
+const BEASY = () => { const a = A(); return !!(a.G && a.G.opts && a.G.opts.modern); };
+const battleEasy = () => { if (!BSKIP) return; if (!BSKIP.isOver()) BSKIP.skip(); else if (performance.now() - (BSKIP.at || 0) > 500) BSKIP.skip(); };
+// What a side wiped out in the first round is shown (FUN_1007eed0's flag at +0x1e; FUN_100ac8c0, FUN_100aea60, FUN_100af440): its own groups and their
+// explosions, its allies' too; no other group, no shot. viewer: the panel's (the left column's side).
+const survived = (b, o) => { const al = b.start.map(() => true); for (const r of b.rounds) for (const ev of r) if (ev.k && !ev.p) al[ev.ti] = false;
+  return b.start.some((u, i) => al[i] && u.o === o) || (b.planetOwner === o && (b.popR && b.popR.length ? b.popR[b.popR.length - 1] : b.pop0) > 0.0005); };
+T.battleUnseen = (b, viewer) => M5ON() && b.rounds.length === 1 && !survived(b, viewer);
 function dressBattle(w) {
   const cv = w.querySelector('canvas.bcv'), st = w.querySelector('.wbody p.sub'); if (!cv || !st || w.classList.contains('m5battle')) return;
   w.classList.add('m5dlg', 'm5battle');
@@ -2250,18 +2260,18 @@ function dressBattle(w) {
   const btn = elx('button', 'm5btn m5bskip', TL('Skip')); btn.type = 'button'; w.querySelector('.wbody').append(btn);
   const pic = elx('img', 'm5bres'); pic.alt = ''; pic.hidden = true; w.querySelector('.wbody').append(pic);
   btn.addEventListener('click', () => { if (BSKIP) BSKIP.skip(); });
+  w.querySelector('.wbody').addEventListener('click', (e) => { if (BEASY() && !e.target.closest('button')) battleEasy(); });
   const sync = () => {
     const over = BSKIP && BSKIP.isOver(), t = st.textContent || '';
     w.classList.toggle('over', !!over); btn.textContent = TL(over ? 'OK' : 'Skip');
     if (over && !w.dataset.done) {
+      BSKIP.at = performance.now();
       w.dataset.done = '1';
       // who won (as the page works it out): the viewer's side, or the viewer's best buddy's, still standing and no foe left
       const b = BSKIP && BSKIP.b; let won = /Congratulations|won|Cool/i.test(t), info = true, buddy = false;
       if (b) {
-        const al = b.start.map(() => true); for (const r of b.rounds) for (const ev of r) if (ev.k && !ev.p) al[ev.ti] = false;
-        const pop = b.popR && b.popR.length ? b.popR[b.popR.length - 1] : b.pop0, me = a.ME, foe = (o) => o !== me && !H().isAllied(g, o, me);
-        const live = (pred) => b.start.some((u, i) => al[i] && pred(u.o));
-        won = (live(o => !foe(o)) || (b.planetOwner >= 0 && !foe(b.planetOwner) && pop > 0.0005)) && !live(foe) && !(b.planetOwner >= 0 && foe(b.planetOwner) && pop > 0.0005);
+        const me = a.ME, v = b.sides.includes(me) ? me : b.sides.find(o => H().isAllied(g, o, me)) ?? b.sides[0];
+        won = survived(b, v); // (the record's mask of who is left, FUN_100ae1c0: the viewer's own bit; an ally left alone is not a win)
         buddy = !b.sides.includes(me); info = !(b.rounds.length === 1 && !won);
       }
       // STR# 6001.54-59: "Congratulations! You won the battle." / "Unfortunately, you lost the battle." / "You have no information about the

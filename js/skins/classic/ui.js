@@ -4251,6 +4251,8 @@ function openBattlePanel(b, live) {
   const x = c.getContext('2d');
   const font = T.battleFont || 'Geneva, Verdana, sans-serif', ink = dark ? '#000' : '#e8e8f0', sub = dark ? '#000' : '#b9bdd6';
   // each group's cell; each ship's place is its group's
+  // (T.battleUnseen(b, viewer): 5.0.5, a side wiped out in the first round sees neither the others' groups nor a shot, only its own explosions: js/skins/mac5)
+  const seer = b.sides.includes(ME) ? ME : b.sides.find(o => HO.isAllied(G, o, ME)) ?? b.sides[0], unseen = !!(T.battleUnseen && T.battleUnseen(b, seer)), hid = (o) => unseen && o !== seer && !HO.isAllied(G, o, seer);
   const cellOf = (ci, k) => L ? L.at[ci][k] : ({ x: ci * (W / 2) + (k % 2) * CW + CW / 2 + (ci ? 20 : 0), y: headH + Math.floor(k / 2) * RH + 24 });
   const where = new Map(); let planetAt = null;
   P.cols.forEach((col, ci) => col.forEach((g, k) => { const at = cellOf(ci, k); g.units.forEach(i => where.set(i, at)); if (g.planet) planetAt = at; }));
@@ -4279,7 +4281,7 @@ function openBattlePanel(b, live) {
     }
     if (!L) { x.strokeStyle = dark ? '#000' : 'rgba(200,210,255,.25)'; x.beginPath(); x.moveTo(W / 2 + 10, headH - 2); x.lineTo(W / 2 + 10, H - 40); x.stroke(); }
     P.cols.forEach((col, ci) => col.forEach((g, k) => {
-      const at = cellOf(ci, k);
+      const at = cellOf(ci, k); if (hid(g.o)) return;
       if (L) { drawGroup505(x, g, at, ci, font); return; }
       if (g.planet) {
         x.globalAlpha = g.n ? 1 : 0.3; x.drawImage(planetBattlePic(), at.x - 20, at.y - 20, 40, 40); x.globalAlpha = 1;
@@ -4354,15 +4356,15 @@ function openBattlePanel(b, live) {
     const gen0 = bview(b).gen;
     const rest = () => {
       if (bview(b).stop || bview(b).gen !== gen0) return; // (skipped while a skin's flight was on its way)
-      drawAll(shots);
+      drawAll(unseen ? [] : shots);
       const next = () => { if (bview(b).stop || bview(b).gen !== gen0) return; e += evs.length; setTimeout(step, (GAPS ? GAPS.shot : Math.max(18, 110 - b.rounds[r].length * 2)) * VB.f); };
       // (T.battleKill(ctx, target, { IMG, b, then, VB, alive }): 'wait' when the skin animates the death itself and calls then)
-      if (T.battleKill && ev.k && !ev.p) { if (T.battleKill(x, t, { IMG, b, then: next, VB, live: () => !bview(b).stop && bview(b).gen === gen0 }) === 'wait') return; }
-      else if (VB.full && ev.k && !ev.p) x.drawImage(IMG.debris, 0, 0, 288, 138, t.x - 30, t.y - 18, 60, 36);
+      if (T.battleKill && ev.k && !ev.p && !hid(b.start[ev.ti].o)) { if (T.battleKill(x, t, { IMG, b, then: next, VB, live: () => !bview(b).stop && bview(b).gen === gen0 }) === 'wait') return; }
+      else if (VB.full && ev.k && !ev.p && !unseen) x.drawImage(IMG.debris, 0, 0, 288, 138, t.x - 30, t.y - 18, 60, 36);
       next();
     };
     // T.battleFlight(ctx, shots, draw, then, VB): a skin animates the shots on their way first (js/skins/mac5: 5.0.5's five steps) and calls then; true: it will
-    if (T.battleFlight && T.battleFlight(x, shots, (sh) => drawAll(sh), rest, VB)) return;
+    if (!unseen && T.battleFlight && T.battleFlight(x, shots, (sh) => drawAll(sh), rest, VB)) return;
     rest();
   };
   const finish = () => {
@@ -6203,6 +6205,7 @@ const MODERN_TEXT = [
   'The iOS and Android fleets list scrolled by the mouse wheel or a trackpad',
   'A New type… button in the Amiga’s Ship Building window',
   'A Chat line tick in the Ho! menu that puts 5.0.5’s chat line away when people share one computer',
+  'In the 5.0.5, Palm, iOS and Android battles, Space, Return or a tap anywhere skips to the result, and then closes it',
 ];
 function setModern(on) { if (!G) return; G.opts.modern = !!on; save(); renderPanel(); draw(); dimPops(); }
 // Full Hoedown (G.opts.hoedown, js/hoedown.js): Delta Tao's own jokes at

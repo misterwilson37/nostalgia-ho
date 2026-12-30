@@ -3646,6 +3646,12 @@ function openBattleIOS(b, k) {
   const L = dialogLayer(cw, ch, kk, 'Battle', finishNow);
   const S = battleWin = { scrim: L.scrim, closed: false, skip: false, done: false, timer: 0 };
   const dlg = L.dlg;
+  // (modern conveniences, Jake, 30 Dec 2026: Space, Return or a tap anywhere skips to the result, and then closes it; a drag of the groups is no tap, nor is anything in the half second after the end comes)
+  const easyOn = () => !!(a.G && a.G.opts && a.G.opts.modern), easy = () => { if (!S.done || performance.now() - S.at > 500) finishNow(); };
+  let downAt = null; L.scrim.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; }, true);
+  L.scrim.addEventListener('click', (e) => { if (!easyOn() || e.target.closest('button')) return; e.stopPropagation(); if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < 8) easy(); }, true);
+  const easyKey = (e) => { if (S.closed) { window.removeEventListener('keydown', easyKey, true); return; } if (!easyOn() || (e.key !== ' ' && e.key !== 'Enter') || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) easy(); };
+  window.addEventListener('keydown', easyKey, true);
   if (SCREEN.pad && a.markInferred && !document.documentElement.classList.contains('skin-android')) a.markInferred(dlg, 'ios-ipad-battle'); // (the iPad's branch of BattleStageLayer was read, never seen running on iOS: the "i"; Android's tablet branch is seen in Jake's Fire shots 181843-184122)
   const x = UIEl('button', 'ios-gx', { type: 'button', 'aria-label': 'Close' }, pic('button-x'));
   x.addEventListener('click', (e) => { e.stopPropagation(); finishNow(); });
@@ -3760,7 +3766,7 @@ function openBattleIOS(b, k) {
     if (ev.k) alive[ev.ti] = false;
   };
   const afterReview = () => { // 0x100095770 (the strings are Misc Strings 53-58: you / your best buddy won, lost, or has no information)
-    over = true; S.done = true; if (a.battleOver) a.battleOver(); refresh();
+    over = true; S.done = true; S.at = performance.now(); if (a.battleOver) a.battleOver(); refresh();
     const me = viewer === ME, won = surv(viewer), oneRound = dreadIn || nRounds === 1; // the record's +0x1a: one round, or a dreadnought group made by CreateOneGroup
     const text = miscS(won ? (me ? 53 : 56) : oneRound ? (me ? 55 : 58) : (me ? 54 : 57)); // (the app's own list, in the game's language)
     const t = tl(text), avail = cw - 2 * gd.a80, tw = textW(t, 16), size = tw > avail ? 16 * avail / tw : 16, top = ch - 4 * gd.a80 - LH(16) - gd.a80;

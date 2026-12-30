@@ -192,3 +192,5 @@ over windows: the port's bug, kept as released 9 Dec, patch `windowsOnTop`), A2 
 The app itself has no fleet, star or player lists, chat, surrender, reports, hall or rank window: its gear menu has Dip, Auto Play, Armageddon, Give, Scrap Ship Types, Main Menu and Preferences. Those are the remake's, in the app's dress. "Grav:" and "Messages" are the French app's own.
 
 **27 Dec 2026, the app's battle screen with modern conveniences on** (iOS and Android; crossover 58): the remake's plain battle window came up in its place. Seen in Chromium with the conveniences on and off, and with 4.0.5's rules in this look.
+
+**30 Dec 2026, battles by Space, Return or a tap anywhere** (iOS and Android, modern conveniences): `docs/status-505.md` 62.

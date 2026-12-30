@@ -1465,6 +1465,7 @@ function paintBattle() {
   fill(2, 14, 156, 144, BLACK);
   btGroups().forEach((col, ci) => col.forEach((g, k) => {
     const x = (ci ? 90 : 1) + OX, y = 35 * (k - BT.scroll) + OY; if (y < OY || y - OY >= 140) return;
+    if (btHid(g.o)) { if (BT.boom && BT.boom.at && BT.boom.at.ci === ci && BT.boom.at.y === 35 * k) blit(BT.boom.n, x, y, clip); return; }
     if (BT.mode !== 0) btWords(a.tl(g.text), ci ? x - 12 : x, y + 25, 77);
     else if (g.o != null) { const lk = /^[+-]/.exec(g.owner || ''), nm = (lk ? lk[0] : '') + ((G.players[g.o] || {}).name || ''); // (the name, not the page's "You": video001's "+Peter")
       btWords(nm, x, y + 25, 65); }
@@ -1494,9 +1495,7 @@ function btBox(B) {
 // (a tick is 10 ms: Palm OS 4.1's SysTicksPerSecond is 100, its timer 100 Hz)
 const btWait = (ticks, f) => { const g = BT.gen; setTimeout(() => { if (g === BT.gen && PS.form === 'battle') f(); }, BT.skip ? 0 : ticks * 10); };
 function btResult() {
-  const a = API(), G = a.G, b = BT.b, ME = a.ME, foe = (o) => o !== ME && !window.HO.isAllied(G, o, ME);
-  const live = (pred) => b.start.some((u, i) => BT.alive[i] && pred(u.o));
-  const won = (live(o => !foe(o)) || (b.planetOwner >= 0 && !foe(b.planetOwner) && BT.pop > 0.0005)) && !live(foe) && !(b.planetOwner >= 0 && foe(b.planetOwner) && BT.pop > 0.0005);
+  const a = API(), b = BT.b, ME = a.ME, won = btLeft(b, btViewer());
   const me = b.sides.includes(ME), quick = b.rounds.length <= 1;
   const words = won ? (me ? 'Congratulations! You won the battle.' : 'Cool! Your best buddy won this battle.')
     : quick ? (me ? 'You have no information about the battle; your fleet was destroyed too quickly.' : 'Your buddy was destroyed too fast and has no information about this battle.')
@@ -1508,7 +1507,7 @@ function btFinish() {
   const b = BT.b; BT.gen++; BT.box = null; BT.shot = null; BT.boom = null;
   for (const r of b.rounds) for (const ev of r) { if (btF(ev) != null && !ev.p) BT.hurt[ev.ti] = { n: ++BT.seq, f: btF(ev) }; if (ev.k && !ev.p) BT.alive[ev.ti] = false; }
   if (b.popR && b.popR.length) BT.pop = b.popR[b.popR.length - 1];
-  BT.over = true; if (API().battleOver) API().battleOver(); BT.mode = 2; BT.result = btResult(); paint();
+  BT.over = true; BT.at = performance.now(); if (API().battleOver) API().battleOver(); BT.mode = 2; BT.result = btResult(); paint();
 }
 function btRound(r) {
   const b = BT.b; if (r >= b.rounds.length) return btFinish();
@@ -1533,7 +1532,7 @@ function btEvent(r, e) {
     if (A[2] && A[2] === B[2]) { apply(); return btWait(50, () => btEvent(r, e + 1)); }
     const [x1, y1] = A, [x2, y2] = B;
     const pts = [0, 1, 2, 3, 4].map(j => { const q = same && j > 2 ? 4 - j : j; return [Math.round(x1 + (x2 - x1) * q / 4), Math.round(y1 + (y2 - y1) * j / 4)]; });
-    let j = 0;
+    let j = BT.unseen ? 4 : 0;
     const step = () => {
       if (j >= 4) { BT.shot = null; apply(); paint(); if (ev.k && !ev.p) return boom(0); return btWait(50, () => btEvent(r, e + 1)); }
       BT.shot = [[...pts[j], ...pts[j + 1]]]; paint(); j++; btWait(5, step);
@@ -1542,9 +1541,14 @@ function btEvent(r, e) {
     step();
   });
 }
+// (wiped out in the first round, the form's +0x44: neither the others' groups, FUN_00030768, nor a shot, FUN_000314ec, are drawn; the explosions are, FUN_0003137a.
+// The record's bit is the viewer's own: an ally left alone is not a win, FUN_00031728)
+const btViewer = () => { const a = API(), b = BT.b; return b.sides.includes(a.ME) ? a.ME : b.sides.find(o => window.HO.isAllied(a.G, o, a.ME)) ?? b.sides[0]; };
+function btLeft(b, o) { const al = b.start.map(() => true); for (const r of b.rounds) for (const ev of r) if (ev.k && !ev.p) al[ev.ti] = false; return b.start.some((u, i) => al[i] && u.o === o) || (b.planetOwner === o && (b.popR && b.popR.length ? b.popR[b.popR.length - 1] : b.pop0) > 0.0005); }
+const btHid = (o) => { const v = btViewer(); return BT.unseen && o !== v && !window.HO.isAllied(API().G, o, v); };
 function openPalmBattle(b) {
   const a = API(); BT.b = b; BT.gen++; BT.mode = 0; BT.over = false; BT.skip = false; BT.scroll = 0; BT.box = null; BT.shot = null; BT.boom = null; BT.result = null;
-  BT.alive = b.start.map(() => true); BT.hurt = []; BT.seq = 0; BT.pop = b.pop0;
+  BT.alive = b.start.map(() => true); BT.hurt = []; BT.seq = 0; BT.pop = b.pop0; BT.unseen = b.rounds.length === 1 && !btLeft(b, btViewer());
   // the page's own window, unseen: the turn's reports wait for it to close
   BT.root = a.el('div', null); a.modal(`${a.G.stars[b.star].name} ${TL('in')} ${b.year}`, BT.root, { label: 'Summary of battle', onClose: () => { if (a.bview) a.bview(b).stop = true; if (PS.form === 'battle') closeBattle(true); } });
   de.classList.add('palmform'); PS.prevForm = PS.form; PS.form = 'battle'; formRole(TL('Battle')); layoutButtons(); paint();
@@ -1563,8 +1567,18 @@ function battleDown(x, y) {
   if (inR([69, 142, 24, 12])) { closeBattle(false); return; }
   const rows = Math.max(...btGroups().map(c => c.length));
   if (BT.mode !== 2 && rows >= 4 && inR([75, 20, 11, 11])) { BT.scroll = Math.max(0, BT.scroll - 1); paint(); }
-  if (BT.mode !== 2 && rows >= 4 && inR([75, 35, 11, 11])) { BT.scroll = Math.min(Math.max(0, rows - 3), BT.scroll + 1); paint(); }
+  if (BT.mode !== 2 && rows >= 4 && inR([75, 35, 11, 11])) { BT.scroll = Math.min(Math.max(0, rows - 3), BT.scroll + 1); paint(); return; }
+  if (btEasy() && !(BT.mode !== 2 && rows >= 4 && inR([73, 18, 15, 30]))) closeEasy();
 }
+// (modern conveniences: Space, Return or a tap anywhere closes the result too; not in the half second after the end comes)
+const btEasy = () => { const G = API().G; return !!(G && G.opts && G.opts.modern); };
+function closeEasy() { if (performance.now() - (BT.at || 0) > 500) closeBattle(false); }
+// (Escape while it plays skips to the result, as a tap does; the page's own Escape closed the window with it)
+document.addEventListener('keydown', (e) => {
+  if (ON() && PS.form === 'battle' && !PS.alert && !BT.over && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) battleDown(0, 0); return; }
+  if (!ON() || PS.form !== 'battle' || PS.alert || !btEasy() || (e.key !== ' ' && e.key !== 'Enter') || e.ctrlKey || e.metaKey || e.altKey) return;
+  e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return; if (!BT.over) battleDown(0, 0); else closeEasy();
+}, true);
 // (the form's keys, 0x3db30: page up / page down, chr 0x0b / 0x0c, scroll a row as the arrows do, FUN_0003057a, in any view)
 document.addEventListener('keydown', (e) => {
   if (!ON() || PS.form !== 'battle' || !BT.over || PS.alert || (e.key !== 'PageUp' && e.key !== 'PageDown')) return;
