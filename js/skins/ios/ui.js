@@ -451,7 +451,7 @@ function buildScreen(doc) {
   // Each dropdown is kept inside the window (scrolling when it is taller than it) whenever it opens.
   { const mb = doc.getElementById('menubar');
     const fit = (dd) => { dd.style.maxHeight = ''; dd.style.overflowY = ''; dd.style.transform = ''; if (!dd.classList.contains('open')) return; const vh = window.innerHeight; dd.style.maxHeight = (vh - 8) + 'px'; dd.style.overflowY = 'auto'; const r = dd.getBoundingClientRect(); const dy = r.top < 4 ? 4 - r.top : r.bottom > vh - 4 ? (vh - 4) - r.bottom : 0; if (dy) dd.style.transform = 'translateY(' + dy + 'px)'; };
-    if (mb) new MutationObserver((ms) => { for (const m of ms) if (m.target.classList && m.target.classList.contains('dropdown')) fit(m.target); }).observe(mb, { subtree: true, attributes: true, attributeFilter: ['class'] }); }
+    if (mb) new MutationObserver((ms) => { for (const m of ms) if (m.target.classList && m.target.classList.contains('dropdown')) { fit(m.target); if (!m.target.classList.contains('open') && m.target.parentElement.classList.contains('homenu') && document.documentElement.classList.contains('ios-homenu')) setGear(false); } }).observe(mb, { subtree: true, attributes: true, attributeFilter: ['class'] }); }
   doc.addEventListener('click', (e) => { if (gearOpen && !e.target.closest('#menubar') && !e.target.closest('.ios-gear') && !e.target.closest('.ios-am')) setGear(false); else if (!gearOpen && document.documentElement.classList.contains('ios-menus') && !e.target.closest('#menubar') && !e.target.closest('.ios-gear') && !e.target.closest('.ios-amx')) { document.documentElement.classList.remove('ios-menus'); if (gearBtn) gearBtn.classList.remove('on'); } });
   // End Turn is the classic page's clock; it sits left of the gear (-[TurnMessageLayer init]: the menu's items in a row, padding a80)
   const msg = doc.getElementById('msg'); if (msg) app.append(msg);
@@ -615,10 +615,11 @@ function buildAdditionalMenu() {
     amEl.append(row);
   }
   amEl.classList.toggle('xtra', !/^(ios|android)$/.test(G.rules || ''));
-  // any version's auto play (the Ho! menu's, a modern convenience: js/skins/classic/ui.js openAutoPlayPicker): one more item, not the app's
-  if (G.opts && G.opts.modern && !G.over && a.openAutoPlayPicker) {
-    const b = UIEl('button', 'ios-ami ios-amp', { type: 'button' }, 'Auto play, any version…'); b.setAttribute('translate', 'yes');
-    b.addEventListener('click', (e) => { e.stopPropagation(); setGear(false); A().openAutoPlayPicker(); });
+  // the remake's Ho! menu (about, skin, modern conveniences, any version's auto play...), which is in every look: one more item, not the app's. (Until 30 Dec 2026 only its "Auto play, any version…"
+  // stood here and the rest could not be reached in this look; found by Jake)
+  if (hoLogo()) {
+    const b = UIEl('button', 'ios-ami ios-amho', { type: 'button' }, 'Ho! menu…'); b.setAttribute('translate', 'yes');
+    b.addEventListener('click', (e) => { e.stopPropagation(); setGear(false); openHoMenu(); });
     amEl.append(UIEl('div', 'ios-amr', null, b));
   }
   // a ruleset the app has no screen for keeps the page's menus in one more item
@@ -628,7 +629,38 @@ function buildAdditionalMenu() {
     amEl.append(UIEl('div', 'ios-amr', null, b));
   }
 }
+// Spaceward Ho! 5's menu keys (MENU 129-136, js/skins/mac5/screen.js) with a keyboard, which the apps, made for touch, had none of: Shift, Ctrl or Cmd + the key, as in every look that has keys
+// (js/skins/classic/ui.js shiftItem, whose conditions these are; Shift+T is its own). With modern conveniences on only (Jake, 30 Dec 2026). E is 5's Evacuate Planet; A, Abandon Planet's key in 3.0.1 and 4.0.5,
+// is free in 5's game menus and does it too. Not here: I (the planet's box, which these looks can't hide), Y (the lobby).
+let PMENUS = null;
+const pageCmd = (m, k) => (a) => { const it = ((PMENUS || {})[m] || [])[typeof k === 'number' ? k : ((PMENUS || {})[m] || []).findIndex(x => x[0] === k)]; if (!it) return; const f = it[2], g = it[4];
+  if (f && !(typeof f === 'function' ? f() : HO.feature(a.G, f)) || g && g()) return; it[1](); };
+const evac5 = (a) => { const s = a.UI.sel != null ? a.G.stars[a.UI.sel] : null; if (s && s.owner === a.ME && s.pop > 0 && !a.G.over) a.evacuateClick(s.id); };
+const KEYS5 = { KeyN: pageCmd('Game', 'New game…'), KeyO: (a) => a.openSavedGames(), KeyW: (a) => a.quitToTitle(), KeyQ: (a) => a.quitToTitle(), KeyS: (a) => { if (!a.G.online && a.saveCopy()) a.save(true); },
+  KeyB: pageCmd('Ships', 'Build ships at selected colony…'), KeyD: pageCmd('Ships', 3), KeyG: pageCmd('Ships', 4), KeyL: pageCmd('Galaxy', 'List explored stars…'), KeyU: pageCmd('Game', 'Auto-play this turn'),
+  KeyR: (a) => { const bs = a.UI.sel != null ? a.lastBattles(a.UI.sel) : []; if (bs.length) a.openBattle(bs[bs.length - 1].id); else a.openBattleList(); }, KeyE: evac5, KeyA: evac5,
+  Digit1: () => setCont('history'), Digit2: () => { if (gdEl) closeGraphs(); else openGraphs(); }, Equal: pageCmd('View', 'Zoom in'), Minus: pageCmd('View', 'Zoom out') };
+window.addEventListener('keydown', (e) => {
+  const a = A(), fn = KEYS5[e.code]; if (!fn || !a || !a.G || !a.G.opts || !a.G.opts.modern || !document.documentElement.classList.contains('skin-ios') || e.defaultPrevented || e.altKey || e.repeat || e.isComposing) return;
+  if ((e.shiftKey && !a.Prefs.shiftKeys) || !(e.shiftKey ? !e.ctrlKey && !e.metaKey : e.ctrlKey !== e.metaKey)) return;
+  const t = e.target; if (t && (t.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))) return;
+  if (a.UI.modal || a.UI.screen || (document.querySelector('.scrim, .ios-gscrim, #handover:not([hidden]), #titlescreen:not([hidden])') && !(gdEl && e.code === 'Digit2'))) return;
+  e.preventDefault(); if (gearOpen) setGear(false); fn(a);
+});
+function openSize() {
+  const a = A(), cur = sizeStored(), vals = SIZES.includes(cur) ? SIZES : SIZES.concat(cur).sort((x, y) => x - y);
+  const sel = UIEl('select', '', { 'aria-label': 'Interface size' }, ...vals.map(v => UIEl('option', '', { value: String(v), selected: v === cur ? 'selected' : null }, `${Math.round(v * 100)}%`)));
+  sel.addEventListener('change', () => sizeSet(parseFloat(sel.value)));
+  a.modal('Interface size', UIEl('div', 'prefs', null, UIEl('label', 'tempchoice', null, UIEl('span', null, null, 'Interface size'), ' ', sel)), { cls: 'small' });
+}
+const hoLogo = () => document.querySelector('#menubar .menu > .logo');
+// the page's own Ho! menu, by itself where the gear's menu was; it goes when it closes (buildScreen's watch on the dropdowns)
+function openHoMenu() {
+  const l = hoLogo(); if (!l) return; l.parentElement.classList.add('homenu'); document.documentElement.classList.add('ios-menus', 'ios-homenu'); gearOpen = true; if (gearBtn) gearBtn.classList.add('on');
+  if (!l.nextElementSibling.classList.contains('open')) l.click();
+}
 function setGear(o) {
+  if (document.documentElement.classList.contains('ios-homenu')) { document.documentElement.classList.remove('ios-homenu'); const d = document.querySelector('#menubar .homenu > .dropdown.open'); if (d) { d.classList.remove('open'); d.previousElementSibling.setAttribute('aria-expanded', 'false'); } }
   gearOpen = !!o; document.documentElement.classList.remove('ios-menus');
   if (gearOpen) buildAdditionalMenu();
   // -[AdditionalMenu makeHidden] 0x1000945e8: a scale to 0 in y over 0.1 s, then hidden
@@ -996,6 +1028,22 @@ function wrapLines(text, size, maxW) {
   }
   return out;
 }
+// The panel is drawn afresh by every order (a tap on a pact, a bar), but in the app only the lists' items change: each list stays where it was scrolled to
+// (Jake, 30 Dec 2026: agreeing to an alliance threw the players list back to its top). Another game's lists start at the top.
+const LISTS = { players: '.ios-pbox', budget: '.ios-bud' }, listAt = {}; let listGame = null;
+function keepScroll(box, G) {
+  const g = G ? [G.rules, G.seed, G.name].join() : null; if (g !== listGame) { listGame = g; for (const k in listAt) delete listAt[k]; }
+  for (const k in LISTS) { const e = box.querySelector(LISTS[k]); if (!e) continue; if (listAt[k] && e.clientHeight) e.scrollTop = listAt[k]; e.addEventListener('scroll', () => { if (e.isConnected && e.clientHeight) listAt[k] = e.scrollTop; }, { passive: true }); }
+}
+// The app holds an iPad's players list to a quarter of the screen (playersList), with the room under the budget bars left empty. With modern conveniences on the list takes that room, as far as it has
+// players to show; the bars come first, and the list is never shorter than the app's (Jake, 30 Dec 2026)
+function listRoom(box, appRules) {
+  const a = A(), G = a && a.G, pb = box.querySelector('.ios-pbox.scroll'), bud = box.querySelector('.ios-bud'); if (!appRules || !SCREEN.pad || !pb || !bud || !(G.opts && G.opts.modern)) return;
+  const b0 = bud.getBoundingClientRect(); let end = b0.top; for (const r of bud.querySelectorAll('.barrow, .note, p')) { const q = r.getBoundingClientRect(); if (q.height && q.bottom > end) end = q.bottom; }
+  const room = b0.bottom - end - SCREEN.row * SCREEN.u * 0.5; if (!(room > 0) || bud.scrollHeight > bud.clientHeight + 1) return;
+  const H = SCREEN.row * 1.5, full = G.players.length * H + 8, h0 = parseFloat(getComputedStyle(pb).height) / SCREEN.u, h = Math.min(full, h0 + room / SCREEN.u);
+  if (h >= full) { pb.style.height = ''; pb.classList.remove('scroll'); } else { const n = Math.floor((h + H / 3) / H) * H - H / 3; if (n > h0) pb.style.height = `calc(${n} * var(--pt))`; } // (whole rows less a third, as the app's)
+}
 function playersList() {
   const a = A(), G = a && a.G, list = UIEl('section', 'ios-plist', { 'aria-label': 'Players', 'data-c': 'players' });
   if (!G) return list;
@@ -1139,6 +1187,7 @@ function sidebar(box, parts) {
   for (const r of parts.budget.querySelectorAll('.blabel')) { const row = r.closest('.barrow'); if (row && row._k && row._k.star != null) { r.style.cursor = 'pointer'; r.onclick = () => { const a = A(); if (a && a.G) { a.UI.sel = row._k.star; a.centerOn(row._k.star); a.renderPanel(); a.draw(); } }; } } // PlayerPlanetsLayer pressed: selects the star and scrolls the map to it
   placeGrid(parts.tech); placeGrid(parts.budget);
   box.append(playersList(), historySection());
+  listRoom(box, !!appRules); keepScroll(box, G);
   hud();
 }
 // -[TurnMessageLayer init] 0x10001c4e8: End Turn (button-empty, "End Turn" 18) and the gear are one menu at the bottom right and stay there while the
@@ -3845,6 +3894,8 @@ window.HOTHEME = {
   selectScale: ringScale,
   mapName: starName,
   interfaceSize: { values: SIZES, get: sizeStored, set: sizeSet }, // the remake's option under modern conveniences (remakeOptions in js/skins/classic/ui.js)
+  // (the Interface size in the Ho! menu too: in Preferences it is behind a small button; Jake looked for it, 30 Dec 2026. The window stays open while the sizes are tried)
+  menus: (menus, ho) => { PMENUS = menus; const i = ho.findIndex(x => typeof x[0] === 'string' && /^Auto play, any version/.test(x[0])); ho.splice(i < 0 ? ho.length : i, 0, ['Interface size…', openSize, () => { const a = A(); return !!(a && a.G && a.G.opts && a.G.opts.modern); }]); },
   dragShip, // the ship carried out of the fleets list
   flingLists: true, // the app's lists are CCInertialMenus (the saved games, the news, the players, the stars' bars, the fleets: InertialScroller touchEnded 0x1000a9c0c): the classic page's fling (js/skins/classic/ui.js List) carries each on
   fleetPath: 'ios', // a dragged fleet's route line (js/skins/classic/ui.js iosFleetPath)
@@ -4103,7 +4154,7 @@ window.HOTHEME = {
   dotLayout: { x: 35, y0: 15, dy: -14, step: 22, satX: -25, satY0: 13, dotX: 30, dotY: -27 },
   page(doc) {
     screenSize(); buildScreen(doc);
-    window.addEventListener('resize', () => { const was = SCREEN.pad; screenSize(); hudKey = ''; hud(); if (was !== SCREEN.pad) buildColumn(doc.getElementById('app')); });
+    window.addEventListener('resize', () => { const was = SCREEN.pad; screenSize(); hudKey = ''; { const a = A(); if (SCREEN.pad && a && a.G && a.renderPanel) try { a.renderPanel(); } catch (e) {} } hud(); if (was !== SCREEN.pad) buildColumn(doc.getElementById('app')); });
     // -[AppDelegate applicationWillResignActive:] 0x100006ef0: the director pauses and the game is saved (saveGame); a page going to the background is the same moment
     document.addEventListener('visibilitychange', () => { const a = A(); if (document.visibilityState === 'hidden' && a && a.G && !a.G.over) { try { a.save(); } catch (e) {} } });
     setInterval(() => { const a = A(); if (a && a.G && !a.G.over && a.UI && a.UI.sel != null && !document.hidden && document.documentElement.classList.contains('skin-ios')) a.draw(); if (document.documentElement.classList.contains('skin-ios')) sizeApply(); }, 40);

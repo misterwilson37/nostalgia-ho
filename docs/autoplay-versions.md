@@ -1,6 +1,6 @@
 # Auto play, version by version
 
-Spaceward Ho! went through many versions, and auto play changed between them. This page compares them. The remake's **Ho! menu → Auto play, any version…** lets you run any version's style in any game. It appears when modern conveniences are on; the iOS look puts it in the gear menu.
+Spaceward Ho! went through many versions, and auto play changed between them. This page compares them. The remake's **Ho! menu → Auto play, any version…** lets you run any version's style in any game. It appears when modern conveniences are on; in the iOS and Android looks the Ho! menu opens from the gear's "Ho! menu…".
 
 The same comparison can be read in the game: the picker's **How the versions differ…** button opens it, in the game's language. This page adds the sources.
 

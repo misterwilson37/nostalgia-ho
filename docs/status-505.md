@@ -416,6 +416,9 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
     foretelling of the next turn (filled or gone) right; evacuated with orders to go, the people were aboard or landed 38 times of 45 (in the other 7 the fleet was scrapped first: "Due to a lack of funds, one of your fleets can’t be maintained", the test's debt being huge); evacuated with no fuel to go, the colony was still there next turn in 204 of 205 (one was taken in battle).
 67. **Space and Return after a bar has been dragged take the next report** (30 Dec 2026, Jake; also iOS and Android). The page's keyboard stayed on the bar, which lit up yellow and swallowed the key: the remake's fault,
     not the program's. The arrows still move the bar. Seen in Chromium with the mouse. In the phones' look the yellow frame round a report read by keys is gone too. The other looks: crossover 67.
+68. **Do the older versions need the empty Colony Ship's "Why?"** (Jake, 30 Dec 2026) **No.** 1.2, 2.0.1, DOS, the Amiga, 3.0.1 and 4.0.5 over up to 24 games each in debt (1.0's games made no empty ship to test): an empty ship left a turn at
+    its colony fills, unless the ship is lost to a battle or scrapped for want of funds, and then evacuating did not save it in any case. In 3.0.1 and 4.0.5 a colony that starves puts its people aboard by itself ("You have abandoned Rho." "You have colonized Rho."), which 5.0.5 doesn't
+    (item 65); and their own words, when the ship is sent off, already say to wait a turn or abandon the colony.
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 

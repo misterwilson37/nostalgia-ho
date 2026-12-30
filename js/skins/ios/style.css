@@ -25,6 +25,11 @@ html.skin-ios.ios-menus #menubar { display: flex; }
 /* AdditionalMenu (-[TurnMessageLayer init]): an iPad's anchored (1, 0) at (winW - 44, 44 + 2 a80); an iPhone's anchored (0, 0.5) at the screen's middle */
 html.skin-ios.ios-phone #menubar { right: auto; bottom: auto; left: 50%; top: 50%; transform: translateY(-50%); max-width: 50vw; }
 html.skin-ios #menubar .logo, html.skin-ios #title { display: none; }
+/* the Ho! menu by itself (the gear's "Ho! menu…"): only its list, where the bar would be */
+html.skin-ios.ios-homenu #menubar { background: none; border: 0; padding: 0; box-shadow: none; }
+html.skin-ios.ios-phone.ios-homenu #menubar { transform: translate(-50%, -50%); max-width: calc(100vw - 16px); }
+html.skin-ios.ios-homenu #menubar .menu:not(.homenu) { display: none; }
+html.skin-ios.ios-homenu #menubar .homenu .dropdown.open { position: static; }
 html.skin-ios .mbtn { color: #dfe9ff; border-radius: 6px; }
 html.skin-ios .mbtn:hover, html.skin-ios .mbtn:focus-visible { background: var(--navy2); color: #fff; }
 html.skin-ios #menubar .dropdown { top: auto; bottom: 100%; left: auto; right: 0; }

@@ -6205,6 +6205,8 @@ const MODERN_TEXT = [
   'The iOS and Android fleets list scrolled by the mouse wheel or a trackpad',
   'A New type… button in the Amiga’s Ship Building window',
   'A Chat line tick in the Ho! menu that puts 5.0.5’s chat line away when people share one computer',
+  'In the iOS and Android looks, the interface smaller or larger (Preferences, Remake options), and the players list as long as there is room for',
+  'In the iOS and Android looks, Spaceward Ho! 5’s keys with Shift: E (or A) evacuate the selected planet, B build, D dismantle and G group fleets, L stars, R battle, U play one turn, T end turn, S save, 1 reports, 2 graphs, = and - zoom',
   'In the 5.0.5, Palm, iOS and Android battles, Space, Return or a tap anywhere skips to the result, and then closes it',
 ];
 function setModern(on) { if (!G) return; G.opts.modern = !!on; save(); renderPanel(); draw(); dimPops(); }

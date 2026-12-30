@@ -196,3 +196,9 @@ The app itself has no fleet, star or player lists, chat, surrender, reports, hal
 **30 Dec 2026, battles by Space, Return or a tap anywhere** (iOS and Android, modern conveniences): `docs/status-505.md` 62.
 
 **30 Dec 2026, an empty Colony Ship is reported** (patch): `docs/status-505.md` 66. **The players list's second line stands under the name** (patch, `playerLines`; unpatched it is offset as in the app). **No yellow frame** round a report read by keys, and Space after a bar takes the report (67).
+
+**30 Dec 2026, Jake's play in the Android look** (iOS and Android both; seen in Chromium at 1600 x 900, 740 x 360 and 360 x 740, not on a phone):
+- The players list stays where it was scrolled to when a pact is tapped (it went back to its top: the remake's fault), and so does the list of budget bars.
+- With modern conveniences on, an iPad-sized players list takes the room the budget bars leave, down to the app's own size when they need it (`listRoom`). Off: the app's quarter of the screen.
+- **"Ho! menu…"** in the gear's menu opens the remake's Ho! menu, which this look hid under every ruleset; "Auto play, any version…" is in there now, not in the gear. "Interface size…" (50% to 150%) is in it too, beside Preferences, Remake options.
+- With modern conveniences on, 5.0.5's menu keys work with Shift, Ctrl or Cmd (`KEYS5`, `js/skins/ios/ui.js`): E or A (Abandon Planet's key in 3.0.1 and 4.0.5) evacuate, B, D, G, L, R, U, N, O, S, W, Q, 1, 2, = and -. Not I (nothing to hide) and Y (the lobby). Each pressed but W. The Palm had its own letters already, 5's nearly all.
