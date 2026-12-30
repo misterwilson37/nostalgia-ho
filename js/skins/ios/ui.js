@@ -361,10 +361,11 @@ function setSide(open, quiet) {
   if (!quiet && A() && A().G && A().fit) setTimeout(() => A().fit(), 220); // the map refits beside the sidebar (setBoundsForSidebar)
 }
 HOIOS.sideOpen = sideOpen; HOIOS.side = (o) => setSide(o);
-// The app's halo1 and halo2 are the Mac's 46 x 17 rings doubled, square dots and all, beside hats drawn anew at 250. With modern conveniences on: the same ring (92 x 34, 12 thick at the
+// The app's halo1 and halo2 are the Mac's 46 x 17 rings doubled, square dots and all, beside hats drawn anew at 250. With the patch (`smoothHalo`; always under other versions' rules, as `playerLines`): the same ring (92 x 34, 12 thick at the
 // sides, 6 above and below, their own colours) with a smooth edge (Jake, 30 Dec 2026)
 const SMOOTH = ['#ffe306', '#16ffd7'].map(c => { const im = new Image(); im.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="368" height="136" viewBox="0 0 92 34"><ellipse cx="46" cy="17" rx="46" ry="17" fill="${c}" mask="url(#m)"/><mask id="m"><path fill="#fff" d="M0 0h92v34H0z"/><ellipse cx="46" cy="17" rx="34" ry="11"/></mask></svg>`); im.alt = ''; im.draggable = false; return im; });
-const haloPic = (buddy) => { const a = A(), im = SMOOTH[buddy ? 1 : 0]; return a && a.G && a.G.opts && a.G.opts.modern && im.complete && im.naturalWidth ? im : null; };
+const lookFixed = (G, id) => !/^(ios|android)$/.test(G.rules || '') || HO.fixed(G, id);
+const haloPic = (buddy) => { const a = A(), im = SMOOTH[buddy ? 1 : 0]; return a && a.G && lookFixed(a.G, 'smoothHalo') && im.complete && im.naturalWidth ? im : null; };
 function pic(name, cls) { const im = new Image(); im.src = HOTHEME.dir + 'sprites/' + name + '.png'; im.alt = ''; im.draggable = false; if (cls) im.className = cls; return im; }
 function buildColumn(app) {
   const go = (fn) => () => { const a = A(); if (!a || !a.G) return; try { fn(a); } catch (e) { console.error(e); } };
@@ -1060,7 +1061,7 @@ function playersList() {
   // height, is the whole rows that fit in that quarter less a third of a row, and scrolls
   { const full = G.players.length * H + 8, lim = SCREEN.winH * 0.25;
     if (SCREEN.pad && full > lim) { box.style.height = pt(Math.floor(Math.fround(lim / H)) * H - H / 3); box.classList.add('scroll'); } }
-  const tidy = !/^(ios|android)$/.test(G.rules || '') || HO.fixed(G, 'playerLines'), top0 = (H - (fs + iqSize) * 1.15) / 2; if (tidy) list.classList.add('tidy'); // (the patch: the second line under the name, not centred at W / 3 + 64)
+  const tidy = lookFixed(G, 'playerLines'), top0 = (H - (fs + iqSize) * 1.15) / 2; if (tidy) list.classList.add('tidy'); // (the patch: the second line under the name, not centred at W / 3 + 64)
   for (const id of listOrder(G)) {
     const p = G.players[id], out = !p.alive, tg = pacts ? pactToggle(G, me, p, pm, buddies) : { items: [p.id === me.id ? 1 : 11], cur: 0 };
     const row = UIEl('div', 'ios-prow', null);
@@ -1768,6 +1769,8 @@ function updateShipTypes(flow) {
     if (grew && i === ds.length - 1) it.animate([{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 400 });
   });
   flow.shown = ds.length;
+  // (addShip:index: 0x1000b4884 ends with setPosition: (0, 0): a column taller than its box shows its foot, the oldest. The patch, `newestShips` (Jake, 30 Dec 2026): its top, the newest)
+  if (lookFixed(a.G, 'newestShips')) for (const c in flow.cols) { const m = flow.cols[c].parentElement; m.scrollTop = -m.scrollHeight; }
 }
 
 // -[BuildSingleShipDialog initDialog] 0x1000b4d60, layout 0x1000b5e14

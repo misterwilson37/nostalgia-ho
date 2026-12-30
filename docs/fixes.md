@@ -888,6 +888,10 @@ running out). **Obvious, with nothing in the remake to fix**: the cheating mark
    ship fills by itself or the colony will be gone first, and what evacuating it does. All four rulesets have it.
 17. **`playerLines`: the second line of the players list stands under the name (30 Dec 2026, Jake's decision).** In the iOS and Android apps "Normal 100 IQ" is set to the right of the name and lower
    (`-[PlayerMenuItem update]`: the middle of its box is W/3 + 64, H/4 - 4; Jake's iPhone capture shows the same). *Fix:* it starts where the name does, right under it. The look's only; other rules in the phones' look have it so too.
+18. **`smoothHalo`: an ally's halo is a smooth ring (30 Dec 2026, Jake's decision; for a few hours a modern convenience).** The apps' `halo1` and `halo2` are the Mac's 46 x 17 rings doubled, square dots and all.
+   *Fix:* the same ring, size and colours, drawn with a smooth edge, on the map and in the reports (`haloPic`, `js/skins/ios/ui.js`). The look's only; other rules in the phones' look have it so too.
+19. **`newestShips`: Build Ships opens at the newest designs (30 Dec 2026, Jake's decision).** `-[ShipClassMenu addShip:index:]` 0x1000b4884 stacks a class's designs from the bottom, the newest on top, keeps the list
+   within its box (`fixPosition`) and then sets it back to (0, 0): a column longer than the box shows its foot, the oldest. *Fix:* its top; the order stays. The look's only, as 18. 5.0.5 opens on the design last used, the Palm on the one chosen.
 12. **`manualLinks`: the help book's dead links in Help** (added 14 Dec 2026, Jake's decision 2 in
    `docs/translations-notes/HANDOFF.md`; a fix to Help, not to the rules). The help book in the 5.0.5 application
    (`Spaceward Ho!.app/Contents/Resources/Spaceward Ho Help Book/`, February 2003) points two "See Preferences" links in
