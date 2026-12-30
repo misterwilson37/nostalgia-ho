@@ -80,7 +80,9 @@ function setScale() {
   const s0 = PS.s, w0 = PS.W, h0 = PS.H; PS.s = palmScale();
   const a = API(), mb = document.getElementById('menubar'), mh = mb ? mb.getBoundingClientRect().height : 26;
   PS.grow = ON() && !!(a && a.G && a.modern && a.modern()) && !!(document.getElementById('titlescreen') || {}).hidden;
-  PS.W = PS.grow ? Math.max(160, Math.floor(window.innerWidth / PS.s)) : 160;
+  // (a white margin of 3 at the window's left and right, the gap the map has from the buttons, where there is room: Jake, 31 Dec 2026)
+  const cols = Math.floor(window.innerWidth / PS.s), gap = PS.grow ? Math.max(0, Math.min(3, Math.floor((cols - 160) / 2))) : 0;
+  PS.W = PS.grow ? Math.max(160, cols - 2 * gap) : 160; de.style.setProperty('--pgap', String(gap));
   PS.H = PS.grow ? Math.max(160, Math.floor((window.innerHeight - mh) / PS.s)) : 160;
   DX = PS.W - 160; DY = PS.H - 160;
   de.style.setProperty('--pp', String(PS.s || 1));
