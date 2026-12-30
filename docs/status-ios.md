@@ -201,9 +201,12 @@ The app itself has no fleet, star or player lists, chat, surrender, reports, hal
 - The players list stays where it was scrolled to when a pact is tapped (it went back to its top: the remake's fault), and so does the list of budget bars.
 - With modern conveniences on, an iPad-sized players list takes the room the budget bars leave, down to the app's own size when they need it (`listRoom`). Off: the app's quarter of the screen.
 - **Export and Import** are in the Ho! menu (30 Dec 2026, Jake: they were in the page's Game menu, hidden under the apps' own rules). Both looks' downloads tried in Chromium; the import not.
-- **The line of a dragged fleet follows a way through allies** (30 Dec 2026, Jake; modern conveniences). The program's own way finder goes only by your and your best buddies' planets (`FUN_100036674`: the pact test
-  `FUN_10003a148`, both masks; 5.0.5 `FUN_10058830` the same), though a plain ally's planet refuels you too. The remake's own finder takes allies when that gives none, as it did at the drop; the phones' line was red all the same (`iosFleetPath`).
-  Tried in Chromium by dragging (Android look), and over 15 trips a ruleset by an ally's planet: 5.0.5 15, Palm 15, iOS and Android 14 (the 15th was shot down at the end of its way).
+- **A dragged fleet goes by way of your and your best buddies' planets, not a plain ally's** (31 Dec 2026, Jake: "that's a choice", part of what the two pacts are; all four 5.x rulesets, `rs.routeBuddies`). It is the program's own
+  rule (`FUN_100036674`: the pact test `FUN_10003a148`, both masks; 5.0.5 `FUN_10058830` the same); a plain ally's planet still refuels you, and "Plan route…" can stop there. The remake's modern finder had taken allies too, though the
+  phones' line stayed red (30 Dec 2026). What it still adds are longer ways round than the program looks for, and the phones' line now shows them (`iosFleetPath`).
+- **A computer never agrees to be a person's best buddy**, in any 5.x version: the only code that sets a computer's best-buddy bit is New Game's Best Buddies, between computers (iOS `FUN_10002a38c`; its turn, `FUN_100025a08`, sets the alliance bit alone).
+- **"Buddy?" no longer costs the alliance** (patch, `buddyKeepsAlly`, `docs/fixes.md` 20; 31 Dec 2026).
+- **Split fleet takes a typed number** (modern conveniences, 31 Dec 2026, Jake), in the page's box and in the app-styled one other rulesets get here.
 - **The remake's own controls in the fleets box** (Stay here, Split, Plan route, the stance, Arrive late, Dismantle) **are sized in the box's points** (30 Dec 2026, Jake): the buttons were 14 pixels at every zoom and ran out of
   a box made small by a zoomed-out map. Seen in Chromium (Android look) at three zooms, Interface size 100% and 150%, and at a phone's 844 x 390.
 - **Return or Enter is the check** of the app's dialogs (30 Dec 2026, Jake: it didn't confirm giving up a planet; `appDialog`), or the first of a question's own two words. Escape is still the cross.

@@ -3326,6 +3326,8 @@ E.registerRules('original', {
       text: 'In the iOS and Android look, the second line of a player’s row (the home system, the I.Q.) is centred a set distance across the list, so it starts under the end of the name, and a longer name runs into it. The patch starts it under the name.' },
     { id: 'smoothHalo', title: 'An ally’s halo is a smooth ring (iOS and Android look)',
       text: 'In the iOS and Android look the halo over an ally’s planet is the old Mac picture doubled in size, so it shows as blocks beside the smooth hats. The patch draws the same ring, in the same size and colours, with a smooth edge.' },
+    { id: 'buddyKeepsAlly', title: 'Asking an ally to be best buddies keeps the alliance (iOS and Android look)',
+      text: 'In the iOS and Android players list, tapping “Allies” goes to “Declare War” and then to “Buddy?”. In the apps the first tap takes your alliance back and the second doesn’t give it again, so asking to be best buddies ended the alliance at the next turn. The patch keeps it.' },
     { id: 'newestShips', title: 'Build Ships opens at your newest designs (iOS and Android look)',
       text: 'In the iOS and Android look each class’s designs are stacked from the bottom, the newest at the top, but a column too long for the window opens at its bottom, on the oldest, and you have to scroll up to the ships you just designed. The patch opens each column at its top.' },
     { id: 'speedDrift', only: 'original', title: 'The battle speed stays where you set it',
@@ -3347,6 +3349,7 @@ E.registerRules('original', {
   reportHistory: 80,
   fleetWords: fleetWords505, pileWords: pileWords505, // (the reports' fleet and pile words, above dismantle505)
   // arrivalNotices off: CONFIRMED (FUN_100782a0) only allies hear of arrivals, in pass 2b
+  routeBuddies: true, // (the remake's own way finder, findRoute in js/skins/classic/ui.js, keeps to the program's stops: yours and your best buddies', FUN_10058830 in DeterminePath)
   features: { arrivalNotices: false, alliances: true, gifts: true, surrender: true, stances: true, lateArrival: true, waypoints: true, luck: true, supernova: true, armageddon: true, dip: true, chat: true, yearsPerTurn: true },
   HIT, hit, hab, popU, setPopU, maxPopU, incomeU, interestOn, mineMoney, mineMetal, terraCost, terraStep, aiSpec,
   fleetStrength, planetStrength, techLevelCost, disposable, START, research, techMsg, shotsPerShip,

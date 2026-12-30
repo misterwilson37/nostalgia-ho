@@ -892,6 +892,8 @@ running out). **Obvious, with nothing in the remake to fix**: the cheating mark
    *Fix:* the same ring, size and colours, drawn with a smooth edge, on the map and in the reports (`haloPic`, `js/skins/ios/ui.js`). The look's only; other rules in the phones' look have it so too.
 19. **`newestShips`: Build Ships opens at the newest designs (30 Dec 2026, Jake's decision).** `-[ShipClassMenu addShip:index:]` 0x1000b4884 stacks a class's designs from the bottom, the newest on top, keeps the list
    within its box (`fixPosition`) and then sets it back to (0, 0): a column longer than the box shows its foot, the oldest. *Fix:* its top; the order stays. The look's only, as 18. 5.0.5 opens on the design last used, the Palm on the one chosen.
+20. **`buddyKeepsAlly`: asking an ally to be best buddies keeps the alliance (31 Dec 2026).** An ally's row in the iOS and Android players list turns, tap by tap, from "Allies" to "Declare War" to "Buddy?".
+   `-[PlayerMenuItemToggle toggle]` 0x10009e34c clears your alliance bit (player +0x1114) at the second and only sets the best-buddy bit (+0x1116) at the third, so the alliance ends at End Turn. *Fix:* the third sets both. The look's only.
 12. **`manualLinks`: the help book's dead links in Help** (added 14 Dec 2026, Jake's decision 2 in
    `docs/translations-notes/HANDOFF.md`; a fix to Help, not to the rules). The help book in the 5.0.5 application
    (`Spaceward Ho!.app/Contents/Resources/Spaceward Ho Help Book/`, February 2003) points two "See Preferences" links in

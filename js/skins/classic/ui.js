@@ -999,7 +999,7 @@ function iosFleetPath(f, tgt) {
   if (HO.starDist(G, f.star, tgt) <= f.fuel + 1e-9) path = [tgt];
   else {
     path = rs.route ? rs.route(G, f, tgt) : null;
-    // (the way the drop then takes, autoRoute: through a plain ally's planets too, where the program's own goes only by yours and your best buddies'; until 30 Dec 2026 the line was red here and the drop went)
+    // (the way the drop then takes, autoRoute; until 30 Dec 2026 the line was red here and the drop went)
     if (!(path && path.length) && modern() && HO.feature(G, 'waypoints') && !f.sat) path = findRoute(f, tgt);
     if (!path || !path.length) { path = [tgt]; ok = false; }
   }
@@ -3855,12 +3855,17 @@ function openSplit(f) {
   const body = el('div', null, el('p', { class: 'sub' }, 'Choose ships to move into a new fleet.'));
   for (const k in f.ships) {
     const d = HO.getDesign(G, f.owner, +k); take[k] = 0;
-    const n = el('b', null, '0');
+    // (modern conveniences: the number can be typed; Return splits; Jake, 31 Dec 2026)
+    const typed = modern(), n = typed ? el('input', { class: 'splitn', type: 'text', inputmode: 'numeric', autocomplete: 'off', maxlength: '5', value: '0', 'aria-label': `${d.name} (${f.ships[k]})`, style: 'width:4.5em;min-width:0;text-align:center;font-weight:bold',
+      onfocus: (e) => e.target.select(), oninput: (e) => { const v = e.target.value.replace(/\D/g, ''); take[k] = Math.min(f.ships[k], +v || 0); if (v !== e.target.value || +v > f.ships[k]) e.target.value = v && String(take[k]); },
+      onblur: () => show(), onkeydown: (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) go.click(); } } }) : el('b', null, '0');
+    const show = () => { if (typed) n.value = String(take[k]); else n.textContent = take[k]; };
     body.append(el('div', { class: 'drow' }, shipImgEl(d, 22, f.owner), el('div', { class: 'dtext' }, `${d.name} (${f.ships[k]})`),
-      el('div', { class: 'pm' }, el('button', { class: 'quiet', onclick: () => { take[k] = Math.max(0, take[k] - 1); n.textContent = take[k]; } }, MINUS()), n,
-        el('button', { class: 'quiet', onclick: () => { take[k] = Math.min(f.ships[k], take[k] + 1); n.textContent = take[k]; } }, '+'))));
+      el('div', { class: 'pm' }, el('button', { class: 'quiet', onclick: () => { take[k] = Math.max(0, take[k] - 1); show(); } }, MINUS()), n,
+        el('button', { class: 'quiet', onclick: () => { take[k] = Math.min(f.ships[k], take[k] + 1); show(); } }, '+'))));
   }
-  body.append(el('div', { class: 'btns right' }, el('button', { onclick: () => { const nf = HO.splitFleet(G, f, take); if (nf) UI.selFleet = nf.id; closeModal(); renderPanel(); draw(); save(); } }, 'Split fleet')));
+  const go = el('button', { onclick: () => { const nf = HO.splitFleet(G, f, take); if (nf) UI.selFleet = nf.id; closeModal(); renderPanel(); draw(); save(); } }, 'Split fleet');
+  body.append(el('div', { class: 'btns right' }, go));
   modal('Split fleet', body, { cls: 'small' });
 }
 
@@ -5920,7 +5925,8 @@ function forceEndTurn() {
 function findRoute(f, tgt) {
   const max = HO.fleetMaxRange(G, f);
   if (!(max > 0)) return null;
-  const fuelAt = (sid) => { const o = G.stars[sid].owner; return o === ME || (o >= 0 && HO.isAllied(G, o, ME)); };
+  // (rs.routeBuddies, 5.0.5, Palm, iOS and Android: by your best buddies' and not a plain ally's, as their own route finder has it: part of what the two pacts are, Jake, 31 Dec 2026)
+  const pact = HO.rules(G).routeBuddies ? HO.isBuddy : HO.isAllied, fuelAt = (sid) => { const o = G.stars[sid].owner; return o === ME || (o >= 0 && pact(G, o, ME)); };
   const nodes = G.stars.filter(st => fuelAt(st.id) || st.id === tgt).map(st => st.id);
   const dist = { [f.star]: 0 }, prev = {}, done = new Set();
   for (;;) {
@@ -6233,6 +6239,7 @@ const MODERN_TEXT = [
   'In the iOS and Android looks, the interface smaller or larger (Preferences, Remake options), and the players list as long as there is room for',
   'In the iOS and Android looks, Spaceward Ho! 5’s keys with Shift: E (or A) evacuate the selected planet, B build, D dismantle and G group fleets, L stars, R battle, U play one turn, T end turn, S save, 1 reports, 2 graphs, = and - zoom',
   'In the 5.0.5, Palm, iOS and Android battles, Space, Return or a tap anywhere skips to the result, and then closes it',
+  'In Split fleet, the number of ships can be typed',
 ];
 function setModern(on) { if (!G) return; G.opts.modern = !!on; save(); renderPanel(); draw(); dimPops(); }
 // Full Hoedown (G.opts.hoedown, js/hoedown.js): Delta Tao's own jokes at

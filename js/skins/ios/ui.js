@@ -996,7 +996,8 @@ function pactToggled(G, me, p, pm, buddies, idx) {
   if (pm.buddy(me.id, p.id)) { if (idx === 1) { if (myBud) set('buddies', false); } else if (idx === 0) { if (!myBud) set('buddies', true); } return; }
   if (pm.allied(me.id, p.id)) {
     if (!buddies) { if (idx === 1 && myAlly) set('allies', false); else if (idx === 0 && !myAlly) set('allies', true); return; }
-    if (idx === 0) { if (!myBud) set('buddies', true); }
+    // (the app: Allies, a tap, Declare War, a tap, Buddy?: the first takes the alliance back and the second does not give it again, so asking to be best buddies ended it at End Turn. The patch, `buddyKeepsAlly`, gives it)
+    if (idx === 0) { if (!myBud) set('buddies', true); if (!myAlly && lookFixed(G, 'buddyKeepsAlly')) set('allies', true); }
     else if (idx === 2) { if (myAlly) set('allies', false); }
     else if (idx === 1) { if (myBud) set('buddies', false); else if (!myAlly) set('allies', true); }
     return;
@@ -2782,9 +2783,15 @@ function openSplitRemake(f) {
       const note = UIEl('div', 'ios-bt ios-rlab', { style: `font-size:${bpt(gd.a58 * 0.85)}` }); note.textContent = rtr('Choose ships to move into a new fleet.'); page.append(note);
       for (const key of ks) {
         const d = HO.getDesign(G, f.owner, +key); take[key] = 0;
-        const n = UIEl('span', 'ios-bt ios-rlab', { style: `font-size:${bpt(gd.a58)}` }); n.textContent = '0';
+        const typed = a.modern(), n = typed ? UIEl('input', 'ios-bt ios-rlab', { type: 'text', inputmode: 'numeric', autocomplete: 'off', maxlength: '5', 'aria-label': d.name, style: `font-size:${bpt(gd.a58)};width:3.2em;min-width:0;text-align:center;color:#fff;background:rgba(0,0,60,.6);border:1px solid #4fb8f2;border-radius:4px` }) : UIEl('span', 'ios-bt ios-rlab', { style: `font-size:${bpt(gd.a58)}` });
+        const show = () => { if (typed) n.value = String(take[key]); else n.textContent = String(take[key]); }; show();
         const sw = gd.a88 * 30, box = UIEl('div', 'ios-rslot', { style: `position:relative;width:${bpt(sw)};height:${bpt(30)}` });
-        const sl = ccSlider(sw, (v) => { take[key] = Math.round(Math.fround(v) * f.ships[key]); n.textContent = String(take[key]); }); sl.set(0); box.append(put(sl.el, 0, 4, 0, 0));
+        const sl = ccSlider(sw, (v) => { take[key] = Math.round(Math.fround(v) * f.ships[key]); show(); }); sl.set(0);
+        if (typed) { // (the number typed, a modern convenience, as in the page's own box: js/skins/classic/ui.js openSplit)
+          n.addEventListener('focus', () => n.select()); n.addEventListener('blur', show);
+          n.addEventListener('input', () => { const v = n.value.replace(/\D/g, ''); take[key] = Math.min(f.ships[key], +v || 0); if (v !== n.value || +v > f.ships[key]) n.value = v && String(take[key]); sl.set(take[key] / f.ships[key]); });
+          n.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) L.bk.click(); } });
+        } box.append(put(sl.el, 0, 4, 0, 0));
         const name = UIEl('span', 'ios-bt ios-rlab', { style: `font-size:${bpt(gd.a58)}`, translate: 'no' }); name.textContent = `${d.name} (${f.ships[key]})`;
         page.append(UIEl('div', 'ios-rrowsplit', null, a.shipImgEl(d, 22, f.owner), name, box, n));
       }
