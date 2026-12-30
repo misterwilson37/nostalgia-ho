@@ -334,19 +334,25 @@ W.open = function (id, o) {
 };
 // A button's words and a caption's stand on whole pixels, half the room rounded down, a button's one further left (measured on ten of them, 23 Dec 2026: OK, Cancel, Divide All,
 // Group All, the captions). Done again when a button's word changes (Skip to OK) and when the font has loaded.
+// (a window put in the page by its own code, New Game's: only another language's words need fitting)
+W.fitOther = function (d) { const l = root.HOUI && root.HOUI.lang; if (l && l !== 'en') requestAnimationFrame(() => W.centre(d)); };
 W.centre = function (d) {
+  const other = () => { const G = root.HOAPI && root.HOAPI.G, l = (G && G.opts && G.opts.lang) || (root.HOUI && root.HOUI.lang); return !!l && l !== 'en'; };
   const go = () => {
     const wu = parseFloat(d.style.getPropertyValue('--wu')) || 1; if (!d.isConnected) return;
     for (const b of d.querySelectorAll('button.w31b, .w31cap .t')) {
       const btn = b.tagName === 'BUTTON', s = btn ? b.firstElementChild : b; if (!s || !b.offsetWidth) continue;
+      if (btn && s.dataset.sq) { s.style.cssText = ''; delete s.dataset.sq; }
       const r = document.createRange(); r.selectNodeContents(s); const tw = Math.round(r.getBoundingClientRect().width / wu), w = Math.round(b.getBoundingClientRect().width / wu);
+      // (another language's word, longer than the program's button: narrowed to it, two pixels in from its edges; 30 Dec 2026)
+      if (btn && tw > w - 6 && other()) { b.style.textAlign = 'left'; b.style.paddingLeft = U(b.classList.contains('def') && !b.disabled ? 1 : 2); s.dataset.sq = 1; s.style.cssText = `display:inline-block;white-space:pre;transform-origin:left;transform:scaleX(${((w - 8) / tw).toFixed(3)})`; continue; }
       if (tw >= w) continue;
       b.style.textAlign = 'left'; const at = Math.floor((w - tw) / 2) - (btn ? 1 : 0);
       if (btn) b.style.paddingLeft = U(at - (b.classList.contains('def') && !b.disabled ? 2 : 1)); else b.style.textIndent = U(at);
     }
   };
   // (a check box's words in another language, longer than the program's room for them: narrowed up to what stands to the right of them in its line; 26 Dec 2026)
-  const fitCk = () => { const G = root.HOAPI && root.HOAPI.G; if (!G || !G.opts || !G.opts.lang || G.opts.lang === 'en' || !d.isConnected) return; const D = d.getBoundingClientRect(), wu = parseFloat(d.style.getPropertyValue('--wu')) || 1;
+  const fitCk = () => { if (!other() || !d.isConnected) return; const D = d.getBoundingClientRect(), wu = parseFloat(d.style.getPropertyValue('--wu')) || 1;
     // (and a label of one line that wraps or runs out of its box: on one line, narrowed up to its neighbour)
     for (const c of d.querySelectorAll('.w31s')) { if (!/[^\d\s]{3}/.test(c.textContent) || c.dataset.fit === c.textContent || c.offsetHeight > 26 * wu || !(c.scrollHeight > c.clientHeight + 4 * wu || c.scrollWidth > c.clientWidth + 1)) continue;
       const w = c.textContent, r = c.getBoundingClientRect(); let lim = D.right - 6;

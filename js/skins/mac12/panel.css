@@ -12,7 +12,7 @@
 @font-face { font-family: "Mac Geneva 9"; src: url("../../../assets/skins/dos/fonts/turkish-geneva9.ttf") format("truetype"); font-weight: 400; unicode-range: U+011E-011F, U+0130-0131, U+015E-015F; font-display: block; }
 @font-face { font-family: "Mac Geneva 9"; src: url("../../../assets/skins/dos/fonts/turkish-geneva9bold.ttf") format("truetype"); font-weight: 700; unicode-range: U+011E-011F, U+0130-0131, U+015E-015F; font-display: block; }
 @font-face { font-family: "Mac Geneva 9 Bold"; src: url("../../../assets/skins/dos/fonts/turkish-geneva9bold.ttf") format("truetype"); unicode-range: U+011E-011F, U+0130-0131, U+015E-015F; font-display: block; }
-@font-face { font-family: "Mac Chicago 12"; src: url("../../../assets/skins/dos/fonts/extras-chicago12.ttf") format("truetype"); unicode-range: U+2212, U+00BD, U+00D7, U+2715, U+25B2, U+25BC, U+25C0, U+25C2, U+25B6, U+25B8, U+00C1-00C2, U+00C8, U+00CA-00CF, U+00D2-00D4, U+00D9-00DB, U+201A, U+201E, U+2039-203A; font-display: block; }
+@font-face { font-family: "Mac Chicago 12"; src: url("../../../assets/skins/dos/fonts/extras-chicago12.ttf") format("truetype"); unicode-range: U+2212, U+2318, U+2713, U+00BD, U+00D7, U+2715, U+25B2, U+25BC, U+25C0, U+25C2, U+25B6, U+25B8, U+00C1-00C2, U+00C8, U+00CA-00CF, U+00D2-00D4, U+00D9-00DB, U+201A, U+201E, U+2039-203A; font-display: block; }
 @font-face { font-family: "Mac Geneva 9"; src: url("../../../assets/skins/dos/fonts/extras-geneva9.ttf") format("truetype"); font-weight: 400; unicode-range: U+2212, U+00BD, U+00D7, U+2715, U+25B2, U+25BC, U+25C0, U+25C2, U+25B6, U+25B8, U+00C1-00C2, U+00C8, U+00CA-00CF, U+00D2-00D4, U+00D9-00DB, U+201A, U+201E, U+2039-203A; font-display: block; }
 @font-face { font-family: "Mac Geneva 9"; src: url("../../../assets/skins/dos/fonts/extras-geneva9bold.ttf") format("truetype"); font-weight: 700; unicode-range: U+2212, U+00BD, U+00D7, U+2715, U+25B2, U+25BC, U+25C0, U+25C2, U+25B6, U+25B8, U+00C1-00C2, U+00C8, U+00CA-00CF, U+00D2-00D4, U+00D9-00DB, U+201A, U+201E, U+2039-203A; font-display: block; }
 @font-face { font-family: "Mac Geneva 9 Bold"; src: url("../../../assets/skins/dos/fonts/extras-geneva9bold.ttf") format("truetype"); unicode-range: U+2212, U+00BD, U+00D7, U+2715, U+25B2, U+25BC, U+25C0, U+25C2, U+25B6, U+25B8, U+00C1-00C2, U+00C8, U+00CA-00CF, U+00D2-00D4, U+00D9-00DB, U+201A, U+201E, U+2039-203A; font-display: block; }
@@ -302,6 +302,18 @@ html.macfam:is(.os-system6, .os-system7, .os-system75) #menubar { gap: 1px; }
 html.macfam:is(.os-system6, .os-system7, .os-system75) #menubar .mbtn { padding-left: 6px; padding-right: 6px; }
 html.macfam:is(.os-system6, .os-system7) .dropdown { width: max-content; min-width: 0; max-width: none; }
 html.macfam:is(.os-system6, .os-system7) .dropdown button { white-space: nowrap; }
+/* (the System's own menus, measured in the running 1.2F and 2.0.1, 30 Dec 2026: every row 16 pixels, a separator's too, its line on the row's 9th;
+   the words 15 from the frame, the keys' column 23 before the right edge. A finger keeps the taller rows) */
+@media not all and (pointer: coarse) {
+  html.macfam:is(.os-system6, .os-system7) .dropdown button { height: 16px; line-height: 14px; padding: 0 10px 2px 14px; }
+  html.macfam:is(.os-system6, .os-system7) .dropdown hr { height: 16px; margin: 0; border: 0; background: linear-gradient(#a5a5a5, #a5a5a5) 0 8px / 100% 1px no-repeat; }
+  html.macfam.os-system6 .dropdown hr { background: repeating-linear-gradient(90deg, #000 0 1px, transparent 1px 2px) 0 8px / 100% 1px no-repeat; }
+  html.macfam:is(.os-system6, .os-system7) .dropdown .mkey { width: 23px; margin: 0 -10px 0 12px; }
+}
+html.macfam:is(.os-system6, .os-system7) .dropdown button:disabled { color: #a5a5a5; opacity: 1; }
+/* (System 6 has no grey: every other pixel of the words left out) */
+html.macfam.os-system6 .dropdown button:disabled { color: #000; position: relative; }
+html.macfam.os-system6 .dropdown button:disabled::after { content: ''; position: absolute; inset: 0; background: conic-gradient(#fff 25%, transparent 0 50%, #fff 0 75%, transparent 0) 0 0 / 2px 2px; }
 /* 3.0.1 and 4.0.5 as the original's 640 x 480 System 7.5 screen (html.mac75: js/skins/mac12/ui.js frame75), measured in Jake's 4.0.5 shot 008
    and 3.0.1's shot 012 (the same ResetWindows): the menu bar's 20 rows; the desktop's pattern (System 7.5's: one black dot in four, the next row
    offset by two) between the windows; the map window's frame from (1, 21) to (638, 370), its shadow one pixel right and down, its title bar 17

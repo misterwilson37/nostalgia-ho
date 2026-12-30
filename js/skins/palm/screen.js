@@ -2114,6 +2114,11 @@ function buildScreen() {
     e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat || BUSY.t) return;
     if (PS.hNum > 1) { PS.hNum--; paint(); } else { setForm('G'); a.renderPanel(); }
   }, true);
+  // (Escape goes back to the map from $ and Message History, once nothing lies over them; modern conveniences, Jake, 31 Dec 2026)
+  document.addEventListener('keydown', (e) => {
+    const a = API(); if (e.key !== 'Escape' || e.defaultPrevented || e.repeat || !ON() || (PS.form !== '$' && PS.form !== 'H') || !(a && a.G && a.modern()) || PM.open || PS.alert || PD.on || FS.on || a.UI.modal || document.querySelector('.scrim, .dropdown.open, #handover:not([hidden]), #titlescreen:not([hidden])')) return;
+    e.preventDefault(); e.stopImmediatePropagation(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); toGalaxy();
+  }, true);
   document.addEventListener('keydown', (e) => { if (!ON() || PS.form !== 'H' || PM.open || (API() && API().UI.modal)) return; if (e.key === 'ArrowUp' || e.key === 'PageUp') { PS.hNum++; paint(); e.preventDefault(); } else if (e.key === 'ArrowDown' || e.key === 'PageDown') { PS.hNum--; paint(); e.preventDefault(); } });
   const sc = document.createElement('div'); sc.className = 'palmscroll';
   // (as Palm OS's: an arrow steps one and goes on while it is held, about every 100 ms in the $ form and 300 in the History, which takes it longer to draw; the trough beside the car moves a

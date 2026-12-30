@@ -1574,7 +1574,7 @@ function battleAmiga(b, k) {
   const button = btn(w('skipBattle'), () => { if (done) a.closeModal(); else if (!busy || HO.fixed(G, 'amigaSkipBattle')) skip = true; });
   const body = el('div', { class: 'am-battle' }, c, button);
   amWin(w('battleRep'), body, 'am-wbattle', { onClose: () => { stop = true; } });
-  // Its keys (FUN_0011dc2a, asked between shots, @11e08e and @11e8b0, and on the finished window, @11e59c, after the button reads "Ok, ok" (string 2), until a time runs out (not built: see "What is left")):
+  // Its keys (FUN_0011dc2a, asked between shots, @11e08e and @11e8b0, and on the finished window, @11e59c, after the button reads "Ok, ok" (string 2), until a time runs out: rs.okAfter, the page's clock):
   // a click on the button, or a RAWKEY 0x44 (Return) or 0x43 (Enter on the keypad): Skip, then Ok, ok. Escape (0x45) and Space do nothing, and the page's
   // own Escape shut the window in the middle of the battle (Crossover 65, read 30 Dec 2026). Once it is over, Escape closes it, as every window of the page.
   // With modern conveniences (Crossover 66): Escape and Space skip too, and Space, Return or a tap anywhere on the battle closes the finished one; nothing

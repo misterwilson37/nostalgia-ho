@@ -6422,7 +6422,7 @@ const MODERN_TEXT = [
   'Named stars, in the Ho! menu: the stars players have named, marked with an asterisk in the galaxy, and who named them if they said so',
   'In Split fleet, the number of ships can be typed',
   'In every look, Space answers OK to a message or a question',
-  'On the Palm, Space or Return goes on to the next message',
+  'On the Palm, Space or Return goes on to the next message, and Escape goes back to the map',
 ];
 function setModern(on) { if (!G) return; G.opts.modern = !!on; save(); renderPanel(); draw(); dimPops(); }
 // Full Hoedown (G.opts.hoedown, js/hoedown.js): Delta Tao's own jokes at

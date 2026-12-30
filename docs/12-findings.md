@@ -885,3 +885,5 @@ Smaller stars, the program's own small pictures, the drag line's true size and t
 **The windows (26 Dec 2026).** What 2.0.1's colour windows showed beside the running program holds here where the code is the same: lost battles in the star list, "Battle Date:" on a planet known only from a battle, Build Ships by one click (@112c4a), Battle Speed from 4 (@120c8c): `docs/mac201-findings.md`, "The colour windows beside the running program".
 
 **The fuel alert by touch (26 Dec 2026, Crossover 59):** in the page's own fleet list with 1.2's rules, a fleet dragged by a finger past its fuel gets 1.2's alert, once a session, as by the mouse, and an empty colony ship its own; the remake's "Not enough fuel" box had come up.
+
+**1.2F's About window beside the running program (30 Dec 2026):** the same to the pixel inside its frame, French, in Basilisk II with System 7.5.3; any key closes it in the program too.

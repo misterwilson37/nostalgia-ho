@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The few symbols the Mac pixel fonts (Chicago 12, Geneva 9) and the DOS 8x14 lack, drawn in pixels at the fonts' own scale, so no look falls back to a smoothed face for them:
-U+2212 minus (the font's own hyphen), U+00D7 multiplication sign and U+2715 (a small X), the solid triangles U+25B2 U+25BC U+25C2 U+25B8 and U+25C0 U+25B6 and U+00BD one half (drawn 8 x 9).
+U+2212 minus (the font's own hyphen), U+00D7 multiplication sign and U+2715 (a small X), the solid triangles U+25B2 U+25BC U+25C2 U+25B8 and U+25C0 U+25B6 and U+00BD one half (drawn 8 x 9); in Chicago U+2318 and U+2713, the menus' command key and check mark.
 And the accented capitals and the low and single quotation marks the programs' fonts have only as blanks without width (26 Dec 2026: "Adlandir" lost its letter, a Spanish or German sentence its first
 one): each capital with the accent the same font draws on another letter (acute from its E, grave and dieresis from its A, circumflex from its small e).
 Writes assets/skins/dos/fonts/extras-{chicago12,geneva9,geneva9bold,bios}.ttf; js/os/pixel-fonts.css and system7.css add them by unicode-range.
@@ -28,6 +28,9 @@ def shape(px, dx=0, dy=0): return {(x + dx, y + dy) for x, y in px}
 HALF = ['.#....#.', '##...#..', '.#...#..', '.#..#...', '###.#.##', '...#..#.', '..#..#.#', '..#...#.', '.#...###']  # the one-half sign, 8 x 9, drawn here (top row first)
 def half(): return {(x, 8 - y) for y, r in enumerate(HALF) for x, c in enumerate(r) if c == '#'}
 CAPS = [('Á', 'A', 'acute'), ('Í', 'I', 'acute'), ('Ó', 'O', 'acute'), ('Ú', 'U', 'acute'), ('È', 'E', 'grave'), ('Ì', 'I', 'grave'), ('Ò', 'O', 'grave'), ('Ù', 'U', 'grave'), ('Ë', 'E', 'dier'), ('Ï', 'I', 'dier'), ('Â', 'A', 'circ'), ('Ê', 'E', 'circ'), ('Î', 'I', 'circ'), ('Ô', 'O', 'circ'), ('Û', 'U', 'circ')]
+# (the menus' own two signs, as the running 2.0.1's menus show them, 30 Dec 2026: 9 x 9 and 9 x 8, a pixel in from the left)
+CMD = ['.##...##.', '#..#.#..#', '#..#.#..#', '.#######.', '...#.#...', '.#######.', '#..#.#..#', '#..#.#..#', '.##...##.']; CHECK = ['........#', '.......##', '......##.', '.....##..', '#...##...', '##.##....', '.###.....', '..#......']
+def sign(rows): return {(x + 1, len(rows) - 1 - y) for y, r in enumerate(rows) for x, c in enumerate(r) if c == '#'}
 def build(name, base, asc, desc, k, xh, caps=True):  # xh: the font's x-height in pixels, where the symbols sit
     hy, hadv, f = pixels(base, '-'); g = {}
     cross = {(i, i) for i in range(5)} | {(i, 4 - i) for i in range(5)}
@@ -35,6 +38,7 @@ def build(name, base, asc, desc, k, xh, caps=True):  # xh: the font's x-height i
     g[0xBD] = (half(), 10)
     t = tri(k, True); w = 2 * k + 1; g[0x25B2] = (shape(t, 0, 0), w + 2); g[0x25BC] = (shape(tri(k, False), 0, 0), w + 2)
     s = side(k, False); g[0x25C2] = (s, k + 3); g[0x25C0] = (s, k + 3); r = side(k, True); g[0x25B8] = (r, k + 3); g[0x25B6] = (r, k + 3)
+    if name == 'chicago12': g[0x2318] = (sign(CMD), 11); g[0x2713] = (sign(CHECK), 12)
     if caps:
         P = lambda ch: pixels(base, ch); m = lambda a, b: P(a)[0] - P(b)[0]; acc = {'acute': m('É', 'E'), 'grave': m('À', 'A'), 'dier': m('Ä', 'A'), 'circ': m('ê', 'e')}
         for ch, b, k2 in CAPS:
