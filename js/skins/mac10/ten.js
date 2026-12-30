@@ -459,6 +459,25 @@ window.HOMAC10_BUILD = (K) => {
     const box = K.dlog20(470, 332, label(`Battle at ${s ? s.name : '?'} in ${b.year}`, [8, 16, 24, 320]), roundEl, field.c, line, skipB,
       button('Done', [301, 381, 320, 441], () => a.closeModal(), { def: true }));
     a.modal('', box, { cls: 'mac12 dl20w mac10dlg', label: `Battle at ${s ? s.name : '?'}`, onClose: () => { stop = true; } });
+    // Its keys (Crossover 65 and 66, 30 Dec 2026): no 1.0 program survives, so the Mac's own rule, as 1.2F's code has it (TIMEDOKMODALFILTER): Return and
+    // Enter press the outlined Done once the battle is over, Escape and Return do nothing while it plays (the page's own Escape had shut the window before the result, and Return pressed Skip, where the window put the keyboard);
+    // once it is over Escape closes it, as every window of the page. With modern conveniences: Escape, Space and Return skip, and Space, Return or a tap on
+    // the battle closes the finished one; nothing counts in the half second after the result comes, and a held key counts once.
+    let overAt = 0;
+    const over = () => skipB.disabled, easy = () => !!(a.modern && a.modern()), late = () => performance.now() - overAt >= 500;
+    const doneB = [...box.querySelectorAll('button')].find(x => x.textContent === 'Done');
+    const keys = (e) => {
+      if (!box.isConnected) { removeEventListener('keydown', keys, true); return; }
+      const top = [...document.querySelectorAll('.scrim')].pop(); if (!top || !top.contains(box) || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const ret = e.key === 'Enter', esc = e.key === 'Escape', sp = e.key === ' '; if (!ret && !esc && !sp) return;
+      if (esc && over()) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (e.repeat) return;
+      if (!over()) { if (easy()) skip = true; return; }
+      if ((ret || easy()) && (!easy() || late())) doneB.click();
+    };
+    addEventListener('keydown', keys, true);
+    field.c.addEventListener('click', () => { if (!easy()) return; if (!over()) skip = true; else if (late()) doneB.click(); });
     const say = (t) => { line.textContent = t; };
     // the drawing
     const x = field.x; x.imageSmoothingEnabled = false;
@@ -545,7 +564,7 @@ window.HOMAC10_BUILD = (K) => {
       roundEl.textContent = rounds.length ? `Round ${rounds.length}` : '';
       paint();
       say(lost && !blind ? 'Your ships were destroyed before they could send in a final report. ' + summary() : blind ? line.textContent : summary());
-      skipB.disabled = true; a.battleOver(); // (rs.okAfter's clock starts: js/skins/classic/ui.js)
+      skipB.disabled = true; overAt = performance.now(); a.battleOver(); // (rs.okAfter's clock starts: js/skins/classic/ui.js)
     })();
     return true;
   }
@@ -853,7 +872,8 @@ window.HOMAC10_BUILD = (K) => {
     p.append(a.degText(text)); p.setAttribute('translate', 'no');
     const lines = Math.max(1, Math.ceil(text.length / 38)), Hh = 12 + 16 * lines + 46;
     const ok = button('OK', [Hh - 32, W - 80, Hh - 13, W - 22], () => { a.closeModal(); if (done) done(); }, { def: true });
-    a.modal('', K.dlog20(W, Hh, ok, p), { cls: 'mac12 dl20w mac10dlg', label: text.slice(0, 60) });
+    const dl = K.dlog20(W, Hh, ok, p); dl.setAttribute('data-plain', ''); // (words and buttons alone: Space answers it with modern conveniences, spaceBox below)
+    a.modal('', dl, { cls: 'mac12 dl20w mac10dlg', label: text.slice(0, 60) });
     setTimeout(() => ok.focus(), 0);
     return true;
   }
@@ -871,10 +891,18 @@ window.HOMAC10_BUILD = (K) => {
     // (the remake's "Why?", a modern convenience: js/why.js, at the bottom left, clear of the buttons; Crossover 46)
     const why = a.whyAsk ? a.whyAsk(y, n) : null;
     const wb = why ? button(L10('Why?'), [Hh - 32, 14, Hh - 12, 74], () => a.showWhy(why, () => { if (wb.isConnected) wb.focus(); })) : null;
-    a.modal('', K.dlog20(W, Hh, ...(wb ? [wb] : []), no, go, p), { cls: 'mac12 dl20w mac10dlg', label: text.slice(0, 60) });
+    const dl = K.dlog20(W, Hh, ...(wb ? [wb] : []), no, go, p); dl.setAttribute('data-plain', '');
+    a.modal('', dl, { cls: 'mac12 dl20w mac10dlg', label: text.slice(0, 60) });
     setTimeout(() => go.focus(), 0);
     return true;
   }
+  // Return or Enter with the keyboard on the page, not on the box (a click outside it): the outlined button, as the Mac's Dialog Manager presses it (and the
+  // Enter that Space sends, Crossover 70)
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || e.defaultPrevented || e.target !== document.body) return;
+    const top = [...document.querySelectorAll('.scrim')].pop(), d = top && top.querySelector('[data-plain]'); if (!d) return;
+    const b = d.querySelector('button.def20'); if (b) { e.preventDefault(); b.click(); }
+  });
   // About Spaceward Ho! 1.0…: no copy of 1.0 survives, so its own About box is unknown (the manual names none). This one is the remake's: it says
   // how this version was made and opens the manual it was made from (Jake, 7 Dec 2026). The alerts' box and Chicago 12, as alert10.
   function about10() {
@@ -1046,6 +1074,9 @@ window.HOMAC10_BUILD = (K) => {
     // ("Why?", a modern convenience: js/why.js; the Budget Window draws a losing colony's least share as its black line, p. 24; Fix Spending is in the
     // Galaxy menu with modern conveniences on, menus below; Crossover 46)
     why: () => ({ line: true }),
+    // (Space answers an alert or question as Return does, a modern convenience: js/skins/classic/ui.js, Crossover 70. Return presses the outlined button
+    // wherever the keyboard is, the Mac's own rule, above)
+    spaceBox: () => { const top = [...document.querySelectorAll('.scrim')].pop(), d = top && top.querySelector('[data-plain]'); return d && !d.querySelector('input, select, textarea') ? d : null; },
     showMsgsPref: true, // (Announce Events off: the reports go only to the Report Window, as the page does for a version with that option)
     quietNext: true, // (no "next message" click: 1.0's reports went by unseen, into the Report Window)
     // the colonies-left-short question in the alert above, whatever rules are played (as 1.2's and 2.0.1's looks ask it in ALRT 5060); Full Hoedown's

@@ -1574,6 +1574,24 @@ function battleAmiga(b, k) {
   const button = btn(w('skipBattle'), () => { if (done) a.closeModal(); else if (!busy || HO.fixed(G, 'amigaSkipBattle')) skip = true; });
   const body = el('div', { class: 'am-battle' }, c, button);
   amWin(w('battleRep'), body, 'am-wbattle', { onClose: () => { stop = true; } });
+  // Its keys (FUN_0011dc2a, asked between shots, @11e08e and @11e8b0, and on the finished window, @11e59c, after the button reads "Ok, ok" (string 2), until a time runs out (not built: see "What is left")):
+  // a click on the button, or a RAWKEY 0x44 (Return) or 0x43 (Enter on the keypad): Skip, then Ok, ok. Escape (0x45) and Space do nothing, and the page's
+  // own Escape shut the window in the middle of the battle (Crossover 65, read 30 Dec 2026). Once it is over, Escape closes it, as every window of the page.
+  // With modern conveniences (Crossover 66): Escape and Space skip too, and Space, Return or a tap anywhere on the battle closes the finished one; nothing
+  // counts in the half second after the result comes, and a held key counts once.
+  let doneAt = 0;
+  const easy = () => !!(a.modern && a.modern()), late = () => !done || performance.now() - doneAt >= 500;
+  const keys = (e) => {
+    if (!body.isConnected) { removeEventListener('keydown', keys, true); return; }
+    const top = [...document.querySelectorAll('.scrim')].pop(); if (!top || !top.contains(body) || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const ret = e.key === 'Enter', esc = e.key === 'Escape', sp = e.key === ' '; if (!ret && !esc && !sp) return;
+    if (esc && done) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (e.repeat || !(ret || easy()) || easy() && !late()) return;
+    button.click();
+  };
+  addEventListener('keydown', keys, true);
+  c.addEventListener('click', () => { if (easy() && late()) button.click(); });
   const FONT = { f11: '16px HoFont11, sans-serif', f9: '16px HoFont9, sans-serif', fc9: '16px HoCond9, sans-serif' };
   const text = (t, h, v, f, center) => { x.font = FONT[f || 'f11']; x.fillStyle = '#fff'; x.textAlign = center ? 'center' : 'left'; x.fillText(t, h, v); };
   let seed = (b.id | 0) * 7919 + 13; const rnd = (lo, hi) => { seed = (seed * 16807) % 2147483647; return lo + (seed % (hi - lo + 1)); };
@@ -1659,7 +1677,7 @@ function battleAmiga(b, k) {
   const finish = () => {
     if (stop) return;
     for (const r of b.rounds) for (const ev of r) apply(ev);
-    pop = fPop; done = true; api().battleOver();
+    pop = fPop; done = true; doneAt = performance.now(); api().battleOver();
     [0, 1].forEach(ci => { const o = owners[ci]; if (o == null) return; crossed[ci] = !(b.start.some((u, i) => alive[i] && u.o === o) || (b.planetOwner === o && pop > 0.0005)); });
     // (the program's battle runs until one side has nothing left; a ruleset's can stop with both standing: then no verdict)
     const blind = hidden[0] || hidden[1], lost = crossed[0] && !crossed[1], verdict = won ? 'bWon' : lost ? 'bLost' : null;
@@ -2247,6 +2265,8 @@ function page(doc) {
   TH().quietNext = true;
   // ("Why?" on a puzzling report, a modern convenience: js/why.js; the page puts its button on the card. This look's bars draw no least share, so no line; Crossover 46)
   TH().why = () => ({ line: false });
+  // (Space answers an alert or question as Return does, a modern convenience: js/skins/classic/ui.js, Crossover 70; not a window with a field)
+  TH().spaceBox = () => { const top = [...document.querySelectorAll('.scrim')].pop(), w0 = top && top.querySelector('.am-walert'); return w0 && !w0.querySelector('input, select, textarea') ? w0 : null; };
   stringCursor();
   void a;
 }
@@ -2512,6 +2532,10 @@ function alertWindow(text, buttons, o) {
   win.querySelector('.wtitle').append(gadget('depth', 'Depth', () => a.closeModal()));
   // (Return takes the default button: Abbruch, as the capture has it)
   win.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const d = buttons.find(b => b[2]); if (d) d[1](); } });
+  // (and with the keyboard on the page, after a click outside the alert: the window loop presses the current gadget on Return, FUN_00101916 @101b46-101c00;
+  // Space's Enter comes this way too, Crossover 70)
+  const onPage = (e) => { if (!win.isConnected) { document.removeEventListener('keydown', onPage); return; } if (e.key !== 'Enter' || e.defaultPrevented || e.target !== document.body) return; const top = [...document.querySelectorAll('.scrim')].pop(); if (!top || !top.contains(win)) return; e.preventDefault(); const d = buttons.find(b => b[2]); if (d) d[1](); };
+  document.addEventListener('keydown', onPage);
   const d = win.querySelector('.am-default'); if (d) d.focus();
   if (o.cls && o.cls.includes('am-walertbig')) requestAnimationFrame(() => bigAlertLayout(win));
   return win;

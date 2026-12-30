@@ -1568,6 +1568,16 @@ ones of the English program to be compared. Put side by side with the remake at 
   until "Thanks" is chosen) and Galaxy > Send Message (202bb6: the To / What column of four cells and the 5 x 4 grid of choices: whom,
   i like / i don`t like / i own, Star or Player, which; the ruleset's canned messages, as the DOS skin's chatDos). They were the
   remake's Preferences and its own chat window. Sliders are proportional gadgets with arrows (propSlider), as Construction's.
+- **The battle's and the alerts' keys (30 Dec 2026, Crossovers 65, 66, 70, 71):** the program asks `FUN_0011dc2a` between shots (@11e08e, @11e8b0)
+  and on the finished window (@11e59c, once the button reads "Ok, ok", string 2): a click on the button, or RAWKEY 0x44 (Return) or 0x43 (Enter on the
+  keypad). So Return skips the battle and then closes it; Escape (0x45) and Space do nothing. The page's own Escape had shut the window mid-battle; now
+  Escape does nothing until the battle is over, then closes it as every window of the page. With modern conveniences Escape and Space skip too, and Space,
+  Return or a click on the battle closes the finished one (not in the half second after the result comes; a held key counts once). Alerts: the window
+  loop (`FUN_00101916`) presses the current gadget when Return is let go (0xc3/0xc4, @101bc0); Return on the page, with the keyboard off the alert, now
+  presses its default too, and with modern conveniences Space does what Return does (`spaceBox`). Tried in the page, in both Amiga looks, with and
+  without the conveniences. Space on a button the keyboard is on presses it in every mode: the browser's own, as before. A report card stays where it is
+  behind Preferences, the Report Window and an open menu (71: already so, by the page's `IN_FRONT`). **Not built:** the finished battle closes itself once
+  a time runs out (`DAT_00200042`, from DateStamp in 50ths: 1500, 30 seconds, or prefs +0x40, depending on the player's +0x282, not read); the look waits.
 - **Read in the program, 26 Dec 2026 (Crossover 62):**
   - *The battle's pace.* After each shot the battle's loop waits Delay(the Battle Speed setting) in 50ths of a second (@11edc4: data+0x7254,
     copied from prefs +0x4c by the Battle Speed window, `thunk_FUN_00124f50`; skipped once the battle is skipped), 16 at first. The bolt before it is
