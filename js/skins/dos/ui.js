@@ -1029,7 +1029,9 @@ function battleDos(b, k) {
   // (the button 56 x 28 with the default's two-pixel black frame, which the black window hides: the capture's grey bevel is 52 x 24 at 370, 466 of the screen, the
   // window at 170, 157, and the frame's four corner pixels, which every button of the program leaves out, show white there; measured 16 Dec 2026,
   // v20dos-orig-battle-summary.png; it was a pixel smaller all round)
-  if (!win) { btn = dButton('Skip', 200, 308, 56, 28, onBtn, { hot: -1, def: true }); d = dDialog(456, 364, null, [c, btn], 'Summary of battle'); d.classList.add('dd-black'); } // (placed as every window, by placeDos: 88 from the screen's left, 4 left of its middle)
+  const skipW = window.HOUI && a.G.opts && a.G.opts.lang === 'de' ? 'Ende' : 'Skip'; // (the German DOS 2.0's own word: BattleBox in its DOSHO.EXE)
+  if (win && skipW !== 'Skip') { const sp = btn.querySelector('span'); if (sp) sp.textContent = skipW; }
+  if (!win) { btn = dButton(skipW, 200, 308, 56, 28, onBtn, { hot: -1, def: true }); d = dDialog(456, 364, null, [c, btn], 'Summary of battle'); d.classList.add('dd-black'); } // (placed as every window, by placeDos: 88 from the screen's left, 4 left of its middle)
   // (DOS: Return and Escape skip the shooting, Space doesn't: tried in DOSBox, 30 Dec 2026. Windows: its messages go through IsDialogMessage while it is fought (FUN_1018_08cc), so Return presses the default
   // button, Skip, Escape its Cancel, the same button, and Space the button that has the keyboard: read, not tried)
   battleKeys(c, { over: () => done, press: onBtn, keys: win ? ['Enter', 'Escape', ' '] : ['Enter', 'Escape'] });
@@ -1077,7 +1079,8 @@ function battleDos(b, k) {
     const words = groupWords(gr);
     if (!win) { x.font = C12; x.letterSpacing = x.measureText(words).width > 120 ? '-1px' : '0px'; }
     // (the Windows program, FUN_1018_205f: Small Fonts when the words are over 120 in the window's System font, else the Arial of its panes, cut off at the 120)
-    if (win) { x.save(); x.beginPath(); x.rect(sx0 - (one ? 40 : 0), gy + 40, 120, 14); x.clip(); x.font = "13px 'Win31 System', Arial"; if (x.measureText(words).width > 120) text(words, CAPC[gr.ci], gy + 49, false, true);
+    if (win && g.opts && g.opts.lang && g.opts.lang !== 'en' && (x.font = '9px ' + WPANE, x.measureText(words).width > 118)) { x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(words, CAPC[gr.ci], gy + 50, 118); x.textAlign = 'left'; } // (another language's words, past the program's 120: narrowed, not cut)
+    else if (win) { x.save(); x.beginPath(); x.rect(sx0 - (one ? 40 : 0), gy + 40, 120, 14); x.clip(); x.font = "13px 'Win31 System', Arial"; if (x.measureText(words).width > 120) text(words, CAPC[gr.ci], gy + 49, false, true);
       else { x.font = '11px ' + WPANE; x.fillStyle = '#fff'; x.textAlign = 'left'; x.fillText(words, Math.floor(CAPC[gr.ci] - Math.round(x.measureText(words).width) / 2), gy + 52); } x.restore(); }
     else text(words, CAPC[gr.ci], gy + 51, false, true); if (!win) x.letterSpacing = '0px'; drawStars();
   };
@@ -1853,6 +1856,12 @@ function dText(txt, l, t, o) {
   dAt(e, l, t, o && o.w, 14); if (o && o.w) e.style.overflow = 'hidden'; if (o && o.color) e.style.color = o.color; return e;
 }
 // (the buttons' words in the page's language, the hot letter its first; the two spaces round some words are the templates'. They were English in every language until 26 Dec 2026)
+// (a group's title on its frame's top line; another language's, wider than the frame: narrowed to it. 30 Dec 2026)
+function gTitle(en, l, t, w) {
+  const txt = tx(en), e = window.HOAPI.el('span', { class: 'dd-gtitle', translate: 'no' }, txt), k = 8 * txt.length; // (the DOS font: 8 a letter)
+  if (txt !== en && k > w) { e.style.transformOrigin = 'left'; e.style.transform = `scaleX(${(w / k).toFixed(3)})`; }
+  return dAt(e, l, t, null, 14);
+}
 function dButton(en, l, t, w, h, fn, o) {
   const txt = tx(en); if (txt !== en && o && o.hot > 0) o = Object.assign({}, o, { hot: 0 });
   const a = window.HOAPI, b = a.el('button', { type: 'button', class: 'dd-btn' + (o && o.def ? ' def' : ''), onclick: fn });
@@ -1864,8 +1873,8 @@ function dButton(en, l, t, w, h, fn, o) {
   // 15 Dec 2026; until then the half was rounded up, a pixel left of the program's wherever the two widths' difference is even. The Startup window's three are a pixel
   // further left, floor((button - label) / 2) (o.lead 0: "Open Game" 15 in from 96 (66), "New Game" 12 from 88 (63), v20dos-orig-startup.png); why they differ
   // the captures don't say, and the code that draws them has not been read)
-  const place = () => { if (!b.isConnected) return; const r = b.getBoundingClientRect(), s = sp.getBoundingClientRect(), u = r.width / w; if (!(u > 0)) return;
-    sp.style.display = ''; sp.style.transform = ''; if (txt !== en && s.width > r.width - 10 * u) { sp.style.display = 'inline-block'; sp.style.whiteSpace = 'nowrap'; sp.style.margin = '0'; const w0 = sp.getBoundingClientRect().width, k = Math.min(1, (r.width - 10 * u) / w0); sp.style.position = 'relative'; sp.style.left = '0'; sp.style.transformOrigin = 'left'; sp.style.left = (r.left + 5 * u - sp.getBoundingClientRect().left) + 'px'; sp.style.transform = `scaleX(${k})`; return; } // (a longer word of another language: narrowed to its button)
+  const place = () => { if (!b.isConnected) return; sp.style.display = ''; sp.style.transform = ''; const r = b.getBoundingClientRect(), s = sp.getBoundingClientRect(), u = r.width / w; if (!(u > 0)) return; // (measured without the last narrowing: a second go took it for a fit, 30 Dec 2026)
+    if (txt !== en && s.width > r.width - 10 * u) { sp.style.display = 'inline-block'; sp.style.whiteSpace = 'nowrap'; sp.style.margin = '0'; const w0 = sp.getBoundingClientRect().width, k = Math.min(1, (r.width - 10 * u) / w0); sp.style.position = 'relative'; sp.style.left = '0'; sp.style.transformOrigin = 'left'; sp.style.left = (r.left + 5 * u - sp.getBoundingClientRect().left) + 'px'; sp.style.transform = `scaleX(${k})`; return; } // (a longer word of another language: narrowed to its button)
     const n = Math.round((r.width - s.width) / u), x = Math.round(r.left + (Math.floor(n / 2) + (o && o.lead != null ? o.lead : 1)) * u), d = x - (s.left - (parseFloat(sp.style.left) || 0));
     sp.style.position = 'relative'; sp.style.left = d + 'px'; };
   b.dataset.en = en; b.relabel = (t) => { sp.textContent = tx(t); b.dataset.en = t; place(); }; // (a label that changes, the battle's Skip to OK, is put in again by the same rule)
@@ -2108,7 +2117,7 @@ function createGalaxyDos(f) {
     const dflt = { d_density: ['dense', 'dense'], d_shape: ['ring', 'random'], d_iq: ['average', 'dumb'], d_size: ['medium', 'small'] }[L.sel]; // (the form's untouched choice becomes the program's own: Dense, Random, Dumb, Small)
     if (dflt && sel.value === dflt[0] && [...sel.options].some(o => o.value === dflt[1])) sel.value = dflt[1];
     const vals = [...sel.options].map(o => o.value), frame = dAt(el('div', { class: 'dd-gbox' }), L.box[0], L.box[1], L.box[2], L.box[3]);
-    kids.push(frame, dAt(el('span', { class: 'dd-gtitle', translate: 'no' }, tx(L.label)), L.box[0] + 5, L.box[1] - 6, null, 14));
+    kids.push(frame, gTitle(L.label, L.box[0] + 5, L.box[1] - 6, L.box[2] - 8));
     const cells = L.icons.map((n, i) => {
       const im = a.IMG['dos:i' + n], c = dAt(el('div', { class: 'dd-cell', role: 'option', tabindex: 0 }), L.xs[i], L.y, 56, 56);
       if (im) c.append(dAt(el('img', { src: im.src, alt: '', style: 'image-rendering:pixelated' }), 12, 7, 32, 32));
@@ -2125,7 +2134,7 @@ function createGalaxyDos(f) {
   const comp = field('computers');
   if (comp && comp.value === '4') comp.value = '1'; // (the program opens with one computer player)
   const num = dText(comp ? comp.value : '', 24, 239);
-  kids.push(dAt(el('div', { class: 'dd-gbox' }), 19, 231, 218, 29), dAt(el('span', { class: 'dd-gtitle', translate: 'no' }, tx('Number of Computer Players')), 24, 225, null, 14), num,
+  kids.push(dAt(el('div', { class: 'dd-gbox' }), 19, 231, 218, 29), gTitle('Number of Computer Players', 24, 225, 210), num,
     dSlider(48, 238, 176, 14, 0, 19, comp && /^\d+$/.test(comp.value) ? +comp.value : 4, (n) => { if (comp) { comp.value = String(n); fire(comp); } num.textContent = String(n); }, 'Number of Computer Players'),
     tplButton('Cancel', 33, 15, 8, () => a.closeModal(), { hot: 0 }), tplButton('Create', 49, 15, 8, () => playerEntryDos(), { hot: 1, def: true })); // (CreateGalaxyBox's items, read in DOSHO.EXE's templates 15 Dec 2026)
   // (each name centred on a whole pixel in its 56-pixel cell: text-align centre put an odd leftover on a half pixel, v20dos-orig-n2.png)
@@ -2176,8 +2185,8 @@ function createGalaxyDos(f) {
     const img = a.IMG['dos:d3520'], pic = img ? dAt(el('img', { src: img.src, alt: '', style: 'image-rendering:pixelated' }), 19, 68, 74, 74) : null;
     const join = () => { if (sk) { sk.value = skill; fire(sk); } if (fem) { fem.value = female ? '1' : '0'; fire(fem); } const nm = field('name'); if (nm) { nm.value = name; fire(nm); } a.joinPassword(pw); f.requestSubmit(); };
     swap(384, 210, 128, 126, 'Spaceward Ho! New Player Registration', [dText(tx('Your Name:') + name, 16, 29), dText(tx('Password:') + pw, 224, 29), pic,
-      dAt(el('div', { class: 'dd-gbox' }), 123, 63, 106, 85), dAt(el('span', { class: 'dd-gtitle', translate: 'no' }, tx('Skill Level')), 128, 57, null, 14), ...rows,
-      dAt(el('div', { class: 'dd-gbox' }), 259, 63, 90, 43), dAt(el('span', { class: 'dd-gtitle', translate: 'no' }, tx('Sex')), 264, 57, null, 14), ...sexes,
+      dAt(el('div', { class: 'dd-gbox' }), 123, 63, 106, 85), gTitle('Skill Level', 128, 57, 98), ...rows,
+      dAt(el('div', { class: 'dd-gbox' }), 259, 63, 90, 43), gTitle('Sex', 264, 57, 82), ...sexes,
       dButton('Cancel', 80, 168, 72, 28, () => a.closeModal(), { hot: 0 }), dButton('Join', 232, 168, 72, 28, join, { hot: 0, def: true })], 'Spaceward Ho! New Player Registration');
   }
 }
