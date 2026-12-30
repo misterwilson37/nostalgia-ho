@@ -6245,6 +6245,7 @@ const MODERN_TEXT = [
   'In the 5.0.5, Palm, iOS and Android battles, Space, Return or a tap anywhere skips to the result, and then closes it',
   'In Split fleet, the number of ships can be typed',
   'In the 5.0.5, Palm, iOS and Android looks, Space answers OK to a message or a question',
+  'On the Palm, Space or Return goes on to the next message',
 ];
 function setModern(on) { if (!G) return; G.opts.modern = !!on; save(); renderPanel(); draw(); dimPops(); }
 // Full Hoedown (G.opts.hoedown, js/hoedown.js): Delta Tao's own jokes at

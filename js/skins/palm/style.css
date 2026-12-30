@@ -63,7 +63,7 @@ html.palmscr.palmmoney #panel .barrow { pointer-events: auto; }
 /* H (tFRM 2200): drawn in the screen's picture; its taps go to one layer over the left part (buttons, scroll bar) */
 .palmhisthit { display: none; }
 html.palmscr.palmhist .palmhisthit { display: block; position: absolute; left: 0; top: 0; width: calc((143 + var(--pdx, 0)) * var(--pp) * 1px); height: 100%; z-index: 5; }
-html.palmscr.palmhist #mapwrap { visibility: hidden; }
+html.palmscr.palmhist:not(.palmhistbox) #mapwrap { visibility: hidden; }
 /* the turn's reports are the Message History's (H): the page's report cards are not shown on the Palm screen */
 html.palmscr #msg .card { display: none; }
 /* Creation (tFRM 1200) and the Palm forms to come: drawn on the Palm screen, which comes in front of the title screen and the page's
@@ -104,3 +104,5 @@ html.palmscr #autostop { display: none; }
 html.palmscr.palmmoney.palmtech.palmradfull .palmradhit { display: block; position: absolute; left: 0; top: calc(135px * var(--pp)); width: calc(143px * var(--pp)); height: calc(13px * var(--pp)); z-index: 7; cursor: pointer; }
 /* Typed chat in a game that has it (js/chat.js; the Palm's own games have none): a Palm form, its blue title and rounded frame */
 html.palmscr #hochat, html.skin-palm #hochat { --hc-bg: #fff; --hc-ink: #000; --hc-line: #330099; --hc-title: #330099; --hc-titleink: #fff; border: 2px solid #330099; border-radius: 5px; box-shadow: none; overflow: hidden; }
+/* (a form on a grown screen stands in its middle: its fields and its way out go with it; --fox, --foy: js/skins/palm/screen.js placeInputs) */
+.palmname, .palmbsname, .palmpdinput, .palmfind, .palmformclose, .palminf { translate: calc(var(--fox, 0) * var(--pp, 1) * 1px) calc(var(--foy, 0) * var(--pp, 1) * 1px); }

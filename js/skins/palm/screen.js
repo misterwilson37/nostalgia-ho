@@ -122,7 +122,9 @@ function fbInit() {
 }
 const clear = () => { const d = img.data; for (let i = 0; i < d.length; i += 4) { d[i] = d[i + 1] = d[i + 2] = 0; d[i + 3] = 0; } };
 let CLIPB = Infinity; // (a lower clip, while a list is drawn into its window: the $ bars)
-function px(x, y, c) { if (x < 0 || y < 0 || x >= PS.W || y >= PS.H || y >= CLIPB) return; const i = (y * PS.W + x) * 4, d = img.data; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; }
+// (on a grown screen a form, an alert or Find is the Palm's own 160 x 160 screen, or the part of it that it covers, set down in the middle of it: BX, while it is being drawn. Jake, 30 Dec 2026)
+let BX = null;
+function px(x, y, c) { if (x < 0 || y < 0 || x >= (BX ? 160 : PS.W) || y >= (BX ? 160 : PS.H) || y >= CLIPB) return; const i = BX ? ((y + BX.y) * PS.W + x + BX.x) * 4 : (y * PS.W + x) * 4, d = img.data; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; }
 function fill(x, y, w, h, c) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) px(i, j, c); }
 // Palm OS's rounded rectangles: the corner's pixels as the captures show them (the map's
 // corner of 7: 4, 2, 1, 1); `inset(k)` the row k from the top or bottom edge
@@ -350,8 +352,8 @@ function stripCut(s, w) {
   return s.slice(0, Math.max(0, L - t - 2)) + '\u2026' + s.slice(p, p + t);
 }
 function invPx(x, y) {
-  if (x < 0 || y < 0 || x >= PS.W || y >= PS.H) return;
-  const i = (y * PS.W + x) * 4, d = img.data; px(x, y, invert([d[i], d[i + 1], d[i + 2]]) || BLACK);
+  if (x < 0 || y < 0 || x >= (BX ? 160 : PS.W) || y >= (BX ? 160 : PS.H)) return;
+  const i = BX ? ((y + BX.y) * PS.W + x + BX.x) * 4 : (y * PS.W + x) * 4, d = img.data; px(x, y, invert([d[i], d[i + 1], d[i + 2]]) || BLACK);
 }
 function invLine(x, y, n, dir) { for (let k = 0; k <= n; k++) invPx(x + dir * k, y + k); }
 
@@ -363,13 +365,21 @@ function paint0() {
   de.classList.toggle('palmradfull', PS.form === '$' && PS.tab === 'tech' && radFull());
   if (PS.form === 'creation' && CR.f && !CR.away) de.classList.add('palmform', 'palmcreation'); else de.classList.remove('palmcreation'); // (back from a form its menu opened)
   // (the shape picture is laid on after; the bar with its shadow and the pull-down with its margin and shadow are put back over it)
-  if (PS.form === 'creation') { clear(); paintCreation(a); drawMenus(); drawAlert(); fbCtx.putImageData(img, 0, 0); if (CR.pic) { fbCtx.imageSmoothingEnabled = false; fbCtx.drawImage(CR.pic, 2, 29); if (PM.open) { const g = menuGeom()[PM.m]; fbCtx.putImageData(img, 0, 0, 0, 0, PS.W, 15); fbCtx.putImageData(img, 0, 0, g.dx - 1, 14, g.dw + 3, g.dh + 3); } if (PS.alert && !PS.alert.tips) { const t = alertGeom().top; fbCtx.putImageData(img, 0, 0, 0, t, PS.W, PS.H - t); } } alertIcon(); return; } // (an alert over Creation: over the galaxy's picture too)
-  if (PS.form === 'build' && a.G) { clear(); paintBuild(a); drawAlert(); fbCtx.putImageData(img, 0, 0); alertIcon(); return; }
-  if (PS.form === 'organize' && a.G) { clear(); paintOrganize(a); drawAlert(); fbCtx.putImageData(img, 0, 0); alertIcon(); return; }
-  if (PS.form === 'prefs') { clear(); paintPrefs(); fbCtx.putImageData(img, 0, 0); return; }
-  if (PS.form === 'autoplay') { clear(); paintAutoPlay(); fbCtx.putImageData(img, 0, 0); return; }
-  if (PS.form === 'battle' && a.G && BT.b) { clear(); paintBattle(); fbCtx.putImageData(img, 0, 0); return; }
-  if (PS.form === 'pd' && PD.on) { clear(); pdPaint(); drawAlert(); fbCtx.putImageData(img, 0, 0); alertIcon(); return; }
+  const full = PS.form === 'creation' ? () => { paintCreation(a); drawMenus(); } : PS.form === 'build' && a.G ? () => paintBuild(a) : PS.form === 'organize' && a.G ? () => paintOrganize(a) : PS.form === 'prefs' ? paintPrefs
+    : PS.form === 'autoplay' ? paintAutoPlay : PS.form === 'battle' && a.G && BT.b ? paintBattle : PS.form === 'pd' && PD.on ? pdPaint : null;
+  placeInputs();
+  if (full) {
+    clear(); const b = formBox(); if (b) underForm(a);
+    inBox(b, () => { full(); if (b) formEdge(b); if (/^(creation|build|organize|pd)$/.test(PS.form)) drawAlert(); });
+    fbCtx.putImageData(img, 0, 0);
+    if (PS.form === 'creation' && CR.pic) {
+      const X = b ? b.x : 0, Y = b ? b.y : 0; fbCtx.imageSmoothingEnabled = false; fbCtx.drawImage(CR.pic, X + 2, Y + 29);
+      if (PM.open) { const g = menuGeom()[PM.m]; fbCtx.putImageData(img, 0, 0, X, Y, 160, 15); fbCtx.putImageData(img, 0, 0, X + g.dx - 1, Y + 14, g.dw + 3, g.dh + 3); }
+      if (PS.alert && !PS.alert.tips) { const t = alertGeom().top; fbCtx.putImageData(img, 0, 0, X, Y + t, 160, 160 - t); } // (an alert over Creation: over the galaxy's picture too)
+    }
+    if (/^(creation|build|organize|pd)$/.test(PS.form)) alertIcon();
+    return;
+  }
   if (!a.G) return;
   const G = a.G, ME = a.ME, UI = a.UI;
   // the selection's changes pick the strip's mode: a star picked shows the star, a fleet picked (its dot on the map) the ships
@@ -379,7 +389,13 @@ function paint0() {
   if (G.palmHistTurn !== G.turn) keepHistory(a);
   clear();
   if (PS.form === '$') { paintMoney(a, G, ME); finishPaint(G); return; }
+  const hb = histBox(); de.classList.toggle('palmhistbox', PS.form === 'H' && !!hb);
+  if (PS.form === 'H' && hb) { paintGalaxy(G, ME, UI); inBox(hb, () => { paintHistory(a, G, ME); formEdge(hb, 154); }); finishPaint(G); return; }
   if (PS.form === 'H') { paintHistory(a, G, ME); finishPaint(G); return; }
+  paintGalaxy(G, ME, UI);
+  finishPaint(G);
+}
+function paintGalaxy(G, ME, UI) {
   // (the map's corners: T.mapUnder, under the stars)
   fill(MW(), 0, 17, PS.H, WHITE);
   // the strip (FUN_0003b230)
@@ -390,16 +406,45 @@ function paint0() {
     if (PS.mode === 'planet') stripPlanet(G, ME, UI.sel);
     else stripFleets(G, ME, UI.sel, PS.mode === 'sats');
   }
-  finishPaint(G);
+}
+// ---------- a form on a grown screen (modern conveniences) ----------
+// Its place: the whole 160 x 160 in the middle, with a margin (as much of 4 as there is room for) and the dialogs' own frame round it; a form or an alert that covers only the screen's foot is put in the middle itself.
+// (Message History too, its 143 and its scroll bar, over the map: on the handheld it is the whole screen beside the buttons, capture 015, and as wide as a window it was all white. Jake, 30 Dec 2026. In a window too narrow for that it stays whole)
+const histBox = () => (PS.grow && MW() >= 158 ? { x: (MW() - 154) >> 1, y: (DY - Math.max(0, Math.min(4, DY - 4))) >> 1, pad: Math.min(4, ((MW() - 154) >> 1) - 2), foot: Math.max(0, Math.min(4, DY - 4)) } : null);
+const FULL_FORMS = ['creation', 'build', 'organize', 'prefs', 'autoplay', 'battle', 'pd'];
+const midBox = (top) => (PS.grow ? { x: DX >> 1, y: Math.max(-top, ((PS.H - (160 - top)) >> 1) - top) } : null);
+function formBox() {
+  if (!PS.grow || !FULL_FORMS.includes(PS.form)) return null;
+  const pad = Math.max(0, Math.min(4, (DX >> 1) - 2)), foot = Math.max(0, Math.min(4, DY - 4)); return { x: DX >> 1, y: (DY - foot) >> 1, pad, foot };
+}
+const alertBox = () => (!PS.grow || !PS.alert ? null : formBox() || midBox(PS.alert.tips ? 0 : alertGeom().top));
+const overBox = () => (FS.on ? midBox(fsTop()) : PD.on && PD.overlay ? midBox(pdF().frame[1] - 2) : formBox()); // (what the form's own taps and fields are measured from)
+function inBox(b, f) { const was = BX; BX = b || was; try { f(); } finally { BX = was; } }
+function placeInputs() { const b = overBox(); de.style.setProperty('--fox', String(b ? b.x : 0)); de.style.setProperty('--foy', String(b ? b.y : 0)); }
+// (the margin and the frame; none round a form that draws its own, Preferences' kind; a title bar right across the form goes on across the margin)
+function formEdge(b, w = 160) {
+  const d = img.data, at = (x, y) => ((y + b.y) * PS.W + x + b.x) * 4, is = (x, y) => { const i = at(x, y); return d[i] === PUSHED[0] && d[i + 1] === PUSHED[1] && d[i + 2] === PUSHED[2]; };
+  if (is(0, 80) && is(w - 1, 80)) return;
+  const put = (x, y, c) => { const X = x + b.x, Y = y + b.y; if (X < 0 || Y < 0 || X >= PS.W || Y >= PS.H) return; const i = (Y * PS.W + X) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; };
+  const l = -b.pad, r = w + b.pad, e = 160 + b.foot;
+  for (let y = 0; y < e; y++) { const c = y < 160 && is(0, y) && is(w - 1, y) ? PUSHED : WHITE; for (let x = l; x < 0; x++) put(x, y, c); for (let x = w; x < r; x++) put(x, y, c); if (y >= 160) for (let x = 0; x < w; x++) put(x, y, WHITE); }
+  for (let y = -2; y < e + 2; y++) for (let x = l - 2; x < r + 2; x++) if ((y < 0 || y >= e || x < l || x >= r) && !((x === l - 2 || x === r + 1) && (y === -2 || y === e + 1))) put(x, y, PUSHED);
+}
+// (the screen it was opened from, round it: the map's, $'s or H's, whose buttons wait until the form is put away)
+function underForm(a) {
+  if (!a.G) return; const f = PS.form, L = PS.log; PS.log = null; PS.form = PS.prevForm === '$' || PS.prevForm === 'H' ? PS.prevForm : 'G';
+  try { if (PS.form === '$') paintMoney(a, a.G, a.ME); else if (PS.form === 'H' && !histBox()) paintHistory(a, a.G, a.ME); else paintGalaxy(a.G, a.ME, a.UI); formButtons(a.G); } finally { PS.form = f; PS.log = L; }
 }
 // the buttons a form has (tFRM 1400: all; tFRM 1600: G $ H E), the year, the menus
 const FORM_BUTTONS = { G: [1405, 1403, 1404, 1402, 1408, 1406, 1407], $: [1405, 1403, 1404, 1406], H: [1405, 1403, 1404, 1406], creation: [], build: [], organize: [], prefs: [], autoplay: [], battle: [], pd: [] };
-function finishPaint(G) {
+function formButtons(G) {
   for (const [id, l, x0, y0] of BUTTONS) if (FORM_BUTTONS[PS.form].includes(id)) pushButton(btnLabel(id, l), ...at(id, x0, y0), (id === 1406 && autoOn()) || (id === 1405 && PS.form === 'G' && !PS.held) || (id === 1403 && PS.form === '$') || (id === 1404 && PS.form === 'H') || (id === 1407 && PS.strip) || id === PS.held);
   year(G.year);
-  drawFind();
-  if (PD.on && PD.overlay) pdPaint();
-  drawAlert();
+}
+function finishPaint(G) {
+  formButtons(G);
+  if (FS.on) inBox(overBox(), drawFind); else if (PD.on && PD.overlay) inBox(overBox(), pdPaint);
+  inBox(alertBox(), drawAlert);
   drawMenus();
   fbCtx.putImageData(img, 0, 0);
   alertIcon();
@@ -410,7 +455,10 @@ function finishPaint(G) {
   if (PS.form === 'H' && PS.hPic && !PM.open) {
     // (a form or an alert open over it covers it from its top down: Congratulation! on the Palm, 24 Dec 2026)
     const cut = Math.min(PD.on && PD.overlay ? pdF().frame[1] - 2 : PS.H, PS.alert ? PS.alert.tips ? 0 : alertGeom().top : PS.H);
-    fbCtx.save(); fbCtx.beginPath(); fbCtx.rect(0, 0, PS.W, Math.max(0, cut)); fbCtx.clip();
+    fbCtx.save(); fbCtx.beginPath();
+    if (PS.grow) { fbCtx.rect(0, 0, PS.W, PS.H); for (const [b, t] of [[PD.on && PD.overlay && overBox(), PD.on && PD.overlay ? pdF().frame[1] - 2 : 0], [alertBox(), PS.alert && !PS.alert.tips ? alertGeom().top : 0]]) if (b) fbCtx.rect(b.x, b.y + t, 160, 160 - t); fbCtx.clip('evenodd'); }
+    else { fbCtx.rect(0, 0, PS.W, Math.max(0, cut)); fbCtx.clip(); }
+    const hb = histBox(); if (hb) fbCtx.translate(hb.x, hb.y);
     fbCtx.imageSmoothingEnabled = false; fbCtx.drawImage(PS.hPic.im, PS.hPic.x, PS.hPic.y);
     // (0x13434-0x1355c: a technology's new level in ledFont, NFNT 10003, at the place + (2, 18): winMask in entry 0 then winOverlay
     // in entry 4, the same glyphs at the same place, so red figures over the picture)
@@ -527,10 +575,10 @@ function scrollBar(X, Y, value, max, h = 60, page = 0) {
   for (let k = 0; k < 4; k++) { fill(X + 3 - k, Y + 1 + k, 1 + 2 * k, 1, BLACK); fill(X + 3 - k, Y + h - 2 - k, 1 + 2 * k, 1, BLACK); }
   for (let y = Y + 6; y <= Y + h - 7; y++) { if ((X + 3 + y) % 2) px(X + 3, y, BLACK); else { px(X + 2, y, BLACK); px(X + 4, y, BLACK); } }
   const ch = page ? Math.floor((h - 12) * page / (max + page)) : 10, cy = Y + 6 + Math.floor((h - 12 - ch) * Math.max(0, Math.min(1, max > 0 ? value / max : 0)));
-  if (X === 145 + DX) PS.car = [cy, cy + ch]; // (the strip's own bar, for its taps)
+  if (X === 145 + DX || (BX && PS.form === 'H')) PS.car = [cy, cy + ch]; // (the strip's own bar, for its taps)
   fill(X + 2, Math.max(Y + 5, cy - 1), 3, ch + 2, WHITE); fill(X + 2, cy, 3, ch, BLACK);
 }
-function scrollHit() { const e = document.querySelector('.palmscroll'); if (e) { e.style.display = ON() && ((PS.form === '$' && PS.scrollOn) || PS.form === 'H') ? 'block' : 'none'; e.style.left = `calc(${145 + DX}px * var(--pp))`; } }
+function scrollHit() { const e = document.querySelector('.palmscroll'); if (e) { e.style.display = ON() && ((PS.form === '$' && PS.scrollOn) || PS.form === 'H') ? 'block' : 'none'; const b = PS.form === 'H' && histBox(); e.style.left = `calc(${b ? 145 + b.x : 145 + DX}px * var(--pp))`; e.style.top = b ? `calc(${97 + b.y}px * var(--pp))` : ''; } }
 // a tap on a name (FUN_00049496: the list's (2, 70, 135, 85), x under 50; row (y - 70) / 13 plus the scroll, rows 2 on the colonies, 3
 // above where they are drawn): the colony picked and centred (Auto-Zoom: 12), the Galaxy form
 function moneyTap(x, y) {
@@ -623,11 +671,11 @@ function historyButtons(a, G, m) {
   return out;
 }
 function paintHistory(a, G, ME) {
-  const RW = MW(), L = history(G), N = L.length;
+  const RW = BX ? 143 : MW(), SH = BX ? 160 : PS.H, L = history(G), N = L.length;
   PS.hNum = Math.max(1, Math.min(PS.hNum, N || 1));
   const m = N ? L[N - PS.hNum] : null;
-  fill(0, 0, RW, PS.H, WHITE); fill(RW, 0, 17, PS.H, WHITE);
-  frame(1, 1, RW - 2, PS.H - 2, BLACK, true);
+  fill(0, 0, RW, SH, WHITE); fill(RW, 0, BX ? 11 : 17, SH, WHITE);
+  frame(1, 1, RW - 2, SH - 2, BLACK, true);
   text(TL('Message History'), 5, 2, BLACK, true);
   if (N) text(TL('%d of %d').replace(/%[ds]/, PS.hNum).replace(/%[ds]/, N), 102, 2, BLACK);
   if (m) {
@@ -644,7 +692,7 @@ function paintHistory(a, G, ME) {
     PS.hButtons = historyButtons(a, G, m);
     for (const b of PS.hButtons) button(b.label, b.x, b.y, b.w);
   } else { PS.hPic = null; PS.hButtons = []; }
-  scrollBar(145 + DX, 97, N - PS.hNum, Math.max(1, N - 1));
+  scrollBar(BX ? 145 : 145 + DX, 97, N - PS.hNum, Math.max(1, N - 1));
   scrollHit();
 }
 // Go See on a message with no star (FUN_00040232 on 2207, record +0x14a = -1: FUN_00041604, its flag d3 = 1): the credits (1000-1002,
@@ -664,8 +712,9 @@ function goSeeNoStar(a, G, m) {
 }
 function historyTap(x, y) {
   const a = API(); if (!a || !a.G) return;
-  const L = history(a.G), m = L[L.length - PS.hNum], G = a.G;
-  if (x >= 145 + DX && x <= 151 + DX && y >= 97 && y <= 156) { PS.hNum += y < 127 ? 1 : -1; paint(); return; }
+  const L = history(a.G), m = L[L.length - PS.hNum], G = a.G, hb = histBox(), sx = hb ? 145 : 145 + DX;
+  if (hb) { x -= hb.x; y -= hb.y; if (x < -hb.pad - 2 || x >= 156 + hb.pad || y < -2 || y >= 162 + hb.foot) { setForm('G'); a.renderPanel(); return; } } // (a tap on the map round it puts it away)
+  if (x >= sx && x <= sx + 6 && y >= 97 && y <= 156) { PS.hNum += y < 127 ? 1 : -1; paint(); return; }
   // (FUN_00040aee: a tap in (1, 1)-(141, 158) not on a shown button presses 2207, Go See or Research, whether it shows or not)
   const b = (PS.hButtons || []).find(b => x >= b.x - 1 && x <= b.x + b.w && y >= b.y - 1 && y <= b.y + 12) || (x >= 1 && x <= 141 && y >= 1 && y <= 158 ? (PS.hButtons || []).find(b => b.id === 'gosee' || b.id === 'research') : null);
   if (!b || !m) return;
@@ -705,7 +754,7 @@ function popupList(L, items, chosen) {
 // a form's title (Palm OS 4.1; measured first on capture 010, corrected on the emulator's exact frame of the Creation, 22 Dec 2026): the
 // title tab #330099 from 0, its words' width + 5 wide, 13 high, its top row cut at both corners; the words in boldFont, white, at (3, 2);
 // a 2-pixel rule under it across the screen
-function formTitle(t) { const w = width(t, true) + 5; fill(1, 0, w - 2, 1, PUSHED); fill(0, 1, w, 12, PUSHED); fill(0, 13, PS.W, 2, PUSHED); text(t, 3, 2, WHITE, true); }
+function formTitle(t) { const w = width(t, true) + 5; fill(1, 0, w - 2, 1, PUSHED); fill(0, 1, w, 12, PUSHED); fill(0, 13, 160, 2, PUSHED); text(t, 3, 2, WHITE, true); }
 
 // ---------- Creation (tFRM 1200; FUN_00037a9e, FUN_00037e00, FUN_0003825a, FUN_000384e0) ----------
 // Drawn from the form's resource (js/skins/palm/forms.js) over the page's own New Game form, whose fields it reads and writes (the page
@@ -725,7 +774,7 @@ const CR_POP = { 1209: ['o_shape', 1208], 1210: ['computers', 1226], 1211: ['o_y
 const CR_SLIDE = { 1233: ['o_iq', 50], 1234: ['o_density', 0], 1235: ['o_size', 0] };
 function paintCreation(a) {
   const F = window.PALMFORMS.forms[1200], byId = (id) => F.objects.find(o => o.id === id);
-  fill(0, 0, PS.W, PS.H, WHITE);
+  fill(0, 0, 160, 160, WHITE);
   formTitle(TL('Creation'));
   for (const o of F.objects) {
     if (o.type === 'label') text(TL(o.text), o.frame[0], o.frame[1], BLACK, o.font === 1);
@@ -802,7 +851,7 @@ function closeCreation() { CR.f = null; CR.open = null; formRole(null); de.class
 // at the foot less 19.
 const ALERT_ICON = { information: 10004, confirmation: 10005, warning: 10006, error: 10007 };
 // (the icon, a picture drawn over the screen once it is put on the canvas: every form's way of painting)
-function alertIcon() { if (PS.alert && PS.alert.iconAt) { const im = API().IMG['palm:os' + ALERT_ICON[PS.alert.type]]; if (im && im.width) { fbCtx.imageSmoothingEnabled = false; fbCtx.drawImage(im, ...PS.alert.iconAt); } } }
+function alertIcon() { if (PS.alert && PS.alert.iconAt) { const im = API().IMG['palm:os' + ALERT_ICON[PS.alert.type]]; if (im && im.width) { fbCtx.imageSmoothingEnabled = false; const b = alertBox(), [x, y] = PS.alert.iconAt; fbCtx.drawImage(im, x + (b ? b.x : 0), y + (b ? b.y : 0)); } } }
 // the remake's own question in the alert's look (its own title, words and buttons, centred; buttons that don't fit on one row go on to
 // another, 17 higher); Enter takes the first button, Escape the last
 function palmAsk(title, msg, buttons, done, type) {
@@ -828,12 +877,12 @@ T.notice = (text, then) => (ON() ? palmAlert(2300, [text], () => { if (then) the
 T.alertBox = (paras, lang) => (ON() && palmAlert(2300, [paras.join(' ')]) ? { remove() {}, isConnected: false } : prevAlertBox ? prevAlertBox(paras, lang) : null);
 function alertGeom() {
   const A = PS.alert; let x = 7, row = 0;
-  const bs = A.buttons.map(t => { const w = Math.max(36, width(t) + 6); if (x > 7 && x + w > PS.W - 7) { x = 7; row++; } const b = { t, x, w, row }; x += w + 6; return b; });
-  const h = 49 + 11 * A.lines.length + 17 * row, top = PS.H - h;
-  for (const b of bs) b.y = PS.H - 19 - 17 * (row - b.row);
+  const bs = A.buttons.map(t => { const w = Math.max(36, width(t) + 6); if (x > 7 && x + w > 160 - 7) { x = 7; row++; } const b = { t, x, w, row }; x += w + 6; return b; });
+  const h = 49 + 11 * A.lines.length + 17 * row, top = 160 - h;
+  for (const b of bs) b.y = 160 - 19 - 17 * (row - b.row);
   // (the remake's own questions, palmAsk: each row centred; the Palm's alerts keep theirs from x 7, as the captures show)
-  if (A.center) for (let r = 0; r <= row; r++) { const R = bs.filter(b => b.row === r), w = R[R.length - 1].x + R[R.length - 1].w - R[0].x, d = Math.floor((PS.W - w) / 2) - R[0].x; for (const b of R) b.x += d; }
-  return { h, top, bs, by: PS.H - 19 };
+  if (A.center) for (let r = 0; r <= row; r++) { const R = bs.filter(b => b.row === r), w = R[R.length - 1].x + R[R.length - 1].w - R[0].x, d = Math.floor((160 - w) / 2) - R[0].x; for (const b of R) b.x += d; }
+  return { h, top, bs, by: 160 - 19 };
 }
 // a modal form's frame (Palm OS 4.1's, as the alerts and Preferences show it): a title bar with round top corners, a 2-pixel frame
 // with round bottom corners, all #330099
@@ -851,7 +900,7 @@ function modalFrame(top, W, H) {
 // known, so a form that fills the screen draws none of it)
 function bareFrame(x, y, w, h, c) {
   c = c || PUSHED;
-  if (x <= 0 && y <= 0 && x + w >= PS.W && y + h >= PS.H) return;
+  if (x <= 0 && y <= 0 && x + w >= (BX ? 160 : PS.W) && y + h >= (BX ? 160 : PS.H)) return;
   fill(x, y - 2, w, 1, c); fill(x - 1, y - 1, w + 2, 1, c); fill(x - 2, y, 2, h, c); fill(x + w, y, 2, h, c);
   fill(x - 2, y, 3, 1, c); fill(x + w - 1, y, 3, 1, c); fill(x - 2, y + h - 1, 3, 1, c); fill(x + w - 1, y + h - 1, 3, 1, c);
   fill(x - 1, y + h, w + 2, 1, c); fill(x, y + h + 1, w, 1, c);
@@ -859,8 +908,8 @@ function bareFrame(x, y, w, h, c) {
 function drawAlert() {
   const A = PS.alert; if (!A) return;
   if (A.tips) return drawTips(A);
-  const { top, bs, by } = alertGeom(), W = PS.W;
-  modalFrame(top, W, PS.H);
+  const { top, bs, by } = alertGeom(), W = 160;
+  modalFrame(top, W, 160);
   const tw = width(A.title, true); text(A.title, Math.floor((W - tw) / 2), top + 2, WHITE, true);
   A.lines.forEach((ln, i) => text(ln, 34, top + 21 + 11 * i, BLACK, true));
   for (const b of bs) button(b.t, b.x, b.y, b.w);
@@ -945,8 +994,8 @@ function bsCosts(a) {
 }
 function paintBuild(a) {
   const H = window.HO, G = a.G, p = G.players[a.ME], s = G.stars[BS.sid], D = bsDesigns(G, p), Y = 2;
-  fill(0, 0, PS.W, PS.H, WHITE);
-  fill(0, 0, PS.W, 14, PUSHED); const t = TL('Build Ships'); text(t, Math.ceil((PS.W - width(t, true)) / 2), 2, WHITE, true);
+  fill(0, 0, 160, 160, WHITE);
+  fill(0, 0, 160, 14, PUSHED); const t = TL('Build Ships'); text(t, Math.ceil((160 - width(t, true)) / 2), 2, WHITE, true);
   INFO_ICON.forEach((row, j) => { for (let i = 0; i < 12; i++) if (row[i] === '1') px(147 + i, 2 + j, WHITE); });
   // the list
   frame(1, 15 + Y, 86, 44, BLACK, false);
@@ -978,7 +1027,7 @@ function paintBuild(a) {
   { const t = TL('Allow Debt'), b = width(t, true) <= 73; text(t, 18, 74 + Y, BLACK, b, 73); } // (a longer language's in the plain font)
   // C and S, the box
   for (const [l, x, on] of [['C', 94, BS.view === 'C'], ['S', 106, BS.view === 'S']]) pushButton(l, x, 90 + Y, on, false);
-  fill(0, 89 + Y, 91, 1, BLACK); fill(90, 89 + Y, 1, PS.H - 89 - Y, BLACK); // (FUN_00042902: (0, 89)-(90, 89), (90, 89) down, in the form's window)
+  fill(0, 89 + Y, 91, 1, BLACK); fill(90, 89 + Y, 1, 160 - 89 - Y, BLACK); // (FUN_00042902: (0, 89)-(90, 89), (90, 89) down, in the form's window)
   const k = bsCosts(a);
   if (BS.view === 'C') {
     text(TL('Dev/Pro Cost ($)'), 0, 91 + Y, BLACK, true);
@@ -1142,8 +1191,8 @@ function paintOrganize(a) {
   const FL = ofF(a, OF.L), FR = ofF(a, OF.R);
   if (OF.sel && !(ofF(a, OF.sel.fid) && ofF(a, OF.sel.fid).ships[OF.sel.did] > 0)) OF.sel = null;
   if (!OF.sel) ofFirst(a, 'L') || ofFirst(a, 'R');
-  fill(0, 0, PS.W, PS.H, WHITE);
-  fill(0, 0, PS.W, 14, PUSHED); const t = TL('Organize Fleets'); text(t, Math.floor((PS.W - width(t, true)) / 2), 2, WHITE, true);
+  fill(0, 0, 160, 160, WHITE);
+  fill(0, 0, 160, 14, PUSHED); const t = TL('Organize Fleets'); text(t, Math.floor((160 - width(t, true)) / 2), 2, WHITE, true);
   INFO_ICON.forEach((row, j) => { for (let i = 0; i < 12; i++) if (row[i] === '1') px(147 + i, 2 + j, WHITE); });
   popupTrigger({ frame: [0, 14 + Y], tx: 15 }, ofLabel(a, FL)); popupTrigger({ frame: [92, 14 + Y], tx: 15 }, ofLabel(a, FR));
   for (const [side, x, f] of [['L', 1, FL], ['R', 89, FR]]) {
@@ -1256,7 +1305,7 @@ function pfControls() {
 }
 function paintPrefs() {
   const F = window.PALMFORMS.forms[3200], C = pfControls(); if (!C) return;
-  fill(0, 0, PS.W, PS.H, WHITE);
+  fill(0, 0, 160, 160, WHITE);
   modalFrame(0, 160, 160);
   const t = TL(F.objects[0].text); text(t, Math.ceil((160 - width(t, true)) / 2), 2, WHITE, true);
   for (const o of F.objects) {
@@ -1284,9 +1333,10 @@ function prefsDown(x, y) {
 }
 function placeRemakeCard() {
   const c = PF.card, m = document.getElementById('main'); if (!c || !m) return;
-  const r = m.getBoundingClientRect(), W = innerWidth, H = innerHeight;
+  let r = m.getBoundingClientRect(); const W = innerWidth, H = innerHeight, b = formBox();
+  if (b) { const l = r.left + b.x * PS.s, t = r.top + b.y * PS.s, w = 160 * PS.s; r = { left: l, top: t, right: l + w, bottom: t + w, width: w }; } // (a grown screen: beside the form in its middle)
   c.style.left = c.style.top = c.style.right = c.style.bottom = c.style.width = '';
-  if (W - r.right >= 250) Object.assign(c.style, { left: `${r.right + 12}px`, top: `${r.top}px`, width: `${Math.min(340, W - r.right - 24)}px` });
+  if (W - r.right >= (b ? 190 : 250)) Object.assign(c.style, { left: `${r.right + 12}px`, top: `${r.top}px`, width: `${Math.min(340, W - r.right - 24)}px` });
   else if (H - r.bottom >= 120) Object.assign(c.style, { left: `${Math.max(8, r.left)}px`, top: `${r.bottom + 8}px`, width: `${Math.min(W - 16, Math.max(r.width, 280))}px` });
   else { Object.assign(c.style, { left: '8px', right: '8px', bottom: '8px' }); c.open = false; }
 }
@@ -1296,7 +1346,7 @@ function openPalmPrefs() {
   PF.root = root; PF.open = false;
   const fs = root.querySelector(':scope > fieldset.opts');
   if (fs) { const card = document.createElement('details'); card.className = 'palmremake'; card.open = true; const sm = document.createElement('summary'); sm.textContent = (fs.querySelector('legend') || {}).textContent || 'Remake options'; card.append(sm, fs); document.body.append(card); PF.card = card; placeRemakeCard(); }
-  de.classList.add('palmform'); PS.prevForm = PS.form; PS.form = 'prefs'; formRole(TL('Preferences')); layoutButtons(); paint();
+  de.classList.add('palmform'); PS.prevForm = PS.form; PS.form = 'prefs'; formRole(TL('Preferences')); layoutButtons(); paint(); if (PF.card) { PF.card.open = true; placeRemakeCard(); }
 }
 function closePrefs() {
   if (PS.form !== 'prefs') return;
@@ -1327,7 +1377,7 @@ function apControls() {
 const apSlider = (o, inp) => ({ frame: [o.frame[0] + 2, o.frame[1] + 2, o.frame[2]], min: +inp.min, max: +inp.max });
 function paintAutoPlay() {
   const F = window.PALMFORMS.forms[1700], C = apControls(); if (!C) return;
-  fill(0, 0, PS.W, PS.H, WHITE); modalFrame(0, 160, 160);
+  fill(0, 0, 160, 160, WHITE); modalFrame(0, 160, 160);
   const t = TL(F.objects[0].text); text(t, Math.ceil((160 - width(t, true)) / 2), 2, WHITE, true);
   const on = !!(C[1702] && C[1702].checked);
   for (const o of F.objects) {
@@ -1461,7 +1511,7 @@ function btPic(g, ci) {
 const btWords = (t, x, y, w) => { let s = t; while (s && width(s) > w) s = s.slice(0, -1); text(s, s === t ? x + ((w - width(s)) >> 1) : x, y, WHITE, false, 160, true); };
 function paintBattle() {
   const a = API(), G = a.G, b = BT.b, OX = 2, OY = 14, clip = [2, 14, 156, 144];
-  fill(0, 0, PS.W, PS.H, WHITE); modalFrame(0, 160, 160);
+  fill(0, 0, 160, 160, WHITE); modalFrame(0, 160, 160);
   const t = `${G.stars[b.star].name} ${TL('in')} ${b.year}`; text(t, Math.ceil((160 - width(t, true)) / 2), 2, WHITE, true);
   fill(2, 14, 156, 144, BLACK);
   btGroups().forEach((col, ci) => col.forEach((g, k) => {
@@ -1617,7 +1667,7 @@ function palmInferred(id, top) {
 function pdPaint() {
   const D = PD.def, F = pdF(), ox = F.frame[0], oy = F.frame[1], top = oy - 2;
   palmInferred(D.inferred, top);
-  if (!PD.overlay) fill(0, 0, PS.W, PS.H, WHITE);
+  if (!PD.overlay) fill(0, 0, 160, 160, WHITE);
   const titled = D.title || F.objects.some(o => o.type === 'title');
   if (titled) { modalFrame(top, 160, 160); const t = D.title ? D.title() : TL((F.objects.find(o => o.type === 'title') || {}).text || ''); text(t, Math.ceil((160 - width(t, true)) / 2), top + 2, WHITE, true); }
   else bareFrame(ox, oy, F.frame[2], F.frame[3]);
@@ -2009,7 +2059,7 @@ function buildScreen() {
     main.append(b);
   }
   const ah = document.createElement('div'); ah.className = 'palmalerthit';
-  const ahXY = (e) => { const r = main.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)]; };
+  const ahXY = (e) => { const r = main.getBoundingClientRect(), b = alertBox(); return [Math.floor((e.clientX - r.left) / PS.s) - (b ? b.x : 0), Math.floor((e.clientY - r.top) / PS.s) - (b ? b.y : 0)]; };
   const onTipsArrow = (x, y) => x >= 140 && x < 153 && y >= 139 && y < 155;
   // the Tips arrows are repeating buttons (CtlHandleEvent): a scroll at the press, the next 21 ticks later, then one a tick (100 a second)
   let rep = null; const stopRep = () => { if (rep) clearTimeout(rep); rep = null; };
@@ -2027,7 +2077,7 @@ function buildScreen() {
     const i = Math.max(0, Math.min(D.length - 1, (BS.sel < 0 ? 0 : BS.sel + (e.key === 'PageUp' ? -1 : 1)))); BS.sel = i; bsLoad(D[i]); BS.scroll = Math.max(Math.min(BS.scroll, i), i - 3); paint(); }, true);
   document.addEventListener('keydown', (e) => { if (!PS.alert) return; if (PS.alert.tips && /^(ArrowUp|ArrowDown|PageUp|PageDown)$/.test(e.key)) { e.preventDefault(); e.stopPropagation(); tipsTap(PS.alert, 146, /Up$/.test(e.key) ? 140 : 150); return; } if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeAlert(e.key === 'Escape' ? PS.alert.buttons.length - 1 : 0); } }, true);
   const fh = document.createElement('div'); fh.className = 'palmformhit';
-  const fat = (e) => { const r = main.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)]; };
+  const fat = (e) => { const r = main.getBoundingClientRect(), b = overBox(); return [Math.floor((e.clientX - r.left) / PS.s) - (b ? b.x : 0), Math.floor((e.clientY - r.top) / PS.s) - (b ? b.y : 0)]; };
   fh.addEventListener('pointerdown', (e) => { if (FS.on) { e.preventDefault(); findDown(...fat(e)); } else if (PD.on) { e.preventDefault(); fh.setPointerCapture(e.pointerId); pdDown(...fat(e)); } else if (PS.form === 'creation') { fh.setPointerCapture(e.pointerId); creationDown(...fat(e)); } else if (PS.form === 'build') buildDown(...fat(e)); else if (PS.form === 'organize') organizeDown(...fat(e)); else if (PS.form === 'prefs') prefsDown(...fat(e)); else if (PS.form === 'battle') battleDown(...fat(e)); else if (PS.form === 'autoplay') { fh.setPointerCapture(e.pointerId); autoPlayDown(...fat(e)); } });
   fh.addEventListener('pointermove', (e) => { if (PS.form === 'creation' && CR.drag) creationMove(fat(e)[0]); else if (PS.form === 'autoplay' && AP.drag) autoPlayMove(fat(e)[0]); else if (PD.on && PD.drag) pdMove(fat(e)[0]); });
   fh.addEventListener('pointerup', () => { CR.drag = null; AP.drag = null; clearInterval(OF.rep); OF.rep = null; if (PD.drag) { PD.drag = null; pdAfter(); } });
@@ -2055,6 +2105,15 @@ function buildScreen() {
   const hh = document.createElement('div'); hh.className = 'palmhisthit';
   hh.addEventListener('click', (e) => { const r = main.getBoundingClientRect(); historyTap(Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)); });
   main.append(hh);
+  // (modern conveniences: Space and Return take the next message, as they take the next report in the other looks, and after the newest go back to the map; Jake, 30 Dec 2026. The handheld's own are its up and down buttons, the
+  // arrows below)
+  main.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.palmbtn'); if (b && e.detail > 0) b.blur(); }); // (a button clicked lets the page's keyboard go: E kept it, and Space or Return then ended another turn. One reached by Tab keeps it)
+  document.addEventListener('keydown', (e) => {
+    const a = API(); if ((e.key !== ' ' && e.key !== 'Enter') || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || !ON() || PS.form !== 'H' || !(a && a.G && a.modern()) || PM.open || PS.alert || PD.on || FS.on || a.UI.modal || document.querySelector('.scrim, #handover:not([hidden]), #titlescreen:not([hidden])')) return;
+    const t = document.activeElement; if (t && t.matches('input, select, textarea, button, a')) return;
+    e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat || BUSY.t) return;
+    if (PS.hNum > 1) { PS.hNum--; paint(); } else { setForm('G'); a.renderPanel(); }
+  }, true);
   document.addEventListener('keydown', (e) => { if (!ON() || PS.form !== 'H' || PM.open || (API() && API().UI.modal)) return; if (e.key === 'ArrowUp' || e.key === 'PageUp') { PS.hNum++; paint(); e.preventDefault(); } else if (e.key === 'ArrowDown' || e.key === 'PageDown') { PS.hNum--; paint(); e.preventDefault(); } });
   const sc = document.createElement('div'); sc.className = 'palmscroll';
   // (as Palm OS's: an arrow steps one and goes on while it is held, about every 100 ms in the $ form and 300 in the History, which takes it longer to draw; the trough beside the car moves a
@@ -2321,12 +2380,12 @@ function centerOnStar(a, G, UI) { if (UI.sel == null) return palmAlert(1400) || 
 // goStar (Auto-Zoom). The field is a real input laid over it
 // (its words drawn in the Palm's font, the insertion point a line after them). Not drawn: the Graffiti shift indicator (capture 154).
 const FS = { on: false, inp: null };
-function fsTop() { return PS.H - 62; }
+function fsTop() { return 98; }
 function drawFind() {
   if (!FS.on) return;
   const top = fsTop(), oy = top + 2, F = window.PALMFORMS.forms[3800];
-  modalFrame(top, PS.W, PS.H);
-  const t = TL(F.objects[0].text); text(t, Math.ceil((PS.W - width(t, true)) / 2), top + 2, WHITE, true);
+  modalFrame(top, 160, 160);
+  const t = TL(F.objects[0].text); text(t, Math.ceil((160 - width(t, true)) / 2), top + 2, WHITE, true);
   for (const o of F.objects) {
     if (!o.frame || o.type === 'title') continue;
     const x = o.frame[0] + 2, y = o.frame[1] + oy;
@@ -2415,7 +2474,7 @@ const MENUS = () => { const L = PS.form === 'creation' ? CREATION_MENU : T.menuL
 const itemText = (it) => String(typeof it[0] === 'function' ? it[0]() : it[0]).replace(/\u2026/g, '...');
 const HOUI_LANG = () => (window.HOUI && window.HOUI.lang) || 'en';
 function menuGeom() {
-  const ms = MENUS(), all = ms.reduce((n, m) => n + width(TL(m.name), true), 0), gap = Math.max(3, Math.min(7, Math.floor((PS.W - 13 - all) / Math.max(1, ms.length - 1)))); let x = 9; // (7 apart, as the program's; closer where a language's names wouldn't fit)
+  const SW = PS.form === 'creation' ? 160 : PS.W, ms = MENUS(), all = ms.reduce((n, m) => n + width(TL(m.name), true), 0), gap = Math.max(3, Math.min(7, Math.floor((SW - 13 - all) / Math.max(1, ms.length - 1)))); let x = 9; // (7 apart, as the program's; closer where a language's names wouldn't fit)
   return ms.map((m) => {
     const t = TL(m.name), w = width(t, true), g = { name: m.name, text: t, x, w, items: m.items };
     x += w + gap;
@@ -2423,12 +2482,12 @@ function menuGeom() {
     const counted = m.items.filter(it => it !== '-' && !(m.name === 'Game' && it === m.items[0]));
     const maxW = Math.max(...counted.map(it => width(itemText(it), true)), ...m.items.filter(it => it !== '-').map(it => width(itemText(it), true) - 30));
     const outer = Math.min(158, maxW + (keyed ? 35 : 18));
-    g.dx = Math.max(0, Math.min(g.x - 4 - 2, PS.W - 1 - outer)); g.dw = outer;
+    g.dx = Math.max(0, Math.min(g.x - 4 - 2, SW - 1 - outer)); g.dw = outer;
     // CONFIRMED (22 Dec 2026): each pull-down's bounds are the MBAR's (MBAR 1000, the Galaxy form's, and 1300, Creation's: x, y 14,
     // width, height; MENU_BOUNDS); the frame is drawn outside them (drawMenus), the items' words from x + 3. A language whose words
     // are wider than the English bounds widens them (the remake's reckoning above).
     const B0 = (PS.form === 'creation' ? MENU_BOUNDS_1300 : MENU_BOUNDS_1000)[m.name];
-    if (B0) { const w = Math.min(PS.W - 2 - B0[0], m.items.every(it => it === '-' || itemText(it) === itemText(it).replace(/\u2026/g, '...')) || HOUI_LANG() === 'en' ? B0[1] : Math.max(B0[1], outer - 2)); g.dx = B0[0] - 1; g.dw = w + 2; }
+    if (B0) { const w = Math.min(SW - 2 - B0[0], m.items.every(it => it === '-' || itemText(it) === itemText(it).replace(/\u2026/g, '...')) || HOUI_LANG() === 'en' ? B0[1] : Math.max(B0[1], outer - 2)); g.dx = B0[0] - 1; g.dw = w + 2; }
     let y = 14; g.rows = m.items.map(it => { const r = { it, y, h: it === '-' ? 5 : 11 }; y += r.h; return r; }); g.dh = y - 14;
     return g;
   });
@@ -2442,7 +2501,7 @@ function drawMenus() {
   const gs = menuGeom(), g = gs[PM.m];
   if (PS.log) PS.log = PS.log.filter(t => t.y > 14 && (t.y > 14 + g.dh || t.x + t.w < g.dx || t.x > g.dx + g.dw));
   // the bar
-  const RW = PS.W; // (a grown screen: the bar as wide as it)
+  const RW = BX ? 160 : PS.W; // (a grown screen: the bar as wide as it; Creation's as wide as the form)
   // (the bar's rounded corners and its shadow's ends are white, the map not showing through: seen on the emulator 22 Dec 2026)
   fill(0, 0, RW, 14, WHITE); fill(0, 14, 2, 1, WHITE); fill(RW - 2, 14, 2, 1, WHITE); // (and row 14's ends: the emulator)
   fill(1, 1, RW - 3, 12, WHITE); fill(1, 0, RW - 3, 1, BLACK); fill(1, 13, RW - 2, 1, BLACK); fill(0, 1, 1, 12, BLACK); fill(RW - 2, 1, 1, 12, BLACK); fill(RW - 1, 2, 1, 11, BLACK);
@@ -2483,7 +2542,7 @@ function buildMenuParts() {
   b.addEventListener('click', (e) => { e.stopPropagation(); if (!ON()) return; openMenu(!PM.open); });
   const logo = bar.querySelector('.menu') || bar.firstChild; if (logo && logo.nextSibling) bar.insertBefore(b, logo.nextSibling); else bar.append(b);
   const main = document.getElementById('main'), hit = document.createElement('div'); hit.className = 'palmmenuhit';
-  const at = (e) => { const r = main.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)]; };
+  const at = (e) => { const r = main.getBoundingClientRect(), b = PS.form === 'creation' ? formBox() : null; return [Math.floor((e.clientX - r.left) / PS.s) - (b ? b.x : 0), Math.floor((e.clientY - r.top) / PS.s) - (b ? b.y : 0)]; };
   hit.addEventListener('pointermove', (e) => { const h = menuHit(...at(e)); if (!h) return; if (h.title != null && h.title >= 0 && h.title !== PM.m) { PM.m = h.title; PM.hi = -1; paint(); } else if (h.item != null && h.item !== PM.hi) { PM.hi = h.item; paint(); } });
   hit.addEventListener('click', (e) => { const h = menuHit(...at(e)); if (!h) return openMenu(false); if (h.title != null) { if (h.title >= 0) { PM.m = h.title; PM.hi = -1; paint(); } return; } if (h.item >= 0) runItem(menuGeom()[PM.m], h.item); });
   main.append(hit);
