@@ -18,6 +18,8 @@ The display audit (`docs/display/mac405.json`, begun 30 Nov 2026, finished 2 Dec
 
 ## What is left (inventory, 7 Dec 2026; each item checked against the code that day; keep it current)
 
+Done 30 Dec 2026: a battle's keys, Space in a box of words, and the way finder's stops: `docs/status-301.md`, "What is left", has them with 3.0.1's.
+
 Done 26 Dec 2026: the program's own windows in German, Spanish and Turkish, the Window menu's Tech Spending and Report windows shown and hidden (@83eec, @1a1304), "Let 'em Die" in 3.0.1's alert and "Why?": `docs/status-301.md`, "What is left", has them with 3.0.1's.
 
 Done 27 Dec 2026 (Crossover 61): Give, Surrender To, Send Message, Alliances and the skills list go by the player's number (galaxy +0x318, also the picture: SetCellsToPlayers @10188c, SetAllianceLists @103880; shots 020 to 022), not the order they joined (`numbered405`, `js/rules-405.js`).

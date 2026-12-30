@@ -5930,7 +5930,8 @@ function findRoute(f, tgt) {
   const max = HO.fleetMaxRange(G, f);
   if (!(max > 0)) return null;
   // (rs.routeBuddies, 5.0.5, Palm, iOS and Android: by your best buddies' and not a plain ally's, as their own route finder has it: part of what the two pacts are, Jake, 31 Dec 2026)
-  const pact = HO.rules(G).routeBuddies ? HO.isBuddy : HO.isAllied, fuelAt = (sid) => { const o = G.stars[sid].owner; return o === ME || (o >= 0 && pact(G, o, ME)); };
+  // (rs.routeStop(G, player, star), 3.0.1 and 4.0.5: whether the program's own finder may stop there: Crossover 69)
+  const RS = HO.rules(G), pact = RS.routeBuddies ? HO.isBuddy : HO.isAllied, fuelAt = RS.routeStop ? (sid) => RS.routeStop(G, ME, sid) : (sid) => { const o = G.stars[sid].owner; return o === ME || (o >= 0 && pact(G, o, ME)); };
   const nodes = G.stars.filter(st => fuelAt(st.id) || st.id === tgt).map(st => st.id);
   const dist = { [f.star]: 0 }, prev = {}, done = new Set();
   for (;;) {
