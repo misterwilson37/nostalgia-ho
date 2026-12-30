@@ -1700,14 +1700,18 @@ function emptyColonyAlert(f, tgt) {
   const aw = alertWords('emptyColony'), from = G.stars[f.star];
   if (aw && from && from.owner === ME && G.stars[tgt].owner !== ME && !(f.colonists > 0) && HO.fleetDesigns(G, f).some(d => d.type === 'colony')) alertOver(aw, (G.opts && G.opts.lang) || HO.ownLanguage(HO.ownRules(G)));
 }
-// (the 5 group's patch, `emptyColony`: the same words 3.0.1 and 4.0.5 have, and how to fill the ship here; not for a trip that calls at a colony of yours, nor from one being evacuated. T.tell: a look's own message box)
+// (the 5 group's patch, `emptyColony`: the same words 3.0.1 and 4.0.5 have, and how to fill the ship here; not for a trip that calls at a colony of yours, nor from one being evacuated.)
 function emptyShipNote(f) {
   if (!HO.fixed(G, 'emptyColony') || f.dest == null || f.colonists > 0 || !HO.fleetHas(G, f, 'colony') || [f.dest, ...(f.path || [])].some(i => G.stars[i].owner === ME)) return;
   const s = G.stars[f.star], own = s.owner === ME; if (own && s.abandon301) return;
   let stays = own; if (own) { const H = JSON.parse(JSON.stringify(G)), q = H.players[ME]; q.inbox = []; HO.rules(H).payNow(H, q); stays = H.stars[s.id].owner === ME; }
   const t = ['There are no colonists aboard that colony ship.'].map(x => tl(x)).concat(!own ? (HO.colonies(G, ME).length ? [tl('Send the fleet to one of your colonies.')] : [])
     : stays ? [tl('To refill it, wait one turn or evacuate %s.', s.name)] : [tl('There isn’t enough money to support %s, so next turn nobody will be left there to come aboard.', s.name), tl('Evacuate %s now, and its people come aboard.', s.name)]);
-  if (T.tell) T.tell(t.join(' ')); else if (!(T.notice && T.notice(t.join(' ')))) alertOver([t[0], t.slice(1).join(' ')].filter(Boolean));
+  // (a question, so a mistake costs one click: Cancel, or the box put away, and the fleet stays; the order stands again only on OK. T.ask: a look's own question box; Jake, 31 Dec 2026)
+  t.push(tl('Send it anyway?'));
+  const dest = f.dest, path = f.path; HO.cancelMove(G, f);
+  const send = () => { if (!G.fleets.includes(f) || f.star !== s.id) return; f.dest = dest; f.path = path; renderPanel(); draw(); save(); };
+  if (!(T.ask && T.ask(t.join(' '), send))) confirmBox(t.join(' '), send);
 }
 function rangeBeep() { if (!(T.quietRange && T.quietRange())) Sound.play(7016); }
 function fuelAlert(text, key) {
@@ -2419,7 +2423,7 @@ function renderMsg0() {
       next0();
     };
     card.addEventListener('click', guard(next));
-    card.addEventListener('keydown', guard((e) => { if (e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); next(); } })); // (a button on it that has the keyboard keeps its own)
+    card.addEventListener('keydown', guard((e) => { if (e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (!document.querySelector(IN_FRONT)) next(); } })); // (a button on it that has the keyboard keeps its own)
     if (m.star != null) { UI.sel = m.star; if (modern()) centerOn(m.star); renderPanel(); draw(); }
     box.append(card);
     card.focus({ preventScroll: true });
@@ -8782,13 +8786,15 @@ window.addEventListener('keydown', guard((e) => {
   e.preventDefault(); e.stopImmediatePropagation(); if (quick) return;
   (!page && t && box.contains(t) ? t : document.body).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true }));
 }), true);
+// (a window or menu in front of the reports: they don't move behind it. In the phones' look they did, where the report kept the keyboard: Jake, 31 Dec 2026)
+const IN_FRONT = '.scrim, .ios-gscrim, .ios-am.open, .dropdown.open, #handover:not([hidden]), #titlescreen:not([hidden])';
 // (a report that can be seen: the Palm look draws its own screens over the page's bubble, and its keys are its own)
 const inSight = (c) => { const r = c.getBoundingClientRect(); if (!r.width || !r.height) return false; const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!at && c.contains(at); };
 // Return, Enter and Space take the next report, and the next step of Fix Spending, whatever had the keyboard last (KeyTheHo: 1.2F @150b2e, 3.0.1 @180fcc; Jake, 26 Dec 2026). The card takes them itself
 // while it has the keyboard; it loses it to any window that opens (Shift+L, the menus), and nothing gave it back. A field, a bar or a button the keyboard is on keeps its own keys. "?" asks a report why.
 window.addEventListener('keydown', guard((e) => {
   if (e.defaultPrevented || !G || e.metaKey || e.ctrlKey || e.altKey || e.isComposing || !(e.key === 'Enter' || e.key === ' ' || e.key === '?')) return;
-  if (UI.modal || UI.screen || document.querySelector('.scrim, .ios-gscrim, .dropdown.open, #handover:not([hidden]), #titlescreen:not([hidden])')) return;
+  if (UI.modal || UI.screen || document.querySelector(IN_FRONT)) return;
   const t = e.target, c = document.querySelector('#msg .card[role=button]:not(.end):not(.waiting)'); if (!c || !inSight(c) || !(t === document.body || t === c || e.key === '?' && !(t && (t.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))))) return;
   const b = e.key === '?' ? c.querySelector('.whyb') : c; if (b) { e.preventDefault(); b.click(); }
 }));

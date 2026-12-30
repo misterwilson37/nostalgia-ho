@@ -884,7 +884,7 @@ running out). **Obvious, with nothing in the remake to fix**: the cheating mark
    own number. Palm, iOS and Android have Preferences of their own and don't list it: theirs weren't tried.
 16. **`emptyColony`: you are told when you send a Colony Ship off empty (30 Dec 2026, Jake's decision; the same day at first a report at every stop).** DOS and Mac 3.0.1 and 4.0.5 say so
    ("There are no colonists aboard that colony ship...", 3.0.1's STR# 4001.14, 4.0.5's 6180.10); 5.0.5, the Palm, iOS and Android say nothing. *Fix:* the same words in the look's own message box
-   when the order is given (`emptyShipNote`, `js/skins/classic/ui.js`), with how to fill the ship; not when it goes to, or calls at, a colony of yours, nor from one being evacuated. A report at the start of a turn
+   when the order is given (`emptyShipNote`, `js/skins/classic/ui.js`), with how to fill the ship and "Send it anyway?" (31 Dec 2026, Jake: Cancel, or the app's cross, and the fleet stays); not when it goes to, or calls at, a colony of yours, nor from one being evacuated. A report at the start of a turn
    (`emptyColony505`) only for a ship that won't fill by itself: its colony can't be supported next turn (worked out on a copy) or is gone. "Why?" (`whyEmpty`, `js/why.js`) as before.
 17. **`playerLines`: the second line of the players list stands under the name (30 Dec 2026, Jake's decision).** In the iOS and Android apps "Normal 100 IQ" is set to the right of the name and lower
    (`-[PlayerMenuItem update]`: the middle of its box is W/3 + 64, H/4 - 4; Jake's iPhone capture shows the same). *Fix:* it starts where the name does, right under it. The look's only; other rules in the phones' look have it so too.

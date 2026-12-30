@@ -425,6 +425,9 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
 70. **The players list keeps its place in 5.0.5's look too** (30 Dec 2026): a pact set far down sent it back to its top, as in iOS and Android (`docs/status-ios.md`). The side panels of the classic, Cozy, Gemini, Mac 1.2 and Windows 95 looks were tried the same way and keep theirs.
 71. **Space answers a plain message or question as Return does** (31 Dec 2026, Jake; modern conveniences; also Palm, iOS, Android: `T.spaceBox`, `js/skins/classic/ui.js`). Not in a window with fields or sliders; not when held down, nor within
     half a second of the last Space, so that reports taken quickly don't answer a question that has just come up. Seen in Chromium on giving up a planet in the four looks (iOS's with 4.0.5's rules too), and nothing with conveniences off.
+72. **The empty Colony Ship's box asks "Send it anyway?"** (31 Dec 2026, Jake; the patch, `docs/fixes.md` 16). Cancel or Escape and the fleet stays. Seen in Chromium by dragging in the Android, 5.0.5, Palm and Classic looks: cancelled, asked again, sent.
+73. **Reports no longer move behind a window** (31 Dec 2026, Jake; the remake's fault, every version). Space or Return took the next report behind the iOS and Android looks' own windows and gear menu, where the report still had the keyboard (`IN_FRONT`, `js/skins/classic/ui.js`).
+    Seen before and after in Chromium behind Preferences, Give, Auto Play, Armageddon and the menu; 5.0.5, Classic and 3.0.1's look never did it with those. The Palm's reports weren't on the screen in that test.
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 

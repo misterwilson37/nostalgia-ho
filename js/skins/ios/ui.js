@@ -3910,7 +3910,7 @@ function dotShape(ctx, im, x, y, s) {
   ctx.restore(); return true;
 }
 window.HOTHEME = {
-  dir: 'assets/skins/ios/', haloPic, tell: (t) => appMessage(t),
+  dir: 'assets/skins/ios/', haloPic, ask: (t, yes) => { const sc = appMessage(t, yes); A().markYesNo(sc, sc.querySelector('.ios-bcheck'), sc.querySelector('.ios-bcancel')); return true; },
   prefix: P,
   // its sounds are 5.0.5's recordings as MP3s: SOUNDS.ios in js/skins.js
   images,
