@@ -104,7 +104,7 @@ Firebase keeps its own sign-in in the browser's IndexedDB.
   the pool once, without a query first.
   A star's document may also have `by`: the name shown with it, 1 to 31 characters, only if
   the player who named it said so (below, "Named stars").
-- `lists/blocked`: `{ names: [...] }`, in lower case, at most 1000: names an admin has
+- `lists/blocked`: `{ names: [...] }`, in lower case, at most 5000: names an admin has
   deleted for good. No new shared name or Hall entry may be one. Only admins can read or write it; that
   read is also how the page learns that the account is an admin's.
 - `admins/{uid}`: an empty document for each admin, made by hand in the console. No
