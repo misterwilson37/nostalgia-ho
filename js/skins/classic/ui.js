@@ -4333,6 +4333,10 @@ function openBattlePanel(b, live) {
     }
   };
   const center = (i) => i < 0 ? (planetAt || { x: W / 2, y: H / 2 }) : (where.get(i) || { x: W / 2, y: H / 2 });
+  // (the 5 group, HaveGroupShoot: 5.0.5's FUN_1007fe30: a group's turn is one shot, one sound (3000 + 0 to 3) and one redrawing of every group, after its last shot or when the target
+  // group is gone: the event that carries `sn` (2 to 5); the shots before it only add up. A burst when that last shot killed, a colony's too, and the groups drawn again after it)
+  const volleys = b.rounds.some(q => q.some(v => v.sn != null)), dmgOf = (ev) => (ev.f != null ? ev.f : ev.hf);
+  const land = (ev) => { if (ev.p) { if (ev.php != null) pop = ev.php / 1000; return; } if (dmgOf(ev) != null) hurt[ev.ti] = { n: ++seq, f: dmgOf(ev) }; if (ev.k) alive[ev.ti] = false; };
   let r = 0, e = 0;
   const step = () => {
     if (bview(b).stop) return;
@@ -4343,11 +4347,18 @@ function openBattlePanel(b, live) {
     }
     const ev = b.rounds[r][e];
     if (!ev) { r++; e = 0; if (b.popR) pop = b.popR[r - 1]; status.textContent = tl('Round %s', r + 1); setTimeout(step, (GAPS ? GAPS.round : 160) * VB.f); return; }
-    const evs = pileShots(b.rounds[r], e, VB);
+    let evs = pileShots(b.rounds[r], e, VB), n = evs.length, lands = null;
+    if (volleys) {
+      const rd = b.rounds[r]; lands = [ev]; while (lands[lands.length - 1].sn == null && e + lands.length < rd.length) lands.push(rd[e + lands.length]);
+      n = lands.length; evs = lands.slice(-1);
+      if (evs[0].sn == null) { lands.forEach(land); e += n; step(); return; } // (a record cut at 80 shots a round)
+    }
+    const boom = volleys && evs[0].sn === 5, kill = volleys ? boom : ev.k && !ev.p;
     let t;
     const shots = evs.map((ev, j) => {
       const a = center(ev.si), q = e + j;
-      if (ev.p) { t = center(-1); if (!j) Sound.play(shotSnd(ev, 3000)); }
+      if (volleys) t = center(ev.p ? -1 : ev.ti);
+      else if (ev.p) { t = center(-1); if (ev.php != null) pop = ev.php / 1000; if (!j) Sound.play(shotSnd(ev, 3000)); }
       else { t = center(ev.ti); if (ev.f != null) hurt[ev.ti] = { n: ++seq, f: ev.f }; if (ev.k) { alive[ev.ti] = false; if (!j) Sound.play(shotSnd(ev, q % 3 === 0 ? 3003 : 3002)); } else if (!j && (HO.rules(G).battleSounds || q % 4 === 0)) Sound.play(shotSnd(ev, 3000 + (q % 2))); }
       // (5.0.5, pile505: each end at its group's inner edge, FUN_100aea64)
       const edge = (c) => (c && c.hw != null ? c.x + (c.col ? -c.hw : c.hw) : c.x);
@@ -4356,11 +4367,12 @@ function openBattlePanel(b, live) {
     const gen0 = bview(b).gen;
     const rest = () => {
       if (bview(b).stop || bview(b).gen !== gen0) return; // (skipped while a skin's flight was on its way)
+      if (volleys) { Sound.play(2998 + evs[0].sn); if (!boom) lands.forEach(land); }
       drawAll(unseen ? [] : shots);
-      const next = () => { if (bview(b).stop || bview(b).gen !== gen0) return; e += evs.length; setTimeout(step, (GAPS ? GAPS.shot : Math.max(18, 110 - b.rounds[r].length * 2)) * VB.f); };
+      const next = () => { if (bview(b).stop || bview(b).gen !== gen0) return; if (boom) { lands.forEach(land); drawAll(); } e += n; setTimeout(step, (GAPS ? GAPS.shot : volleys ? 220 : Math.max(18, 110 - b.rounds[r].length * 2)) * VB.f); };
       // (T.battleKill(ctx, target, { IMG, b, then, VB, alive }): 'wait' when the skin animates the death itself and calls then)
-      if (T.battleKill && ev.k && !ev.p && !hid(b.start[ev.ti].o)) { if (T.battleKill(x, t, { IMG, b, then: next, VB, live: () => !bview(b).stop && bview(b).gen === gen0 }) === 'wait') return; }
-      else if (VB.full && ev.k && !ev.p && !unseen) x.drawImage(IMG.debris, 0, 0, 288, 138, t.x - 30, t.y - 18, 60, 36);
+      if (T.battleKill && kill && !hid(evs[0].p ? b.planetOwner : b.start[evs[0].ti].o)) { if (T.battleKill(x, t, { IMG, b, then: next, VB, live: () => !bview(b).stop && bview(b).gen === gen0 }) === 'wait') return; }
+      else if (VB.full && kill && !unseen) x.drawImage(IMG.debris, 0, 0, 288, 138, t.x - 30, t.y - 18, 60, 36);
       next();
     };
     // T.battleFlight(ctx, shots, draw, then, VB): a skin animates the shots on their way first (js/skins/mac5: 5.0.5's five steps) and calls then; true: it will
@@ -4370,7 +4382,7 @@ function openBattlePanel(b, live) {
   const finish = () => {
     bview(b).gen++;
     for (; r < b.rounds.length; r++, e = 0) {
-      for (; e < b.rounds[r].length; e++) { const ev = b.rounds[r][e]; if (ev.f != null && !ev.p) hurt[ev.ti] = { n: ++seq, f: ev.f }; if (ev.k && !ev.p) alive[ev.ti] = false; }
+      for (; e < b.rounds[r].length; e++) land(b.rounds[r][e]);
       if (b.popR) pop = b.popR[r];
     }
     step();

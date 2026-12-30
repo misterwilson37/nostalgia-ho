@@ -419,6 +419,8 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
 68. **Do the older versions need the empty Colony Ship's "Why?"** (Jake, 30 Dec 2026) **No.** 1.2, 2.0.1, DOS, the Amiga, 3.0.1 and 4.0.5 over up to 24 games each in debt (1.0's games made no empty ship to test): an empty ship left a turn at
     its colony fills, unless the ship is lost to a battle or scrapped for want of funds, and then evacuating did not save it in any case. In 3.0.1 and 4.0.5 a colony that starves puts its people aboard by itself ("You have abandoned Rho." "You have colonized Rho."), which 5.0.5 doesn't
     (item 65); and their own words, when the ship is sent off, already say to wait a turn or abandon the colony.
+69. **A battle's numbers fall as the shots land** (30 Dec 2026, Jake's Gollum, 2630, in the Android look; 5.0.5, the Palm, iOS and Android). A colony's people went down only as a round ended, and every ship's shot was drawn. The programs (`FUN_1007fe30`; Palm `FUN_0002144e`; iOS 0x100021f64, Android 0x228970) show **one shot a group's turn**: after its last shot, or when the target group is gone; then one sound, a burst if that last shot killed (a colony's too), and every group drawn again.
+    Now the same, by the events' `sn` and `php` (display only). In 5.0.5's look two more were wrong: the sounds (3000 to 3003 by the volley's damage), and the grey over a damaged ship (`FUN_100aceb4`), which never showed. The older versions' own battle windows were read: all already count down shot by shot. Seen in Chromium in all four looks, 4.0.5's rules in the iOS look and 5.0.5's in the Mac 1.2 look; digests the same, 3433 of 3433 turns exact.
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 

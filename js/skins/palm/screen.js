@@ -1520,9 +1520,11 @@ function btEvent(r, e) {
   if (e >= round.length) { if (b.popR) BT.pop = b.popR[r]; return btRound(r + 1); }
   if (BT.skip) return btFinish();
   const ev = round[e], W = btWhere(), from = W.get(ev.si != null && ev.si >= 0 ? ev.si : -1), to = ev.p ? W.get(-1) : W.get(ev.ti);
-  const next = round[e + 1], last = !next || W.get(next.si) !== from;
-  const apply = () => { if (ev.p) { /* the people's loss shows when the round ends */ } else { if (btF(ev) != null) BT.hurt[ev.ti] = { n: ++BT.seq, f: btF(ev) }; if (ev.k) BT.alive[ev.ti] = false; } };
-  if (!(last || ev.k) || !from || !to) { apply(); return btEvent(r, e + 1); }
+  // (FUN_0002144e: a shot is shown after the group's last one or when the target group is gone, the event that carries `sn`; other rulesets' events have none)
+  const snRec = b.rounds.some(r => r.some(v => v.sn != null));
+  const next = round[e + 1], last = snRec ? ev.sn != null : !next || W.get(next.si) !== from || ev.k, boomed = snRec ? ev.sn === 5 : ev.k && !ev.p;
+  const apply = () => { if (ev.p) { if (ev.php != null) BT.pop = ev.php / 1000; } else { if (btF(ev) != null) BT.hurt[ev.ti] = { n: ++BT.seq, f: btF(ev) }; if (ev.k) BT.alive[ev.ti] = false; } };
+  if (!last || !from || !to) { apply(); return btEvent(r, e + 1); }
   btWait(10, () => {
     // FUN_000314ec: each end from the group's y less the scroll: above the window (80, 0), below it (80, 140), else (66 or 90, y + 13);
     // both ends above, or both below: no line; both groups on one side: the x step turns back after the second segment
@@ -1534,10 +1536,10 @@ function btEvent(r, e) {
     const pts = [0, 1, 2, 3, 4].map(j => { const q = same && j > 2 ? 4 - j : j; return [Math.round(x1 + (x2 - x1) * q / 4), Math.round(y1 + (y2 - y1) * j / 4)]; });
     let j = BT.unseen ? 4 : 0;
     const step = () => {
-      if (j >= 4) { BT.shot = null; apply(); paint(); if (ev.k && !ev.p) return boom(0); return btWait(50, () => btEvent(r, e + 1)); }
+      if (j >= 4) { BT.shot = null; if (boomed) { paint(); return boom(0); } apply(); paint(); return btWait(50, () => btEvent(r, e + 1)); }
       BT.shot = [[...pts[j], ...pts[j + 1]]]; paint(); j++; btWait(5, step);
     };
-    const boom = (k) => { if (k > 2) { BT.boom = null; paint(); return btWait(36, () => btEvent(r, e + 1)); } BT.boom = { n: 5000 + k, at: to }; paint(); btWait(8, () => boom(k + 1)); };
+    const boom = (k) => { if (k > 2) { BT.boom = null; apply(); paint(); return btWait(36, () => btEvent(r, e + 1)); } BT.boom = { n: 5000 + k, at: to }; paint(); btWait(8, () => boom(k + 1)); };
     step();
   });
 }

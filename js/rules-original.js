@@ -2712,9 +2712,9 @@ function fight505(G, B) {
             dmg = Math.min(dmg, t.hp); t.hp -= dmg; hits[g.owner][1] += dmg;
             if (t.hp <= 0) { t.hp = 0; t.n = 0; }
             // (sn: display only, the Sounds item the iOS app plays: CBattleStage::HaveGroupShoot 0x228970 plays one sound per volley, after its last shot or when the group is gone: 5 when
-            // the group is gone, else 4 at a colony)
+            // the group is gone, else 4 at a colony; php: display only too, the people left then: the window is drawn again after each volley)
             const last = i === g.n0 - 1 && j === g.shots - 1, sn = t.n === 0 ? 5 : 4;
-            if (B.full || ev.length < 80) ev.push(last || t.n === 0 ? { a: g.owner, si, p: 1, sn } : { a: g.owner, si, p: 1 });
+            if (B.full || ev.length < 80) ev.push(last || t.n === 0 ? { a: g.owner, si, p: 1, sn, php: t.hp } : { a: g.owner, si, p: 1 });
           } else {
             let dmg = Math.max(1, trunc(base / 6)); if (carry > 0) { dmg += carry; carry = 0; }
             t.dmg += dmg; cum += dmg;

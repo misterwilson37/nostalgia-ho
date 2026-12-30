@@ -3812,7 +3812,7 @@ function openBattleIOS(b, k) {
   const play = (ev, kill) => { if (snRec) { if (ev.sn != null) a.Sound.play(TAP_FILE[ev.sn]); return; } if (kill) a.Sound.play(k.shotSnd(ev, 3003)); else if (ev.p) a.Sound.play(k.shotSnd(ev, 3002)); else a.Sound.play(k.shotSnd(ev, 3000)); };
   let r = 0, e = 0;
   const apply = (ev) => {
-    if (ev.p) return;
+    if (ev.p) { if (ev.php != null) pop = ev.php / 1000; return; }
     const f = ev.f != null ? ev.f : ev.hf; if (f != null) hurt[ev.ti] = { n: ++seq, f };
     if (ev.k) alive[ev.ti] = false;
   };
@@ -3831,15 +3831,18 @@ function openBattleIOS(b, k) {
     const rd = b.rounds[r];
     if (e === 0 && rd.length) roundL.textContent = tl('Round %s', r + 1);
     if (e >= rd.length) { if (b.popR && b.popR[r] != null) pop = b.popR[r]; r++; e = 0; refresh(); next(); return; }
-    const ev = rd[e++];
-    if (S.skip || hideMode) { apply(ev); next(); return; }
+    // (HaveGroupShoot 0x100021f64, Android 0x228970: a group's turn is one shot, one sound and one redrawing of every group, after its last shot or when the target group is gone,
+    // the event that carries `sn`; the shots before it only add up. An explosion when that last shot killed (sound 5), a colony's too; the groups are drawn again after it)
+    const evs = [rd[e++]]; if (snRec) while (evs[evs.length - 1].sn == null && e < rd.length) evs.push(rd[e++]);
+    const ev = evs[evs.length - 1], all = () => { for (const v of evs) apply(v); };
+    if (S.skip || hideMode || (snRec && ev.sn == null)) { all(); next(); return; } // (no `sn` before the round's end: a record cut at 80 shots a round)
     const sp = speedTicks(), from = centre(ev.si < 0 ? flat.findIndex(g => g.planet && g.o === b.planetOwner) : tagOf.get(ev.si)), toTag = ev.p ? flat.findIndex(g => g.planet && g.o === b.planetOwner) : tagOf.get(ev.ti), to = centre(toTag);
     laser(from, to, sp / 60, wEff(ev));
     S.timer = setTimeout(() => { // DrawShot sleeps speed / 300 x 12 s; then the target is redrawn, a kill explodes (sound 5, Ship Dead)
       if (S.closed) return;
-      apply(ev); play(ev, ev.k); refresh();
-      if (ev.k) explode(toTag, sp);
-      S.timer = setTimeout(next, ev.k ? sp * 40 : 0); // (FUN_10008e01c 0x10008e01c: after an explosion the game's thread sleeps delay / 300 x 12 s too)
+      const boom = snRec ? ev.sn === 5 : ev.k;
+      play(ev, ev.k); if (!boom) { all(); refresh(); } else explode(toTag, sp);
+      S.timer = setTimeout(() => { if (S.closed) return; if (boom) { all(); refresh(); } next(); }, boom ? sp * 40 : 0); // (FUN_10008e01c 0x10008e01c: after an explosion the game's thread sleeps delay / 300 x 12 s too)
     }, sp * 40);
   };
   pushScrim(L.scrim);
