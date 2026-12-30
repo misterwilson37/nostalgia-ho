@@ -564,6 +564,12 @@ Chromium and Firefox ok, and the pictures looked at. Not opened by it: the battl
 
 **30 Dec 2026, battles**: a fleet wiped out in the first round sees no other group and no shot (`docs/status-505.md` 61); Space, Return or a tap anywhere closes the result (62, a modern convenience); Escape in the middle skips to it.
 
+**30 Dec 2026, the forms on a grown screen** (Jake; modern conveniences). With the screen as wide as the window, a full-screen form had its title bar stretched and the rest left at the left edge, its "i" over the title. Now each form is the Palm's own 160 x 160 screen, unchanged, in the middle of the window
+over the map or $ (`formBox`, `inBox`, `underForm`, `formEdge`); a form with no frame of its own (Build, Organize, Creation) gets a margin of up to 4 pixels and a frame, the remake's own: the handheld's form runs to the screen's edge. Alerts, Find and the small forms stand in the middle too.
+Message History likewise (`histBox`), its 143 and its scroll bar over the map; a tap on the map round it puts it away. On the handheld it is the whole screen beside the buttons (capture 015). $ still fills the window.
+Seen in Chromium at 1000 x 558, 700 x 362, 360 x 640 and 1440 x 800, taps, lists, sliders and fields tried; with the conveniences off as before. Not tried on a phone or tablet, nor Creation from inside a game.
+**Space and Return in Message History** (modern conveniences) take the next message, and from the newest go back to the map; the handheld's own are the up and down buttons, the arrow keys. Also put right, conveniences or not: a clicked E kept the page's keyboard, so Space or Return ended another turn.
+
 **31 Dec 2026, Space answers an alert as Return does** (modern conveniences): `docs/status-505.md` 71.
 
 **30 Dec 2026, an empty Colony Ship: a box when it is sent, a report only when its colony won't last** (patch): `docs/status-505.md` 66.

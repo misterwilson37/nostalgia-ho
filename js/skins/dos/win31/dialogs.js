@@ -216,7 +216,7 @@ W.newGame = function (f) {
       c.addEventListener('pointerdown', () => hold(id)); for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) c.addEventListener(ev, () => { if (held === id) hold(null); });
       c.addEventListener('click', pick); c.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); pick(); } });
     }));
-    return dlg;
+    W.fitOther(dlg.el); return dlg;
   }
   function entry() {
     const nm = field('name');
