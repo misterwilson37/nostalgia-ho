@@ -2470,6 +2470,7 @@ E.registerRules('301', Object.assign({}, D, {
   },
   autoPlayRange: { aggr: [0, 10], digRight: true, title: 'Configure Computer’s Auto Play Style:' },
   // fleets, routes and colonies
+  routeStop: (G, pid, sid) => G.stars[sid].owner === pid && !G.stars[sid].abandon301, // (the remake's own way finder, findRoute in js/skins/classic/ui.js, for a way path301 gives up on, keeps to its stops)
   fleetFor, route, path301, givePath, settle, colOrder, abandon, evacuate: evacuate301, dragShare, fixSpending: { lines: FIX_LINES301, next: fixSpending301 }, flagScrap, flagScrapDesign, newDesign, fleetList,
   okAfter: { secs: 300 }, // (a battle's result takes OK by itself: js/skins/classic/ui.js)
   autoTimed: true, // (Auto Play waits for a window, and answers a battle's result itself: js/skins/classic/ui.js runAutoPlay)

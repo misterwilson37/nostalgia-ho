@@ -3724,6 +3724,18 @@ function nameStarLayout(f, o) {
   return 'mac12 dl20w'; // (4.0.5 and 3.0.1: the dialog frame and place of every 4.0.5 dialog)
 }
 
+// Modern conveniences: Space answers a box of words and buttons as Return does (js/skins/classic/ui.js, T.spaceBox; Crossover 70, 30 Dec 2026). The box is the front window when it has a
+// default button (or only one) and nothing to fill in, pick or drag; not a battle, which has its own keys. When the keyboard isn't in it, the box takes it, and Return and Space press the default
+function spaceBox12() {
+  const w = [...document.querySelectorAll('.scrim')].pop(), box = w && w.querySelector('.win'); if (!box || w.querySelector('input, select, textarea, canvas, [role=listbox], [role=option], [role=slider], [role=radio], [role=checkbox], [role=scrollbar], [contenteditable]')) return null;
+  const bs = [...w.querySelectorAll('button')].filter(b => !b.disabled && !b.matches('.close, .whyb') && b.getClientRects().length), def = bs.find(b => b.matches('.def20, .def12')) || (bs.length === 1 ? bs[0] : null); if (!def) return null;
+  if (!w.contains(document.activeElement)) {
+    if (!box._sp12) { box._sp12 = true; box.tabIndex = -1; box.style.outline = 'none'; box.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target === box && !e.repeat) { e.preventDefault(); e.stopPropagation(); def.click(); } }); }
+    box.focus({ preventScroll: true });
+  }
+  return box;
+}
+
 // ---------- a route line (StarLine @c70c4, 2.0.1 @c70a8; MakeArrowRegion @12da0, 2.0.1 @12d70) ----------
 // A region from star centre to star centre, 2 pixels wide, with an open arrow head at an end the fleet can reach (the far end when it can get there, the near one too when it can come
 // back); its corners turned by whole degrees with sines and cosines in hundredths (the 'MaTh' tables, DOS 2.0's slips and all), each cut off. White (PaintRgn after ForeColor 30), in qd.gray when the
@@ -5689,15 +5701,24 @@ function battleWindow(b, k) {
   const setBtn = (t) => { btn.textContent = ''; btn.append(document.createTextNode(t)); btn.setAttribute('translate', 'no');
     if (LOC()) requestAnimationFrame(() => { const w = btn.scrollWidth, c = btn.clientWidth - 6; if (c > 0 && w > btn.clientWidth) { const e = el('span', { style: `display:inline-block;white-space:nowrap;transform-origin:center;margin:0 -100px;transform:scaleX(${(c / Math.max(w, 1)).toFixed(3)})` }, btn.textContent); btn.replaceChildren(e); const q = e.getBoundingClientRect(), z = btn.getBoundingClientRect(), k = c / btn.clientWidth * z.width; if (q.width > k) e.style.transform = `scaleX(${(c / btn.clientWidth * z.width / (q.width / (c / Math.max(w, 1)))).toFixed(3)})`; } }); };
   setBtn(fr ? 'Passe' : loc('Skip'));
-  // (while it is fought only the mouse stops it: CheckForButtonClick (1.2F @d3bf0, 2.0.1 @d3c26, 3.0.1 @e451c, 4.0.5 @63ace) takes mouse-downs alone, and Return did nothing in the running 2.0.1, 27 Dec
-  // 2026. The remake's keys stay with the modern conveniences, and Escape always)
-  for (const n of ['keydown', 'keyup']) btn.addEventListener(n, (e) => { if (!done && (e.key === 'Enter' || e.key === ' ') && !a.modern()) { e.preventDefault(); e.stopPropagation(); } });
   const box0 = el('div', { class: 'bw12w' + (V4 ? ' bw405' : '') }, c, btn);
   // (4.0.5, shot 033: four rings round a 4-pixel black margin, white; #ccccff over #666699; #bbbbbb; #666699 over #ccccff)
   const ring = (inner, tl, br) => el('div', { style: `border:1px solid;border-color:${tl} ${br} ${br} ${tl};background:#000` }, inner);
   const box = V4 ? ring(ring(ring(ring(el('div', { style: 'padding:4px;background:#000' }, box0), '#669', '#ccf'), '#bbb', '#bbb'), '#ccf', '#669'), '#fff', '#fff') : box0;
   let stop = false, skip = false, done = false;
-  a.modal('', box, { cls: 'bw12m', label: 'Summary of battle', onClose: () => { stop = true; } });
+  a.modal('', box, { cls: 'bw12m', label: 'Summary of battle', sticky: true, onClose: () => { stop = true; } });
+  // While it is fought the program takes only a press on Skip (CheckForButtonClick, mouse-downs alone: 1.2F @d3bf0, 2.0.1 @d3c26, 3.0.1 @e451c, 4.0.5 @63ace; TIMEDOKMODALFILTER at the end) and Escape does nothing; at the end Return and Enter press the button. The remake's own, modern
+  // conveniences: Space, Return or a tap anywhere on the battle skips to the result and then closes it (not in the half second after the result comes, so that a press meant to skip doesn't take it
+  // away unread; a key held down counts once), and Escape skips to it too. Crossover 65 and 66, 30 Dec 2026: Escape had shut the window before the result was seen, conveniences or not
+  let doneAt = 0; const press = () => { if (!done) skip = true; else if (performance.now() - doneAt > 500) a.closeModal(); };
+  const keys = (e) => {
+    if (!box.isConnected) { for (const n of ['keydown', 'keyup']) window.removeEventListener(n, keys, true); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || [...document.querySelectorAll('.scrim')].pop() !== box.closest('.scrim')) return;
+    const easy = a.modern(), ok = e.key === 'Enter' || e.key === ' '; if (ok ? !(easy || !done) || e.shiftKey : e.key !== 'Escape' || done) return;
+    e.preventDefault(); e.stopImmediatePropagation(); if (e.type === 'keydown' && !e.repeat && easy) press();
+  };
+  for (const n of ['keydown', 'keyup']) window.addEventListener(n, keys, true);
+  box.closest('.scrim').addEventListener('click', (e) => { if (a.modern() && !e.target.closest('button')) press(); });
   // (4.0.5 puts the window with its frame's corner at (89, 48) on the 640 x 480 screen, shot 033; the remake's own windows stay centred)
   if (V4) { const w = box.closest('.win'), m = document.getElementById('main'); if (w && m && document.documentElement.classList.contains('mac75')) { const r = m.getBoundingClientRect(), k = MACS.s || 1, sc = w.closest('.scrim'); if (sc) { sc.style.placeItems = 'start'; sc.style.padding = '0'; sc.style.background = 'none'; } w.style.position = 'fixed'; w.style.margin = '0'; w.style.left = (r.left / k + 89) + 'px'; w.style.top = ((r.top - 20 * k) / k + 48) + 'px'; } }
   // QuickDraw's qd.gray in patOr with black: every other pixel black
@@ -5850,7 +5871,7 @@ function battleWindow(b, k) {
     if (stop) return;
     for (const r of b.rounds) for (const ev of r) apply(ev); // (skipped: every shot counted)
     pop = fPop;
-    done = true; a.battleOver();
+    done = true; doneAt = performance.now(); a.battleOver();
     [0, 1].forEach(ci => { if (!hidden[ci]) cols[ci].forEach(gr => drawGroup(gr)); });
     // DrawX over a side with nothing left
     [0, 1].forEach(ci => {
@@ -6673,6 +6694,7 @@ if (V3) {
     battleWindow: (b, k) => (own() ? battleWindow(b, k) : false),
     // (the program's own battle window with modern conveniences on too: Jake, 18 Nov, the remake's looked wrong in this skin)
     battleWindowAlways: true,
+    spaceBox: spaceBox12,
     ownOrganize: true, // (Ships > Organize, the program's own window: the classic page's leftover item not repeated in the Ho! menu)
     // (4.0.5's DoMessageAction for the armageddon and supernova reports: the shake and the supernova graphic before the card)
     beforeCard: (m, again) => ((V4 || V3) && own() && G() ? beforeCard405(m, again) : false), // (3.0.1: DoArmageddonGraphic and DoSupernovaGraphic are 4.0.5's steps; Jake's 3.0.1 shots 154-163)
@@ -6766,6 +6788,7 @@ window.HOMAC12 = {
   ...(V2 ? { identify: (o) => { if (!G()) return false; identifyMac(o, 50); return true; } } : {}), // (2.0.1's DLOG 4000 is 3.0.1's, item for item)
   alertBox: (paras) => { const b = G() && own12Rules() ? alert20(paras) : null; if (b) b.setAttribute('translate', 'no'); return b; },
   battleWindow,
+  spaceBox: spaceBox12,
   quietNext: true, // (turning to the next report plays that report's own sound and nothing else, and the last one goes in silence: GoToNextAnnouncement, 1.2F @131406, 2.0.1 @13135e; Crossover 56)
   ...(window.HOMAC10 ? {} : { chartFont: G9 }), // (Compare Players' chart in Geneva 9, as the running 2.0.1 has it; it was the page's own 9 pixels, small and soft. 26 Dec 2026)
   battleWindowAlways: true,

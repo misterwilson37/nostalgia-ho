@@ -2979,6 +2979,7 @@ E.registerRules('405', Object.assign({}, D, {
     slots: (G, put) => keptNames405(G, put),
     taken: 'Sorry, there’s already a star named “%s.”  Please pick another name.' },
   // fleets, routes and colonies
+  routeStop: (G, pid, sid) => { const s = G.stars[sid]; return (s.owner === pid || s.owner >= 0 && E.isBuddy(G, s.owner, pid)) && !s.abandon301; }, // (as 3.0.1's: path405's stops, yours and your best buddies')
   fleetFor, shipsAdded, builtAt, yardRoom, route, path301: path405, path405, givePath, settle, colOrder, abandon, evacuate: evacuate405, dragShare, flagScrap, flagScrapDesign, newDesign, fleetList, placeFleet,
   terraLeft: (G, p, s) => bars(s)[0] !== -1, bars, setBars, slots301: slots, sortSlots301, openPlayer: (...a) => R301().openPlayer(...a), noteOrders: (...a) => R301().noteOrders(...a), turnFrom: (...a) => R301().turnFrom(...a),
   okAfter: { secs: 300, ends: true }, // (a battle's result, the radical cards, You Won and You Lost take OK by themselves: js/skins/classic/ui.js)
