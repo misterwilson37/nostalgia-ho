@@ -6423,6 +6423,7 @@ const MODERN_TEXT = [
   'In Split fleet, the number of ships can be typed',
   'In every look, Space answers OK to a message or a question',
   'On the Palm, Space or Return goes on to the next message, and Escape goes back to the map',
+  'The Palm’s lists, messages and tips scrolled by the mouse wheel or a trackpad',
 ];
 function setModern(on) { if (!G) return; G.opts.modern = !!on; save(); renderPanel(); draw(); dimPops(); }
 // Full Hoedown (G.opts.hoedown, js/hoedown.js): Delta Tao's own jokes at
