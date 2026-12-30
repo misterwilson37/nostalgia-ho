@@ -998,7 +998,9 @@ function iosFleetPath(f, tgt) {
   let path = null, ok = true;
   if (HO.starDist(G, f.star, tgt) <= f.fuel + 1e-9) path = [tgt];
   else {
-    path = rs.route ? rs.route(G, f, tgt) : modern() && HO.feature(G, 'waypoints') && !f.sat ? findRoute(f, tgt) : null;
+    path = rs.route ? rs.route(G, f, tgt) : null;
+    // (the way the drop then takes, autoRoute: through a plain ally's planets too, where the program's own goes only by yours and your best buddies'; until 30 Dec 2026 the line was red here and the drop went)
+    if (!(path && path.length) && modern() && HO.feature(G, 'waypoints') && !f.sat) path = findRoute(f, tgt);
     if (!path || !path.length) { path = [tgt]; ok = false; }
   }
   iosLegs(G.stars[f.star], path, ok, ok && f.star !== UI.sel ? dotStart(f, -1, [sx(G.stars[f.star].x), sy(G.stars[f.star].y)], mapK()) : null);
