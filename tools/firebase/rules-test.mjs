@@ -144,6 +144,18 @@ await deny('a kind that isn’t its collection', setDoc(nref(A, 'men', 'quark'),
 await deny('a client time for createdAt', setDoc(nref(A, 'stars', 'quark'), nm({ name: 'Quark', createdAt: new Date() })));
 await deny('an extra field', setDoc(nref(A, 'stars', 'quark'), nm({ name: 'Quark', extra: 1 })));
 await deny('its poster changes it', updateDoc(nref(A, 'stars', 'zebulon'), { name: 'zebulon' }));
+// who named it (30 Dec 2026): its poster's to say, and nothing else changes with it
+await allow('its poster says who named it', updateDoc(nref(A, 'stars', 'zebulon'), { by: 'Ann' }));
+await allow('and changes that', updateDoc(nref(A, 'stars', 'zebulon'), { by: '' }));
+await allow('a name with who named it, at once', setDoc(nref(A, 'stars', 'vega 9'), nm({ name: 'Vega 9', by: 'Ann' })));
+await deny('another player says who named it', updateDoc(nref(B, 'stars', 'zebulon'), { by: 'Bob' }));
+await deny('another player takes the name off', updateDoc(nref(B, 'stars', 'vega 9'), { by: '' }));
+await deny('nobody signed in says it', updateDoc(nref(N, 'stars', 'zebulon'), { by: 'x' }));
+await deny('its poster changes the star with it', updateDoc(nref(A, 'stars', 'zebulon'), { by: 'Ann', name: 'zebulon' }));
+await deny('a name shown over 31 characters', updateDoc(nref(A, 'stars', 'zebulon'), { by: 'x'.repeat(32) }));
+await deny('a name shown that is not text', updateDoc(nref(A, 'stars', 'zebulon'), { by: 7 }));
+await deny('a player reads the blocked names', getDoc(doc(B.db, 'lists', 'blocked')));
+await deny('a player blocks a name', setDoc(doc(B.db, 'lists', 'blocked'), { names: ['x'] }));
 await deny('another player deletes it', deleteDoc(nref(B, 'stars', 'zebulon')));
 await allow('its poster deletes it (Delete my account)', deleteDoc(nref(B, 'ships-scout', 'pathfinder', '2.0')));
 await allow('a player lists their own names (Delete my account)', getDocs(query(collection(A.db, 'names', '5', 'stars'), where('uid', '==', a.uid))));
@@ -159,7 +171,26 @@ if (!admin.ok) fails.push('could not make the admin document: ' + admin.status);
 await deny('an admin still can’t read the admin list', getDoc(doc(B.db, 'admins', b.uid)));
 await deny('an admin can’t change an entry', updateDoc(doc(B.db, 'halls', '405', 'entries', posted.id), { name: 'X' }));
 await allow('an admin deletes an entry', deleteDoc(doc(B.db, 'halls', '405', 'entries', posted.id)));
+// (with no list of blocked names yet, everything above was allowed)
+const blk = doc(B.db, 'lists', 'blocked');
+await allow('an admin reads the blocked names', getDoc(blk));
+await allow('an admin takes a shown name off a star', updateDoc(nref(B, 'stars', 'vega 9'), { by: '' }));
+await deny('an admin puts another in its place', updateDoc(nref(B, 'stars', 'vega 9'), { by: 'Bob' }));
+await deny('an admin renames a star', updateDoc(nref(B, 'stars', 'vega 9'), { name: 'vega 9', by: '', kind: 'men' }));
 await allow('an admin deletes a shared name', deleteDoc(nref(B, 'stars', 'zebulon')));
+await allow('an admin blocks a name', setDoc(blk, { names: arrayUnion('zebulon') }, { merge: true }));
+await allow('and another', setDoc(blk, { names: arrayUnion('a/b') }, { merge: true }));
+await deny('a blocked name is added again, in other letters', setDoc(nref(A, 'stars', 'zebulon'), nm({ name: 'ZEBULON', uid: a.uid })));
+await deny('or in another version', setDoc(nref(A, 'men', 'zebulon', '2.0'), nm({ kind: 'men' })));
+await deny('or shown as who named a star', updateDoc(nref(A, 'stars', 'vega 9'), { by: 'Zebulon' }));
+await deny('or in the Hall', addDoc(hall(A), entry({ name: 'Zebulon' })));
+await deny('a blocked name with a slash in the Hall', addDoc(hall(A), entry({ name: 'A/B' })));
+await allow('another name still goes in', setDoc(nref(A, 'stars', 'quark'), nm({ name: 'Quark' })));
+await allow('and in the Hall', addDoc(hall(A), entry()));
+await deny('a player reads the blocked names', getDoc(doc(A.db, 'lists', 'blocked')));
+await deny('a blocked list with something else in it', setDoc(blk, { names: [], x: 1 }));
+await allow('an admin lets a name be added again', setDoc(blk, { names: arrayRemove('zebulon') }, { merge: true }));
+await allow('and it can be', setDoc(nref(A, 'stars', 'zebulon'), nm({ name: 'ZEBULON' })));
 
 // ---------- online play ----------
 const C = client('c');

@@ -929,12 +929,6 @@ function novaGo(val) {
   NOVA.timer = setInterval(() => { NOVA.f++; if (NOVA.f > 19) { clearInterval(NOVA.timer); NOVA.timer = null; NOVA.val = 0; if (A().G === G0) for (const s of G0.stars) if (s.nova === val) NOVA.gone.add(s.id + ':' + val); } try { A().draw(); } catch (e) {} }, 100);
   A().draw();
 }
-// Space and Return after a bar has been dragged (Jake, 30 Dec 2026): the drag leaves the page's keyboard on the bar, which has no use for either key and only lit up. They take the next
-// report instead, and the bar lets the keyboard go; the arrows still move it. (The page's own handler, js/skins/classic/ui.js, leaves a bar its keys: crossover 67)
-window.addEventListener('keydown', (e) => {
-  const t = e.target; if (!(M5ON()) || (e.key !== ' ' && e.key !== 'Enter') || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || !t || !t.closest || !t.closest('#panel .track') || document.querySelector('.scrim, .ios-gscrim, .dropdown.open')) return;
-  e.preventDefault(); e.stopImmediatePropagation(); t.blur(); const c = document.querySelector('#msg .card[role=button]:not(.end):not(.waiting)'); if (c && !e.repeat) c.click();
-}, true);
 // Armageddon's shake (FUN_10092fe0, the map view's virtual slot 135, called by the report handler FUN_10060580 for report 1133 "Oh No!
 // It's armageddon!": read from the machine code, lwz r12,548 before the call): the map's contents scrolled (ScrollRect) +2,+2, then -2,0,
 // then +2,-2, then -2,0, each held 6 ticks, twice; then redrawn.

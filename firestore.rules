@@ -15,8 +15,11 @@ rules_version = '2';
 // - names/{pool}/{kind}/{name}: the shared names (Name a Star, the names
 //   file), one pool a version. Anyone may read; a signed-in player may add a
 //   name as themselves, its document id its own lower-case self (so a name is
-//   there once, whatever its letter case); nobody may change one; an admin or
-//   its poster may delete it.
+//   there once, whatever its letter case); its poster may add or change the
+//   name to show with it ("by", who named the star: only if they say so), and
+//   nothing else; an admin or its poster may delete it.
+// - lists/blocked: names nobody may add to the shared names or the Hall ({
+//   names: [lower case, ...] }), read and written only by an admin.
 // - games/{id}: an online game's card, read and written only by its members
 //   (the uids in its members list). A player joins by a code: their join
 //   request (games/{id}/joins/{uid}) must carry the card's code, and the
@@ -49,6 +52,18 @@ service cloud.firestore {
     function code(v) { return (v is int && v >= -1000 && v <= 1000) || (v is string && v.size() <= 16); }
     function optCode(d, k) { return !(k in d) || code(d[k]); }
     function optWhole(d, k, lo, hi) { return !(k in d) || whole(d[k], lo, hi); }
+
+    // a name an admin has blocked (letter case aside)
+    function blocked(n) {
+      return exists(/databases/$(database)/documents/lists/blocked)
+        && n.lower() in get(/databases/$(database)/documents/lists/blocked).data.names;
+    }
+
+    match /lists/blocked {
+      allow read, delete: if isAdmin();
+      allow create, update: if isAdmin() && request.resource.data.keys().hasOnly(['names'])
+        && request.resource.data.names is list && request.resource.data.names.size() <= 5000;
+    }
 
     match /admins/{uid} {
       allow read, write: if false;
@@ -120,19 +135,23 @@ service cloud.firestore {
           && optCode(d, 'shape') && optCode(d, 'density') && optCode(d, 'size') && optCode(d, 'iq');
       }
       allow read: if true;
-      allow create: if signedIn() && validEntry();
+      allow create: if signedIn() && validEntry() && !blocked(request.resource.data.name);
       allow update: if false;
       // an admin, or the player who posted it (Delete my account and data)
       allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
     }
 
     match /names/{pool}/{kind}/{id} {
+      // who named it, as they chose to be shown ('': they chose not to be)
+      function validBy(d) { return !('by' in d) || (str(d.by, 0, 31) && (d.by == '' || !blocked(d.by))); }
+      function onlyBy() { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['by']) && 'by' in request.resource.data; }
       function validName() {
         let d = request.resource.data;
-        return d.keys().hasOnly(['name', 'uid', 'kind', 'createdAt'])
+        return d.keys().hasOnly(['name', 'uid', 'kind', 'createdAt', 'by'])
           && d.keys().hasAll(['name', 'uid', 'kind', 'createdAt'])
           && d.uid == request.auth.uid
-          && str(d.name, 1, 31) && id == d.name.lower()
+          && str(d.name, 1, 31) && id == d.name.lower() && !blocked(d.name)
+          && validBy(d)
           && d.kind == kind
           && kind in ['stars', 'men', 'women', 'ships-scout', 'ships-dread', 'ships-fighter', 'ships-tanker',
             'ships-colony', 'ships-satellite', 'ships-bio', 'ships-decoy']
@@ -141,7 +160,9 @@ service cloud.firestore {
       }
       allow read: if true;
       allow create: if signedIn() && validName();
-      allow update: if false;
+      // its poster: the name shown with it, alone; an admin: only to take that name off
+      allow update: if signedIn() && onlyBy() && ((resource.data.uid == request.auth.uid && validBy(request.resource.data))
+        || (request.resource.data.by == '' && isAdmin()));
       allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
     }
 

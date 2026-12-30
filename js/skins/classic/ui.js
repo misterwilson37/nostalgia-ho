@@ -788,7 +788,10 @@ function draw() {
   draw0();
   if (T.afterDraw) T.afterDraw();
   if (window.HOCHAT) HOCHAT.sync();
+  // (5.0.5's and the phones' looks draw the planet's box on the map by themselves, afterwards: the asterisk goes back)
+  if (!markLate && G && UI.sel != null && starNamed(G.stars[UI.sel])) markLate = setTimeout(() => { markLate = 0; if (!document.querySelector('.starby')) markPanelStar(); }, 250);
 }
+let markLate = 0;
 function draw0() {
   if (!cx) return;
   // T.syncView(view, ctx): a skin that scrolls the map its own way (the Mac skins: whole cells, between the scroll bars' limits) settles the view first
@@ -849,7 +852,7 @@ function draw0() {
     const look = starLook(s.id);
     // T.drawStar(cx, info): a skin draws the star, its selection and its
     // name its own way (true: done); the rings, hats and fleets follow
-    const own = T.drawStar && T.drawStar(cx, { s, x, y, ps, look, sel: UI.sel === s.id, IMG, view: UI.view, G, ME });
+    const ms = starMarked(s), own = T.drawStar && T.drawStar(cx, { s: ms, x, y, ps, look, sel: UI.sel === s.id, IMG, view: UI.view, G, ME });
     const selPic = !own && T.select && (ps < 24 && T.selectSmall ? IMG[T.selectSmall] : IMG[T.select]);
     if (UI.sel === s.id && selPic) { const r = ps * 0.85 * (T.selectScale ? Math.max(0.001, T.selectScale()) : 1); cx.drawImage(selPic, x - r, y - r, r * 2, r * 2); }
     else if (!own && UI.sel === s.id) {
@@ -893,13 +896,13 @@ function draw0() {
     // name
     // (T.mapNames(scale): a skin's own rule for when the names show; 1.2: from its second zoom on)
     // (T.mapName(cx, info): a skin's own star name, drawn or not by itself; true: done)
-    if (own !== 'all' && !own && T.mapName && T.mapName(cx, { s, x, y, ps, look, sel: UI.sel === s.id, ME })) { /* the skin drew it */ }
+    if (own !== 'all' && !own && T.mapName && T.mapName(cx, { s: ms, x, y, ps, look, sel: UI.sel === s.id, ME })) { /* the skin drew it */ }
     else if (own !== 'all' && !own && (T.mapNames ? T.mapNames(UI.view.s) : UI.view.s > 18)) {
       cx.font = mapFont(Math.max(9, Math.min(12, UI.view.s / 3.6)));
       cx.textAlign = 'center'; cx.fillStyle = s.owner === ME ? '#fff6d0' : '#9aa3c7';
       // (T.mapNameStyle(cx, scale): a skin's own lettering for the names; 1.2's condensed face at its second zoom)
       if (T.mapNameStyle) T.mapNameStyle(cx, UI.view.s);
-      cx.fillText(s.name, x, y + ps / 2 + 11);
+      cx.fillText(ms.name, x, y + ps / 2 + 11);
       cx.letterSpacing = '0px';
     }
     drawDots(s, x, y, ps);
@@ -1242,7 +1245,7 @@ function onMove(e) {
   if (!G) return;
   const px = ox(e), py = oy(e);
   const d = UI.drag;
-  if (!d) { const s = starAt(px, py); cv.style.cursor = dotAt(px, py) ? 'grab' : s != null ? 'pointer' : 'default'; return; }
+  if (!d) { const s = starAt(px, py); cv.style.cursor = dotAt(px, py) ? 'grab' : s != null ? 'pointer' : 'default'; const by = s != null && starNamed(G.stars[s]) ? starByText(G.stars[s]) : ''; if (cv.title !== by) cv.title = by; return; }
   if (Math.hypot(px - d.sx, py - d.sy) > 4 && !(d.pan && noMousePan())) d.moved = true; // (a click that wobbles still selects)
   d.x = px; d.y = py;
   if (d.pan) { if (d.moved) { UI.view.ox = d.ox + (px - d.sx); UI.view.oy = d.oy + (py - d.sy); draw(); } return; }
@@ -1912,10 +1915,10 @@ function mapSay() {
 // (25 Dec 2026, the private repo's CROSSOVER.md item 31).
 function renderPanel() {
   const t = document.activeElement, bar0 = t && t.getAttribute && t.getAttribute('role') === 'slider' && !t.closest('.scrim') ? t : null;
-  if (!bar0) { drawPanel(); return mapSay(); }
+  if (!bar0) { drawPanel(); markPanelStar(); return mapSay(); }
   const key = bar0.dataset.key, name = bar0.getAttribute('aria-label'), like = () => [...document.querySelectorAll('[role=slider]')].filter(x => !x.closest('.scrim') && x.dataset.key === key && (key != null || x.getAttribute('aria-label') === name));
   const i = like().indexOf(bar0);
-  try { drawPanel(); mapSay(); } finally { if (!bar0.isConnected && (document.activeElement === document.body || !document.activeElement)) { const n = like()[Math.max(0, i)]; if (n) n.focus({ preventScroll: true }); } }
+  try { drawPanel(); markPanelStar(); mapSay(); } finally { if (!bar0.isConnected && (document.activeElement === document.body || !document.activeElement)) { const n = like()[Math.max(0, i)]; if (n) n.focus({ preventScroll: true }); } }
 }
 function drawPanel() {
   if (!G) return;
@@ -2826,6 +2829,7 @@ function openGameCenter() {
   modal(GC.title || 'Game Center', body, { cls: 'mid' });
 }
 function showRank(i, then) {
+  then = afterStar(then); // (a star named in it is asked about after it)
   const R = HO.DATA.ranks[i];
   // 5.0.5's rank window has the star-name field itself (rs.nameAStar.inRank,
   // FUN_1005e2b0, PPob 156): OK with a name keeps it, unless it is taken (the
@@ -3455,7 +3459,9 @@ function confirmBox(text, yes, kind, labels, own) {
   const no = el('button', { class: 'quiet', onclick: closeModal }, labels ? labels[1] : 'Cancel'), ok = el('button', { onclick: () => { closeModal(); yes(); } }, labels ? labels[0] : 'OK');
   const y = kind === 'underfunded' && !own ? whyAsk(tl(labels ? labels[0] : 'OK'), tl(labels ? labels[1] : 'Cancel')) : null, why = y ? el('button', { class: 'quiet whyb', onclick: () => showWhy(y, () => confirmBox(text, yes, kind, labels, own)) }, 'Why?') : null;
   const w = modal('Are you sure?', el('div', null, text.nodeType ? text : el('p', null, text), el('div', { class: 'btns right' }, why, no, ok)), { cls: 'small alert' });
-  markYesNo(w, ok, no); if (why) no.focus(); // (as without it)
+  markYesNo(w, ok, no); if (kind === 'careful') w.setAttribute('data-careful', '');
+  // (modern conveniences: the keyboard opens on OK, so Return and Space answer it as in the originals, but not where a slip would lose something for good; without them on Cancel, as before)
+  if (G && modern() && kind !== 'careful') ok.focus(); else no.focus();
 }
 // ----- the keys of a Yes/No box (docs/archive/brief-dos-round2.md, 1) -----
 // A box that asks a question is marked with markYesNo(box, yes button, no button[, letters]): the shared confirm box above, and each skin's own
@@ -4192,10 +4198,11 @@ function openBattle0(bid, live) { // (live: announced in the turn's reports, not
     }
   };
   const center = (i) => i < 0 ? { x: pl.x, y: pl.y } : { x: pos[i].x + pos[i].w / 2, y: pos[i].y + pos[i].h / 2 };
-  let r = 0, e = 0;
+  let r = 0, e = 0, overAt = 0;
   const step = () => {
     if (bview(b).stop) return;
     if (r >= b.rounds.length) {
+      if (overAt) return; overAt = performance.now();
       drawAll();
       const mine = (b.survivors[0] || 0);
       status.textContent = battleOver(b, sides);
@@ -4226,6 +4233,7 @@ function openBattle0(bid, live) { // (live: announced in the turn's reports, not
   };
   status.textContent = tl('Round %s', 1);
   drawAll(); setTimeout(step, 400);
+  battleEasy(body, { finish, overAt: () => overAt });
 }
 
 // The battle window of a ruleset that describes its panel (rs.battlePanel,
@@ -4234,6 +4242,21 @@ function openBattle0(bid, live) { // (live: announced in the turn's reports, not
 // ships die; the version's own heading and closing lines. The skin styles it
 // (T.battleBg: its own background, black words; T.battleFont). The modern
 // conveniences' written account is kept.
+// Modern conveniences (Jake, 30 Dec 2026), the page's own battle windows: Space, Return or a tap anywhere on the battle skips to its result, then closes it, but not in the half second after the result comes. Escape in the middle
+// shows the result too, before it closes anything. (A look with its own battle window, or its own Skip button, has its own.) o: { finish(): the rest at once, overAt(): when the result came, 0 before }
+function battleEasy(body, o) {
+  const W0 = UI.modal; if (!W0 || !W0.contains(body)) return;
+  const late = () => performance.now() - o.overAt() > 500, easy = () => { if (!o.overAt()) o.finish(); else if (late()) closeModal(); };
+  body.addEventListener('click', (e) => { if (modern() && !e.target.closest('button, a, summary, details')) easy(); });
+  const keys = (e) => {
+    if (UI.modal !== W0) { removeEventListener('keydown', keys, true); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.isComposing) return;
+    const go = modern() && (e.key === ' ' || e.key === 'Enter') && !(e.target.closest && e.target.closest('.wbody button, .wbody a, .wbody summary')), esc = e.key === 'Escape' && !(o.overAt() && late());
+    if (!go && !esc) return;
+    e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat && (go || !o.overAt())) easy();
+  };
+  addEventListener('keydown', keys, true);
+}
 function openBattlePanel(b, live) {
   // (T.battleGaps(): a skin's own pauses, ms, between rounds and between shots; the remake's 160 and 110 less 2 a shot, at least 18, else)
   const GAPS = T.battleGaps ? T.battleGaps() : null;
@@ -4243,7 +4266,7 @@ function openBattlePanel(b, live) {
   const rs = HO.rules(G), viewer = b.sides.includes(ME) ? ME : b.sides[0];
   const alive = b.start.map(() => true), hurt = [];
   let seq = 0;
-  let pop = b.pop0, over = false;
+  let pop = b.pop0, over = false, overAt = 0;
   const state = () => {
     const foe = (o) => o !== viewer && !HO.isAllied(G, o, viewer);
     const live = (pred) => b.start.some((u, i) => alive[i] && pred(u.o));
@@ -4363,7 +4386,8 @@ function openBattlePanel(b, live) {
   const step = () => {
     if (bview(b).stop) return;
     if (r >= b.rounds.length) {
-      over = true; battleDone(); drawAll();
+      if (over) return; // (the shooting's own timer, after a skip)
+      over = true; overAt = performance.now(); battleDone(); drawAll();
       status.textContent = rs.battleFaces ? '' : battleOver(b, b.sides);
       return;
     }
@@ -4413,6 +4437,7 @@ function openBattlePanel(b, live) {
   // T.battleSkip(skip, isOver): a skin's own Skip / OK button (js/skins/mac5: PPob 141's): skip shows the rest at once, or closes it once over
   if (T.battleSkip) T.battleSkip(() => { if (over) closeModal(); else finish(); }, () => over, b);
   drawAll(); setTimeout(step, 400);
+  if (!T.battleSkip) battleEasy(body, { finish, overAt: () => overAt });
 }
 // 5.0.5's battle window (FUN_1007f560, FUN_1007f7f0, FUN_1007f9f0 lay the
 // groups out; FUN_100ac8c0 and FUN_100aceb0 draw one). Each column is one
@@ -4517,7 +4542,12 @@ function openPlayers() {
     }
     // (3.0.1's first year: the Alliances command is dimmed, so the pact boxes stay as they are; Compare Players is this window without them)
     const chk = (kind, on) => el('input', { type: 'checkbox', checked: on ? 'checked' : false, disabled: menuDim('alliances') ? 'disabled' : false, 'aria-label': (kind === 'ally' ? 'Ally with ' : 'Best buddies with ') + p.name,
-      onchange: (e) => { if (turnLock('alliances')) { e.target.checked = !e.target.checked; return; } HO.setPact(G, ME, p.id, kind, e.target.checked); save(); closeModal(); openPlayers(); } });
+      onchange: (e) => { if (turnLock('alliances')) { e.target.checked = !e.target.checked; return; } HO.setPact(G, ME, p.id, kind, e.target.checked); save();
+        // (the window is drawn afresh and stays where it was, the keyboard too: Jake, 30 Dec 2026)
+        const S = (w) => [...w.querySelectorAll('*')].concat(w), was = S(UI.modal).filter(x => x.scrollTop > 0).map(x => [x.className, x.scrollTop]), lab = e.target.getAttribute('aria-label');
+        closeModal(); openPlayers(); if (!UI.modal) return;
+        const again = [...UI.modal.querySelectorAll('input')].find(x => x.getAttribute('aria-label') === lab); if (again) again.focus({ preventScroll: true });
+        for (const [c, y] of was) { const x = S(UI.modal).find(q => q.className === c); if (x) x.scrollTop = y; } } });
     tb.append(el('tr', { class: p.alive ? '' : 'dead' }, el('td', null, el('img', { src: A.img[face], alt: '', class: 'face' })), el('td', null, p.human ? p.name + ' (you)' : p.name), el('td', null, String(seen)), el('td', null, status),
       pacts ? el('td', null, p.id === ME || !p.alive ? '' : chk('ally', (mine.allies || []).includes(p.id))) : null,
       buddies ? el('td', null, p.id === ME || !p.alive ? '' : chk('buddy', (mine.buddies || []).includes(p.id))) : null));
@@ -5687,7 +5717,8 @@ const keptStarsOpt = (id) => {
   let k = keptStars(id);
   const sh = sharedStars(id, NS, k);
   if (sh.length) { k = k.concat(sh); if (NS.keep) k = k.slice(0, NS.keep); }
-  return k.length ? { starNamesKept: k } : {};
+  const by = {}; for (const n of k) { const b = starByAny(namePool(id), n); if (b) by[n.toLowerCase()] = b; }
+  return k.length ? Object.assign({ starNamesKept: k }, Object.keys(by).length ? { starNamesBy: by } : {}) : {};
 };
 // The names file (rs.namesFile, 1.2 and 2.0): the names humans gave
 // themselves and their ship types, kept in this browser for the version
@@ -5752,7 +5783,8 @@ const sharedOn = () => !!(CLOUD && cloudUser() && CLOUD.useSharedNames());
 const sharedNamesFor = (id) => (sharedOn() && nameKinds(id).length ? CLOUD.cachedNames(namePool(id)) : null);
 // fetch it now (the New Game window, for the chosen edition: ready by Create galaxy)
 function fetchSharedNames(id) { if (sharedOn() && nameKinds(id).length) CLOUD.sharedNames(namePool(id), nameKinds(id)); }
-function shareName(id, kind, name) { if (CLOUD && cloudUser() && nameKinds(id).includes(kind)) CLOUD.postName(namePool(id), kind, name).catch(() => null); }
+let nameSent = Promise.resolve(); // (the last name on its way to the pool: who named it can only follow it there)
+function shareName(id, kind, name) { if (CLOUD && cloudUser() && nameKinds(id).includes(kind)) nameSent = CLOUD.postName(namePool(id), kind, name).catch(() => null); }
 // the shared stars a version may use: its own length limits, none it would
 // call taken (starTaken's matching, without a game), none this browser keeps
 function sharedStars(id, NS, kept) {
@@ -5876,17 +5908,160 @@ function starTaken(NS, id, n) {
   if (NS.match === 'kept') return kept.some(x => lc(x) === lc(n)); // the Palm (FUN_00075c40): the kept names only
   return base.concat(kept, G.stars.map(s => s.name)).some(x => lc(x) === lc(n));
 }
-// keep it: NS.add(list, name) (4.0.5's list of four), else at the end, the last NS.keep
+// keep it: NS.add(list, name) (4.0.5's list of four), else at the end, the last NS.keep. No limit was found in the other versions (docs/online.md, "Named stars"); the remake keeps the last 100
+const STARS_KEPT = 100;
 function keepStar(NS, id, n) {
-  let k = NS.add ? NS.add(keptStars(id), n) : keptStars(id).concat([n]); if (NS.keep) k = k.slice(-NS.keep);
+  let k = NS.add ? NS.add(keptStars(id), n) : keptStars(id).concat([n]); k = k.slice(-(NS.keep || STARS_KEPT));
+  const a = starAsk = { id, name: n }, wait = (k) => setTimeout(() => { if (starAsk !== a || !k) return; if (document.querySelector('.scrim, .ios-gscrim, input[type=text]:focus')) wait(k - 1); else afterStar(null)(); }, 700); wait(60); // (a look's own window that has nothing to go on to: the Palm's)
   try { localStorage.setItem(starsKey(id), JSON.stringify(k)); } catch (x) {}
   shareName(id, 'stars', n); // the shared pool too, when signed in
 }
+// ----- who named a star, and the Named stars window (modern conveniences; Jake, 30 Dec 2026; docs/online.md, "Named stars") -----
+// Who named it is kept by the version's pool in this browser ("ho5.starby.<pool>": { star in lower case: the name to show, '' for none }; a
+// star not in it was never asked about) and, signed in, with the star in the shared pool, where only its poster may set it. A name is shown
+// only where the player said so.
+const byStoreKey = (pool) => 'ho5.starby.' + pool;
+function starBys(pool) { try { const v = JSON.parse(localStorage.getItem(byStoreKey(pool)) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
+function keepStarBy(pool, n, by) { const m = starBys(pool); m[n.toLowerCase()] = by; try { localStorage.setItem(byStoreKey(pool), JSON.stringify(m)); if (by) localStorage.setItem('ho5.starbylast', by); } catch (e) {} }
+const starByAny = (pool, n) => { const lc = String(n).toLowerCase(), own = starBys(pool)[lc]; return typeof own === 'string' ? own : (sharedOn() && CLOUD.cachedBy(pool)[lc]) || ''; };
+// the name last used, else the player's in this game, else the one New Game remembers
+const lastBy = () => { let l = ''; try { l = localStorage.getItem('ho5.starbylast') || ''; if (!l && G && me()) l = me().name; if (!l) l = localStorage.getItem('ho5.name') || ''; } catch (e) {} return String(l).slice(0, 31); };
+const starPools = () => { const o = {}; for (const id of Object.keys(HO.RULESETS)) if (nameKinds(id).includes('stars')) (o[namePool(id)] = o[namePool(id)] || []).push(id); return o; };
+const poolLabel = (pool) => (FAMILY_NAMES[pool] ? 'Spaceward Ho! ' + FAMILY_NAMES[pool] : editionLabel(pool));
+// is this star of the game one a player named? And its name for the map, with an asterisk
+const starNamed = (s) => { if (!G || !s || !modern()) return false; const k = G.opts.starNamesKept; if (!Array.isArray(k) || !k.length) return false; const lc = s.name.toLowerCase(); return k.some(n => typeof n === 'string' && n.toLowerCase() === lc); };
+const starByOf = (s) => { const pool = namePool(G.rules), lc = s.name.toLowerCase(), own = starBys(pool)[lc]; return typeof own === 'string' ? own : (G.opts.starNamesBy || {})[lc] || starByAny(pool, s.name); };
+const starByText = (s) => { const by = starByOf(s); return by ? tl('Named by %s', by) : tl('Named by a player'); };
+const starMarked = (s) => (starNamed(s) ? Object.create(s, { name: { value: s.name + '*', enumerable: true } }) : s); // (what a look draws on the map: the star itself but for its name)
+// the asterisk after the selected planet's name, in any look that writes it as text: rest on it, tap it or press it
+const starTold = new WeakMap();
+function markPanelStar() {
+  for (const m of document.querySelectorAll('.starby')) m.remove();
+  const s = G && UI.sel != null && G.stars[UI.sel]; if (!starNamed(s)) return;
+  const app = $('#app') || document.body, w = document.createTreeWalker(app, NodeFilter.SHOW_TEXT); let hit = null;
+  for (let n; (n = w.nextNode());) if (n.data.trim() === s.name && !n.parentElement.closest('.scrim, #msg, #menubar, .barrow, .track, [role=slider], button, select, .dropdown') && n.parentElement.getClientRects().length) hit = n; // (the last in sight: the panel's or the box's, after the spending bar's)
+  // (a finger can't rest on the map's asterisk, and some looks write the planet's name as a picture: there, the first tap on the star says it)
+  if (!hit) { if (lastPointer === 'touch' && starTold.get(G) !== s.id + s.name) { starTold.set(G, s.id + s.name); if (starByOf(s)) toast(tl('“%s”: %s', s.name, starByText(s))); } return; }
+  const say = (e) => { e.preventDefault(); e.stopPropagation(); toast(tl('“%s”: %s', s.name, starByText(s))); };
+  hit.after(el('span', { class: 'starby', role: 'button', tabindex: 0, translate: 'no', title: starByText(s), 'aria-label': starByText(s), onclick: say, onpointerdown: (e) => e.stopPropagation(), onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') say(e); } }, '*'));
+}
+// The star just named (keepStar), asked about once its own window is done: whose name to show with it. Only with modern conveniences on; else the first sign-in afterwards asks (starByCatchUp)
+let starAsk = null;
+const afterStar = (then) => () => { const a = starAsk; starAsk = null; if (a && G && modern()) askStarBy([{ pool: namePool(a.id), name: a.name }], then); else if (then) then(); };
+// L: [{ pool, name, by }]: a tick and a name for each; Save keeps the answers (no tick: no name is shown), Not now keeps none
+function askStarBy(L, then, later) {
+  const one = L.length === 1, rows = L.map((x) => {
+    const tick = el('input', { type: 'checkbox', checked: x.by ? 'checked' : false, 'aria-label': tl('Show a name with %s', x.name) });
+    const inp = el('input', { type: 'text', maxlength: 31, value: x.by || lastBy(), autocomplete: 'off', 'aria-label': tl('Name to show with %s', x.name), oninput: () => { tick.checked = !!inp.value.trim(); } });
+    return { x, tick, inp, row: el('tr', null, el('td', null, el('label', { class: 'chk' }, tick, el('span', { translate: 'no' }, x.name))), el('td', null, inp)) };
+  });
+  const all = el('input', { type: 'checkbox', onchange: () => rows.forEach((r) => { r.tick.checked = all.checked; }) });
+  let saved = false;
+  const save1 = () => {
+    saved = true; let bad = false;
+    const up = rows.map(({ x, tick, inp }) => {
+      const by = tick.checked ? inp.value.trim().slice(0, 31) : ''; keepStarBy(x.pool, x.name, by); x.by = by;
+      return CLOUD && cloudUser() ? nameSent.then(() => CLOUD.setNameBy(x.pool, 'stars', x.name, by)).then((v) => { if (v === 'refused') bad = true; }) : null;
+    });
+    Promise.all(up).then(() => { if (bad) toast('That name can’t be shown to other players: the decency filter stopped it.'); });
+    closeModal(); if (G) { renderPanel(); draw(); }
+  };
+  const body = el('form', { class: 'starbyform', onsubmit: (e) => { e.preventDefault(); save1(); } },
+    el('p', null, one ? 'You named a star. May the galaxies it turns up in say who named it?' : 'You have named these stars. May the galaxies they turn up in say who named them?'),
+    one ? null : el('label', { class: 'chk' }, all, el('span', null, 'Show a name with all of them')),
+    el('div', { class: 'starbybox' }, el('table', { class: 'ptable' }, el('thead', null, el('tr', null, el('th', null, 'Star'), el('th', null, 'Name to show'))), el('tbody', null, ...rows.map(r => r.row)))),
+    el('p', { class: 'sub' }, cloudUser() ? 'Tick a star to show the name beside it. Everyone who meets the star can see it. You can change it later: Named stars… in the Ho! menu.' : 'Tick a star to show the name beside it. You can change it later: Named stars… in the Ho! menu.'),
+    el('div', { class: 'btns right' }, el('button', { type: 'button', class: 'quiet', onclick: closeModal }, 'Not now'), el('button', { type: 'submit' }, 'Save')));
+  modal('Who named it?', body, { cls: 'small', sticky: true, onClose: () => { if (!saved && later) later(); if (then) then(); } });
+}
+// this account's and this browser's own stars: [{ pool, name, by (undefined: never asked) }]
+function ownStars(server) {
+  const out = new Map(), key = (p, n) => p + '\n' + n.toLowerCase();
+  for (const [pool, ids] of Object.entries(starPools())) for (const id of ids) for (const name of keptStars(id)) out.set(key(pool, name), { pool, name, by: starBys(pool)[name.toLowerCase()], here: true });
+  for (const x of server || []) { const k = key(x.pool, x.name), h = out.get(k); if (!h) out.set(k, { pool: x.pool, name: x.name, by: starBys(x.pool)[x.name.toLowerCase()] ?? x.by, online: x.by, up: true }); else { h.up = true; h.online = x.by; if (h.by === undefined) h.by = x.by; } }
+  return [...out.values()];
+}
+// Signed in, at the title screen, once a day: the stars named before the game asked whose name to show (or with conveniences off) are asked about in one window; "Not now" isn't asked again for the same stars.
+// An answer the pool doesn't have yet (given signed out, or while the rules from before were published) goes there now.
+let starCatch = false;
+function starByCatchUp() {
+  const u = cloudUser(); if (!u || starCatch) return;
+  const day = new Date().toISOString().slice(0, 10), dk = 'ho5.starbyday.' + u.uid; let was = null, no = [];
+  try { was = localStorage.getItem(dk); no = JSON.parse(localStorage.getItem('ho5.starbyno') || '[]'); } catch (e) {}
+  if (was === day) return; starCatch = true;
+  CLOUD.myStars(Object.keys(starPools())).then((mine) => {
+    try { localStorage.setItem(dk, day); } catch (e) {}
+    const L = ownStars(mine);
+    for (const x of L) { if (x.up && typeof x.by === 'string' && x.by !== x.online) CLOUD.setNameBy(x.pool, 'stars', x.name, x.by); if (typeof x.by === 'string' && starBys(x.pool)[x.name.toLowerCase()] === undefined) { const last = localStorage.getItem('ho5.starbylast'); keepStarBy(x.pool, x.name, x.by); if (last) localStorage.setItem('ho5.starbylast', last); } }
+    const k = (x) => x.pool + '/' + x.name.toLowerCase(), ask = L.filter(x => x.by === undefined && !no.includes(k(x)));
+    if (!ask.length) return;
+    const show = (n) => { if (G || $('#titlescreen').hidden) { if (n < 1) return; } else if (!UI.modal) return askStarBy(ask, null, () => { try { localStorage.setItem('ho5.starbyno', JSON.stringify(no.concat(ask.map(k)))); } catch (e) {} }); if (n) setTimeout(() => show(n - 1), 1500); };
+    show(40);
+  }).catch(() => { starCatch = false; });
+}
+// The window (the Ho! menu): your own stars, then the other players', a version at a time
+function openNamedStars(pool) {
+  const P = starPools(), here = namePool(rulesId()); pool = P[pool] ? pool : P[here] ? here : '5';
+  const box = el('div', { class: 'starbybox' }), extra = el('div', { class: 'btns' });
+  const sel = el('select', { 'aria-label': 'Version', onchange: () => openNamedStars(sel.value) }, ...Object.keys(P).sort().map(p => el('option', { value: p, selected: p === pool ? 'selected' : false }, poolLabel(p))));
+  const list = (L, none) => (L.length ? el('ul', { class: 'starlist' }, ...L.map(x => el('li', null, el('b', { translate: 'no' }, x.name), x.by ? el('span', { class: 'sub' }, ' ', tl('Named by %s', x.by)) : null))) : el('p', { class: 'sub' }, none));
+  const w = modal('Named stars', el('div', { class: 'namedstars' }, el('p', { class: 'sub' }, 'Players who win a game, or reach a new rank, name a star. The names turn up in later galaxies of the same version, with an asterisk.'),
+    el('label', null, el('span', null, 'Version'), ' ', sel), box, extra, el('div', { class: 'btns right' }, el('button', { onclick: closeModal }, 'OK'))), { cls: 'mid' });
+  const mineBtn = (L) => { if (L.length) extra.append(el('button', { class: 'quiet', onclick: () => askStarBy(L, () => openNamedStars(pool)) }, 'Names shown with my stars…')); };
+  const local = ownStars().filter(x => x.pool === pool), fill = (own, others, note) => { box.innerHTML = ''; put(box, el('h4', null, 'Your stars'), list(own, 'None yet.'), el('h4', null, 'Other players’ stars'), others ? list(others, 'None yet.') : el('p', { class: 'sub' }, note)); };
+  if (!CLOUD || !cloudUser()) { fill(local, null, 'Sign in (Account…, in the Ho! menu) to see the stars other players have named.'); mineBtn(local); return w; }
+  fill(local, null, 'Looking them up…');
+  CLOUD.listNames(pool, 'stars').then((L) => {
+    if (!box.isConnected) return;
+    const own = ownStars(L.filter(x => x.mine).map(x => ({ pool, name: x.name, by: x.by || undefined }))).filter(x => x.pool === pool), lc = new Set(own.map(x => x.name.toLowerCase()));
+    fill(own, L.filter(x => !x.mine && !lc.has(x.name.toLowerCase()))); mineBtn(own);
+  }, () => { if (box.isConnected) { fill(local, null, 'Couldn’t look them up. Check your connection and try again.'); mineBtn(local); } });
+  CLOUD.blockedNames().then((B) => { if (B && extra.isConnected) extra.append(el('button', { class: 'quiet', onclick: () => openNamesAdmin(pool, 'stars') }, 'Shared names (admin)…')); });
+  return w;
+}
+// An admin's window (firestore.rules: only an /admins/{uid} account's deletes are taken, whatever the page shows): every kind of name players share, as typed, past the decency filter
+const ADMIN_KINDS = [['stars', 'Stars'], ['men', 'Players (men)'], ['women', 'Players (women)'], ...['scout', 'fighter', 'dread', 'colony', 'tanker', 'satellite', 'bio', 'decoy'].map(c => ['ships-' + c, `Ship types (${c})`]), ['fame', 'Hall of Fame'], ['shame', 'Hall of Shame'], ['blocked', 'Blocked names']];
+function openNamesAdmin(pool, kind) {
+  const pools = {}; for (const id of Object.keys(HO.RULESETS)) (pools[namePool(id)] = pools[namePool(id)] || []).push(id);
+  const pick = (opts, at, go) => { const s = el('select', { onchange: () => go(s.value) }, ...opts.map(([v, t]) => el('option', { value: v, selected: v === at ? 'selected' : false }, t))); return s; };
+  const box = el('div', { class: 'starbybox' }, el('p', { class: 'sub' }, 'Looking them up…')), again = () => openNamesAdmin(pool, kind), hall = kind === 'fame' || kind === 'shame';
+  modal('Shared names (admin)', el('div', { class: 'namedstars' },
+    el('p', null, pick(Object.keys(pools).sort().map(p => [p, poolLabel(p)]), pool, v => openNamesAdmin(v, kind)), ' ', pick(ADMIN_KINDS, kind, v => openNamesAdmin(pool, v))), box,
+    el('div', { class: 'btns right' }, el('button', { class: 'quiet', onclick: () => openNamedStars(pool) }, 'Back'), el('button', { onclick: closeModal }, 'OK'))), { cls: 'mid' });
+  const fail = (e) => { toast(CLOUD.errorText(e)); again(); };
+  const get = kind === 'blocked' ? CLOUD.blockedNames().then(B => (B || []).slice().sort().map(name => ({ name })))
+    : hall ? Promise.all(pools[pool].filter(id => HO.RULESETS[id].hall || familyOf(id) === 'remake' || familyOf(id) === 'claude').map(id => CLOUD.listHall(id, kind).then(L => L.map(x => Object.assign(x, { rules: id }))))).then(L => L.flat())
+      : CLOUD.listNames(pool, kind, true);
+  get.then((L) => {
+    if (!box.isConnected) return; box.innerHTML = '';
+    if (!L.length) { box.append(el('p', { class: 'sub' }, 'None yet.')); return; }
+    box.append(el('table', { class: 'ptable' }, el('tbody', null, ...L.map(x => el('tr', null, el('td', { translate: 'no' }, x.name), el('td', { class: 'sub' }, x.by ? tl('Named by %s', x.by) : ''),
+      el('td', null, kind === 'blocked' ? el('button', { class: 'quiet', onclick: () => CLOUD.setBlocked(x.name, false).then(again, fail) }, 'Allow again')
+        : [x.by ? el('button', { class: 'quiet', onclick: () => ask(x, true) }, 'Hide who named it…') : null, ' ', el('button', { class: 'quiet', onclick: () => ask(x) }, 'Delete…')]))))));
+  }, (e) => { if (box.isConnected) { box.innerHTML = ''; box.append(el('p', { class: 'sub' }, CLOUD.errorText(e))); } });
+  // asked first, with Cancel in hand; the name may be blocked with it
+  const ask = (x, byOnly) => {
+    const what = byOnly ? x.by : x.name, block = el('input', { type: 'checkbox', checked: hall ? false : 'checked' }), no = el('button', { class: 'quiet', onclick: again }, 'Cancel');
+    const go = () => {
+      const did = byOnly ? CLOUD.clearNameBy(pool, kind, x.name) : hall ? CLOUD.deleteHall(x.rules, x.id) : CLOUD.deleteName(pool, kind, x.name);
+      (block.checked ? CLOUD.setBlocked(what, true) : Promise.resolve()).then(() => did).then(() => {
+        if (!byOnly && kind === 'stars') for (const id of pools[pool]) { const k = keptStars(id), j = k.filter(n => n.toLowerCase() !== x.name.toLowerCase()); if (j.length !== k.length) try { localStorage.setItem(starsKey(id), JSON.stringify(j)); } catch (e) {} } // (and from this computer's own list)
+        toast(tl(byOnly ? '“%s” is no longer shown.' : '“%s” is deleted.', what)); again();
+      }).catch(fail);
+    };
+    modal(byOnly ? 'Hide who named it' : 'Delete a name', el('div', null, el('p', null, tl(byOnly ? 'Stop showing “%s” with this star, for everyone?' : 'Delete “%s” for everyone? This can’t be undone.', what)),
+      el('p', { class: 'sub' }, 'Other browsers may keep it for up to a day, and games that already have it keep it.'),
+      el('label', { class: 'chk' }, block, el('span', null, 'Block it too, so nobody can add it again')),
+      el('div', { class: 'btns right' }, no, el('button', { onclick: go }, byOnly ? 'Hide' : 'Delete'))), { cls: 'small', sticky: true });
+    no.focus();
+  };
+}
 function openNameStar(done, cancelled) {
   const NS = HO.rules(G).nameAStar, id = G.rules; if (!NS) return;
+  const done0 = done; done = afterStar(done0);
   const inp = el('input', { name: 'star', maxlength: NS.max || 7, autocomplete: 'off', 'aria-label': 'Star name' });
   const err = el('p', { class: 'note', role: 'alert' });
-  const finish = () => { closeModal(); if (done) done(); };
+  const finish = () => { closeModal(); done(); };
   const f = el('form', { class: 'newgame namestar', onsubmit: (e) => {
     e.preventDefault();
     const n = inp.value.trim().slice(0, NS.max || 7);
@@ -5896,7 +6071,7 @@ function openNameStar(done, cancelled) {
     const free = NS.free && NS.free(G);
     if (!free && NS.min && n.length < NS.min) { finish(); return; }
     // (T.starTaken(words, again): the skin's own alert once the window is shut, and the window again, empty, as the Macs' NameAStar does it)
-    if (!free && starTaken(NS, id, n)) { if (T.starTaken) { closeModal(); if (T.starTaken(NS.taken.replace('%s', n), () => openNameStar(done, cancelled))) return; openNameStar(done, cancelled); return; } if (!(T.notice && T.notice(NS.taken.replace('%s', n), null, true))) { err.textContent = NS.taken.replace('%s', n); Sound.play(4000); } inp.select(); return; }
+    if (!free && starTaken(NS, id, n)) { if (T.starTaken) { closeModal(); if (T.starTaken(NS.taken.replace('%s', n), () => openNameStar(done0, cancelled))) return; openNameStar(done0, cancelled); return; } if (!(T.notice && T.notice(NS.taken.replace('%s', n), null, true))) { err.textContent = NS.taken.replace('%s', n); Sound.play(4000); } inp.select(); return; }
     keepStar(NS, id, n);
     // (NS.fixedNote: the version kept no names, and the remake says it does: the Amiga's)
     // (UIL.t fills the template in the language: a string that opens with “%s” can't be taken apart afterwards)
@@ -6243,9 +6418,10 @@ const MODERN_TEXT = [
   'A Chat line tick in the Ho! menu that puts 5.0.5’s chat line away when people share one computer',
   'In the iOS and Android looks, the interface smaller or larger (Preferences, Remake options), and the players list as long as there is room for',
   'In the iOS and Android looks, Spaceward Ho! 5’s keys with Shift: E (or A) evacuate the selected planet, B build, D dismantle and G group fleets, L stars, R battle, U play one turn, T end turn, S save, 1 reports, 2 graphs, = and - zoom',
-  'In the 5.0.5, Palm, iOS and Android battles, Space, Return or a tap anywhere skips to the result, and then closes it',
+  'In every battle, Space, Return or a tap anywhere skips to the result, and then closes it',
+  'Named stars, in the Ho! menu: the stars players have named, marked with an asterisk in the galaxy, and who named them if they said so',
   'In Split fleet, the number of ships can be typed',
-  'In the 5.0.5, Palm, iOS and Android looks, Space answers OK to a message or a question',
+  'In every look, Space answers OK to a message or a question',
   'On the Palm, Space or Return goes on to the next message',
 ];
 function setModern(on) { if (!G) return; G.opts.modern = !!on; save(); renderPanel(); draw(); dimPops(); }
@@ -7067,7 +7243,7 @@ function openAccount(o) {
           const pools = {};
           for (const id of Object.keys(HO.RULESETS)) { const ks = nameKinds(id); if (ks.length) { const pl = namePool(id); pools[pl] = [...new Set((pools[pl] || []).concat(ks))]; } }
           CLOUD.deleteAccount(halls, Object.entries(pools)).then(() => { closeModal(); toast('Your account and its data are deleted.'); }, (e) => toast(CLOUD.errorText(e)));
-        }); } }, 'Delete my account and data…')),
+        }, 'careful'); } }, 'Delete my account and data…')),
       el('div', { class: 'btns right' }, el('button', { onclick: closeModal }, 'OK')));
     if (o.after) { const f = o.after; o.after = null; f(u); }
   });
@@ -7428,6 +7604,7 @@ function maybeSaveOffer() {
 if (CLOUD) CLOUD.onChange((u) => { if (u && UI.hallWaiting.length) { const L = UI.hallWaiting.splice(0); L.forEach(postHallEntry); } });
 // and fetches the shared names of the version last chosen (once a day)
 if (CLOUD) CLOUD.onChange((u) => { if (u) fetchSharedNames(rulesId()); });
+if (CLOUD) CLOUD.onChange((u) => { if (u) starByCatchUp(); });
 // ----- the player's language in the account (users/{uid}/prefs/main) -----
 // Signed in, the title screen's Language follows the player: when the account
 // is known (a sign-in, or at start-up when this browser was signed in) the
@@ -8511,7 +8688,9 @@ function setupMenus(again) {
   const ho = [['About this version…', openAbout], ['Patch notes…', openPatchNotes, () => patchOn()], ['Account…', () => openAccount(), () => !!CLOUD], ['Your points…', () => openPoints()],
     // (the remake's own players window, in the Ho! menu in every look, modern conveniences or not: Jake, 6 Dec 2026; each version's own players and
     // compare windows stay in its look's menus)
-    ['Players and history', () => G && openPlayers(), () => !!G], ['-'],
+    ['Players and history', () => G && openPlayers(), () => !!G],
+    // (a modern convenience; Jake, 30 Dec 2026)
+    ['Named stars…', () => openNamedStars(), () => !G || modern()], ['-'],
     ['Skin and OS look…', openSkin], ['Shift + key runs commands', () => { Prefs.shiftKeys = !Prefs.shiftKeys; savePrefs(); if (Prefs.shiftKeys) chatShiftNote(true); }, () => !!G, () => Prefs.shiftKeys], ['Sounds…', () => openSounds()], ['Language…', openLanguage, () => !!(G && !G.online && HO.languages(HO.ownRules(G)).length)], ['Temperatures…', openTemperature],
     ['Modern conveniences', () => { if (G) setModern(!modern()); else toast('Modern conveniences are chosen for each game: start or continue one first.'); }, null, () => modern()],
     // (any version's auto play for this game, the only one for a version that had none: modern conveniences; Jake, 5 Dec 2026)
@@ -8783,6 +8962,12 @@ let spaceAt = -1e9;
 window.addEventListener('keydown', guard((e) => {
   if (e.key !== ' ' || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.isComposing) return;
   const quick = e.repeat || performance.now() - spaceAt < 500; spaceAt = performance.now();
+  if (G && modern() && !T.spaceBox) {
+    // (the page's own boxes, in Classic and the AI-made looks: OK is pressed, unless the keyboard was moved to another button; a careful one, such as deleting an account, answers only its own buttons)
+    const w = UI.modal && UI.modal.querySelector('.win'), B = w ? [...w.querySelectorAll('.wbody button')] : []; if (!w || w.querySelector('input, select, textarea, canvas, [data-careful]')) return;
+    const yes = w.querySelector('[data-yn="yes"]') || (B.length === 1 ? B[0] : null), at = document.activeElement; if (!yes || (w.contains(at) && at !== yes && at.matches('button, a') && !at.matches('.close'))) return;
+    e.preventDefault(); e.stopImmediatePropagation(); addEventListener('keyup', (u) => { if (u.key === ' ') u.preventDefault(); }, { capture: true, once: true }); if (!quick) yes.click(); return;
+  }
   const box = G && modern() && T.spaceBox ? T.spaceBox() : null; if (!box) return;
   const t = document.activeElement, page = box === document.documentElement; if (t && box.contains(t) && t.matches(page ? 'input, textarea' : 'input, textarea, select, button, a')) return;
   e.preventDefault(); e.stopImmediatePropagation(); if (quick) return;
@@ -8797,7 +8982,9 @@ const inSight = (c) => { const r = c.getBoundingClientRect(); if (!r.width || !r
 window.addEventListener('keydown', guard((e) => {
   if (e.defaultPrevented || !G || e.metaKey || e.ctrlKey || e.altKey || e.isComposing || !(e.key === 'Enter' || e.key === ' ' || e.key === '?')) return;
   if (UI.modal || UI.screen || document.querySelector(IN_FRONT)) return;
-  const t = e.target, c = document.querySelector('#msg .card[role=button]:not(.end):not(.waiting)'); if (!c || !inSight(c) || !(t === document.body || t === c || e.key === '?' && !(t && (t.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))))) return;
+  // (a bar keeps the keyboard after it is dragged and has no use for either key: it lets go, and the arrows still move one: Jake, 30 Dec 2026)
+  const t = e.target, onBar = !!(t && t.closest && t.closest('.track') && !t.closest('.scrim')); if (onBar && e.key !== '?') { e.preventDefault(); t.blur(); if (e.repeat) return; }
+  const c = document.querySelector('#msg .card[role=button]:not(.end):not(.waiting)'); if (!c || !inSight(c) || !(t === document.body || t === c || onBar && e.key !== '?' || e.key === '?' && !(t && (t.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))))) return;
   const b = e.key === '?' ? c.querySelector('.whyb') : c; if (b) { e.preventDefault(); b.click(); }
 }));
 // End Turn from the keyboard: Shift+T in every skin (the original's key shown after it); the menu items above run it where the skin has the key. Plain T is not
@@ -9004,7 +9191,7 @@ window.addEventListener('DOMContentLoaded', () => {
     // (and the windows tools/ui-lang-audit.js opens in every skin and language)
     openPrefs, openAccount, openHall, hasHall, openMasterList, openRanks, openPoints, awardEditionPoints, recordHall, aiHallRecord, openAIHall, to405, to505, profile, rankOf, renamePlayer, renameChoice, leftoverGate, autoPlayOwn, openAutoPlayPicker, gameCenterRec, // (profile, rankOf: the rank window a skin draws itself)
     arrivesText, markedLine, hallTables, playAgain, openTemperature, compareWords, tl, CMP_EN, CMP_ICONS, openSkillsList: () => openSkills(), skillList, hasCloud: () => !!CLOUD, cloudHall: (kind, order, rules) => CLOUD.hallTop(rules || G.rules, kind, order), hallRulesets, hallLocal, hallDate, hallOf, hallEdition, cloudError: (e) => CLOUD.errorText(e), cloudUser: () => cloudUser(), // (what the iOS skin's own fleet list, Hall and Master Point List need)
-    openGameCenter, switchPlayers, autoState, setAutoState, battleOver: battleDone, keepsAuto, openFleetList, openStarList, exploredText, exploredData, openGive, openChat, winWords, others, menuDim, chatLimitToast, openNameStar, findRoute, autoRoute, autoNow, runAutoPlay, autoPlaySliders, autoPlayWhere, openAutoPlaySettings, // (what a skin's own Give, Message, Dip and Surrender windows need)
+    openGameCenter, switchPlayers, autoState, setAutoState, battleOver: battleDone, keepsAuto, openFleetList, openStarList, exploredText, exploredData, openGive, openChat, winWords, others, menuDim, chatLimitToast, openNameStar, openNamedStars, askStarBy, showRank, findRoute, autoRoute, autoNow, runAutoPlay, autoPlaySliders, autoPlayWhere, openAutoPlaySettings, // (what a skin's own Give, Message, Dip and Surrender windows need)
     toggleArmageddon, openSkin, openSounds, openLanguage, openAutoPlay, openDip, openSurrender, openSavedGames, closeScreen, openPatchNotes, openSwitchRules,
     shiftItem, chatShiftNote, translationNotice, translationUrl, sendChatLine,
     classic(name, fn, ...a) { skipSkinWin = name; try { return fn(...a); } finally { skipSkinWin = null; } },

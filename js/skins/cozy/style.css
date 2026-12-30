@@ -71,7 +71,6 @@ button.quiet:not(.mbtn):not(.close):not(.tbtn):not(.clock):not([role=menuitem]) 
   box-shadow: 0 2px 0 #c9b087, 0 10px 22px rgba(0, 0, 0, .45); padding: 14px 14px 10px; }
 .card::before { content: ""; position: absolute; top: 5px; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #fff2c4, #c99a45 55%, #6b4a1c); box-shadow: 0 1px 1px rgba(0, 0, 0, .5); }
-.card:focus-visible { outline: 3px solid var(--sunset); }
 .mtext p { font-size: 14px; }
 .count { color: var(--sub); }
 /* the upscaled pictures are smooth art, not pixels */

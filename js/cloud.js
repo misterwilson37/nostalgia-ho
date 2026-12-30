@@ -419,6 +419,7 @@ API.NAME_KINDS = NAME_KINDS;
 // tier allows 50,000 a day; a pool is fetched at most once a day a browser)
 const NAME_FETCH = { stars: 60, men: 120, women: 120 };
 const NAME_FETCH_SHIP = 40;
+const NAME_EACH = 10; // of those stars, one player's at most (30 Dec 2026)
 const NAME_MAX = 31; // firestore.rules: a name is 1 to 31 characters
 const NAME_DAY = 24 * 3600e3;
 // "Use names other players have added" (Account…): on unless turned off;
@@ -431,6 +432,7 @@ const nameId = (n) => { const id = String(n).toLowerCase(); return !id || id.inc
 const namesKey = (pool) => 'ho5.names.shared.' + pool;
 // the pool as this browser last fetched it: { at (ms), kinds: { kind: [names, oldest first] } }, or null
 function namesCache(pool) { try { const v = JSON.parse(store.get(namesKey(pool)) || 'null'); return v && v.kinds && typeof v.kinds === 'object' ? v : null; } catch (e) { return null; } }
+API.cachedBy = (pool) => { const c = namesCache(pool); return (c && c.by) || {}; };
 API.cachedNames = (pool) => { const c = namesCache(pool); return c ? c.kinds : null; };
 // fetch a pool's kinds (at most once a day unless force), each name through
 // the decency filter again (a changed client could post anything); resolves
@@ -441,11 +443,17 @@ API.sharedNames = (pool, kinds, force) => {
   if (!force && c && Date.now() - c.at < NAME_DAY && want.every(k => Array.isArray(c.kinds[k]))) return Promise.resolve(c.kinds);
   return withSdk(F => decency().then((D) => {
     if (!S.user) return c ? c.kinds : null;
+    const by = {}; // who named each star, where they said it may be shown
     return Promise.all(want.map(k => F.getDocs(F.query(F.collection(S.db, 'names', String(pool), k), F.orderBy('createdAt', 'desc'), F.limit(NAME_FETCH[k] || NAME_FETCH_SHIP)))
-      .then(q => [k, q.docs.map(d => d.data().name).filter(n => typeof n === 'string' && n.length <= NAME_MAX && D && D.ok(n)).reverse()])))
+      .then((q) => {
+        // (one player's stars: the newest NAME_EACH of theirs, so nobody fills the others' galaxies alone)
+        const from = {}, ok = q.docs.map(d => d.data()).filter(d => typeof d.name === 'string' && d.name.length <= NAME_MAX && D && D.ok(d.name) && (k !== 'stars' || (from[d.uid] = (from[d.uid] || 0) + 1) <= NAME_EACH)).reverse();
+        if (k === 'stars') for (const d of ok) if (d.by && typeof d.by === 'string' && D.ok(d.by)) by[d.name.toLowerCase()] = d.by.slice(0, NAME_MAX);
+        return [k, ok.map(d => d.name)];
+      })))
       .then((L) => {
         const kinds = Object.assign({}, c ? c.kinds : {}, Object.fromEntries(L));
-        store.set(namesKey(pool), JSON.stringify({ at: Date.now(), kinds }));
+        store.set(namesKey(pool), JSON.stringify({ at: Date.now(), kinds, by }));
         return kinds;
       });
   })).catch(() => (c ? c.kinds : null));
@@ -469,7 +477,43 @@ API.postName = (pool, kind, name) => {
   })).catch(() => 'error');
 };
 
-// an admin's removal (firestore.rules: /admins/{uid} documents only)
+// The name shown with a star this account named ('' for none: they chose not to): kept in its document, and only its poster may set it.
+// Resolves 'sent', 'refused' (the decency filter) or 'error' (not this account's, or not in the pool)
+API.setNameBy = (pool, kind, name, by) => {
+  by = String(by == null ? '' : by).trim().slice(0, NAME_MAX);
+  if (!S.user || !nameId(name)) return Promise.resolve('off');
+  return withSdk(F => decency().then((D) => {
+    if (by && !(D && D.ok(by))) return 'refused';
+    return F.updateDoc(F.doc(S.db, 'names', String(pool), kind, nameId(name)), { by }).then(() => 'sent');
+  })).catch(() => 'error');
+};
+// this account's own stars, all pools given: [{ pool, name, by (undefined: never asked) }]
+API.myStars = (pools) => withSdk((F) => {
+  const u = needUser();
+  return Promise.all(pools.map(pool => F.getDocs(F.query(F.collection(S.db, 'names', String(pool), 'stars'), F.where('uid', '==', u.uid)))
+    .then(q => q.docs.map(d => ({ pool, name: d.data().name, by: d.data().by })).filter(x => typeof x.name === 'string')))).then(L => L.flat());
+});
+// a pool's newest names of a kind, for the Named stars window: [{ name, by, mine }]; raw (an admin): as they are, past the decency filter
+API.listNames = (pool, kind, raw) => withSdk(F => decency().then(D => F.getDocs(F.query(F.collection(S.db, 'names', String(pool), kind), F.orderBy('createdAt', 'desc'), F.limit(NAME_LIST)))
+  .then(q => q.docs.map(d => d.data()).filter(d => typeof d.name === 'string' && (raw || (D && D.ok(d.name))))
+    .map(d => ({ name: d.name, by: typeof d.by === 'string' && d.by && (raw || (D && D.ok(d.by))) ? d.by : '', mine: !!S.user && d.uid === S.user.uid })))));
+const NAME_LIST = 300;
+// ----- an admin's (firestore.rules: an /admins/{uid} document) -----
+// The names nobody may add again (lists/blocked). Only an admin may read it, so reading it is also how the page learns that this account is
+// one: resolves the list, or null (not an admin, not signed in, or the rules from before are still published)
+const blockedRef = (F) => F.doc(S.db, 'lists', 'blocked');
+API.blockedNames = () => (!S.user || S.user.anonymous ? Promise.resolve(null) : withSdk(F => F.getDoc(blockedRef(F)).then(d => { const v = d.exists() ? d.data().names : []; return Array.isArray(v) ? v : []; })).catch(() => null));
+API.setBlocked = (name, on) => withSdk(F => F.setDoc(blockedRef(F), { names: on ? F.arrayUnion(String(name).toLowerCase()) : F.arrayRemove(String(name).toLowerCase()) }, { merge: true }));
+// take a shared name away for everyone (it leaves this browser's copy too), or only the name shown with it
+API.deleteName = (pool, kind, name) => withSdk(F => F.deleteDoc(F.doc(S.db, 'names', String(pool), kind, nameId(name))).then(() => {
+  const c = namesCache(pool), lc = String(name).toLowerCase(); if (!c) return;
+  if (c.kinds[kind]) c.kinds[kind] = c.kinds[kind].filter(n => String(n).toLowerCase() !== lc);
+  if (c.by && kind === 'stars') delete c.by[lc]; store.set(namesKey(pool), JSON.stringify(c));
+}));
+API.clearNameBy = (pool, kind, name) => withSdk(F => F.updateDoc(F.doc(S.db, 'names', String(pool), kind, nameId(name)), { by: '' }));
+// a Hall's newest entries as they were typed: [{ id, name }]
+API.listHall = (rules, kind) => withSdk(F => F.getDocs(F.query(F.collection(S.db, 'halls', String(rules), 'entries'), F.orderBy((kind === 'shame' ? 'shame' : 'fame') + 'At', 'desc'), F.limit(NAME_LIST))).then(q => q.docs.map(d => ({ id: d.id, name: String(d.data().name) }))));
+
 // Delete my account and data (the Account window; privacy.html): every save in
 // the account, its preferences (users/{uid}/prefs), every Hall entry this account posted (the rulesets with a
 // Hall), every name it added to a shared pool (namePools: the pools and their

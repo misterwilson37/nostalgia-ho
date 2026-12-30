@@ -89,7 +89,7 @@ h3.scaleflip { cursor: pointer; }
 /* messages */
 #msg { position: absolute; left: 12px; bottom: 12px; max-width: min(560px, calc(100% - 24px)); z-index: 5; }
 .card { display: flex; gap: 12px; align-items: flex-start; background: #f7f3e6; border: 2px solid #222; box-shadow: 4px 4px 0 rgba(0,0,0,.55); padding: 10px 12px; cursor: pointer; }
-.card:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+:where(.card:focus-visible) { outline: none; } .card:focus-visible .count { text-decoration: underline; } /* (no frame round a report read by keys: Jake, 30 Dec 2026) */
 .card .icon { width: 48px; height: auto; image-rendering: pixelated; flex: none; }
 .card .bigicon { width: 120px; height: auto; flex: none; }
 .card .jpg { width: 200px; height: auto; flex: none; border: 1px solid #222; }
@@ -691,3 +691,10 @@ html.fleetdrag #panel .planet > .btns, html.fleetdrag.fleetdrag-pad #panel .plan
 .whywin li { margin: 0 0 .25em; }
 .whywin .whyman { margin: 1em 0 .8em; padding: .8em 0 0; border-top: 1px solid currentColor; }
 .whywin .whyman p { margin: 0 0 .4em; }
+
+/* the stars players named (30 Dec 2026): the asterisk after a planet's name, the Named stars windows */
+.starby { pointer-events: auto; cursor: help; padding: 0 .25em; touch-action: manipulation; }
+.starbybox { max-height: 45vh; overflow: auto; }
+.starlist { list-style: none; margin: 0; padding: 0; columns: 12em auto; }
+.starlist li { break-inside: avoid; padding: 1px 0; }
+.starbyform td input[type=text] { width: 100%; box-sizing: border-box; min-width: 8em; }

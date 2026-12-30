@@ -102,6 +102,11 @@ Firebase keeps its own sign-in in the browser's IndexedDB.
   `dread`, `fighter`, `tanker`, `colony`, `satellite`, `bio`, `decoy`). The id is the name
   in lower case, so the rules refuse a second copy whatever its letter case: a name is in
   the pool once, without a query first.
+  A star's document may also have `by`: the name shown with it, 1 to 31 characters, only if
+  the player who named it said so (below, "Named stars").
+- `lists/blocked`: `{ names: [...] }`, in lower case, at most 1000: names an admin has
+  deleted for good. No new shared name or Hall entry may be one. Only admins can read or write it; that
+  read is also how the page learns that the account is an admin's.
 - `admins/{uid}`: an empty document for each admin, made by hand in the console. No
   client can read or write it.
 
@@ -152,7 +157,7 @@ any letter case, is refused by the rules (its id is taken) and that is all.
 
 **Using.** With "Use names other players have added" on, the New Game window fetches the
 chosen version's pool (at most once a day a browser, cached in `ho5.names.shared.<pool>`;
-the newest 60 stars, 120 men's and 120 women's names, 40 of each ship class), each name
+the newest 60 stars, at most 10 of one player's, 120 men's and 120 women's names, 40 of each ship class), each name
 through the decency filter again, and Create galaxy merges it, never waiting for it:
 
 - the names file: this browser's own names first, then the shared ones through
@@ -161,6 +166,23 @@ through the decency filter again, and Create galaxy merges it, never waiting for
   (its length limits; not one of its own star names, matched as its Name a Star window
   matches; not one already kept), and the version's own cap still holds: 4.0.5's list of
   four keeps the player's own and fills only the places left.
+
+**Named stars** (30 Dec 2026, asked for by Jake; modern conveniences, except the limits). `js/skins/classic/ui.js`, "who named a star, and the Named stars window".
+
+- *The window:* Ho! menu, **Named stars…** (at the title screen, and in a game with modern conveniences on). For each version, this
+  browser's own stars and, signed in, the other players'. Names are kept by the browser, not by the player: everyone who
+  plays on one computer adds to one list.
+- *The asterisk:* a star with a name from those lists has one on the map and in the planet's panel; the pointer over it says "Named by
+  Jake", or "Named by a player". On a touch screen a tap on the asterisk, or the first tap on the star, says it. The game keeps who named
+  what (`G.opts.starNamesBy`, beside `starNamesKept`), so it looks the same later. A game made before 30 Dec 2026 has the asterisk but no name.
+- *Permission:* naming a star asks "Who named it?", unticked, the last name used filled in. Stars named before that are asked about together,
+  once, when the player is next signed in; "Not now" stops it asking for those, and **Names shown with my stars…** in the window
+  changes any of them at any time. Kept in `ho5.starby.<pool>`, `ho5.starbylast`, `ho5.starbyno`, `ho5.starbyday.<uid>`; posted as `by`.
+- *Limits:* the last 100 names a version keeps on a computer, and at most 10 of one player's among the shared stars used.
+  Windows 4.0.5 kept its last four (kept as it was); no other limit was found in the originals.
+- *Admins* also see **Shared names (admin)…** there: every shared star, player and ship name and Hall entry of a version, each with Delete, which
+  asks first and can block the name too; the blocked list, with Allow again; and, for a star, hiding only who named it. Other
+  browsers keep their copy of the pool for up to a day, and a game made with a name keeps it.
 
 **Determinism.** The merged lists are what the game is made with, and they are kept in
 it (`G.opts.namesKept`, `G.opts.starNamesKept`), so a seed and those lists always make
@@ -336,8 +358,10 @@ it says so on every page; Leave takes it off the list.
 - `names/{pool}/{kind}/{id}`: anyone may read. Create only when signed in, as yourself,
   with exactly `name` (1 to 31 characters, its lower case the document id), `uid`, `kind`
   (the collection's, one of the fixed list) and `createdAt` (the server's time); the pool
-  a short word. No update by anyone; delete by an admin or by its poster (Delete my
+  a short word, and the name not blocked. A star may have `by` too, and that is all that may change afterwards: its poster
+  may set it, an admin may only empty it. Delete by an admin or by its poster (Delete my
   account and data).
+- `lists/blocked`: read and written only by an admin.
 - `games/{id}`: read (get and list) only by its members. Created by a signed-in player
   as its host and only member, in the lobby, with exactly the card's fields. Each change
   is one of these, checked field by field (`affectedKeys`), and nothing else:
@@ -417,7 +441,7 @@ browsers after every turn (33 checks with the rules test, 12 Dec 2026).
 
 ## Adding an admin
 
-An admin can delete Hall entries. There may be several; the list is kept private (no
+An admin can delete Hall entries and shared names, and block names ("Named stars", above). There may be several; the list is kept private (no
 client can read it) and no name or email of an admin is in any file of the repository.
 
 1. The new admin signs in to the game once (Google or email; not as a guest).
@@ -431,11 +455,12 @@ To remove an admin, delete that document.
 
 ## Removing a bad Hall entry
 
+In the game, signed in as an admin: Ho! menu, **Named stars…**, **Shared names (admin)…**, Hall of Fame. Or in the console:
+
 Firestore Database → Data → `halls` → the ruleset (`405`, `mac405`, `301`) → `entries`:
 find the entry (its `name`, `uid` and `createdAt` show in the panel) and delete the
 document. The console works with full rights, so this needs no admin document; the
-admin document is what lets a future in-game moderation button, signed in as the admin,
-do the same (the rules already allow it: `HOCLOUD.deleteHall(rules, id)`). To keep a
+admin document is what lets the game's own window do the same. To keep a
 player out altogether, disable their account in Authentication → Users.
 
 The decency filter (`js/decency.js`, below) is a first line only; the rules can't read
@@ -499,6 +524,8 @@ node tools/decency-test.js                     # "decency ok"
 just before one came up (4.0.5's Radical Research; the battle 5.0.5 opens 50 ms after its last report). **Three people, 60 turns** (`tools/online-long.js`), once by 4.0.5's rules (classic, w95, and mac4c in Firefox; 112 battles) and once by 5.0.5's
 (mac5, classic, and ios in Firefox; 206): bars moved by real keys, each other turn by the computers' code, a page loaded again in the middle of a turn in Chromium and in Firefox; after every turn the same game on all three pages, "ok: 195 checks" each, about
 half a second a turn. No fault in online play was found; `firestore.rules` needs nothing. Not run: WebKit, and Google's real server.
+
+30 Dec 2026 (named stars, admins, the blocked list): "rules ok: 217 cases".
 
 25 Dec 2026 (the chat, with the lobby's): "rules ok: 189 cases", `--four` "chat ok: 24 checks", and under the rules from before `--four --old-rules` 18 and `--mixed` 18. The run of 12 Dec 2026: "online ok: 133 checks" (Google sign-in skipped in the cloud sandbox), "rules ok: 141 cases", "online sim ok: 3488 checks"; the intermittent failure of that day was found and fixed on 14 Dec (`docs/STATUS.md`). In a cloud session start the emulators and the server in the same background job as the test: a background job is stopped after its time limit, and the test then fails partway.
 

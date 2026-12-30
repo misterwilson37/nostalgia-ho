@@ -4192,12 +4192,6 @@ window.HOTHEME = {
     doc.documentElement.classList.add('skin-ios');
   },
 };
-// Space and Return after a bar has been dragged (Jake, 30 Dec 2026): the drag leaves the page's keyboard on the bar, which has no use for either key and only lit up. They take the next
-// report instead, and the bar lets the keyboard go; the arrows still move it. (The page's own handler, js/skins/classic/ui.js, leaves a bar its keys: crossover 67)
-window.addEventListener('keydown', (e) => {
-  const t = e.target; if (!(document.documentElement.classList.contains('skin-ios')) || (e.key !== ' ' && e.key !== 'Enter') || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || !t || !t.closest || !t.closest('#panel .track') || document.querySelector('.scrim, .ios-gscrim, .dropdown.open')) return;
-  e.preventDefault(); e.stopImmediatePropagation(); t.blur(); const c = document.querySelector('#msg .card[role=button]:not(.end):not(.waiting)'); if (c && !e.repeat) c.click();
-}, true);
 // a skin built on this one (js/skins/android/ui.js) adjusts the theme here
 if (window.HOTHEME_VARIANT) window.HOTHEME_VARIANT(window.HOTHEME);
 if (!window.HOSKINS_INLINE) document.write('<script src="js/skins/classic/ui.js' + (window.HO_BUILD || '') + '"><\/script>');
