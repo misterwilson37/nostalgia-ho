@@ -314,27 +314,27 @@ html.macfam:is(.os-system6, .os-system7, .os-system75) .dropdown button:disabled
 /* (System 6 has no grey: every other pixel of the words left out) */
 html.macfam.os-system6 .dropdown button:disabled { color: #000; position: relative; }
 html.macfam.os-system6 .dropdown button:disabled::after { content: ''; position: absolute; inset: 0; background: conic-gradient(#fff 25%, transparent 0 50%, #fff 0 75%, transparent 0) 0 0 / 2px 2px; }
-/* (3.0.1's and 4.0.5's, from Jake's shots 031-039 and 011-023: the greys 136; one-two's 165 above is the same grey through Basilisk's gamma. Their black
+/* (from Jake's shots of 3.0.1, 031-039, and 4.0.5, 011-023: the greys 136; the 165 above is the same grey through Basilisk's gamma, 1.2F's and 2.0.1's captures. The black
    and white looks have no grey, as System 6 (`captures-system75-bw/`, shot 06). System 7.5's own look had the bar grey and the chosen title blue: white
    and black in every shot. 30 Dec 2026) */
 @media not all and (pointer: coarse) {
-  html.macfam.mac301:is(.os-system7, .os-system75) .dropdown .mkey { width: 24px; margin-left: 10px; } /* (the keys 13 past the longest words, 23 before the edge) */
-  html.macfam.mac301.col20 .dropdown hr { background-image: linear-gradient(#888, #888); }
-  html.macfam.mac301:not(.col20):is(.os-system7, .os-system75) .dropdown hr { background-image: repeating-linear-gradient(90deg, #000 0 1px, transparent 1px 2px); }
+  html.macfam:is(.os-system6, .os-system7, .os-system75) .dropdown .mkey { width: 24px; margin-left: 10px; } /* (the keys 13 past the longest words, 23 before the edge) */
+  html.macfam.col20:is(.os-system7, .os-system75) .dropdown hr { background-image: linear-gradient(#888, #888); }
+  html.macfam:not(.col20):is(.os-system7, .os-system75) .dropdown hr { background-image: repeating-linear-gradient(90deg, #000 0 1px, transparent 1px 2px); }
 }
-html.macfam.mac301.col20 .dropdown button:disabled { color: #888; }
-html.macfam.mac301:not(.col20):is(.os-system7, .os-system75) .dropdown button:disabled { color: #000; position: relative; }
-html.macfam.mac301:not(.col20):is(.os-system7, .os-system75) .dropdown button:disabled::after { content: ''; position: absolute; inset: 0; background: conic-gradient(#fff 25%, transparent 0 50%, #fff 0 75%, transparent 0) 0 0 / 2px 2px; }
+html.macfam.col20:is(.os-system7, .os-system75) .dropdown button:disabled { color: #888; }
+html.macfam:not(.col20):is(.os-system7, .os-system75) .dropdown button:disabled { color: #000; position: relative; }
+html.macfam:not(.col20):is(.os-system7, .os-system75) .dropdown button:disabled::after { content: ''; position: absolute; inset: 0; background: conic-gradient(#fff 25%, transparent 0 50%, #fff 0 75%, transparent 0) 0 0 / 2px 2px; }
 html.macfam.os-system75 :is(#menubar, .dropdown) { background: #fff; }
 html.macfam.os-system75 #menubar { box-shadow: none; }
 html.macfam.os-system75 .dropdown { box-shadow: 1px 1px 0 #000; }
 html.macfam.os-system75 :is(.mbtn, .dropdown button):is(:hover, :focus-visible) { background: #000; color: #fff; }
 html.macfam.os-system75 .dropdown button:disabled:hover { background: none; }
 /* (the chosen title's black runs 10 pixels either side of its word, from the bar's second row, and stays while the menu is down; the menu hangs from its left edge) */
-html.macfam.mac301:is(.os-system7, .os-system75) #menubar .mbtn { position: relative; z-index: 0; }
-html.macfam.mac301:is(.os-system7, .os-system75) #menubar .mbtn:is(:hover, :focus-visible, [aria-expanded=true]) { background: none; color: #fff; }
-html.macfam.mac301:is(.os-system7, .os-system75) #menubar .mbtn:is(:hover, :focus-visible, [aria-expanded=true])::before { content: ''; position: absolute; inset: 1px -3px 0; z-index: -1; background: #000; }
-html.macfam.mac301:is(.os-system7, .os-system75) #menubar .dropdown { margin-left: -3px; }
+html.macfam:is(.os-system6, .os-system7, .os-system75) #menubar .mbtn { position: relative; z-index: 0; }
+html.macfam:is(.os-system6, .os-system7, .os-system75) #menubar .mbtn:is(:hover, :focus-visible, [aria-expanded=true]) { background: none; color: #fff; }
+html.macfam:is(.os-system6, .os-system7, .os-system75) #menubar .mbtn:is(:hover, :focus-visible, [aria-expanded=true])::before { content: ''; position: absolute; inset: 1px -3px 0; z-index: -1; background: #000; }
+html.macfam:is(.os-system6, .os-system7, .os-system75) #menubar .dropdown { margin-left: -3px; }
 /* 3.0.1 and 4.0.5 as the original's 640 x 480 System 7.5 screen (html.mac75: js/skins/mac12/ui.js frame75), measured in Jake's 4.0.5 shot 008
    and 3.0.1's shot 012 (the same ResetWindows): the menu bar's 20 rows; the desktop's pattern (System 7.5's: one black dot in four, the next row
    offset by two) between the windows; the map window's frame from (1, 21) to (638, 370), its shadow one pixel right and down, its title bar 17

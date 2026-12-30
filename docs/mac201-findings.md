@@ -59,7 +59,7 @@ scans with tesseract and checked against them, the 24 figures cut from them) and
 are the same but for words and the added windows: ICN#, icl8, snd, ALRT, DLOG are identical; PICT differs in 1001, 1003, 5500, 5501), so the skin is now the
 1.2 skin (`js/skins/mac12/ui.js`, which `mac2/ui.js` loads, with `HOMAC_VERSION` 2.0.1) with 2.0.1's own pictures, title window and
 menus: MENU 129, 131 and 133 as the fork has them (File with Revert To Saved, End Turn & Switch Players, Page Setup, Print Map; Options with Force Turn
-Update, Auto Play, I'll Update Turns, Set Polling Time; Galaxy with Compare Players and Send Message) and the Edit menu, dimmed. What the remake
+Update, Auto Play, I'll Update Turns, Set Polling Time; Galaxy with Compare Players and Send Message) and the Edit menu (~~dimmed~~: never dimmed in 1.2F or 2.0.1, which do nothing with it; put right 30 Dec 2026). What the remake
 cannot do is there and dimmed: Page Setup and Print Map (a browser has no Mac print dialogs), I'll Update Turns and Set Polling Time (the network game).
 
 ## Since then (second pass)
@@ -190,4 +190,4 @@ program's to the pixel, the scroll bars aside (the emulated Macs run System 7.5,
 
 Seen in the program: a second type may have a name already in use ("Slasher" twice), as here. Not made: its questions at Close, Quit and Revert, as the remake saves every turn. After Cancel at the sign-in, New… crashed the program (error 3) both times it was tried; why wasn't looked for, and the remake doesn't do it.
 
-~~Known and left: the remake's menu rows are 19 pixels high where the program's (System 7.5) are 16, its separators dotted where they are grey.~~ **Done 30 Dec 2026** for every Mac look on System 6 and 7 (`js/skins/mac12/panel.css`), against the running 2.0.1's Edit, Options and Galaxy menus and 1.2F's on both Systems (private repo, `audit/mac-2.0.1/menus-2026-12-30/`): rows and separators 16, the words 15 from the frame, the keys 23 from the right edge, ⌘ and ✓ drawn in Chicago (`tools/extract/pixelextras.py`), System 7's line and unavailable commands grey (165), System 6's dotted. A touch screen keeps the 19-pixel rows.
+~~Known and left: the remake's menu rows are 19 pixels high where the program's (System 7.5) are 16, its separators dotted where they are grey.~~ **Done 30 Dec 2026** for every Mac look on System 6 and 7 (`js/skins/mac12/panel.css`), against the running 2.0.1's Edit, Options and Galaxy menus and 1.2F's on both Systems (private repo, `audit/mac-2.0.1/menus-2026-12-30/`): rows and separators 16, the words 15 from the frame, the keys 23 from the right edge, ⌘ and ✓ drawn in Chicago (`tools/extract/pixelextras.py`), System 7's line and unavailable commands grey (136 in the colour look; the captures' 165 is Basilisk's gamma: Crossover 75), dotted and stippled on System 6 and in black and white, the chosen title black for 10 pixels either side of its word. A touch screen keeps the 19-pixel rows.
