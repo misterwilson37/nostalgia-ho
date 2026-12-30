@@ -390,7 +390,7 @@ function paint0() {
   clear();
   if (PS.form === '$') { paintMoney(a, G, ME); finishPaint(G); return; }
   const hb = histBox(); de.classList.toggle('palmhistbox', PS.form === 'H' && !!hb);
-  if (PS.form === 'H' && hb) { paintGalaxy(G, ME, UI); inBox(hb, () => { paintHistory(a, G, ME); formEdge(hb, 154); }); finishPaint(G); return; }
+  if (PS.form === 'H' && hb) { paintGalaxy(G, ME, UI); inBox(hb, () => { paintHistory(a, G, ME); formEdge(hb, 152); }); finishPaint(G); return; }
   if (PS.form === 'H') { paintHistory(a, G, ME); finishPaint(G); return; }
   paintGalaxy(G, ME, UI);
   finishPaint(G);
@@ -410,12 +410,16 @@ function paintGalaxy(G, ME, UI) {
 // ---------- a form on a grown screen (modern conveniences) ----------
 // Its place: the whole 160 x 160 in the middle, with a margin (as much of 4 as there is room for) and the dialogs' own frame round it; a form or an alert that covers only the screen's foot is put in the middle itself.
 // (Message History too, its 143 and its scroll bar, over the map: on the handheld it is the whole screen beside the buttons, capture 015, and as wide as a window it was all white. Jake, 30 Dec 2026. In a window too narrow for that it stays whole)
-const histBox = () => (PS.grow && MW() >= 158 ? { x: (MW() - 154) >> 1, y: (DY - Math.max(0, Math.min(4, DY - 4))) >> 1, pad: Math.min(4, ((MW() - 154) >> 1) - 2), foot: Math.max(0, Math.min(4, DY - 4)) } : null);
+const histBox = () => { if (!PS.grow || MW() < 156) return null; const m = edgeRoom(); return { x: (MW() - 152) >> 1, y: DY >> 1, pad: Math.min(4, ((MW() - 152) >> 1) - 2), head: m, foot: m }; };
+// (the same margin above and below, as much of 4 as there is room for with the frame's 2)
+const edgeRoom = () => Math.max(0, Math.min(4, (DY >> 1) - 2));
 const FULL_FORMS = ['creation', 'build', 'organize', 'prefs', 'autoplay', 'battle', 'pd'];
 const midBox = (top) => (PS.grow ? { x: DX >> 1, y: Math.max(-top, ((PS.H - (160 - top)) >> 1) - top) } : null);
 function formBox() {
   if (!PS.grow || !FULL_FORMS.includes(PS.form)) return null;
-  const pad = Math.max(0, Math.min(4, (DX >> 1) - 2)), foot = Math.max(0, Math.min(4, DY - 4)); return { x: DX >> 1, y: (DY - foot) >> 1, pad, foot };
+  const pad = Math.max(0, Math.min(4, (DX >> 1) - 2));
+  if (PS.form === 'pd' && PD.on && !PD.def.title && !pdF().objects.some(o => o.type === 'title')) { const m = edgeRoom(); return { x: DX >> 1, y: DY >> 1, pad, head: m, foot: m }; } // (no title bar at its top: Armageddon)
+  const foot = Math.max(0, Math.min(4, DY - 4)); return { x: DX >> 1, y: (DY - foot) >> 1, pad, foot };
 }
 const alertBox = () => (!PS.grow || !PS.alert ? null : formBox() || midBox(PS.alert.tips ? 0 : alertGeom().top));
 const overBox = () => (FS.on ? midBox(fsTop()) : PD.on && PD.overlay ? midBox(pdF().frame[1] - 2) : formBox()); // (what the form's own taps and fields are measured from)
@@ -426,9 +430,10 @@ function formEdge(b, w = 160) {
   const d = img.data, at = (x, y) => ((y + b.y) * PS.W + x + b.x) * 4, is = (x, y) => { const i = at(x, y); return d[i] === PUSHED[0] && d[i + 1] === PUSHED[1] && d[i + 2] === PUSHED[2]; };
   if (is(0, 80) && is(w - 1, 80)) return;
   const put = (x, y, c) => { const X = x + b.x, Y = y + b.y; if (X < 0 || Y < 0 || X >= PS.W || Y >= PS.H) return; const i = (Y * PS.W + X) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; };
-  const l = -b.pad, r = w + b.pad, e = 160 + b.foot;
+  const l = -b.pad, r = w + b.pad, e = 160 + b.foot, t = -(b.head || 0);
+  for (let y = t; y < 0; y++) for (let x = l; x < r; x++) put(x, y, WHITE);
   for (let y = 0; y < e; y++) { const c = y < 160 && is(0, y) && is(w - 1, y) ? PUSHED : WHITE; for (let x = l; x < 0; x++) put(x, y, c); for (let x = w; x < r; x++) put(x, y, c); if (y >= 160) for (let x = 0; x < w; x++) put(x, y, WHITE); }
-  for (let y = -2; y < e + 2; y++) for (let x = l - 2; x < r + 2; x++) if ((y < 0 || y >= e || x < l || x >= r) && !((x === l - 2 || x === r + 1) && (y === -2 || y === e + 1))) put(x, y, PUSHED);
+  for (let y = t - 2; y < e + 2; y++) for (let x = l - 2; x < r + 2; x++) if ((y < t || y >= e || x < l || x >= r) && !((x === l - 2 || x === r + 1) && (y === t - 2 || y === e + 1))) put(x, y, PUSHED);
 }
 // (the screen it was opened from, round it: the map's, $'s or H's, whose buttons wait until the form is put away)
 function underForm(a) {
@@ -674,7 +679,7 @@ function paintHistory(a, G, ME) {
   const RW = BX ? 143 : MW(), SH = BX ? 160 : PS.H, L = history(G), N = L.length;
   PS.hNum = Math.max(1, Math.min(PS.hNum, N || 1));
   const m = N ? L[N - PS.hNum] : null;
-  fill(0, 0, RW, SH, WHITE); fill(RW, 0, BX ? 11 : 17, SH, WHITE);
+  fill(0, 0, RW, SH, WHITE); fill(RW, 0, BX ? 9 : 17, SH, WHITE);
   frame(1, 1, RW - 2, SH - 2, BLACK, true);
   text(TL('Message History'), 5, 2, BLACK, true);
   if (N) text(TL('%d of %d').replace(/%[ds]/, PS.hNum).replace(/%[ds]/, N), 102, 2, BLACK);
@@ -713,7 +718,7 @@ function goSeeNoStar(a, G, m) {
 function historyTap(x, y) {
   const a = API(); if (!a || !a.G) return;
   const L = history(a.G), m = L[L.length - PS.hNum], G = a.G, hb = histBox(), sx = hb ? 145 : 145 + DX;
-  if (hb) { x -= hb.x; y -= hb.y; if (x < -hb.pad - 2 || x >= 156 + hb.pad || y < -2 || y >= 162 + hb.foot) { setForm('G'); a.renderPanel(); return; } } // (a tap on the map round it puts it away)
+  if (hb) { x -= hb.x; y -= hb.y; if (x < -hb.pad - 2 || x >= 154 + hb.pad || y < -2 - hb.head || y >= 162 + hb.foot) { setForm('G'); a.renderPanel(); return; } } // (a tap on the map round it puts it away)
   if (x >= sx && x <= sx + 6 && y >= 97 && y <= 156) { PS.hNum += y < 127 ? 1 : -1; paint(); return; }
   // (FUN_00040aee: a tap in (1, 1)-(141, 158) not on a shown button presses 2207, Go See or Research, whether it shows or not)
   const b = (PS.hButtons || []).find(b => x >= b.x - 1 && x <= b.x + b.w && y >= b.y - 1 && y <= b.y + 12) || (x >= 1 && x <= 141 && y >= 1 && y <= 158 ? (PS.hButtons || []).find(b => b.id === 'gosee' || b.id === 'research') : null);
