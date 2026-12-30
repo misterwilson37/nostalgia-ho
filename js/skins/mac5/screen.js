@@ -499,8 +499,14 @@ function playersList() {
   bar.innerHTML = '<i class="tr"><i class="th"></i></i><i class="ar a0"></i><i class="ar a1"></i>';
   barFor(list, bar);
   box.append(list, bar);
+  // (the panel is made again at every change: the list goes back to where it was, 30 Dec 2026; another game's starts at its top)
+  const id = [g.rules, g.seed, g.name].join(); if (id !== PLISTG) { PLISTG = id; PLISTY = 0; }
+  const y0 = PLISTY; let set = false;
+  requestAnimationFrame(() => { set = true; if (y0 && list.isConnected) list.scrollTop = y0; });
+  list.addEventListener('scroll', () => { if (set && list.isConnected && list.clientHeight) PLISTY = list.scrollTop; }, { passive: true });
   return box;
 }
+let PLISTY = 0, PLISTG = null;
 // LHoGraphView (FUN_100ba580): the column's ('grvw', 197 x 90 at the window's foot, ten bevel buttons 18 x 18 at (3 + 19 i, 70)) and the
 // Graph History window's (PPob 138, 600 x 320, buttons 52 x 52 along its foot). Black axes at the left and the foot with a tick at each
 // tenth; fewer than two records: "No Graph Information Available" (STR# 6001.48) at (axis + 10, the middle + 5). The buttons choose the
