@@ -885,7 +885,8 @@ function draw0() {
       // it, { x, y, w, h, small }, or null for none)
       const box = T.allyAt ? T.allyAt({ x, y, view: UI.view }) : { x: x - ps * 0.85, y: y - ps * 0.85, w: ps * 1.7, h: ps * 1.7, small: ps < 24 };
       const ap = box && T.allyPic && T.allyPic(IMG, box.small);
-      const halo = (HO.isBuddy(G, ME, s.owner) && IMG.haloBuddy) || IMG.haloAlly;
+      // (T.haloPic(buddy): a skin's own drawing of it, or null: js/skins/ios, a smooth one)
+      const halo = (T.haloPic && T.haloPic(HO.isBuddy(G, ME, s.owner))) || (HO.isBuddy(G, ME, s.owner) && IMG.haloBuddy) || IMG.haloAlly;
       if (ap && ap.width) cx.drawImage(ap, box.x, box.y, box.w, box.h);
       else if (halo && !(T.allyAt && !box)) cx.drawImage(halo, x - ps * 0.6, y - ps * 0.85, ps * 1.2, ps * 0.46);
     }
@@ -6218,6 +6219,7 @@ const MODERN_TEXT = [
   'A New type… button in the Amiga’s Ship Building window',
   'A Chat line tick in the Ho! menu that puts 5.0.5’s chat line away when people share one computer',
   'In the iOS and Android looks, the interface smaller or larger (Preferences, Remake options), and the players list as long as there is room for',
+  'In the iOS and Android looks, a smooth halo over an ally',
   'In the iOS and Android looks, Spaceward Ho! 5’s keys with Shift: E (or A) evacuate the selected planet, B build, D dismantle and G group fleets, L stars, R battle, U play one turn, T end turn, S save, 1 reports, 2 graphs, = and - zoom',
   'In the 5.0.5, Palm, iOS and Android battles, Space, Return or a tap anywhere skips to the result, and then closes it',
 ];

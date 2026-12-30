@@ -361,6 +361,10 @@ function setSide(open, quiet) {
   if (!quiet && A() && A().G && A().fit) setTimeout(() => A().fit(), 220); // the map refits beside the sidebar (setBoundsForSidebar)
 }
 HOIOS.sideOpen = sideOpen; HOIOS.side = (o) => setSide(o);
+// The app's halo1 and halo2 are the Mac's 46 x 17 rings doubled, square dots and all, beside hats drawn anew at 250. With modern conveniences on: the same ring (92 x 34, 12 thick at the
+// sides, 6 above and below, their own colours) with a smooth edge (Jake, 30 Dec 2026)
+const SMOOTH = ['#ffe306', '#16ffd7'].map(c => { const im = new Image(); im.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="368" height="136" viewBox="0 0 92 34"><ellipse cx="46" cy="17" rx="46" ry="17" fill="${c}" mask="url(#m)"/><mask id="m"><path fill="#fff" d="M0 0h92v34H0z"/><ellipse cx="46" cy="17" rx="34" ry="11"/></mask></svg>`); im.alt = ''; im.draggable = false; return im; });
+const haloPic = (buddy) => { const a = A(), im = SMOOTH[buddy ? 1 : 0]; return a && a.G && a.G.opts && a.G.opts.modern && im.complete && im.naturalWidth ? im : null; };
 function pic(name, cls) { const im = new Image(); im.src = HOTHEME.dir + 'sprites/' + name + '.png'; im.alt = ''; im.draggable = false; if (cls) im.className = cls; return im; }
 function buildColumn(app) {
   const go = (fn) => () => { const a = A(); if (!a || !a.G) return; try { fn(a); } catch (e) { console.error(e); } };
@@ -1331,7 +1335,7 @@ function reportPicture(m) {
   if (no === 1037 && m.who != null && G.players[m.who]) {
     const q = G.players[m.who], box = UIEl('span', 'ios-rpic ios-rhat');
     box.append(pic(`enemy_${q.face || 0}_${q.female ? 'f' : 'm'}`, 'h'));
-    if (HO.isAllied(G, a.ME, q.id)) box.append(pic(HO.isBuddy(G, a.ME, q.id) ? 'halo2' : 'halo1', 'o')); // (FUN_10003a0ec: allied, FUN_10003a148: best buddies)
+    if (HO.isAllied(G, a.ME, q.id)) { const bud = HO.isBuddy(G, a.ME, q.id), sm = haloPic(bud), im = pic(bud ? 'halo2' : 'halo1', 'o'); if (sm) im.src = sm.src; box.append(im); } // (FUN_10003a0ec: allied, FUN_10003a148: best buddies)
     return { el: box, kind: 'hat' };
   }
   return null;
@@ -3889,7 +3893,7 @@ function dotShape(ctx, im, x, y, s) {
   ctx.restore(); return true;
 }
 window.HOTHEME = {
-  dir: 'assets/skins/ios/',
+  dir: 'assets/skins/ios/', haloPic,
   prefix: P,
   // its sounds are 5.0.5's recordings as MP3s: SOUNDS.ios in js/skins.js
   images,
