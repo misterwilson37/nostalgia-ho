@@ -114,6 +114,9 @@ html.skin-ios .card { position: relative; box-sizing: border-box; width: calc(va
 html.skin-ios .card .icon, html.skin-ios .card .bigicon, html.skin-ios .card .jpg { position: absolute; width: calc(40 * var(--pt)); height: auto; left: calc((30 - 20 - 19) * var(--pt)); bottom: calc((0.75 * (var(--row) * 3 - var(--gap)) - 40 - 15) * var(--pt)); image-rendering: auto; }
 html.skin-ios .card .mtext { position: absolute; left: calc((60 - 19) * var(--pt)); right: calc(-11 * var(--pt)); top: calc(-15 * var(--pt)); bottom: calc(-19 * var(--pt)); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; overflow: visible; padding-right: 0; }
 html.skin-ios .card .mtext p { margin: 0; }
+/* (the page's gold frame round a report reached by the keyboard is none of the app's: a line under "more..." shows it instead. Jake, 30 Dec 2026) */
+html.skin-ios .card:focus-visible { outline: none; }
+html.skin-ios .card:focus-visible .count { text-decoration: underline; }
 html.skin-ios .card .mbtns:empty { display: none; }
 html.skin-ios .card .count { position: absolute; right: calc((var(--gap) * .5 + 4) * var(--pt)); bottom: calc((var(--gap) * .5 + 1) * var(--pt)); font-size: calc(var(--more) * .6 * var(--pt)); line-height: 1.15; color: #fff; }
 html.skin-ios .card.end, html.skin-ios .card.waiting, html.skin-ios .card.hand { width: auto; height: auto; }
@@ -204,6 +207,7 @@ html.skin-ios.ios-phone:not([data-iosc=info]) #panel > [data-c=info], html.skin-
 html.skin-ios .ios-pl { position: absolute; white-space: nowrap; line-height: 1.15; color: #000; pointer-events: none; }
 html.skin-ios .ios-pname { left: calc(26 * var(--pt)); }
 html.skin-ios .ios-piq { left: calc((var(--W) / 3 + 64 - 0.3 * var(--W)) * var(--pt)); }
+html.skin-ios .ios-plist.tidy .ios-piq { left: calc(26 * var(--pt)); }
 html.skin-ios .ios-pact { font-weight: normal; position: absolute; left: calc(0.75 * var(--W) * var(--pt)); top: 50%; transform: translate(-50%, -50%); white-space: nowrap; line-height: 1.15; color: #000 !important; appearance: none; border: 0 !important; border-radius: 0 !important; background: none !important; padding: 0 !important; min-width: 0; min-height: 0; font-family: inherit; cursor: pointer; }
 html.skin-ios .ios-pact.lone { cursor: default; }
 html.skin-ios .ios-pmore { color: #9fb2e0 !important; appearance: none; border: 0 !important; background: none !important; color: #9fb2e0; font: inherit; padding: calc(4 * var(--pt)) !important; cursor: pointer; font-size: calc(15px * var(--zf, 1)) !important; /* (the classic page's button rule makes it 15 CSS pixels, which it has always been; the Interface size zooms that) */ }

@@ -117,11 +117,30 @@ const grav30 = (s, p, F) => ['The gravity of %1$s is %2$s, and your people’s o
 // 5.0.x, the Palm, iOS and Android (26 Dec 2026): js/rules-original.js interest505, colonySupport505, terraMine505, research505, income505 (each with its routine's address). As in 3.0.1 the interest and the losing colonies are paid
 // before any bar; the reserve is Savings, a new colony costs $7,500 a turn until its people are enough, and Dip Into Savings makes part of the reserve money to spend, from the turn after this one (income505).
 // F.evac and F.dip: [the menu item, its menu] where the look has them in a menu. rs.payNow plays the next turn's money on a copy, rs.growNow the people and the income after it.
+// A fleet with empty Colony Ships (the patch's emptyColony; Jake, 30 Dec 2026): a stop at a colony of your own fills them, after the money is paid (colonizeExplore505); if the colony is given up for lack of money first, nobody is left to
+// board, but one evacuated by hand boards its people (decolonize505), and lands them there again the same turn unless the fleet has orders to go; nobody left and nobody aboard is out of the game (gameEnd505). Whether the colony lives is played on a copy.
+function whyEmpty(G, p, m, F, rs) {
+  const s = m.star != null ? G.stars[m.star] : null, HO = root.HO; if (!s) return null;
+  const crew = (f) => HO.fleetHas(G, f, 'colony') && f.owner === p.id, f = G.fleets.find(x => crew(x) && x.star === s.id && x.to == null && !(x.colonists > 0));
+  const need = ['Without colonists, a Colony Ship can’t settle a planet.'], fills = ['Colony Ships fill up by themselves, 10 colonists a ship, when they start a turn at a colony of yours.'];
+  if (!f) return { say: [need, ['There is no empty Colony Ship there any more.']], can: [], over: true };
+  if (s.owner !== p.id) return { say: [need, fills], can: HO.colonies(G, p.id).length ? [['Send the fleet to one of your colonies.']] : [] };
+  // (just arrived, it may not have the fuel to go anywhere: a colony fuels it with its next turn)
+  const goes = G.stars.some(z => z.id !== s.id && !(z.nova > 209) && HO.canReach(G, f, z.id));
+  if (s.abandon301) return { say: [need, ['%s is being evacuated: its people will come aboard, up to 10 a ship.', s.name], ...(f.dest == null && goes ? [['With no orders, the fleet will land them there again.']] : [])], can: f.dest == null && goes ? [['Then send the fleet to another planet, before you end the turn.']] : [], over: !(f.dest == null && goes) };
+  const H = JSON.parse(JSON.stringify(G)), q = H.players[p.id]; q.inbox = []; rs.payNow(H, q);
+  const leave = F.evac ? ['Evacuate it: %1$s in the %2$s menu.', F.tr(F.evac[0]), F.tr(F.evac[1])] : ['Evacuate it.'], go = ['Then send the fleet to another planet, before you end the turn.'], board = ['If you evacuate %s and send the fleet on in the same turn, its people come aboard first, up to 10 a ship.', s.name];
+  const again = ['The fleet hasn’t the fuel to leave. If you evacuate %s, its people come aboard and land there again, so the colony lasts another turn.', s.name];
+  if (H.stars[s.id].owner === p.id) return { say: [need, fills, ...(goes ? [board] : [])], can: [['Leave it at %s for a turn.', s.name]] };
+  const last = HO.colonies(H, p.id).length === 0 && !G.fleets.some(x => crew(x) && x.colonists > 0);
+  return { say: [need, ['There isn’t enough money to support %s, so next turn nobody will be left there to come aboard.', s.name], ...(last ? [['With no colony and no colonists aboard a ship, you are out of the game.']] : []), goes ? board : again], can: goes ? [leave, go] : [leave] };
+}
 function why50(G, p, m, F) {
   const t = String(m.text || '').replace(/\r/g, ''), /* (one of the apps' star names ends in a return: "Seti Alpha") */ is = (re) => re.test(t), rs = root.HO.rules(G);
   const K = is(/^Your colony at .* is not receiving sufficient funds to support itself\.$/) ? 'starve' : is(/^Warning! +Savings is being used to support .*\.$/) ? 'used' : is(/^Uh-oh! +Having to borrow more to pay all your interest!/) ? 'borrow'
     : is(/^You don['’]t have enough money! +You['’]re neglecting your planets!/) ? 'warming' : is(/^Due to a lack of funds, one of your fleets can['’]t be maintained\./) ? 'fleet' : is(/^Warning: you are terraforming .*, a planet that will never become profitable\.$/) ? 'terra'
     : is(/^Warning! +After supporting your planets and paying your interest, you have no money to spend!$/) ? 'none' : is(/ has run out of metal\. +You should probably evacuate it\.$/) ? 'metal' : is(/^You are not spending any money on technology research\.$/) ? 'tech' : null;
+  if (is(/^There are no colonists aboard your fleet at /)) return whyEmpty(G, p, m, F, rs);
   if (!K) return null;
   const s = m.star != null ? G.stars[m.star] : null, here = K === 'starve' || K === 'used' || K === 'terra' || K === 'metal'; if (here && (!s || s.owner !== p.id)) return null;
   const at = (x) => [F.tr(x[0]), F.tr(x[1])], mark = here && s.abandon301, over = ['As things stand now, this warning won’t come back.'], leave = F.evac ? ['Evacuate it: %1$s in the %2$s menu.', ...at(F.evac)] : ['Evacuate it.'],

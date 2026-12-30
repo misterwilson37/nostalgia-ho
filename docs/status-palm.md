@@ -563,3 +563,5 @@ no map, Tab with nothing chosen goes to the first bar, not the next fleet, and f
 Chromium and Firefox ok, and the pictures looked at. Not opened by it: the battle, Game Over, Add Player, the hot-seat list and the alerts (which make themselves as high as their words). The Tips of the i buttons (Build Ships, Organize Fleets, Enemies and Allies) are translated too; Build's first page and Allies' were looked at in the four languages, Organize's not. The demo's two Tips have no translation: the remake has no demo and never shows them.
 
 **30 Dec 2026, battles**: a fleet wiped out in the first round sees no other group and no shot (`docs/status-505.md` 61); Space, Return or a tap anywhere closes the result (62, a modern convenience); Escape in the middle skips to it.
+
+**30 Dec 2026, an empty Colony Ship is reported** (patch): `docs/status-505.md` 66.

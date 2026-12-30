@@ -1008,6 +1008,7 @@ function playersList() {
   // height, is the whole rows that fit in that quarter less a third of a row, and scrolls
   { const full = G.players.length * H + 8, lim = SCREEN.winH * 0.25;
     if (SCREEN.pad && full > lim) { box.style.height = pt(Math.floor(Math.fround(lim / H)) * H - H / 3); box.classList.add('scroll'); } }
+  const tidy = !/^(ios|android)$/.test(G.rules || '') || HO.fixed(G, 'playerLines'), top0 = (H - (fs + iqSize) * 1.15) / 2; if (tidy) list.classList.add('tidy'); // (the patch: the second line under the name, not centred at W / 3 + 64)
   for (const id of listOrder(G)) {
     const p = G.players[id], out = !p.alive, tg = pacts ? pactToggle(G, me, p, pm, buddies) : { items: [p.id === me.id ? 1 : 11], cur: 0 };
     const row = UIEl('div', 'ios-prow', null);
@@ -1016,7 +1017,7 @@ function playersList() {
     if (out) row.append(pic('player_list_eliminated', 'ios-phat ios-pelim'));
     // the name
     const nm = UIEl('span', 'ios-pl ios-pname', { translate: 'no' }, p.name);
-    nm.style.fontSize = pt(fitSize(p.name, fs, Wd / 3)); nm.style.top = pt(H / 2 - (fs + 4) / 2); row.append(nm);
+    nm.style.fontSize = pt(fitSize(p.name, fs, Wd / 3)); nm.style.top = pt(tidy ? top0 : H / 2 - (fs + 4) / 2); row.append(nm);
     // the second line
     const lv = homeLevel(G, p), word = lv ? sys[lv - 1] : null;
     const hum = p.human;
@@ -1033,8 +1034,9 @@ function playersList() {
       const flat = parts.map(x => (typeof x === 'string' ? x : x.text)).join(' ');
       size = fitSize(flat, iqSize, Wd * 0.6);
       parts.forEach((x, i) => { if (i) el.append(' '); if (typeof x === 'string') el.append(UIEl('span', null, { translate: 'no' }, x)); else el.append(UIEl('span', null, x.no ? { translate: 'no' } : null, x.text)); }); // ("%lu IQ" and the figures are the app's literals, not in its string lists)
-      el.style.fontSize = pt(size); el.style.top = pt(H * 0.75 + 4 - (iqSize + 4) / 2); row.append(el);
+      el.style.fontSize = pt(size); el.style.top = pt(tidy ? top0 + fs * 1.15 : H * 0.75 + 4 - (iqSize + 4) / 2); row.append(el);
     }
+    else if (tidy) nm.style.top = pt(H / 2 - (fs + 4) / 2);
     // the faces
     if (pacts && !out && p.id !== me.id) {
       const has = (q, k, x) => (q[k] || []).includes(x);
@@ -4113,6 +4115,12 @@ window.HOTHEME = {
     doc.documentElement.classList.add('skin-ios');
   },
 };
+// Space and Return after a bar has been dragged (Jake, 30 Dec 2026): the drag leaves the page's keyboard on the bar, which has no use for either key and only lit up. They take the next
+// report instead, and the bar lets the keyboard go; the arrows still move it. (The page's own handler, js/skins/classic/ui.js, leaves a bar its keys: crossover 67)
+window.addEventListener('keydown', (e) => {
+  const t = e.target; if (!(document.documentElement.classList.contains('skin-ios')) || (e.key !== ' ' && e.key !== 'Enter') || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || !t || !t.closest || !t.closest('#panel .track') || document.querySelector('.scrim, .ios-gscrim, .dropdown.open')) return;
+  e.preventDefault(); e.stopImmediatePropagation(); t.blur(); const c = document.querySelector('#msg .card[role=button]:not(.end):not(.waiting)'); if (c && !e.repeat) c.click();
+}, true);
 // a skin built on this one (js/skins/android/ui.js) adjusts the theme here
 if (window.HOTHEME_VARIANT) window.HOTHEME_VARIANT(window.HOTHEME);
 if (!window.HOSKINS_INLINE) document.write('<script src="js/skins/classic/ui.js' + (window.HO_BUILD || '') + '"><\/script>');

@@ -1986,6 +1986,7 @@ function pass2_505(G) {
     milestones505(G, p);
     gameEnd505(G, p);
     if (p.alive) pactNews505(G, p);
+    if (p.alive && p.human && E.fixed(G, 'emptyColony')) emptyColony505(G, p);
     for (const sid of colSlots505(G, p)) restoreBars505(G, p, G.stars[sid]);
     displayValues505(G, p);
     sortDesigns505(G, p);
@@ -2422,6 +2423,16 @@ function gameEnd505(G, p) {
   }
   p.savings = 0; p.tm = 0; p.net505 = 0; p.metal = 0; // (every turn: one long out still has a turn's income and interest until here; seen in a saved game played on in both, 24 Dec 2026)
   if (p.alive) { p.alive = false; p.outNoted505 = false; }
+}
+// The patch's 'emptyColony' (Jake, 30 Dec 2026), not in 5.0.5, the Palm, iOS or Android: a fleet with Colony Ships and nobody aboard is told of once at each stop
+// (f.told0: the star), as 3.0.1's STR# 4001.14 and 4.0.5's 6180.10 told of one sent off empty. js/why.js explains it
+function emptyColony505(G, p) {
+  for (const f of G.fleets) {
+    if (f.owner !== p.id) continue;
+    if (f.star == null || f.to != null || f.colonists > 0 || !fleetHas(G, f, 'colony')) { delete f.told0; continue; }
+    if (f.told0 === f.star) continue;
+    f.told0 = f.star; E.msg(G, p.id, `There are no colonists aboard your fleet at ${G.stars[f.star].name}.`, { icon: 'm9038', star: f.star });
+  }
 }
 // CONFIRMED (FUN_1007a7a0, the last of each player's pass 2b; iOS 0x1000346bc the same): the Graph History's record, as things stand then (the players after this one haven't ended their pass): net income, metal, Ship
 // Savings, ship power (FUN_1007e380: each type's attack times its ships), the rank (100 / (players - 1) for each one behind: this turn's money less than his, or out; a player out is ahead of those who went out before
@@ -3304,6 +3315,10 @@ E.registerRules('original', {
       text: 'After a battle the game took 10 colonists from a fleet for each Colony Ship it lost, without looking at how many were aboard. A fleet that had just landed its colonists, or had fewer than 10 a ship, was left with a count below 0, which the game reads as about 65,000, so at the next star it founded a colony of some 65 million people. The patch stops the count at 0, as the iPhone and iPad version does.' },
     { id: 'hudOverNames', title: 'The iOS and Android look’s panels hide the star names under them',
       text: 'In the iOS and Android look the star information, the graphs and the Fleets dialog are translucent, so the names of the stars under them showed through, large. The patch cuts the names where a panel is.' },
+    { id: 'emptyColony', title: 'A Colony Ship with nobody aboard is reported',
+      text: '3.0.1 and 4.0.5 told you “There are no colonists aboard that colony ship.” when you sent one off empty. Spaceward Ho! 5 lost the message, so a Colony Ship that had just landed its people looked ready to settle another planet, and if the new colony then died for lack of money, the ship stayed empty and no longer kept its player in the game. The patch reports a fleet whose Colony Ships are empty, once at each stop, and its “Why?” tells how to fill it.' },
+    { id: 'playerLines', title: 'The players list keeps each player’s second line under the name (iOS and Android look)',
+      text: 'In the iOS and Android look, the second line of a player’s row (the home system, the I.Q.) is centred a set distance across the list, so it starts under the end of the name, and a longer name runs into it. The patch starts it under the name.' },
     { id: 'speedDrift', only: 'original', title: 'The battle speed stays where you set it',
       text: 'The Preferences window showed the Battle Review Speed as 30 less the program’s number, but kept it as 31 less the slider, so every OK, even with nothing changed, made battles a step slower. The patch keeps the speed the slider shows.' },
     { id: 'manualLinks', title: 'The help book’s dead links are repaired',

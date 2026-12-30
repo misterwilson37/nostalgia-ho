@@ -882,6 +882,12 @@ running out). **Obvious, with nothing in the remake to fix**: the cheating mark
    the number it keeps (+0x218), but OK keeps 31 less the slider (`FUN_10068f24`), so each OK is a step slower, with nothing
    changed. Seen in the running 5.0.5 (SheepShaver): OK four times, the thumb a step further left each time. *Fix:* the slider's
    own number. Palm, iOS and Android have Preferences of their own and don't list it: theirs weren't tried.
+16. **`emptyColony`: a Colony Ship with nobody aboard is reported (30 Dec 2026, Jake's decision).** DOS and Mac 3.0.1 and 4.0.5 say so when an empty
+   one is sent off ("There are no colonists aboard that colony ship...", 3.0.1's STR# 4001.14, 4.0.5's 6180.10); 5.0.5, the Palm, iOS and Android say nothing. *Fix:* at the start
+   of a turn, once a stop, a person is told of each fleet with an empty Colony Ship (`emptyColony505`), and "Why?" (`whyEmpty`, `js/why.js`) works the next turn's money out on a copy: whether the
+   ship fills by itself or the colony will be gone first, and what evacuating it does. All four rulesets have it.
+17. **`playerLines`: the second line of the players list stands under the name (30 Dec 2026, Jake's decision).** In the iOS and Android apps "Normal 100 IQ" is set to the right of the name and lower
+   (`-[PlayerMenuItem update]`: the middle of its box is W/3 + 64, H/4 - 4; Jake's iPhone capture shows the same). *Fix:* it starts where the name does, right under it. The look's only; other rules in the phones' look have it so too.
 12. **`manualLinks`: the help book's dead links in Help** (added 14 Dec 2026, Jake's decision 2 in
    `docs/translations-notes/HANDOFF.md`; a fix to Help, not to the rules). The help book in the 5.0.5 application
    (`Spaceward Ho!.app/Contents/Resources/Spaceward Ho Help Book/`, February 2003) points two "See Preferences" links in

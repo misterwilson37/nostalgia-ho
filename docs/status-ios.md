@@ -194,3 +194,5 @@ The app itself has no fleet, star or player lists, chat, surrender, reports, hal
 **27 Dec 2026, the app's battle screen with modern conveniences on** (iOS and Android; crossover 58): the remake's plain battle window came up in its place. Seen in Chromium with the conveniences on and off, and with 4.0.5's rules in this look.
 
 **30 Dec 2026, battles by Space, Return or a tap anywhere** (iOS and Android, modern conveniences): `docs/status-505.md` 62.
+
+**30 Dec 2026, an empty Colony Ship is reported** (patch): `docs/status-505.md` 66. **The players list's second line stands under the name** (patch, `playerLines`; unpatched it is offset as in the app). **No yellow frame** round a report read by keys, and Space after a bar takes the report (67).
