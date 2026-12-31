@@ -50,6 +50,23 @@ function fixOptions(opts) {
 const incomeDiv = (G) => (G.opts && G.opts.fast10 ? 62.5 : 100);
 const grLimit = (G) => (G.opts && G.opts.fast10 ? 288 : 207);
 // MANUAL: in the Fast game "the home planets start out with more metal" (p. 34). GUESS: twice 2.0's 10,000.
+// GUESS (Jake, 31 Dec 2026): the computer players are 1.2's (js/ai-12.js), which count the colonies they can afford from last turn's
+// income against a fixed $30,000 (ComputeStatus): about what a home world makes at 1.2's rate. At 1.0's slower rate a home makes about
+// $20,700, so they never colonized (one star in 276 turns of tools/test.js 10; 69 with 1.2's rules). So they see their income as it
+// would be at 1.2's (2.0's) rate, x incomeDiv / 76, for the turn's decisions; nothing is paid at that rate, and the money they spend is
+// their own. (It also sizes their research, a share of that income.)
+const AI10 = {
+  make: (G, p, iq) => E.aiOf({ rules: '12' }).make(G, p, iq),
+  turn(G, p) {
+    const k = incomeDiv(G) / 76, inc = p.oInc, int = p.oInterest;
+    if (inc != null) p.oInc = Math.trunc(inc * k);
+    if (int != null) p.oInterest = Math.trunc(int * k);
+    try { return E.aiOf({ rules: '12' }).turn(G, p); } finally { p.oInc = inc; p.oInterest = int; }
+  },
+  techEvent: (...a) => E.aiOf({ rules: '12' }).techEvent(...a),
+  noteBattle: (...a) => E.aiOf({ rules: '12' }).noteBattle(...a),
+};
+E.registerAI('10', AI10);
 function setupPlayer10(G, p, home, start) {
   D.setupPlayer(G, p, home, start);
   if (G.opts.fast10) home.metal = 20000;
@@ -130,7 +147,7 @@ E.registerRules('10', Object.assign({}, R12, {
   barPixels: 100,
   compare: D.compare, // MANUAL: Compare Players (pp. 36-37); the Mac 1.0 skin draws its own window, other skins 2.0's
   nameAStar: null, // (no winner, so no star to name)
-  ai: '12', // GUESS: 1.2's computer players (2.0 "rewrote" 1.0's: p. 69), playing at 1.0's rates (rs.grLimit)
+  ai: '10', // GUESS: 1.2's computer players (2.0 "rewrote" 1.0's: p. 69), playing at 1.0's rates (rs.grLimit) and judging income on 1.2's scale (AI10 below)
   // (1.0.1: no copy of 1.0 survives, so there is nothing of its own to fix; the patch gives it 1.2's End Turn button, which the manual's
   // Star Map figure, p. 9, doesn't have, and which the Mac 1.0 skin shows in every look: Jake, 3 Dec 2026)
   // and 1.2's 'groups21' (its battle is 1.2's: a colony defended by all 20 designs makes a 21st group; Jake, 14 Dec 2026)

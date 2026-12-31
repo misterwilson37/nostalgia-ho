@@ -114,7 +114,7 @@ number worked out from a 1.0 figure and checked against something else), **GUESS
 | English, °F | MANUAL (72.0°F, p. 17) | `languages: ['en']`, `celsius: false` |
 | No messages, no alliances, 10 years a turn | MANUAL pp. 42, 12-14; 2.0 MANUAL ("We added message passing") | features |
 | Up to ten players | MANUAL p. 4 | `maxPlayers: 10` |
-| The computer players | GUESS: 1.2's (2.0 "rewrote" 1.0's, p. 69), at 1.0's rates (`rs.grLimit` in `js/ai-12.js`) | `ai: '12'` |
+| The computer players | GUESS: 1.2's (2.0 "rewrote" 1.0's, p. 69), at 1.0's rates (`rs.grLimit` in `js/ai-12.js`); since 31 Dec 2026 (Jake) they judge their income on 1.2's scale (x 100 / 76; Fast x 62.5 / 76), as 1.2's count of the colonies they can afford is against a fixed $30,000 and at 1.0's rate they never colonized (`tools/test.js 10`: 1 star in 276 turns before, 32 and 124 battles after) | `ai: '10'`, `AI10` in `js/rules-10.js` |
 | Technology costs, ship prices, research | GUESS: 2.0's (2.0 changed "the cost of the Technologies", p. 69, without saying how; the figure's prices don't all fit 2.0's formula) | unchanged |
 | Start: $30,000, 5,000 metal, 500,000 people, tech 6/2/2/2/0, budget 85 % home / 15 % Tech | MANUAL for the people, tech and budget (pp. 15, 17, 18); GUESS for the money and metal (the figure's 5,916 metal in 2020 fits 5,000) | 2.0's Normal |
 | A planet's growth | consistent with the figure (500,000 to 501,053 in two turns: 2.0's growth gives about 501,050) | 2.0's |
