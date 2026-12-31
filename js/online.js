@@ -62,7 +62,7 @@ const COMMANDS = ['buildShips', 'unbuildShip', 'findOrCreateDesign', 'designName
 // game: the skin's notes (Saved Games' id, hot seat's turn, what this
 // computer's Hall and ranks were given, the win windows seen) and the skin's
 // look (the OS look, sounds, modern conveniences); 5.0.5's play clock (played505), each page's own
-const LOCAL = ['gameId', 'cur', 'done', 'mpDone', 'gcDone', 'hallDone', 'conqueredSeen', 'starNamed', 'online', 'played505'];
+const LOCAL = ['gameId', 'cur', 'done', 'mpDone', 'gcDone', 'hallDone', 'tallied', 'conqueredSeen', 'starNamed', 'online', 'played505'];
 const LOCAL_OPTS = ['os', 'sounds', 'modern'];
 // what a player's own changes never carry: messages (a page shows and adds
 // to its own; the turn makes everyone's anew). (Their news, p.news, which

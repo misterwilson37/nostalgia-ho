@@ -467,6 +467,21 @@ The decency filter (`js/decency.js`, below) is a first line only; the rules can'
 names, so a changed client could post anything, and the game filters every name again
 when it shows the Everyone list.
 
+## Daily totals
+
+How much the site is played, and nothing about who (31 Dec 2026, asked for by Jake): `totals/{day}-{rules}` holds `started`, `finished` and `minutes`
+for one version on one day (days since 1970, the player's own day). `HOCLOUD.count` (`js/cloud.js`) adds to them, for everybody, with or without an account, in
+one small request with no account in it. What isn't sent yet waits in the browser (`ho5.tally`): minutes go at most once in ten minutes, a game begun or finished at once.
+
+- *Started:* each new game; an online game once, by its host. *Finished:* won, or you are out, once a game; an online one by its first seat (if that player never sees the end, it isn't counted).
+- *Minutes:* a game open, the page in sight, and the mouse, finger or keys used in the last three minutes. Each player of an online game has their own.
+- *Not counted:* a browser with Do Not Track or Global Privacy Control, and any copy of the page that isn't spacewardho.com (so no test of ours).
+- *The rules:* anyone may add at most 20 games and 240 minutes at a time, never take away, and only an admin reads them. The versions are listed by name
+  there: **a new ruleset must be added to that list**, or its totals are refused. A changed client could still add false numbers; they are a guide.
+- *To see them:* signed in as an admin, Ho! menu, **Daily totals (admin)…** (`openTotals`).
+
+`privacy.html` says all this to the players: change the two together.
+
 ## Bug reports
 
 The crash window, Suggestion box/bug report (Ho! menu) and "Tell us how it went" send from the game itself, with no account (`reportForm` in

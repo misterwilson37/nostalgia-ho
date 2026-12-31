@@ -2905,7 +2905,32 @@ function hallTables(g) {
   const rs = HO.rules(g);
   return sharesHallPoints(rs) ? hallShare(T, rs) : T;
 }
+// the site's daily totals (js/cloud.js, API.count): a game begun, one finished (won, or you are out: once a game; an online one by its first seat), and each minute played: the page in sight and touched in the last three
+function tally(what, g, n) { try { if (CLOUD && g) CLOUD.count(what, g.rules, n); } catch (e) {} }
+function tallyEnd() {
+  if (!G || G.tallied || !me() || (G.online && ME !== 0) || (!(G.over || HO.hasWon(G, ME)) && me().alive !== false)) return;
+  G.tallied = true; tally('finished', G); // (kept with the game, like G.hallDone)
+}
+let touchedAt = 0; for (const t of ['pointerdown', 'pointermove', 'keydown', 'wheel']) addEventListener(t, () => { touchedAt = Date.now(); }, { capture: true, passive: true });
+setInterval(() => { if (G && $('#titlescreen') && $('#titlescreen').hidden && document.visibilityState === 'visible' && Date.now() - touchedAt < 180000) tally('minutes', G, 1); }, 60000);
+// Daily totals (admin), in the Ho! menu: the last 30 days, and the versions played in them
+function openTotals(days) {
+  days = days || 30; const box = el('div', { class: 'starbybox' }, el('p', { class: 'sub' }, 'Looking them up…'));
+  const pick = el('select', { 'aria-label': 'Days', onchange: () => openTotals(+pick.value) }, ...[7, 30, 90, 365].map(n => el('option', { value: n, selected: n === days ? 'selected' : false }, tl('The last %s days', n))));
+  modal('Daily totals (admin)', el('div', { class: 'namedstars totals' }, el('p', { class: 'sub' }, 'Numbers only: nobody knows whose games they are. Browsers that ask not to be tracked aren’t counted.'), el('p', null, pick), box,
+    el('div', { class: 'btns right' }, el('button', { onclick: closeModal }, 'OK'))), { cls: 'mid' });
+  CLOUD.listTotals(days).then((L) => {
+    if (!box.isConnected) return; box.innerHTML = ''; if (!L.length) { box.append(el('p', { class: 'sub' }, 'None yet.')); return; }
+    const sum = (A) => A.reduce((t, x) => ({ started: t.started + x.started, finished: t.finished + x.finished, minutes: t.minutes + x.minutes }), { started: 0, finished: 0, minutes: 0 });
+    const by = (k) => { const m = new Map(); for (const x of L) m.set(x[k], (m.get(x[k]) || []).concat(x)); return [...m]; }, hours = (n) => (n / 60).toLocaleString(document.documentElement.lang || 'en', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const name = (d) => new Date(d * 86400000).toLocaleDateString(document.documentElement.lang || 'en', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short', year: days > 90 ? 'numeric' : undefined });
+    const row = (a, t, tag) => el('tr', null, el(tag || 'td', { translate: 'no' }, a), ...[t.started, t.finished, hours(t.minutes)].map(v => el(tag || 'td', { class: 'num' }, String(v))));
+    const table = (first, rows) => el('table', { class: 'ptable' }, el('thead', null, el('tr', null, ...[first, 'Started', 'Finished', 'Hours'].map((t, i) => el('th', i ? { class: 'num' } : null, t)))), el('tbody', null, ...rows));
+    box.append(table('Day', [row(tl('Total'), sum(L), 'th'), ...by('day').sort((a, b) => b[0] - a[0]).map(([d, A]) => row(name(d), sum(A)))]), table('Version', by('rules').map(([r, A]) => [r, sum(A)]).sort((a, b) => b[1].started - a[1].started || b[1].minutes - a[1].minutes).map(([r, t]) => row(editionLabel(r), t))));
+  }, (e) => { if (box.isConnected) { box.innerHTML = ''; box.append(el('p', { class: 'sub' }, CLOUD.errorText(e))); } });
+}
 function recordHall() {
+  tallyEnd();
   if (!hasHall(G)) return;
   const H = HO.rules(G).hall, done = G.hallDone = G.hallDone || {};
   // (online: this computer's player only; each player's computer keeps its own)
@@ -3054,7 +3079,7 @@ function openHall(kind, at, everyone) {
 // its one human; the rest as a new game from the New Game window
 function playAgain(o) {
   save();
-  G = HO.newGame(Object.assign({ name: me().name, female: me().female, hints: !!Prefs.hints, keptShares: keptShares(G.rules) }, o));
+  G = HO.newGame(Object.assign({ name: me().name, female: me().female, hints: !!Prefs.hints, keptShares: keptShares(G.rules) }, o)); tally('started', G);
   newGameSort();
   G.joinPoints = profile().points; // (the master points one win may add are capped from these, as 5.0.5 notes them at the join: rs.addMasterPoints)
   closeModal(); hideTitle(); ME = 0;
@@ -7625,6 +7650,7 @@ if (CLOUD) CLOUD.onChange((u) => { if (u && UI.hallWaiting.length) { const L = U
 // and fetches the shared names of the version last chosen (once a day)
 if (CLOUD) CLOUD.onChange((u) => { if (u) fetchSharedNames(rulesId()); });
 if (CLOUD) CLOUD.onChange((u) => { if (u) starByCatchUp(); });
+if (CLOUD) setTimeout(() => { try { CLOUD.sendCounts(); } catch (e) {} }, 5000); // (what the last visit didn't send)
 // ----- the player's language in the account (users/{uid}/prefs/main) -----
 // Signed in, the title screen's Language follows the player: when the account
 // is known (a sign-in, or at start-up when this browser was signed in) the
@@ -7813,7 +7839,7 @@ function startOnline(c) {
   delete o.name; delete o.female;
   const g = HO.newGame(o);
   const json = OL().shared(g);
-  return CLOUD.games.start(c.id, c.code, json, OL().digest(json), g.year, c.members, g.opts);
+  return CLOUD.games.start(c.id, c.code, json, OL().digest(json), g.year, c.members, g.opts).then((r) => { tally('started', g); return r; });
 }
 // Join… with a code (or the ?join= link): your name and hat, then the lobby
 function openJoin(code0) {
@@ -8537,7 +8563,7 @@ function newGameDialog() {
   const start = () => {
     const { d, o } = options();
     if (o.keptShares === undefined) o.keptShares = keptShares(o.rules);
-    G = HO.newGame(o);
+    G = HO.newGame(o); tally('started', G);
     newGameSort();
     if (UI.joinPw != null && HO.rules(G).login) G.players[0].pw = UI.joinPw; // (typed in the skin's own Please Identify Yourself: its first player has joined)
     UI.joinPw = null; try { localStorage.setItem('ho5.login', G.players[0].name); } catch (e) {}
@@ -8710,7 +8736,9 @@ function setupMenus(again) {
     // compare windows stay in its look's menus)
     ['Players and history', () => G && openPlayers(), () => !!G],
     // (a modern convenience; Jake, 30 Dec 2026)
-    ['Named stars…', () => openNamedStars(), () => !G || modern()], ['-'],
+    ['Named stars…', () => openNamedStars(), () => !G || modern()],
+    // (only an admin's account sees it; Jake, 31 Dec 2026)
+    ['Daily totals (admin)…', () => openTotals(), () => !!(CLOUD && CLOUD.admin)], ['-'],
     ['Skin and OS look…', openSkin], ['Shift + key runs commands', () => { Prefs.shiftKeys = !Prefs.shiftKeys; savePrefs(); if (Prefs.shiftKeys) chatShiftNote(true); }, () => !!G, () => Prefs.shiftKeys], ['Sounds…', () => openSounds()], ['Language…', openLanguage, () => !!(G && !G.online && HO.languages(HO.ownRules(G)).length)], ['Temperatures…', openTemperature],
     ['Modern conveniences', () => { if (G) setModern(!modern()); else toast('Modern conveniences are chosen for each game: start or continue one first.'); }, null, () => modern()],
     // (any version's auto play for this game, the only one for a version that had none: modern conveniences; Jake, 5 Dec 2026)

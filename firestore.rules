@@ -24,6 +24,9 @@ rules_version = '2';
 //   one, signed in or not, checked field by field, 200 a day in all (the id is
 //   the day and a number under 200, and nobody may change one); only an admin
 //   and the report robot may read or delete them.
+// - totals/{day}-{rules}: how many games of a version were begun and finished
+//   that day, and the minutes played: numbers alone, nothing about anybody.
+//   Anyone's page may add a little at a time; only an admin may read them.
 // - robots/{uid}: the accounts that may do that and nothing more (made by hand,
 //   like admins).
 // - games/{id}: an online game's card, read and written only by its members
@@ -77,6 +80,25 @@ service cloud.firestore {
 
     match /robots/{uid} {
       allow read, write: if false;
+    }
+
+    match /totals/{id} {
+      function total() {
+        let d = request.resource.data;
+        let today = int(request.time.toMillis() / 86400000);
+        return d.keys().hasOnly(['day', 'rules', 'started', 'finished', 'minutes']) && d.keys().hasAll(['day', 'rules', 'started', 'finished', 'minutes'])
+          // (a day not sent at once comes with the next visit; every ruleset by name, so a new one is added here)
+          && whole(d.day, today - 30, today + 1) && d.rules in ['10', '12', '301', '405', 'mac20', 'mac405', 'dos', 'amiga', 'amiga21', 'original', 'palm', 'ios', 'android', 'claude', 'gemini']
+          && id == string(d.day) + '-' + d.rules;
+      }
+      // what one page may add at once
+      function more(s, f, m) {
+        let d = request.resource.data;
+        return whole(d.started, s, s + 20) && whole(d.finished, f, f + 20) && whole(d.minutes, m, m + 240);
+      }
+      allow read, delete: if isAdmin();
+      allow create: if total() && more(0, 0, 0);
+      allow update: if total() && more(resource.data.started, resource.data.finished, resource.data.minutes);
     }
 
     match /reports/{id} {

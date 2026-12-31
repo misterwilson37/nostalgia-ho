@@ -340,6 +340,23 @@ await allow('the host deletes the game', deleteDoc(gref(A)));
   await deny('the robot is no admin', getDoc(doc(C.db, 'lists', 'blocked')));
 }
 
+// ---------- the daily totals ----------
+{
+  const day = Math.floor(Date.now() / 86400000), T = (x, id) => doc(x.db, 'totals', id), tot = (o) => Object.assign({ day, rules: 'palm', started: 1, finished: 0, minutes: 10 }, o), id = `${day}-palm`;
+  await allow('a day’s total begun, no account', setDoc(T(N, id), tot()));
+  await allow('and added to', setDoc(T(N, id), tot({ started: 2, minutes: 200 })));
+  await deny('too much at once', setDoc(T(N, id), tot({ started: 2, minutes: 441 })));
+  await deny('taken away from', setDoc(T(N, id), tot({ started: 1, minutes: 200 })));
+  await deny('a first total too big', setDoc(T(N, `${day}-ios`), tot({ rules: 'ios', started: 21 })));
+  await deny('a version there isn’t', setDoc(T(N, `${day}-zzz`), tot({ rules: 'zzz' })));
+  await deny('an id that isn’t its day', setDoc(T(N, `${day - 1}-palm`), tot()));
+  await deny('a day long ago', setDoc(T(N, `${day - 40}-palm`), tot({ day: day - 40 })));
+  await deny('anything more in it', setDoc(T(N, `${day}-dos`), tot({ rules: 'dos', name: 'Ann' })));
+  await deny('reading them, no account', getDocs(collection(N.db, 'totals')));
+  await deny('a player reads them', getDocs(collection(C.db, 'totals')));
+  await allow('an admin reads them', getDocs(collection(B.db, 'totals')));
+}
+
 // ---------- everything else ----------
 await deny('a document anywhere else', setDoc(doc(A.db, 'misc', 'x'), { a: 1 }));
 await deny('reading anywhere else', getDoc(doc(N.db, 'users', a.uid)));

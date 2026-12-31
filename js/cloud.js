@@ -541,6 +541,37 @@ API.deleteAccount = (hallRules, namePools) => withSdk((F) => {
     store.set(sentKey(u.uid), null); store.set('ho5.cloud.was', null); store.set('ho5.cloud.name', null); refresh();
   });
 });
+// ---- the daily totals (Jake, 31 Dec 2026): games begun and finished and minutes played, by day and version, and nothing about who (totals/{day}-{rules}). ----
+// With or without an account, so without the SDK: one small request, no more than one in ten minutes. What isn't sent yet waits in this browser
+// ('ho5.tally') for the next visit. Counted only on the site itself (or the emulators), and not for a browser that asks not to be tracked.
+const TALLY = 'ho5.tally', TALLY_GAP = 600000, TALLY_MOST = { started: 20, finished: 20, minutes: 240 };
+const counts = () => (emulator || /^(www\.)?spacewardho\.com$/.test((root.location && root.location.hostname) || '')) && !(root.navigator && (root.navigator.globalPrivacyControl || root.navigator.doNotTrack === '1'));
+const tallyGet = () => { try { const t = JSON.parse(store.get(TALLY) || '{}'); return t && typeof t === 'object' && !Array.isArray(t) ? t : {}; } catch (e) { return {}; } };
+const tallyAdd = (t, k, what, n) => { const x = t[k] = t[k] || { started: 0, finished: 0, minutes: 0 }; x[what] = (x[what] || 0) + n; };
+// the player's own day, as a number since 1970
+const dayNow = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+let tallyBusy = false;
+API.count = (what, rules, n) => { if (!counts() || !TALLY_MOST[what]) return; const t = tallyGet(); tallyAdd(t, dayNow() + '-' + rules, what, n || 1); store.set(TALLY, JSON.stringify(t)); if (what !== 'minutes') API.sendCounts(true); else API.sendCounts(); };
+API.sendCounts = (now) => {
+  if (!counts() || tallyBusy || (!now && Date.now() - (+store.get(TALLY + '.at') || 0) < TALLY_GAP)) return Promise.resolve(false);
+  const all = tallyGet(), day = dayNow(), send = {}, left = {};
+  for (const k of Object.keys(all)) {
+    if (!/^\d+-[a-z0-9]+$/.test(k) || parseInt(k, 10) < day - 28) continue; // (too old for the rules: forgotten)
+    for (const w of Object.keys(TALLY_MOST)) { const v = Math.max(0, Math.floor(+all[k][w] || 0)), one = Math.min(v, TALLY_MOST[w]); if (one && Object.keys(send).length < 21) tallyAdd(send, k, w, one); else if (one) tallyAdd(left, k, w, one); if (v > one) tallyAdd(left, k, w, v - one); }
+  }
+  if (!Object.keys(send).length) return Promise.resolve(false);
+  tallyBusy = true; store.set(TALLY, JSON.stringify(left)); store.set(TALLY + '.at', String(Date.now())); // (taken out first, so another tab doesn't send it too)
+  const back = () => { const t = tallyGet(); for (const k of Object.keys(send)) for (const w of Object.keys(send[k])) if (send[k][w]) tallyAdd(t, k, w, send[k][w]); store.set(TALLY, JSON.stringify(t)); return false; };
+  const base = 'projects/' + CONFIG.projectId + '/databases/(default)/documents', host = emulator ? 'http://127.0.0.1:' + (emulator === '1' ? 8080 : emulator.split(',')[1]) : 'https://firestore.googleapis.com';
+  const writes = Object.keys(send).map(k => ({ update: { name: base + '/totals/' + k, fields: { day: { integerValue: String(parseInt(k, 10)) }, rules: { stringValue: k.slice(k.indexOf('-') + 1) } } }, updateMask: { fieldPaths: ['day', 'rules'] },
+    updateTransforms: Object.keys(TALLY_MOST).map(w => ({ fieldPath: w, increment: { integerValue: String(send[k][w]) } })) }));
+  return root.fetch(host + '/v1/' + base + ':commit?key=' + CONFIG.apiKey, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ writes }), keepalive: true, credentials: 'omit' }).then(r => (r.ok ? true : back()), back).then((x) => { tallyBusy = false; return x; });
+};
+API.listTotals = (days) => withSdk(F => F.getDocs(F.query(F.collection(S.db, 'totals'), F.where('day', '>', dayNow() - days))).then(q => q.docs.map(d => d.data())));
+API.today = dayNow;
+// whether the account signed in is an admin's (asked once for each account; the menus ask API.admin)
+API.admin = false; { let who = null; API.onChange((u) => { const id = u && !u.anonymous ? u.uid : null; if (id === who) return; who = id; API.admin = false; if (id) API.blockedNames().then((B) => { if (who === id) API.admin = !!B; }); }); }
+
 // Bug reports and suggestions (reports/{day}-{n}): no account needed. A report's id is the day and a number under 200, so the rules can stop
 // at 200 a day; a number already taken is refused, and another is tried. The private repository's hourly job copies them into its issues.
 API.sendReport = (r) => {

@@ -701,3 +701,7 @@ html.fleetdrag #panel .planet > .btns, html.fleetdrag.fleetdrag-pad #panel .plan
 /* a bug report or suggestion sent from the game */
 .reportform textarea { box-sizing: border-box; width: 100%; font: inherit; resize: vertical; user-select: text; }
 .reportform .btns { flex-wrap: wrap; }
+/* the admin's daily totals */
+.totals .ptable { width: 100%; margin-bottom: 1em; }
+.totals .ptable th { text-align: left; }
+.totals .ptable .num { text-align: right; font-variant-numeric: tabular-nums; }
