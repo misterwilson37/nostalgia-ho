@@ -609,9 +609,14 @@ window.HOMAC10_BUILD = (K) => {
     q.c.style.cssText = K.at20(r);
     st.top = Math.max(0, Math.min(st.top || 0, rows.length - n));
     q.x.strokeStyle = '#000'; q.x.strokeRect(0.5, 0.5, w - 1, h - 1);
+    // (the whole column moves, so the rows stay lined up)
+    let shift = 0;
+    for (const row of rows) { const R = row.cols.find(c => c[2]); if (!R) continue; const stop = R[1] - q.width(R[0], CH) - 4; row.cols.forEach(([txt, x, right], j) => { if (!right && j > 0 && x < stop) shift = Math.max(shift, x + q.width(txt, CH) - stop); }); }
     rows.slice(st.top, st.top + n).forEach((row, i) => {
       const t = 1 + 16 * i;
-      row.cols.forEach(([txt, x, right]) => { q.x.save(); q.x.beginPath(); q.x.rect(1, t, w - 18, 16); q.x.clip(); q.text(txt, right ? 0 : x, t + 12, CH, right ? { right: x } : null); q.x.restore(); });
+      // (a column that would run into the right-aligned one after it ends 4 pixels before it, below: Build's "$217751(D)" over "0%", Jake 31 Dec 2026; the figure's
+      // own "$95053(D)", p. 21, fits where it is, and nothing shows how 1.0 drew a wider one)
+      row.cols.forEach(([txt, x, right], j) => { if (!right && j > 0) x = Math.max(1, x - shift); q.x.save(); q.x.beginPath(); q.x.rect(1, t, w - 18, 16); q.x.clip(); q.text(txt, right ? 0 : x, t + 12, CH, right ? { right: x } : null); q.x.restore(); });
       if (st.top + i === st.pick) { q.x.globalCompositeOperation = 'difference'; q.rect(1, t, w - 17, t + 16, '#fff'); q.x.globalCompositeOperation = 'source-over'; }
     });
     K.drawBar(q.x, w - 16, 0, true, h, 16, { on: true, value: st.top, max: Math.max(0, rows.length - n) });
