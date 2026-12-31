@@ -6442,6 +6442,7 @@ const MODERN_TEXT = [
   'In every look, Space answers OK to a message or a question',
   'On the Palm, Space or Return goes on to the next message, and Escape goes back to the map',
   'The Palm’s lists, messages and tips scrolled by the mouse wheel or a trackpad',
+  'The Palm’s opening picture can be put away: a box on it, and in Game > About to bring it back',
 ];
 function setModern(on) { if (!G) return; G.opts.modern = !!on; save(); renderPanel(); draw(); dimPops(); }
 // Full Hoedown (G.opts.hoedown, js/hoedown.js): Delta Tao's own jokes at

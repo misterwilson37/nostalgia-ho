@@ -1997,15 +1997,17 @@ const PDF = {
       else if (!PD.st.on && was) { set(false); palmAlert(2300, [H.say(G, H.DATA.alerts[4])], () => pdClose()); }
       else pdClose(); },
     cancel: () => () => {}, close: [3309] },
-    // About / the splash (tFRM 1100; FUN_0007a482, FUN_0007a7b2, FUN_0007a8ae): Tbmp 1007 at (4, 0); the version (tver 1000, "1.0.4")
+    // (modern conveniences: a tick box over the © lines, the splash no longer shown at the start, SP; Jake, 31 Dec 2026)
+  // About / the splash (tFRM 1100; FUN_0007a482, FUN_0007a7b2, FUN_0007a8ae): Tbmp 1007 at (4, 0); the version (tver 1000, "1.0.4")
   // bold at (5, 100); "© 2003 Delta Tao" and "© 2003 Mobilefreon"; OK once the saved game is loaded (at once here), back to the form
   // it came from. Field 1103, as a registered copy shows it (seen on the emulator 22 Dec 2026, registered with the user name blank: the
   // words on its first line, the name wrapping below): "This copy is registered to %s", the name the licensee (palmLicensee: the
   // signed-in account's display name, else the New Game name, as the DOS and Windows 95 skins'). Not shown: Register and the demo's
   // two lines (demo only); the start-up's " Loading saved game…" line (tSTL 1001.74: the remake loads at once).
   about: { form: 1100, name: 'About Spaceward Ho!', open: () => 'own', hide: (id) => id === 1104,
-    bitmap: (o) => o.bitmap === 1007, text: (id) => (id === 1102 ? '' : id === 1103 ? TL('This copy is registered to %s').replace('%s', palmLicensee()) : null),
-    paint: (ox, oy) => text('1.0.4', ox + 5, oy + 100, BLACK, true),
+    bitmap: (o) => o.bitmap === 1007, text: (id) => (id === 1102 ? '' : id === 1103 ? (spLines() ? '' : TL('This copy is registered to %s').replace('%s', palmLicensee())) : null),
+    paint: (ox, oy) => { text('1.0.4', ox + 5, oy + 100, BLACK, true); if (spModern()) { const L = spLines(); if (L) { text(L[0], ox + 48, oy + 100, BLACK, false, 107, true); text(L[1], ox + 5, oy + 111, BLACK, false, 149, true); } checkBox(ox + 2, oy + 122, spOff()); text(TL('Don’t show at the start'), ox + 19, oy + 122, BLACK, false, 135, true); } },
+    down: (x, y, ox, oy) => { if (!spModern() || x < ox + 2 || y < oy + 122 || y >= oy + 134) return false; try { if (spOff()) localStorage.removeItem('ho5.palm.nosplash'); else localStorage.setItem('ho5.palm.nosplash', '1'); } catch (e) {} return true; },
     press: (id) => { if (id === 1105) pdClose(); }, cancel: () => () => {}, close: [1105] },
   // Send Message (tFRM 2600, at the foot): To Whom, Say What ("Thank You", "Sorry", "%$*^&%!!"), Cancel, OK (rs.cannedChat)
   chat: { form: 2600, open: (a) => a.classic('chat', a.openChat), ctl: (id) => (id === 2602 ? pdQ('select[name=to]') : id === 2604 ? pdQ('select[name=say]') : id === 2608 ? pdBtn(0) : id === 2607 ? pdBtn(1) : null), cancel: () => pdBtn(0), close: [2608] },
@@ -2614,7 +2616,11 @@ const prevNewGame = T.newGame;
 T.newGame = (f, ctx) => { if (prevNewGame) prevNewGame(f, ctx); if (ON() && !palmSplash(() => { if (f.isConnected && ON()) openCreation(f); })) openCreation(f); };
 // the start-up (FUN_0007a8ae): the splash, once a page load; its OK goes to the loaded game's Galaxy, or with no saved game to Creation
 let splashDone = false;
-function palmSplash(then) { if (splashDone || !ON() || PD.on) return false; splashDone = true; return pdOpen(Object.assign({}, PDF.about, { after: then || null })); }
+// (the splash put away: kept in the browser, and only while the conveniences are on, the game's or, with none open, the New Game window's own tick)
+const spOff = () => { try { return localStorage.getItem('ho5.palm.nosplash') === '1'; } catch (e) { return false; } };
+const spModern = () => { const a = API(); if (a && a.G) return !!(a.modern && a.modern()); try { return localStorage.getItem('ho5.modern') === '1'; } catch (e) { return false; } };
+const spLines = () => { const w = TL('This copy is registered to %s').replace('%s', palmLicensee()), L = wrapWords(w, 107); return spModern() && L.length > 2 ? [L[0], L.slice(1).join(' ')] : null; }; // (its third line is the box's: then the second runs the form's whole width)
+function palmSplash(then) { if (splashDone || !ON() || PD.on) return false; splashDone = true; if (spOff() && spModern()) return false; return pdOpen(Object.assign({}, PDF.about, { after: then || null })); }
 T.colonyList = true; // (the $ screen lists the colonies in the player's own list, FUN_00048e7a: Acamar before Akworld in a game where they are stars 25 and 2; seen in CloudPilot, 24 Dec 2026)
 const prevLoaded = T.gameLoaded;
 T.gameLoaded = (resumed) => { if (prevLoaded) prevLoaded(resumed); if (!resumed) palmSplash(); };

@@ -396,6 +396,8 @@ it found and what was built:
   from Game > About. A modal form with no title draws only its frame, 2 pixels outside its bounds (bareFrame). Not shown: the
   "registered to" line (the Palm's registration name; the remake has none), Register (demo only), and " Loading saved game…" (the
   remake loads at once).
+  **31 Dec 2026** (Jake, crossover 76): with modern conveniences on, a box on it, "Don’t show at the start", puts the splash away (kept in the browser, `ho5.palm.nosplash`); the same box in Game > About brings it
+  back. With them off it always shows and has no box.
 - **Surrender** (FUN_00075042, FUN_000750be): Cancel only closes; OK from no one to someone asks Talt 2400 (6004.1), from someone
   to No One tells Talt 2300 (6004.2).
 - **Congratulation's** name already kept: Talt 2300 with 6004.9 (FUN_00075c40); the page's length check is gone (the field takes 11).
