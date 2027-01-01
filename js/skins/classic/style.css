@@ -703,5 +703,5 @@ html.fleetdrag #panel .planet > .btns, html.fleetdrag.fleetdrag-pad #panel .plan
 .reportform .btns { flex-wrap: wrap; }
 /* the admin's daily totals */
 .totals .ptable { width: 100%; margin-bottom: 1em; }
-.totals .ptable th { text-align: left; }
+.totals .ptable th { text-align: left; color: inherit; opacity: .8; }
 .totals .ptable .num { text-align: right; font-variant-numeric: tabular-nums; }
