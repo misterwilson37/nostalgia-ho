@@ -2386,11 +2386,12 @@ function openChatStepsRemake(C) {
   let to = 0, say = 0, about = 0, vals = [], text = '';
   const L = appDialog({ message: title, label: title,
     build(dlg, cw, ch, gd) {
-      const page = UIEl('div', 'ios-scl ios-rlist ios-rsteps', { style: `top:${bpt(gd.a88 * 7)};bottom:${bpt(44 + gd.a80 * 3)};left:${bpt(gd.a88 * 3)};right:${bpt(gd.a88 * 3)};gap:${bpt(gd.a80 * 2)}` });
+      const page = UIEl('div', 'ios-scl ios-rlist ios-rsteps', { style: `top:${bpt(ownTop({ title }, cw, gd))};bottom:${bpt(ownBottom(gd))};left:${bpt(gd.a88 * 3)};right:${bpt(gd.a88 * 3)};flex-direction:row;align-items:flex-start;gap:${bpt(gd.a80 * 4)}` }); // (two columns: to whom and saying what; what that needs beside them, in sight without scrolling: 1 Jan 2027)
+      const left = UIEl('div', 'ios-rcol', { style: `flex:1 1 0;min-width:0;gap:${bpt(gd.a80)}` }), room = ch - ownTop({ title }, cw, gd) - ownBottom(gd) - gd.a58 * 4.2 - gd.a80 * 2;
       const label = (s) => { const e = UIEl('div', 'ios-bt ios-rlab', { style: `font-size:${bpt(gd.a58)}` }); e.textContent = rtr(String(s).replace('\n', ' ')); return e; };
       const rowOf = (s, node) => UIEl('div', 'ios-rcol', null, label(s), node);
       const toggle = (items, cur, set) => nameToggle(gd, items, cur, set, gd.a58);
-      const parts = UIEl('div', 'ios-rcol');
+      const parts = UIEl('div', 'ios-rcol', { style: 'flex:1 1 0;min-width:0' });
       const build = () => {
         parts.replaceChildren(); vals = [];
         let kind = null, aboutBox = null;
@@ -2407,10 +2408,10 @@ function openChatStepsRemake(C) {
         }
         refreshWhich();
       };
-      page.append(rowOf(C.prompts[0], toggle(tos, 0, (i) => { to = i; })));
-      page.append(rowOf(C.prompts[1], chooseList(gd, C.actions.map(x => rtr(x.label)), 0, (i) => { say = i; build(); }, 0, 0, 0)));
-      page.lastChild.lastChild.style.cssText = `position:static;max-height:${bpt(gd.a88 * 14)};overflow-y:auto;display:flex;flex-direction:column;gap:${bpt(gd.a80)}`;
-      page.append(parts); dlg.append(page); build();
+      left.append(rowOf(C.prompts[0], toggle(tos, 0, (i) => { to = i; })));
+      left.append(rowOf(C.prompts[1], chooseList(gd, C.actions.map(x => rtr(x.label)), 0, (i) => { say = i; build(); }, 0, 0, 0)));
+      left.lastChild.lastChild.style.cssText = `position:static;max-height:${bpt(room)};overflow-y:auto;display:flex;flex-direction:column;gap:${bpt(gd.a80)}`;
+      page.append(left, parts); dlg.append(page); build();
     },
     ok() {
       const v = vals.map(x => x.k === 'text' ? null : val(x.get()));
@@ -2475,8 +2476,9 @@ function openDipRemake() {
   const L = appDialog({ message: title, label: title,
     build(dlg, cw, ch, gd) {
       const q = UIEl('div', 'ios-bt ios-bwrap', { style: `width:${bpt(cw - 80)};font-size:${bpt(gd.a58)};text-align:center` }); q.textContent = rtr(W ? W.text : 'Each turn, move this share of your savings into the budget');
-      dlg.append(put(q, cw / 2, ch - gd.a88 * 10, 0.5, 1));
-      if (W && W.note) { const n = UIEl('div', 'ios-bt ios-bwrap', { style: `width:${bpt(cw - 80)};font-size:${bpt(gd.a38)};text-align:center` }); n.textContent = rtr(W.note); dlg.append(put(n, cw / 2, ch - gd.a88 * 18.75, 0.5, 1)); }
+      const three = textW(q.textContent, gd.a58) > (cw - 80) * 1.9; // (a longer language's three lines: higher, and the note under them, not on them)
+      dlg.append(put(q, cw / 2, ch - gd.a88 * (three ? 8.5 : 10), 0.5, 1));
+      if (W && W.note) { const n = UIEl('div', 'ios-bt ios-bwrap', { style: `width:${bpt(cw - 80)};font-size:${bpt(gd.a38)};text-align:center` }); n.textContent = rtr(W.note); dlg.append(put(n, cw / 2, Math.min(ch - gd.a88 * 18.75, three ? ch - gd.a88 * 8.5 - gd.a58 * 3.6 : 1e9), 0.5, 1)); }
       const sw = gd.a88 * 50, sy = gd.a88 * 17.5, pctText = (v) => v + '%', pl = dlabel(pctText(percent), gd.a18, cw / 2, sy + 19 + gd.a30, 0.5, 0.5);
       const sl = ccSlider(sw, (f) => { percent = Math.min(max, Math.round(Math.fround(f) * max / stp) * stp); pl.textContent = pctText(percent); }); sl.set(percent / max);
       dlg.append(put(sl.el, cw / 2, sy, 0.5, 0), pl);
@@ -2578,15 +2580,19 @@ function confirmRemake(text, yes, labels) {
 // The remake's lists, rebuilt in the app's look (THE REMAKE'S OWN: the apps have none of them). One primitive, `listDialog`: the app's dialog with a head line (a touch on a head sorts, where the list
 // sorts), the Scrap Ship Types list's scroller of rows (a row outlined in the app's blue while chosen), buttons of the app's text-button sprite at the bottom left and the check at the right.
 // ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// The room a window of the remake's own has: under its title (which may take two lines) and over the check's top, so that neither covers a row (1 Jan 2027)
+const ownTop = (o, cw, gd) => { const z = SCREEN.pad ? 24 : 18; return gd.a80 * 4 + Math.ceil(textW(o.title, z) / (cw - gd.a80 * 4)) * z * 1.2 + 2; };
+const ownBottom = (gd) => gd.a80 * 5 + 44;
 function listDialog(o) {
   const ctl = { rows: [], btn: {} };
   const L = appDialog({ message: o.title, label: o.title, cross: !!o.cross, ok: o.ok || null,
     build(dlg, cw, ch, gd, L0) {
-      const side = gd.a88 * 3, noteH = o.note ? gd.a88 * 6 : 0, top = gd.a88 * 6.5 + noteH, headH = o.heads ? gd.a88 * 4 : 0, bottom = 44 + gd.a80 * 3, fs = gd.a58 * (o.heads && o.heads.length > 4 ? 0.72 : 1), widths = o.widths || (o.heads || []).map(() => 1);
+      const side = gd.a88 * 3, noteH = o.note ? gd.a88 * 6 + (Math.ceil(textW(o.note, gd.a58 * 0.8) / (cw - 2 * gd.a88 * 3)) - 1) * gd.a58 : 0, top = Math.max(gd.a88 * 6.5 + noteH, ownTop(o, cw, gd)), headH = o.heads ? gd.a88 * 4 : 0, bottom = ownBottom(gd), fs = gd.a58 * (o.heads && o.heads.length > 4 ? 0.72 : 1), widths = o.widths || (o.heads || []).map(() => 1);
       const cell = (c, i, cls) => { const s = UIEl('span', 'ios-rcell ' + (cls || ''), { style: `flex:${widths[i] || 1}`, translate: o.data && o.data.includes(i) ? 'no' : null }); if (c && c.nodeType) s.append(c); else s.textContent = c == null ? '' : String(c); return s; };
       if (o.note) { const n = UIEl('div', 'ios-bt ios-bwrap ios-rnote', { style: `width:${bpt(cw - 2 * side)};font-size:${bpt(gd.a58 * 0.8)}` }); n.textContent = o.note; dlg.append(put(n, cw / 2, ch - gd.a88 * 7.5, 0.5, 1)); } // (under the title, which is a80 x 4 from the top in its own size)
       if (o.heads) {
-        const hr = UIEl('div', 'ios-rtab ios-rhead', { style: `top:${bpt(top)};left:${bpt(side + 2)};right:${bpt(side + 2)};font-size:${bpt(fs * 0.8)}` });
+        const room = cw - 2 * side - 4 - 6 * (o.heads.length - 1), sum = o.heads.reduce((n, h, i) => n + (widths[i] || 1), 0), hs = o.heads.reduce((z, h, i) => Math.min(z, z * (room * (widths[i] || 1) / sum) / (textW(h, z) + 1)), fs * 0.8); // (the heads on one line: as small as the longest needs)
+        const hr = UIEl('div', 'ios-rtab ios-rhead', { style: `top:${bpt(top)};left:${bpt(side + 2)};right:${bpt(side + 2)};font-size:${bpt(hs)}` });
         o.heads.forEach((h, i) => { const s = cell(h, i, 'ios-rh' + (o.sortCol === i ? ' on' : '')); if (o.sort) { s.setAttribute('role', 'columnheader'); s.addEventListener('click', (e) => { e.stopPropagation(); o.sort(i); }); } hr.append(s); });
         dlg.append(hr);
       }
@@ -2616,7 +2622,7 @@ const rkey = (G) => /^(ios|android)$/.test((G && G.rules) || '');
 function openFleetsRemake() {
   const a = A(), G = a.G, rs = HO.rules(G), W = a.winWords('fleets');
   const mine = a.fleetOrder(G.fleets.filter(f => f.owner === a.ME && !(rs.fleetListNoSatellites && f.sat)));
-  const c = listDialog({ key: 'fleets', title: rtr(W ? W.title : 'All your fleets'), heads: ['Fleet', 'Where', 'Going to', 'Fuel'].map(rtr), widths: [3, 2.4, 2.4, 1], data: [0, 1, 2], note: W && W.note ? W.note : null, empty: rtr('You have no fleets.'),
+  const c = listDialog({ key: 'fleets', title: rtr(W ? W.title : 'All your fleets'), heads: ['Fleet', 'Where', 'Going to', 'Fuel'].map(rtr), widths: [3, 2.2, 2.2, 1.4], data: [0, 1, 2], note: W && W.note ? W.note : null, empty: rtr('You have no fleets.'),
     rows: mine.map(f => {
       const where = f.star != null ? G.stars[f.star].name : `${G.stars[f.from].name} → ${G.stars[f.to].name}`;
       const go = f.dest != null ? G.stars[f.dest].name + (f.path && f.path.length ? ' → …' : '') : f.to != null ? a.arrivesText(f, true) : '';
@@ -2628,7 +2634,7 @@ function openFleetsRemake() {
 // Review battle: the battles you were in, newest first; a tap opens the report
 function openBattlesRemake() {
   const a = A(), G = a.G, bs = G.battles.filter(b => b.sides.includes(a.ME)).reverse();
-  const c = listDialog({ key: 'battles', title: rtr('Review battle'), heads: ['Star', 'Year', 'Against', 'Lost (you / them)'].map(rtr), widths: [2.4, 1, 2.4, 2], data: [0, 2],
+  const c = listDialog({ key: 'battles', title: rtr('Review battle'), heads: ['Star', 'Year', 'Against', 'Lost (you / them)'].map(rtr), widths: [2.6, 1, 2, 2.4], data: [0, 2],
     rows: bs.map(b => ({ cells: [G.stars[b.star].name + (b.duel != null ? ` (duel ${b.duel + 1})` : ''), String(b.year), b.sides.filter(o => o !== a.ME).map(o => G.players[o].name).join(', '), `${b.lost[a.ME] || 0} / ${b.sides.filter(o => o !== a.ME).reduce((n, o) => n + (b.lost[o] || 0), 0)}`], tap: () => { c.close(); a.openBattle(b.id); } })) });
   return true;
 }
@@ -2681,7 +2687,7 @@ function openStarsRemake() {
   const wire = (rs) => rs.map((r, i) => Object.assign(r, { tap: () => { if (pick === r.id) { ctl.close(); go(r.id); } } }));
   const btns = [{ key: 'go', label: rtr(L.go), disabled: true, fn: () => { if (pick != null) { ctl.close(); go(pick); } } }];
   if (L.sortBy) btns.push({ key: 'sort', label: `${rtr(L.sortLabel)} ${rtr(L.sortBy[mode])}`, fn: (c) => { mode = (mode + 1) % L.sortBy.length; if (L.sortKeep) exSort = mode; pick = null; c.btn.go.disabled = true; c.btn.sort.firstChild ? 0 : 0; c.btn.sort.textContent = `${rtr(L.sortLabel)} ${rtr(L.sortBy[mode])}`; c.setRows(wire(rows())); } });
-  ctl = listDialog({ key: 'stars', title: rtr(L.title.replace(/:$/, '')), note: rtr(L.title), heads: ['Star', 'Temp', 'Gravity', 'Metal', 'Owner'].map(rtr), widths: [2, 1.6, 1.3, 1.3, 1.6], data: [0], select: (i, r) => { pick = r.id; ctl.btn.go.disabled = false; }, tapTwice: true, buttons: btns, rows: wire(data) });
+  ctl = listDialog({ key: 'stars', title: rtr(L.title.replace(/:$/, '')), heads: ['Star', 'Temp', 'Gravity', 'Metal', 'Owner'].map(rtr), widths: [2, 1.6, 1.3, 1.3, 1.6], data: [0], select: (i, r) => { pick = r.id; ctl.btn.go.disabled = false; }, tapTwice: true, buttons: btns, rows: wire(data) });
   return true;
 }
 // Rank history (5.0.5 and the Palm: master points): the ranks, each with its points and what it unlocks, your own starred; the Wins button swaps in your last thirty wins
@@ -2765,7 +2771,7 @@ function openTemperaturesRemake() {
   const a = A(), words = [['', 'As the original'], ['C', '°C (Celsius)'], ['F', '°F (Fahrenheit)']], items = words.map(([v, w]) => ({ id: v, name: rtr(w) }));
   let pick = Math.max(0, words.findIndex(w => w[0] === (a.Prefs.temp || ''))), L0;
   const L = appDialog({ message: rtr('Temperatures'), label: rtr('Temperatures'), cross: true,
-    build(dlg, cw, ch, gd) { dlg.append(fitLabel(rtr('Temperatures'), 16, gd.a88 * 18.75 - gd.a80, gd.a88 * 18.75, ch - gd.a88 * 12, 1, 0.5), put(nameToggle(gd, items, pick, (i) => { pick = i; }), gd.a88 * 27, ch - gd.a88 * 12, 0.5, 0.5)); },
+    build(dlg, cw, ch, gd) { dlg.append(fitLabel(rtr('Temperatures'), 16, gd.a88 * 18.75 - gd.a80, gd.a88 * 18.75, ch - gd.a88 * 12, 1, 0.5), put(nameToggle(gd, items, pick, (i) => { pick = i; }), gd.a88 * 18.75 + gd.a80 * 2, ch - gd.a88 * 12, 0, 0.5)); },
     ok() { a.Prefs.temp = words[pick][0] || null; a.savePrefs(); if (a.G) { a.renderPanel(); a.draw(); } } });
   remakeOwn(L, 'temps');
   return true;
@@ -2844,7 +2850,7 @@ function openCompareRemake() {
     build(dlg, cw, ch, gd, Lr) {
       dlg.append(put(textButton(rtr('Show Skills'), 120, 30, 14, () => { Lr.close(); a.openSkillsList(); }), gd.a80 * 4, gd.a80 + 7, 0, 0));
       if (info.kind !== 'ranks') return;
-      const side = gd.a88 * 3, top = gd.a88 * 8, bottom = 44 + gd.a80 * 3, W = Math.round(cw - 2 * side), H = Math.round(ch - top - bottom), dpr = Math.max(1, window.devicePixelRatio || 1);
+      const side = gd.a88 * 3, top = Math.max(gd.a88 * 8, ownTop({ title }, cw, gd)), bottom = ownBottom(gd), W = Math.round(cw - 2 * side), H = Math.round(ch - top - bottom), dpr = Math.max(1, window.devicePixelRatio || 1);
       const cv = UIEl('canvas', 'ios-rchart', { role: 'img', 'aria-label': title, style: `left:${bpt(side)};top:${bpt(top)};width:${bpt(W)};height:${bpt(H)}` });
       // canvas pixels: bpt() is the page's point in CSS pixels; the drawing is in CSS pixels
       const px = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1, w = Math.round(W * px), h = Math.round(H * px); cv.width = w * dpr; cv.height = h * dpr;

@@ -356,7 +356,7 @@ function techBars(B) {
     r.classList.add('m5row'); r.style.top = U(5 + 14 * i);
     const k = tents[i] ? tents[i].key : HO.TECHS[i];
     setShadesOver(r, 65535 - 15 * per1000(ta[k]));
-    const l = r.querySelector('.blabel'); if (l) { const n = TECH_NAMES[i] || l.textContent; l.textContent = TL(n); if (i === 5) l.style.paddingRight = U(3); /* (a space after it) */ if (i < 5 && levels[i] != null) { const lv = document.createElement('span'); lv.setAttribute('translate', 'no'); lv.textContent = ' (' + Math.floor(levels[i]) + ')'; l.append(lv); } }
+    const l = r.querySelector('.blabel'); if (l) { const n = TECH_NAMES[i] || l.textContent; l.textContent = TL(n).replace(/^Reichweite$/, 'Reichw.'); /* (German: the whole word and its level are wider than the place, as "Eink.:" over it; 1 Jan 2027) */ if (i === 5) l.style.paddingRight = U(3); /* (a space after it) */ if (i < 5 && levels[i] != null) { const lv = document.createElement('span'); lv.setAttribute('translate', 'no'); lv.textContent = ' (' + Math.floor(levels[i]) + ')'; l.append(lv); } }
     box.append(r);
   });
   wholeBars(box, 133, 'tech');

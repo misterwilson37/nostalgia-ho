@@ -14,6 +14,8 @@ Sources:
   every routine; `docs/original-findings.md` the rules.
 - Jake's play-test issues (bugs of the original, patch candidates): `docs/issues-505-android.md` (M1-M6 Mac, A1-A5 Android).
 
+**1 Jan 2027:** every command's window opened under 5.0.5's, 1.0's, 3.0.1's, 4.0.5's, 2.0's, the Palm's and Claude's rules (`tools/look-check.js --windows`): nothing cut off. German "Reichweite (8)" ran off the panel: "Reichw. (8)", as "Eink.:" above it.
+
 ## What is left (inventory, 7 Dec 2026; checked against the code that day; keep it current, and `docs/STATUS.md`'s line with it)
 
 The rules are done (`coverage-505.md`), the display audit is finished (`node tools/display-audit.js mac505`: 6,476 routines, 0 open,

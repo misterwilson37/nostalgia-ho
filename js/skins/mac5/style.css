@@ -1202,8 +1202,5 @@ html.m5win.os-macosx form.newgame.m5ng :is(.m5f-buddies, .m5tk) { translate: 0 c
 /* Preferences with another version's rules: the plain list, with the New Game window's margins (it had none; 26 Dec 2026) */
 html.m5win .win.m5w-prefs .prefs:not(:has(.m5prefs)) { padding: calc(10 * var(--u)) calc(14 * var(--u)); box-sizing: border-box; }
 
-/* (German: "Reichweite (6)" began 4 pixels off the panel: a narrower space, and by whole pixels, which keep the letters sharp. 1 Jan 2027) */
-html.m5win:lang(de) #panel .blabel[title="Reichweite"] { word-spacing: calc(-3 * var(--u)); }
-html.m5win:lang(de) #panel .blabel[title="Reichweite"] span { letter-spacing: calc(-1 * var(--u)); }
 /* (French: "Épargne :" in the totals lost the edge of its first letter) */
 html.m5win:lang(fr) #panel .m5inc .lb { word-spacing: calc(-5 * var(--u)); }

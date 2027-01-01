@@ -563,7 +563,7 @@ html.skin-ios #handover button:active { opacity: 0.59; }
 
 /* The remake's lists, rebuilt (`listDialog` in ui.js; THE REMAKE'S OWN): rows are flex lines of cells, the head line small over them, a row outlined in the app's blue while chosen */
 html.skin-ios .ios-rtab { display: flex; align-items: center; gap: calc(6 * var(--pt)); text-align: left; cursor: pointer; }
-html.skin-ios .ios-rcell { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.skin-ios .ios-rcell { min-width: 0; overflow-wrap: break-word; white-space: normal; } /* (too long for its column: a second line, not "..."; 1 Jan 2027) */
 html.skin-ios .ios-rhead { position: absolute; cursor: default; opacity: 0.8; color: #fff; }
 html.skin-ios .ios-rh.on { text-decoration: underline; }
 html.skin-ios .ios-rtab.noclimate { opacity: 0.7; }
@@ -571,7 +571,6 @@ html.skin-ios .ios-rtab.scrap { opacity: 0.6; }
 html.skin-ios .ios-rnote { color: #fff; text-align: center; }
 html.skin-ios .ios-rstar { width: calc(24 * var(--pt)); height: calc(24 * var(--pt)); flex: none; }
 html.skin-ios .ios-bbtn:disabled { opacity: 0.45; }
-html.skin-ios .ios-rtab.wrap .ios-rcell { white-space: normal; overflow: visible; }
 html.skin-ios .ios-rchart { position: absolute; }
 html.skin-ios .ios-rrowsplit { display: flex; align-items: center; gap: calc(8 * var(--pt)); }
 html.skin-ios .ios-rslot { flex: none; }
