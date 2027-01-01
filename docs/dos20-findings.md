@@ -188,7 +188,7 @@ no longer takes the keyboard off its button, so Return and Space still answer it
 
 **Done (1 Jan 2027, Crossover 79): a new game under every version's rules, in the 1.2F, 2.0.1, DOS and Windows looks** (`tools/look-check.js`, three sizes, five languages, the pictures looked at). Put right: the report bubble says this look's own "more"
 word while more follow and nothing at the last, whatever the version (it had run "1 of 5 · click to continue" through a long report's last line); a population in the millions under another version's rules is narrowed to its room before the bars; a word or name too
-wide for the budget's column is narrowed ("Technologie"); the Mac's menu bar ends a long title in "…" on a narrow screen.
+wide for the budget's column is narrowed ("Technologie"); the Mac's menu bar ends a long title in "…" on a narrow screen. And the euro sign of the French that iOS, Android, 5.0.5 and the Palm share, which these fonts lack (DOS drew nothing, the Mac a smooth letter cut by the bars), is drawn in pixels (`tools/extract/pixelextras.py`).
 
 **Done (30 Dec 2026): the battle's window and New Game in German, Turkish, Spanish** (looked at in the 1.2F, 2.0.1, DOS and Windows looks, 640 x 480). The battle's button is "Ende" in German, the German DOS 2.0's own word (`BattleBox` in its DOSHO.EXE;
 it was the remake's "Überspringen", cut off). A Windows button, a ship's caption in a Windows battle, a group's title in DOS's New Game and a label in Windows' are narrowed to their room instead of cut or run over the next thing; the Macs' OK is

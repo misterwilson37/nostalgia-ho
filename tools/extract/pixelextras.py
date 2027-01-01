@@ -30,6 +30,8 @@ def half(): return {(x, 8 - y) for y, r in enumerate(HALF) for x, c in enumerate
 CAPS = [('Á', 'A', 'acute'), ('Í', 'I', 'acute'), ('Ó', 'O', 'acute'), ('Ú', 'U', 'acute'), ('È', 'E', 'grave'), ('Ì', 'I', 'grave'), ('Ò', 'O', 'grave'), ('Ù', 'U', 'grave'), ('Ë', 'E', 'dier'), ('Ï', 'I', 'dier'), ('Â', 'A', 'circ'), ('Ê', 'E', 'circ'), ('Î', 'I', 'circ'), ('Ô', 'O', 'circ'), ('Û', 'U', 'circ')]
 # (the menus' own two signs, as the running 2.0.1's menus show them, 30 Dec 2026: 9 x 9 and 9 x 8, a pixel in from the left)
 CMD = ['.##...##.', '#..#.#..#', '#..#.#..#', '.#######.', '...#.#...', '.#######.', '#..#.#..#', '#..#.#..#', '.##...##.']; CHECK = ['........#', '.......##', '......##.', '.....##..', '#...##...', '##.##....', '.###.....', '..#......']
+# (the euro sign, as wide and high as each font's own C; 1 Jan 2027: the DOS fonts have it only as a blank without width, the Mac ones not at all)
+EURO9 = ['..###', '.#...', '####.', '.#...', '####.', '.#...', '..###']; EURO12 = ['...####', '..##..#', '.##....', '######.', '.##....', '######.', '.##....', '..##..#', '...####']
 def sign(rows): return {(x + 1, len(rows) - 1 - y) for y, r in enumerate(rows) for x, c in enumerate(r) if c == '#'}
 def build(name, base, asc, desc, k, xh, caps=True):  # xh: the font's x-height in pixels, where the symbols sit
     hy, hadv, f = pixels(base, '-'); g = {}
@@ -38,6 +40,8 @@ def build(name, base, asc, desc, k, xh, caps=True):  # xh: the font's x-height i
     g[0xBD] = (half(), 10)
     t = tri(k, True); w = 2 * k + 1; g[0x25B2] = (shape(t, 0, 0), w + 2); g[0x25BC] = (shape(tri(k, False), 0, 0), w + 2)
     s = side(k, False); g[0x25C2] = (s, k + 3); g[0x25C0] = (s, k + 3); r = side(k, True); g[0x25B8] = (r, k + 3); g[0x25B6] = (r, k + 3)
+    if name != 'bios':
+        e = {(x - 1, y) for x, y in sign(EURO12 if name == 'chicago12' else EURO9)}; e |= shape(e, 1) if name == 'geneva9bold' else set(); g[0x20AC] = (e, max(x for x, _ in e) + 2)
     if name == 'chicago12': g[0x2318] = (sign(CMD), 11); g[0x2713] = (sign(CHECK), 12)
     if caps:
         P = lambda ch: pixels(base, ch); m = lambda a, b: P(a)[0] - P(b)[0]; acc = {'acute': m('É', 'E'), 'grave': m('À', 'A'), 'dier': m('Ä', 'A'), 'circ': m('ê', 'e')}

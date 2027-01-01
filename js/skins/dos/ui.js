@@ -1375,7 +1375,7 @@ const wf = (f) => (winOn() && WFONT[f]) || f, WK = 1; // (the real MS Sans Serif
 let fontsReady = false;
 function loadFonts() {
   if (fontsReady || !document.fonts) return;
-  Promise.all(["12px 'DOS Geneva 9'", "12px 'DOS Geneva 9 Bold'", "15px 'DOS Chicago 12'"].map(f => document.fonts.load(f))).then(() => {
+  Promise.all(["12px 'DOS Geneva 9'", "12px 'DOS Geneva 9 Bold'", "15px 'DOS Chicago 12'"].flatMap(f => [document.fonts.load(f), document.fonts.load(f, '€')])).then(() => {
     fontsReady = true; const a = window.HOAPI; if (a && a.G && frameOn()) a.renderPanel();
   }, () => {});
 }
@@ -1390,6 +1390,7 @@ function dq(w, h, label) {
     c, x, w, h,
     // y: the baseline; o.right / o.center: the text ends / is centred at that x
     text(t, px, y, font, o) {
+      if (t.includes && t.includes('€')) t = t.replace(/\u00a0/g, ' '); // (this font's no-break space is a missing letter's width)
       o = o || {}; c.dataset.t = (c.dataset.t ? c.dataset.t + '\n' : '') + t;
       x.font = wf(font || F9); x.fillStyle = o.color || '#000'; x.textAlign = o.right != null ? 'right' : o.center != null ? 'center' : 'left';
       const ax = o.right != null ? o.right : o.center != null ? o.center : px;
