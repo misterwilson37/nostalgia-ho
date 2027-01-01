@@ -2258,6 +2258,17 @@ function swapBW30(cv) {
   x.putImageData(im, 0, 0);
 }
 let BUILD301 = null; // (the setup's +0x72: the type last shown)
+// The names in the ship types' list (LDEF 1002, the same in 3.0.1 and 4.0.5, +b6 to +11c: Geneva 9; wider than the cell, condensed (TextFace $20, each letter a pixel closer) and measured again; drawn from
+// (left + right - width) / 2, so what is still too wide runs out at both edges, as in the program). In a language the program never had it is narrowed to fit instead. (4.0.5's were cut at the right
+// and 3.0.1's squeezed smoothly until 1 Jan 2027, Crossover 82)
+function typeNames(list, which) {
+  const z = list.getBoundingClientRect().width / list.offsetWidth || 1, R = document.createRange();
+  for (const t of list.querySelectorAll(which)) {
+    const W = t.clientWidth; if (!W) continue; Object.assign(t.style, { letterSpacing: '', transform: '', textIndent: '', textAlign: 'left', overflow: 'visible' }); R.selectNodeContents(t);
+    const wide = () => Math.round(R.getBoundingClientRect().width / z); let w = wide(); if (w > W) { t.style.letterSpacing = '-1px'; w = wide(); }
+    if (w > W && LOC()) { t.style.transform = `scaleX(${(W - 1) / w})`; t.style.transformOrigin = 'left'; } else t.style.textIndent = Math.trunc((W - w) / 2) + 'px';
+  }
+}
 function build301(sid) {
   const a = A(), el = a.el, g = G(), p = a.me(), rs = H().rules(g), star = g.stars[sid], S4 = STR301(4000), S41 = STR301(4001);
   const mine = star && star.owner === a.ME;
@@ -2285,8 +2296,7 @@ function build301(sid) {
       row.append(cv, raw('div', n > 0 ? descN(d, n) : desc0(d), { class: 'tl301' }));
       list.append(row);
     }
-    // (a name wider than the row is drawn condensed, as the program's lists do: squeezed to fit)
-    requestAnimationFrame(() => { for (const t of list.querySelectorAll('.tl301')) { t.style.transform = ''; const w = t.scrollWidth, c = t.clientWidth; if (w > c && c) { t.style.overflow = 'visible'; t.style.transform = `scaleX(${(c - 1) / w})`; t.style.transformOrigin = 'left'; } } });
+    requestAnimationFrame(() => typeNames(list, '.tl301'));
   };
   // the right side
   const big = el('canvas', { width: 240, height: 80, style: at20([42, 222, 82, 342]) });
@@ -2419,7 +2429,7 @@ function build405(sid) {
       const on = c && d.id === c.id, row = el('div', { class: 'tr405' + (on ? ' sel' : '') + (d.scrap301 ? ' scrap' : ''), role: 'option', 'aria-selected': on ? 'true' : 'false', style: `padding:2px 0 3px;text-align:center;background:${on ? '#000' : '#fff'};color:${on ? '#fff' : '#000'};font:12px 'Mac Geneva 9',Geneva,sans-serif;cursor:pointer`, onclick: () => { pickD(d); want = 0; refresh(); } });
       const pc = picCv(d, 120, 40); if (!on) unBlack(pc); pc.style.margin = '0 auto'; /* (on white, but the type shown on black: shot 015) */ row.append(pc, raw('div', desc0(d), { style: 'white-space:nowrap;overflow:hidden' })); list.append(row);
     }
-    const sel = list.querySelector('.sel'); requestAnimationFrame(() => { if (sel) sel.scrollIntoView({ block: 'nearest' }); drawLbar(); if (LOC()) for (const t of list.querySelectorAll('.tr405 > div')) { const w = t.scrollWidth, c = t.clientWidth; if (w > c && c) { t.style.overflow = 'visible'; t.style.transform = `scaleX(${(c - 1) / w})`; t.style.transformOrigin = 'left'; } } }); // (a class's name in a language the program never had: narrower, inside the row)
+    const sel = list.querySelector('.sel'); requestAnimationFrame(() => { if (sel) sel.scrollIntoView({ block: 'nearest' }); drawLbar(); typeNames(list, '.tr405 > div'); });
   };
   // the picture (10), the name (11), the class (12)
   const big = el('div', { style: at20(R(4, 184, 44, 304)) + ';background:#000' });
@@ -3619,7 +3629,7 @@ function fleets301() {
   };
   let mode = 1, list = sorted(mode), cur = 0;
   const box = el('div', { class: 'lst301', role: 'listbox', 'aria-label': 'List of All Fleets', style: at20([27, 14, 251, 452]) });
-  const show = () => { box.textContent = ''; list.forEach((f, i) => box.append(raw('div', line(f), { class: 'li301' + (i === cur ? ' sel' : ''), role: 'option', 'aria-selected': i === cur ? 'true' : 'false', onclick: () => { cur = i; show(); }, ondblclick: () => { cur = i; go(); } }))); };
+  const show = () => { box.textContent = ''; list.forEach((f, i) => box.append(raw('div', line(f), { class: 'li301' + (i === cur ? ' sel' : ''), role: 'option', 'aria-selected': i === cur ? 'true' : 'false', onclick: () => { cur = i; show(); }, ondblclick: () => { cur = i; go(); } }))); if (LOC()) requestAnimationFrame(() => { for (const t of box.children) if (t.scrollWidth > t.clientWidth) { const k = (t.clientWidth - 2) / t.scrollWidth; Object.assign(t.style, { width: `${t.scrollWidth}px`, boxSizing: 'border-box', transform: `scaleX(${k})`, transformOrigin: 'left' }); } }); }; // (a language the program never had: a longer line narrowed to fit)
   const go = () => {
     const f = list[cur]; if (!f) return;
     a.closeModal(); // (the list goes first, then the alert over the map: ListAllFleets disposes the dialog before StandardAlert; 3.0.1 and 4.0.5 in SheepShaver, 6 Dec)

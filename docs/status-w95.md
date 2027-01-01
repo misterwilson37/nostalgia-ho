@@ -6,6 +6,10 @@ came from. Update the line in the same commit as the work, so the next session s
 
 ## What is left (inventory, 7 Dec 2026; checked against the code that day; keep it current, and `docs/STATUS.md`'s line with it)
 
+Done 1 Jan 2027 (Crossover 82: every command's window in a game pushed to its limits): **the program's narrow face** (`FUN_00488e22`: Arial, 10 pixels high, 4 wide, weight 100): a name too wide for the Build / Design list takes it (`FUN_0044de7b`), and in a
+battle both sides' names do when either is longer than seven letters (`FUN_00422339`; only the long one had been smaller, and semibold). From the code: no capture shows a name that long. In another language Graph History's icon names are narrowed to fit. Looked at: its own windows in English;
+the rest by what the tool flags (also under 5.0.5's and 1.2's rules, in German and Turkish, and on a phone).
+
 Done 1 Jan 2027 (Crossover 79: a new game of all fifteen rulesets in this look, looked at in pictures): **an open menu went under the floating windows** (Tech Spending, Report Messages, Chat), and is over them; **"more..." stood under the last report too**: the program
 writes it only while another follows (the bubble's paint, `REPORTWI.CPP`); a report too long for the bubble ran into it (the bubble grows by lines, `growBubble`); on a phone the caption's words were dark on black; in another language Tech Spending's words ran
 together; in Safari a list that fits had a live scroll bar. Looked at: English in the three sizes, the other four languages wide, for some of the rulesets.

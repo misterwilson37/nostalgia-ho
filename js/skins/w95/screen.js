@@ -1288,6 +1288,8 @@ function buildDialog(sid) {
     lb.innerHTML = ''; lb.classList.add('blist');
     ds.slice().reverse().forEach(d => { const r = document.createElement('div'); r.className = 'br' + (cur && cur.id === d.id ? ' sel' : '') + (d.scrap301 ? ' scrap' : ''); r.setAttribute('role', 'option');
       r.append(shipCanvas(d, 128, 40), span('bl', label(d))); r.addEventListener('click', () => { pickDesign(d); n.value = '0'; draw(); }); lb.append(r); });
+    // (FUN_0044de7b: a name wider than its row takes the program's narrow face, and is centred again)
+    requestAnimationFrame(() => { for (const t of lb.querySelectorAll('.br .bl')) if (!t.style.font && t.offsetWidth > t.parentNode.clientWidth + 1) Object.assign(t.style, { font: '10px/13px Arial, sans-serif', transform: `scaleX(${NARROW95.toFixed(3)})` }); });
     { const s0 = lb.querySelector(".br.sel"); if (s0 && s0.scrollIntoView) s0.scrollIntoView({ block: "nearest" }); }
     { const sl = lb.querySelector('.br.sel'); if (sl) sl.scrollIntoView({ block: 'nearest' }); }
     pic.innerHTML = ''; const pc = shipCanvas(Object.assign({ name }, spec), 98, 39); pc.style.background = '#000'; pic.append(pc); // (on black: shot 041)
@@ -1513,6 +1515,7 @@ function graphDialog() {
     const box = dl.by[id]; box.classList.add('gi'); box.setAttribute('role', 'button'); box.tabIndex = 0; box.title = TL(GRAPH.names[i]);
     const im = a.IMG['w95:b' + GRAPH.pics[i]]; const pic = document.createElement('i'); pic.className = 'gp'; if (im && im.src) pic.style.backgroundImage = `url("${im.src}")`;
     box.append(pic, span('gn', TL(GRAPH.names[i])));
+    if (pageLang() !== 'en') requestAnimationFrame(() => { const n = box.querySelector('.gn'), W = box.clientWidth; if (!n || !W) return; n.style.whiteSpace = 'nowrap'; const r = document.createRange(); r.selectNodeContents(n); const z = box.getBoundingClientRect().width / (box.offsetWidth || 1) || 1, w = r.getBoundingClientRect().width / z; if (w > W - 2) Object.assign(n.style, { width: `${Math.ceil(w)}px`, marginLeft: `${(W - w) / 2}px`, marginRight: `${(W - w) / 2}px`, transform: `scaleX(${((W - 2) / w).toFixed(3)})` }); });
     const flip = () => { GRAPH.mask = GRAPH.mask ^ (1 << i); paint(); };
     box.addEventListener('click', flip); box.addEventListener('keydown', (ev) => { if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); flip(); } });
     return box;
@@ -1831,6 +1834,8 @@ T.title = (frame, IMG, Sound, alive) => {
 // (T.shipPic) and the group's words under it; "Round %d" (item 4) at (194, 256); the bolts and bursts in colour; at the end the won / lost
 // words and picture (3000 / 3010) in the middle. Skip, then Done, under the field. (The mood picture beside each face, 3141 + a mood the
 // record doesn't keep, is left out.)
+// The program's narrow face (FUN_00488e22: Arial, 10 pixels high, its letters 4 wide on average, where Arial's own are 4.41 at that height)
+const NARROW95 = 4 / 4.41;
 const BAT_FONT = '600 14px Arial, sans-serif', BAT_SMALL = '10px Arial, sans-serif';
 function battleWindow95(b, k) {
   const a = A(), g = a.G, rs = H().rules(g), IMG = a.IMG, ME = a.ME;
@@ -1892,7 +1897,9 @@ function battleWindow95(b, k) {
     // (js/rules-405.js duel; it had read b.luck, which these rules never write: display audit, 3 Dec 2026).
     const L = b.lk || b.luck, lk = L ? L[b.sides ? b.sides.indexOf(o) : ci] | 0 : 0;
     if (lk) { const mp = pic(3141 + lk); if (mp) x.drawImage(mp, colX[ci] + 32, 2); }
-    text(p.name || '', colX[ci] + 67, p.name && p.name.length > 7 ? 24 : 20, p.name && p.name.length > 7 ? '600 11px Arial, sans-serif' : BAT_FONT);
+    // (either name over seven letters: both in the program's narrow face, FUN_00422339 with FUN_00488e22, their tops at 22)
+    if (!owners.some(q => q != null && g.players[q] && (g.players[q].name || '').length > 7)) { text(p.name || '', colX[ci] + 67, 20); return; }
+    x.save(); x.translate(colX[ci] + 67, 31); x.scale(NARROW95, 1); x.font = '10px Arial, sans-serif'; x.fillStyle = '#fff'; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.fillText(p.name || '', 0, 0); x.restore();
   };
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const GY = (row) => 53 * row + 38;

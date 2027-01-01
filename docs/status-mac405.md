@@ -18,6 +18,8 @@ The display audit (`docs/display/mac405.json`, begun 30 Nov 2026, finished 2 Dec
 
 ## What is left (inventory, 7 Dec 2026; each item checked against the code that day; keep it current)
 
+Done 1 Jan 2027 (Crossover 82): a wide name in the Build / Design list, condensed as the program does it: `docs/status-301.md`, "What is left".
+
 Done 1 Jan 2027 (Crossover 79): under other versions' rules, the money row that read $0, "Radical" with no bar, long reports: `docs/status-301.md`, "What is left", has them with 3.0.1's.
 
 Done 30 Dec 2026, **the menus as the program's on System 7.5** (3.0.1's too; `js/skins/mac12/panel.css`): 16-pixel rows on white, the greys 136, the keys' column 23 before the edge, the chosen title black for 10 pixels either side of its word (it was 19-pixel rows

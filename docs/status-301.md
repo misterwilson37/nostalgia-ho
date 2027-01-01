@@ -30,6 +30,10 @@ as the program numbers them, computers first.
 
 ## What is left (inventory, 7 Dec 2026; each item checked against the code that day; keep it current)
 
+Done 1 Jan 2027 (Crossover 82: every command's window in a game 12 turns old pushed to its limits, and in one 30 turns old): **a ship type's name too wide for the Build / Design list is condensed as the program does it** (`typeNames`; LDEF 1002, the same code in 3.0.1 and 4.0.5,
+disassembled from the resource fork: each letter a pixel closer, centred again, and what is still too wide runs out at both edges). 4.0.5's had been cut at the right, 3.0.1's squeezed smoothly. In another language a long line of List of All Fleets is narrowed to fit. The licensee's
+plate in 4.0.5's About box is cut off by the window in the program too (384 wide in 304). Looked at: 3.0.1's and 4.0.5's own windows in English; the rest by what the tool flags (also under 5.0.5's, iOS's and 1.0's rules, in German and Spanish, and 4.0.5's on a phone).
+
 Done 1 Jan 2027 (Crossover 79: a new game of all fifteen rulesets in this look, looked at in pictures): under another version's rules **the last money row read $0**, and 3.0.1's look had no interest row (`net301`, `interest301`); the word
 "Radical" stood under no bar where the rules have no Radical; a report too long for the bubble ran into "more…" (the bubble grows by lines, `growBubble`) and one of over three lines was cut off in the Report Window. Nothing changes under the look's own rules in its
 own language. German's "Reichweite" ran into its figure in Tech Spending. Looked at: English in the three sizes, in colour; the other four languages wide, for some of the rulesets; black and white wide. (4.0.5's look too.)
