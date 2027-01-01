@@ -70,6 +70,8 @@ Jake: "you should be able to start a game in 1.2 and move it to the remake and t
 - **DOS and Windows don't write quite the same file** (found 23 Dec 2026 with the game begun in Windows: its last star read "Vives:^½)"). Both leave a record's last long word plain, but DOS goes by the record's own
   length (`FUN_a000_c006`) and Windows by `GLOBALSIZE`, 32 bytes at a time (`FUN_1050_26e4`), so a galaxy whose length divides by 4 but not 32 comes out of each with the end of its last star's name ciphered for
   the other. That is the originals' own fault between themselves. The remake writes each program its own kind: the one the game's file came from, else the look it is played in (`--win` on the command line).
+  **1 Jan 2027:** Windows ciphers the 1 to 3 bytes past a galaxy's last whole long word too, which the remake neither read nor wrote: a galaxy begun in Windows whose length is not a multiple of four had a wrong end to its last star's name
+  ("Scorpio" read "ScorpiU^½)"), and our file the same there. Both put right (`js/ho2-save.js` `chunks`, `js/ho2-write.js` `pcFile`); tried in the running Windows 2.0, which shows "Scorpio".
 - **Two faults the check found last** (23 Dec 2026, fixed after the runs below): the player's +0x40 (the end has been told) was kept from the file, so "You have just won the game" came twice; and a rule: a fleet that
   a stop did not refuel "is waiting to refuel", where `CheckFleetDestination` plans its last leg again and says "can no longer reach" (`docs/12-findings.md`; 2.0, 3.0.1 and 4.0.5 too).
 - **A computer's character was lost on opening a late game** (found and fixed 23 Dec 2026 with a game passed to 2290, `docs/12-findings.md`, "Played back and forth"): it was known by its five research shares

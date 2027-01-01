@@ -552,7 +552,7 @@ window.HOTHEME = {
   window(name) { if (name === 'fixspending' && window.HOAPI.G) { fixStepDos(); return true; } // (Fix Spending in the report bubble: fixStepDos below)
     if (name === 'saved' && winOn() && window.HOWIN31 && window.HOWIN31.show('fileOpen', arguments[1])) return true; // (the Windows program's File Open window, template 12)
     if (winOn() && window.HOAPI.G && window.HOWIN31 && W31WIN[name] && window.HOWIN31.show(W31WIN[name], arguments[1])) return true; // (the Windows program's own windows: js/skins/dos/win31/dialogs.js)
-    if (!frameOn() || !window.HOAPI.G) return false; if (name === 'autoplay') return autoPlayDos(); if (name === 'fleets') return fleetsDos(); if (name === 'types') return shipTypesDos(arguments[1]); if (name === 'build') return buildDos(arguments[1]); if (name === 'stars') return starsDos(); if (name === 'compare') return compareDos(); if (name === 'reports') return reportsDos(); if (name === 'group') return organizeDos(arguments[1]); if (name === 'chat') return chatDos(); return false; },
+    if (!frameOn() || !window.HOAPI.G) return false; if (name === 'autoplay') return autoPlayDos(); if (name === 'fleets') return fleetsDos(); if (name === 'types') return shipTypesDos(arguments[1]); if (name === 'build') return buildDos(arguments[1]); if (name === 'stars') return starsDos(); if (name === 'compare') return compareDos(); if (name === 'reports') return winPane('w31rep') || reportsDos(); if (name === 'group') return organizeDos(arguments[1]); if (name === 'chat') return chatDos(); return false; },
   newGame(f) { createGalaxyDos(f); },
   keyName(k) { return winOn() ? ((WINKEY[k]) || k) : '[' + k + ']'; }, // (the Windows menus write the key plain, "Ctrl+S", as captured, win20-jake-vga16-shot0007.png)
   // (the page's game commands with no place in the program's menus, modern conveniences only: in Options, never Help; the Ships menu's own
@@ -676,7 +676,7 @@ function menuLayoutDos() {
     // Save... and I'll Update Turns are enabled in the program (shots 7 and 8, I'll Update Turns ticked: the machine works out its own turns). Save... saves the game
     // now (the remake also saves after every move); I'll Update Turns stays ticked (there is no other machine to wait for). Revert to Saved... stays dimmed: the
     // remake keeps no older copy of the game to go back to.
-    M.Window = [it('Tech Spending Window', () => {}, { key: 'Alt+1' }), ['Report Window', 'Galaxy/Report window…'], '-', it('Clean Up Windows', () => {}, { ghost: off }), M.Window[2]];
+    M.Window = [it('Tech Spending Window', () => winPane('w31tech'), { key: 'Alt+1' }), ['Report Window', 'Galaxy/Report window…'], '-', it('Clean Up Windows', () => { const s = star(); if (s) { A().centerOn(s.id); A().draw(); } }), M.Window[2]]; // (Clean Up puts the windows back in their places, which here they never leave, and the map on the selected star; one put away stays away: the running program, 1 Jan 2027)
     M.Help = [it('Help on Ho!', () => A().openWinHelp(), { key: 'F1' })]; // (F1 shown and taken, as captured: shot 54; dosKeys)
   } else if (win === 'win31') M.Help = [['How to play', 'Help/How to play']];
   return M;
@@ -786,6 +786,7 @@ function dosKeys() {
     else if (!e.ctrlKey && !e.altKey && !e.metaKey && (e.key === '+' || e.key === '-' || e.key === '=')) k = e.key === '=' ? '+' : e.key;
     if (!k) return;
     if (winOn()) { if (WINKEY_DOS[k]) k = WINKEY_DOS[k]; else if (WINKEY[k]) return; } // (the Windows look takes the Windows program's keys, not the DOS ones)
+    if (k === 'Alt+2') { e.preventDefault(); a.openReports(); return; } // (Reports..., Report Window: borrowed from the page's menus, so no function in the layout; the key did nothing until 1 Jan 2027)
     const M = menuLayoutDos();
     for (const m in M) for (const it of M[m]) if (it[5] === k) { if (typeof it[1] !== 'function' || (it[2] && !it[2]()) || (it[4] && it[4]())) return; e.preventDefault(); it[1](); return; }
   });
@@ -2670,6 +2671,7 @@ function repClickDos(row, m) {
 // Window, Reports: the program's report window (ReportBox, its template: 41 x 9 cells, 328 x 126; read 6 Dec 2026 and as captured, v20dos-orig-reports.png): the teal
 // title bar over the frame's top, 8 in from each side and 14 high, the reports below it to the scroll bar (each its picture and its sentence, 32 high), the scroll
 // bar the template's one item (class 20 at cell 38, 0, 7 high: 8 x 98 at 312, 14)
+const winPane = (id) => winOn() && !!window.HOWIN31 && !!window.HOWIN31.frame && window.HOWIN31.frame.toggle(id); // (the Windows look's own two windows: put away or brought back)
 function reportsDos() {
   const a = window.HOAPI, H = window.HO, g = a.G, p = a.me(), rs = H.rules(g);
   const old = rs.reportHistory ? (p.reportLog || []) : [], ms = old.concat(p.inbox || []);
@@ -2883,7 +2885,7 @@ function organizeDos(sid) {
     area.textContent = '';
     piles.slice(0, 12).forEach((p, i) => { if (!p.n) return;
       const pl = a.el('div', { class: 'dd-pile' + (sel && sel.pile === i ? ' sel' : ''), role: 'option', translate: 'no' }); dAt(pl, 136 * Math.floor(i / 4), 45 * (i % 4), 136, 40);
-      const n = a.el('span', { class: 'n' }, String(p.n)); dAt(n, 1, 13, 16, 14); /* (Chicago 12, its ink ending 13 in and 23 down, as captured) */ const pic = shipPicEl(d, 40); dAt(pic, 16, 0, null, 40);
+      const n = a.el('span', { class: 'n' }, String(p.n)); dAt(n, 1, 13, 16, 14); /* (Chicago 12, its ink ending 13 in and 23 down, as captured) */ const pic = smallPic(d); dAt(pic, 16, 0, 120, 40); /* (the small cells, as in the program: until 1 Jan 2027 the big picture made small, 4 wider, into the next number) */
       pl.append(n, pic); area.append(pl); });
   }
   let down = null;
@@ -2917,7 +2919,7 @@ function dCells(l, t, w, h, cols) {
       const im = c.icon && a.IMG[c.icon]; if (im) d.append(dAt(a.el('img', { src: im.src, alt: '' }), 7, 6, 32, 32));
       d.append(dAt(a.el('span', { class: 'cap', translate: 'no' }, c.name || ''), 0, c.icon ? 44 : 40, 46, c.icon ? 12 : 14)); if (c.pick) { d.addEventListener('click', c.pick); d.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c.pick(); } }); } box.append(d); });
     // (each name centred on a whole pixel, as Build's captions: text-align centre put an odd leftover on a half pixel and greyed the face)
-    requestAnimationFrame(() => box.querySelectorAll('.cap').forEach(c => { const k = c.getBoundingClientRect().width / 46, r = document.createRange(); r.selectNodeContents(c); const tw = r.getBoundingClientRect().width / (k || 1); if (!(tw > 0) || tw > 46) return; c.style.textAlign = 'left'; c.style.paddingLeft = du(Math.floor((46 - tw) / 2)); }));
+    requestAnimationFrame(() => box.querySelectorAll('.cap').forEach(c => { if (c.scrollHeight > c.clientHeight + 6 && !c.parentNode.classList.contains('has')) { dAt(c, 0, 26, 46, 28); c.style.textAlign = 'center'; return; } const k = c.getBoundingClientRect().width / 46, r = document.createRange(); r.selectNodeContents(c); const tw = r.getBoundingClientRect().width / (k || 1); if (!(tw > 0) || tw > 46) return; c.style.textAlign = 'left'; c.style.paddingLeft = du(Math.floor((46 - tw) / 2)); }));
   } };
 }
 function chatDos() {

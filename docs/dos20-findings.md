@@ -544,3 +544,8 @@ Compared pixel by pixel: DOS at its four zooms, its lines at the four zooms, the
 scrolls under a still pointer; their stars and lines were drawn wrong and are now the program's (`docs/mac201-findings.md`, "The map's stars and lines").
 
 **The battle window with modern conveniences on (26 Dec 2026, Crossover 58):** the program's own, here and in the Windows look; the remake's plain one had come up in its place.
+
+## Ship pictures in Organize Ships (1 Jan 2027, Crossover 82)
+
+The same game beside the running program: its piles use the small ship cells (120 x 40). The remake had the big picture made small, 4 pixels wider, which ran into the next column's number; now the small cells, the picture where the program's is.
+Looked at in the same game and left, because the program does it too: "Magnificent" alone in Ship Types' Name, and "Colony Sh" in Build's list.

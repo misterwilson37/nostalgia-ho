@@ -77,7 +77,7 @@ html .w31sysm button[disabled], html .w31sysm button[disabled]:hover { backgroun
 .w31sysm u { text-decoration: underline; text-underline-offset: ${u(1)}; }
 #w31sysbox { position: absolute; left: ${u(4)}; top: ${u(4)}; z-index: 21; width: ${u(18)}; height: ${u(18)}; padding: 0; margin: 0; border: 0; border-radius: 0; box-shadow: none; background: none; min-width: 0; min-height: 0; cursor: default; display: none; }
 ${S} #w31sysbox { display: block; }
-#w31sysbox.on, .w31d .w31sys.on { background: ${svg(18, 18, [[0, 0, 18, 18, SHADE], [2, 7, 13, 3, WH], [3, 8, 11, 1, K], [3, 10, 13, 1, FACE], [15, 8, 1, 2, FACE]])} 0 0 / 100% 100% no-repeat; }
+#w31sysbox.on, .w31d .w31sys.on, .w31pop > .w31psys.on { background: ${svg(18, 18, [[0, 0, 18, 18, SHADE], [2, 7, 13, 3, WH], [3, 8, 11, 1, K], [3, 10, 13, 1, FACE], [15, 8, 1, 2, FACE]])} 0 0 / 100% 100% no-repeat; }
 .w31d .w31sys.on::before { display: none; }
 ${S} .dropdown button:hover:not(:disabled), ${S} .dropdown button:focus-visible:not(:disabled) { background: var(--w31hi, #000080); color: var(--w31hitext, #fff); }
 
@@ -161,6 +161,9 @@ ${S} .w31pop .w31pcap { position: absolute; height: ${u(19)}; box-sizing: border
   padding: 0 0 0 ${u(19)}; text-align: center; text-indent: ${u(-1)}; font: ${u(13)}/${u(18)} "Win31 System D", "Win31 System", ${F}; white-space: nowrap; overflow: hidden; }
 ${S} .w31pop.act .w31pcap { background-color: var(--w31cap); color: var(--w31captext); }
 ${S} .w31pop .w31pcl { position: absolute; overflow: hidden; }
+${S} .w31pop.off { display: none; }
+${S} .w31pop > .w31psys { position: absolute; left: ${u(0)}; top: ${u(0)}; z-index: 2; width: ${u(18)}; height: ${u(18)}; cursor: default; }
+${S} .w31pop.sz > .w31psys { left: ${u(3)}; top: ${u(3)}; }
 ${S} .w31pop canvas.dq { display: block; image-rendering: pixelated; }
 ${S} #w31tech { left: 0; top: ${u(356)}; width: ${u(228)}; height: ${u(120)}; }
 ${S} #w31tech .w31pcap { left: 0; top: 0; width: ${u(226)}; }
@@ -228,13 +231,23 @@ function pop(id, title, sizing) {
   e = document.createElement('div'); e.id = id; e.className = 'w31pop' + (sizing ? ' sz' : ''); e.setAttribute('role', 'region'); e.setAttribute('aria-label', title);
   const cap = document.createElement('div'); cap.className = 'w31pcap'; cap.textContent = title;
   const cl = document.createElement('div'); cl.className = 'w31pcl';
-  e.append(cap, cl); app.append(e);
+  const sys = document.createElement('div'); sys.setAttribute('role', 'button'); sys.className = 'w31psys'; sys.setAttribute('aria-label', 'Control menu'); sys.setAttribute('aria-haspopup', 'menu');
+  sys.addEventListener('click', (ev) => { ev.stopPropagation(); popMenu(id, sys); });
+  e.append(cap, cl, sys); app.append(e);
   e.addEventListener('pointerdown', () => activate(id));
   return e;
 }
+// The Window menu's Tech Spending Window and Report Window: a switch each. The window shown is put away and the main one is active; the one put away comes back and is active, where it was. It stays away over
+// the turns, and Clean Up Windows does not bring it back; its control menu has Move and Close, and Close puts it away too. (Seen in the running program, 1 Jan 2027.)
+function toggle(id, on) {
+  const e = document.getElementById(id); if (!e) return false; const show = on == null ? e.classList.contains('off') : on;
+  e.classList.toggle('off', !show); activate(show ? id : 'main'); return true;
+}
+const popMenu = (id, box) => { activate(id); const close = ['Close', 0, 'Alt+F4', () => toggle(id, false)];
+  sysMenu(box, id === 'w31tech' ? [['Move', 0, '', noop], close] : [['Restore', 0, '', noop, true], ['Move', 0, '', noop], ['Size', 0, '', noop], ['Minimize', 2, '', noop, true], ['Maximize', 2, '', noop, true], '-', close, '-', ['Switch To...', 1, 'Ctrl+Esc', noop]]); };
 let wired = false;
 W.frame = {
-  fitWords,
+  fitWords, toggle,
   // the Tech Spending window's picture (ui.js techBoxDos) and the Reports window's rows ({el, go}: ui.js reportRows)
   panes(techCanvas, reps) {
     style(); sysBox();
@@ -290,7 +303,7 @@ function sysMenu(box, items) {
     m.append(b);
   }
   document.body.append(m);
-  const r = box.getBoundingClientRect(); m.style.left = Math.round(r.left) + 'px'; m.style.top = Math.round(r.bottom) + 'px';
+  const r = box.getBoundingClientRect(); m.style.left = Math.round(r.left) + 'px'; m.style.top = Math.round(r.bottom + m.offsetHeight > root.innerHeight ? Math.max(0, r.top - m.offsetHeight) : r.bottom) + 'px'; // (over the box where there is no room under it, as Windows does)
   box.classList.add('on');
   const away = (e) => { if (!m.contains(e.target) && e.target !== box) sysClose(); };
   const key = (e) => {

@@ -494,7 +494,7 @@ function shipTypes20(selId) {
     for (const d of ds.slice().reverse()) list.append(el('div', { class: 'tr301' + (d === cur ? ' sel' : ''), role: 'option', tabindex: 0, 'aria-selected': d === cur ? 'true' : 'false', onclick: () => { cur = d; show(); } }, smallShip(d, d === cur), raw('div', desc0(d), { class: 'tl301' })));
     list.scrollTop = at;
     requestAnimationFrame(() => { const z = list.getBoundingClientRect().width / list.offsetWidth || 1, R = document.createRange(); // (condensed when too wide, a pixel closer; the words from a whole pixel)
-      for (const t of list.querySelectorAll('.tl301')) { if (t.scrollWidth > t.clientWidth) t.style.letterSpacing = '-1px'; R.selectNodeContents(t); t.style.textAlign = 'left'; t.style.paddingLeft = Math.max(0, Math.floor((120 - Math.round(R.getBoundingClientRect().width / z)) / 2)) + 'px'; } });
+      for (const t of list.querySelectorAll('.tl301')) { if (t.scrollWidth > t.clientWidth) t.style.letterSpacing = '-1px'; R.selectNodeContents(t); t.style.textAlign = 'left'; t.style.textIndent = Math.trunc((120 - Math.round(R.getBoundingClientRect().width / z)) / 2) + 'px'; } }); // (LDEF 1002, 2.0.1: from (left + right - width) / 2 even when the closer words are still too wide, so both their ends are cut: 1 Jan 2027)
     const c = H().designCost(G(), cur);
     pane.innerHTML = '';
     const pic = a.shipImgEl(cur, 76); pic.setAttribute('style', (pic.getAttribute('style') || '') + ';height:76px;width:auto;max-width:100%;display:block');
@@ -4017,7 +4017,8 @@ function planetBox12(old) {
           dragBars(q, 100, 2, () => colonyBars(s, p), 1, (v, end) => { if (v) { if (!rs.dragColonyBar) setColonyBars(s, v); draw(); } if (end) { a.save(); a.renderPanel(); } }, null, null, rs.dragColonyBar ? (i, v) => rs.dragColonyBar(g, p, s, i, v) : null);
         } else { // (both parts finished: the queue in place of the bars, "En cours:" and up to three MakeFleetDescription lines, or "Néant.")
           q.text(W.queued || 'En cours:', 100, 10);
-          const lines = (s.queue || []).map(it => { const d = H().getDesign(g, a.ME, it.did); return d && rs.shipsText ? rs.shipsText(g, d, it.n) : null; }).filter(Boolean).slice(0, 3);
+          const r12q = RS12(), say = rs.shipsText ? [rs, g] : r12q && [r12q, langView(g)]; // (only 1.2's rules have the words: in 2.0.1's own, and every other's, a full queue read "None." until 1 Jan 2027)
+          const lines = (s.queue || []).map(it => { const d = H().getDesign(g, a.ME, it.did); return d && say ? say[0].shipsText(say[1], d, it.n) : null; }).filter(Boolean).slice(0, 3);
           if (!lines.length) q.text(W.none || 'Néant.', 103, 22);
           lines.forEach((t, i) => { const cond = q.width(t) > 226 - 103; q.text(t, 103, 22 + 10 * i, G9, { cond }); });
         }

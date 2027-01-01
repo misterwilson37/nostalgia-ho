@@ -828,7 +828,7 @@ D.stars = function () {
 // down by (place among the players) x trunc((258 - 34 - 32) / (players - 1)), as the DOS program's chart; Show Skills (102), OK (1, the default). The hidden frame 103
 // shows nothing.
 D.compare = function () {
-  const a = root.HOAPI, H = root.HO, g = a.G, C = g && H.rules(g).compare; if (!C || C.style !== 'win' || !C.texts) return false; // (a ruleset with another chart: its own window)
+  const a = root.HOAPI, H = root.HO, g = a.G, C = g && H.rules(g).compare; if (!C || !C.texts) return false; // (whatever the rules: a look's window is the look's. Until 1 Jan 2027 the 3.0.1's and 4.0.5's opened the DOS window here)
   const info = H.compareInfo(g, a.ME), me = a.me();
   const title = info.kind === 'none' ? a.tl(C.texts.none) : info.kind === 'won' ? a.tl(C.texts.won, info.year) : info.kind === 'out' ? a.tl(C.texts.out, info.year) : a.tl(C.texts.ranks, info.n, info.year);
   let skills = null;
@@ -951,7 +951,9 @@ D.sendMsg = function () {
     x.clearRect(0, 0, w, h); if (!c) return;
     const im = c.icon && a.IMG[c.icon]; if (im && im.width) x.drawImage(im, Math.floor((w - 32) / 2), 2, 32, 32);
     x.font = '11px ' + SANS; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.fillStyle = c.off ? '#808080' : '#000';
-    x.fillText(c.name || '', Math.floor((w - x.measureText(c.name || '').width) / 2), c.icon ? 43 : 28); // (on a whole pixel: a half one greys the bitmap font)
+    const at = (t, y) => x.fillText(t, Math.floor((w - x.measureText(t).width) / 2), y), sp = (c.name || '').lastIndexOf(' ');
+    if (!c.icon && sp > 0 && x.measureText(c.name).width > w) { at(c.name.slice(0, sp), 22); at(c.name.slice(sp + 1), 34); return; } // (words wider than the cell, 5.0's Best Buddies, in two lines: the program has none such)
+    at(c.name || '', c.icon ? 43 : 28); // (on a whole pixel: a half one greys the bitmap font)
   };
   for (let k = 0; k < 4; k++) { rects[200 + k] = [104, 45 + 48 * k, 78, 48]; pics[200 + k] = (x, w, h) => paint(ch[k])(x, w, h); on[200 + k] = () => { if (ch[k]) { for (let j = k; j < 4; j++) ch[j] = null; step = k; refresh(); } }; }
   for (let i = 0; i < 20; i++) { rects[300 + i] = [209 + 57 * (i % 5), 45 + 48 * Math.floor(i / 5), 56, 47]; pics[300 + i] = (x, w, h) => paint(right[i])(x, w, h); on[300 + i] = () => { const c = right[i]; if (c && !c.off) { ch[step] = { id: c.id, i: c.i, name: c.name, icon: c.icon, kind: c.kind }; step = ch[1] && ch[1].i === 2 && step === 1 ? 2 : step + 1; refresh(); } }; }

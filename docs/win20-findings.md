@@ -357,6 +357,12 @@ the capture with band positions: faces and ships at the capture's pixel, title, 
 **18 MODELESS** is the Tech Spending window (FUN_10f8_01f0: CreateDialog "MODELESS", "Error creating tech window", called at start with the Reports window's FUN_10c0_0344): the main window's
 Tech Spending pane `frame.js` has drawn since chunk 1; compared again with the capture (`cmp-modeless.png`): the same.
 
+**The Window menu, tried in the running program (1 Jan 2027, private repo `audit/win-2.0/windows-2027-01-01/`):** Tech Spending Window (Alt+1) and Report Window (Alt+2) are switches, with no tick. A window on the screen
+is put away and the main window is active; one put away comes back, active. It stays away over End Turn. Clean Up Windows is never dimmed in a game; it puts the map back on the selected star and brings no window back.
+Each window has a control menu: Tech Spending's has Move and Close (Alt+F4), Reports' has Restore, Move, Size, Minimize, Maximize, Close and Switch To..., with Restore, Minimize and Maximize dimmed; Close puts the window away.
+The remake did none of it (Alt+1 and Alt+2 nothing, Report Window opened the DOS look's teal box, Clean Up dimmed): built the same day (`toggle` and `popMenu`, `js/skins/dos/win31/frame.js`). Move, Size and Switch To do nothing,
+as in the main window's menu. Kept different: with the Reports window active the program's main menu does not answer Alt and a letter until the main window is pressed on; the remake's does.
+
 **27 PRTDLG, not built** (the box was captured 17 Dec 2026, and Page Setup… and Print Map… are in the remake's win31 File menu since, with the program's no-printer alert: `docs/status-win31.md` item 2; the rest is as it was then). The File menu of the Windows program has Page Setup… and Print Map… (Ctrl+P); the remake's win31 File menu has neither (the DOS look has no printing; the remake prints
 nothing). With no printer installed the program shows a message box, "Unable to create printer device context" (`win20-orig-vga16-print-noprinter`); with a printer driver put in (HPPCL.DRV and
 UNIDRV.DLL expanded from the install disks, a LaserJet on LPT1) the Print Manager says the printer is offline; the "Printing" box itself did not show in either, so it is not captured. The tree was

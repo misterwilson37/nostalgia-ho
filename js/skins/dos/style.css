@@ -60,6 +60,7 @@ html.os-dos .dropdown.open > hr { grid-column: 1 / -1; }
 html.os-dos .dropdown .mkey { margin-left: 8px; float: none; } /* (8 past the widest words: v20dos-orig-menu-f.png) */
 
 /* ---- the original's screen: a 640 x 476 frame in the unit --u (js/skins/dos/ui.js, "The original's screen") ---- */
+html.dosframe .box > p.warn { display: none; } /* (the page's own line for a player with nothing left to spend: neither program has it, and it lay over the players; 1 Jan 2027) */
 html.dosframe { --u: 1; --du: calc(1px * var(--u)); }
 html.dosframe body { background: #000; }
 html.dosframe #app { position: fixed; display: block; left: 50%; top: 50%; width: calc(640 * var(--du)); height: calc(476 * var(--du)); margin-left: calc(-320 * var(--du)); margin-top: calc(-238 * var(--du)); background: #000; overflow: visible; }

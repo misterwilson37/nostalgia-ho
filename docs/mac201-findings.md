@@ -191,3 +191,14 @@ program's to the pixel, the scroll bars aside (the emulated Macs run System 7.5,
 Seen in the program: a second type may have a name already in use ("Slasher" twice), as here. Not made: its questions at Close, Quit and Revert, as the remake saves every turn. After Cancel at the sign-in, New… crashed the program (error 3) both times it was tried; why wasn't looked for, and the remake doesn't do it.
 
 ~~Known and left: the remake's menu rows are 19 pixels high where the program's (System 7.5) are 16, its separators dotted where they are grey.~~ **Done 30 Dec 2026** for every Mac look on System 6 and 7 (`js/skins/mac12/panel.css`), against the running 2.0.1's Edit, Options and Galaxy menus and 1.2F's on both Systems (private repo, `audit/mac-2.0.1/menus-2026-12-30/`): rows and separators 16, the words 15 from the frame, the keys 23 from the right edge, ⌘ and ✓ drawn in Chicago (`tools/extract/pixelextras.py`), System 7's line and unavailable commands grey (136 in the colour look; the captures' 165 is Basilisk's gamma: Crossover 75), dotted and stippled on System 6 and in black and white, the chosen title black for 10 pixels either side of its word. A touch screen keeps the 19-pixel rows.
+
+## Names too long for List Ship Types (1 Jan 2027, Crossover 82)
+
+LDEF 1002 writes a ship type's name condensed when it is wider than its cell, from (left + right - width) / 2. A name still too wide is therefore centred, and loses both its ends ("Magnificent EMM (2/3) Colony Ship").
+The remake started it at the left edge and lost only its end: now as the program's (`js/skins/mac12/ui.js`; 1.2, 3.0.1, 4.0.5 and Mac 1.0's look use the same code).
+
+Under rules with Compare Players, the 1.2 look showed empty squares for three of its nine pictures (it has no such window or pictures of its own). A look without all nine now shows the player's own planet in each column, as 2.0's does.
+
+**A finished colony's queue read "None."** in the planet pane, whatever was queued: the three lines were made only with 1.2's rules, so not in 2.0.1's own game. They are there now, condensed as in 1.2 (found with a game made extreme for the purpose: ten ship types
+in one battle, a full queue, a debt of $98,765,432, a nova; `audit/look-2027-01-01/` in the private repo). Looked at in the same games in 1.2, 2.0.1, DOS and Windows, otherwise nothing out of place; the battles with more ship types than fit run off
+the foot of the window, and a population over a million is cut by the bars, as the code draws them. In the DOS and Windows looks the page's own line about having nothing left to spend lay over the players: gone, as neither program has it.

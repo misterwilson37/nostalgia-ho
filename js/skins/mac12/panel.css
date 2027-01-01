@@ -184,6 +184,7 @@ html:is(.mac301, .mac201).col20 .win:has(.origdlg) .origdlg { margin: 3px; }
 html:is(.mac301, .mac201) .origdlg { font: 15px/1.2 'Mac Chicago 12', Chicago, Charcoal, Geneva, sans-serif; letter-spacing: 0; color: #000; background: #fff; }
 html:is(.mac301, .mac201) .origdlg button, html:is(.mac301, .mac201) .origdlg select { font: 15px/1 'Mac Chicago 12', Chicago, Charcoal, Geneva, sans-serif !important; letter-spacing: 0; }
 html:is(.mac301, .mac201) .origdlg button { border-radius: 5px !important; border-width: 1px !important; min-width: 0; padding: 0 0 2px !important; /* (!important: base.css's button rule, 3px 12px, outweighed it and pushed Show Skills 6 pixels right; and 2 at the bottom puts the words a pixel higher, as capture 067 has them, 21 Dec 2026) */ letter-spacing: 0 !important; white-space: nowrap; }
+html.macfam:not(.mac301, .mac201) .origdlg > button { min-width: 0; padding: 0 0 2px !important; } /* (the same in the 1.0 and 1.2 looks, where Show Skills ran to its right edge: 1 Jan 2027) */
 html:is(.mac301, .mac201) .origdlg button.default { outline: 3px solid #000; outline-offset: 1px; }
 /* (its static texts drawn from the top of their rectangles, as TextBox draws them and the alerts' are (.dt20): Skills' title and Computer Intelligence were
    2 pixels low and 1 left, centred in theirs; capture 071, 21 Dec 2026) */

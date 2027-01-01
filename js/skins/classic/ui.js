@@ -4676,9 +4676,10 @@ function openCompare() {
   // the rows along the bottom, each under a tick, then the icons
   x.textAlign = 'center';
   for (let k = 1; k < 10; k++) { const xx = x0 + step * k; line(xx, y0 - 1, xx, y0 + 1); const t = word(k - 1), tw = Math.min(step - 2, Math.round(x.measureText(t).width)); if (mac) x.textAlign = 'left'; x.fillText(t, mac ? xx - Math.trunc(tw / 2) : xx, y0 + (mac ? 10 : 12), step - 2); }
+  const icon = (k) => skinPic('i' + CMP_ICONS[k]) || skinPic('b' + CMP_ICONS[k]), own = C.own || CMP_ICONS.some((_, k) => !icon(k)); // (a look without all nine pictures, 1.2's or 2.0's, shows the player's own planet in every column, as 2.0's window does: three columns were empty squares until 1 Jan 2027)
   for (let k = 0; k < 9; k++) {
     const ix = x0 + step * (k + 1) - 16, iy = top + Math.trunc(unit * info.scores[k] / 10);
-    const im = C.own ? (IMG['white0_' + (me0.female ? 1 : 0)] || skinPic(me0.female ? 'i1500' : 'i1000')) : (skinPic('i' + CMP_ICONS[k]) || skinPic('b' + CMP_ICONS[k]));
+    const im = own ? (IMG['white0_' + (me0.female ? 1 : 0)] || skinPic(me0.female ? 'i1500' : 'i1000')) : icon(k);
     if (im && im.complete && im.naturalWidth) x.drawImage(im, ix, iy, 32, 32);
     else x.strokeRect(ix + 8.5, iy + 8.5, 15, 15);
   }

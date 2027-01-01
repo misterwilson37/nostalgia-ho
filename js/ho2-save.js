@@ -46,6 +46,9 @@ function chunks(b) {
         // when a view's last word held a fleet at the last star: DOS 2.0's own turns, 24 Dec 2026. A galaxy isn't rounded up by Windows, so its last letters tell)
         if (end >= 4 && tag !== 'GLX') { if (d.length % 4) flip(end - 4); }
         else if (end >= 4 && tag === 'GLX' && d.subarray(end - 4, end).some(x => x > 0 && x < 32 || x > 126)) { flip(end - 4); Object.defineProperty(out, 'glxWin', { value: true }); } // (glxWin: Windows began the galaxy)
+        // (the one to three bytes past the last whole word: DOS leaves them plain; Windows ciphers them with the rest of its block in a galaxy it began, whose last byte, the end of a name or nothing, is then not 0: a game
+        // begun in the running program, 1 Jan 2027. So "Scorpio" had been read "ScorpiU^½")
+        if (/^G[ML]/.test(tag) && end < d.length && d[d.length - 1]) { for (let i = end; i < d.length; i++) d[i] ^= key >>> 8 * (i - end) & 255; if (tag === 'GLX') Object.defineProperty(out, 'glxWin', { value: true }); }
       }
       out[tag + id] = d;
     }

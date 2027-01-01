@@ -284,7 +284,8 @@ function pcFile(c, name, win) {
     let b = tag === 'GNM' ? gn : Uint8Array.from(c[tag + id]); if (win && /PLR|FLT|VUE/.test(tag)) { const w = new Uint8Array(b.length + 31 & ~31); w.set(b); b = w; }
     const h = new Uint8Array(28), d = new DataView(h.buffer), e = new DataView(b.buffer);
     put(h, 0, tag); d.setUint16(4, id, true); put(h, 6, word); d.setUint32(24, 28 + b.length, true);
-    if (tag !== 'GNM' && tag !== 'BTL') { const key = (0x29bd5e3a - (id >= 1000 ? id - 1000 : 0) * 0x3d2) >>> 0, n = b.length % (win ? 32 : 4) ? b.length >> 2 : (b.length >> 2) - 1; for (let i = 0; i < n; i++) e.setUint32(4 * i, (e.getUint32(4 * i, true) ^ key) >>> 0, true); }
+    if (tag !== 'GNM' && tag !== 'BTL') { const key = (0x29bd5e3a - (id >= 1000 ? id - 1000 : 0) * 0x3d2) >>> 0, n = b.length % (win ? 32 : 4) ? b.length >> 2 : (b.length >> 2) - 1; for (let i = 0; i < n; i++) e.setUint32(4 * i, (e.getUint32(4 * i, true) ^ key) >>> 0, true);
+      if (win && 4 * n < (b.length + 31 & ~31) - 4) for (let i = 4 * n; i < b.length; i++) b[i] ^= key >>> 8 * (i - 4 * n) & 255; } // (and what is left over past it: 1 Jan 2027)
     parts.push(h, b);
   }
   const out = new Uint8Array(parts.reduce((a, p) => a + p.length, 0)); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out;
