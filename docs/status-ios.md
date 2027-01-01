@@ -27,6 +27,8 @@ capture beside it (a few pixels off is fine) and **Evidence** says where every p
   reports (0007), the stars and players lists (0008, 0009, 0014, 0015), Radical Research (0011), the report bar (0010, 0013), battles (0016 and
   on), Evacuate (0017), Organize (0084), You won / You lost (0089, 0114), Armageddon (0092 and on), New Game (0102) and Game Center's own screens
   (0116-0119, not the app's).
+- **1 Jan 2027 (Jake's screenshot, an older version's rules in the Android look):** the totals box's longer names ("Reserve Metal:") ran off the window's left edge; names and figures now go right by what is missing, smaller only when a row has no room
+  (`fitIncome`; the app's own rules in English keep its places). The interest stands at the right in every language; "Fin du Tour" fits its button; the players list takes the free room under other versions' rules too (modern conveniences).
 - **Not captured:** the Hall of Fame, Master Points, Help.
 
 ## How to compare

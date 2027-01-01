@@ -1011,6 +1011,22 @@ function fitSize(text, size, w) {
   const fam = getComputedStyle(document.documentElement).getPropertyValue('--appfont') || 'Arial, Helvetica, sans-serif';
   for (;;) { fitCx.font = `${size}px ${fam}`; if (fitCx.measureText(text).width <= w || size <= 6) return size; size -= 1; }
 }
+// The totals box under another version's rules, whose words are longer than the app's ("Reserve Metal:" for "Metal:") and ran off the window's left edge (Jake, 1 Jan 2027): the names and the
+// figures go right by what is missing, and only when a row has no room for that is the type smaller. The app's own rules in English keep its places.
+function fitIncome(box) {
+  const a = A(), G = a && a.G; if (!box || !box.isConnected || !G || (/^(ios|android)$/.test(G.rules || '') && (!G.opts.lang || G.opts.lang === 'en'))) return;
+  const cs = getComputedStyle(document.documentElement), W = parseFloat(cs.getPropertyValue('--W')), pt = box.offsetWidth / W; if (!W || !pt) return;
+  box.style.removeProperty('--insh'); box.style.removeProperty('--inf');
+  const R = [...box.querySelectorAll('.ios-inrow')].map(r => [...r.children].map(c => c.offsetWidth / pt)); if (!R.length) return;
+  const edge = 0.27 * W; let f = 1, sh = 0;
+  for (; f > 0.5; f -= 0.04) { sh = Math.max(0, Math.max(...R.map(r => r[0])) * f + 7 - edge); if (R.every(r => edge + sh + 5 + r[1] * f + (r[2] ? 8 + r[2] * f : 0) <= W - 5)) break; }
+  if (sh > 0) box.style.setProperty('--insh', String(Math.ceil(sh))); if (f < 1) box.style.setProperty('--inf', f.toFixed(2));
+}
+// End Turn in a language that needs three lines ("Fin du Tour", "Fin del turno"): smaller, so the button holds it (1 Jan 2027)
+const endSeen = new ResizeObserver((L) => { for (const e of L) { const t = e.target, b = t.parentElement; if (!t.isConnected) { endSeen.unobserve(t); continue; } if (!b || !b.clientHeight) continue; t.style.fontSize = ''; const h = t.offsetHeight, w = t.scrollWidth; if (h > b.clientHeight || w > b.clientWidth) t.style.fontSize = Math.floor(100 * Math.min(1, b.clientHeight * 0.96 / h, b.clientWidth * 0.96 / w)) + '%'; } });
+const endSeenOn = (b) => { const t = b && b.querySelector('.ios-endt'); if (t && !t._seen) { t._seen = true; endSeen.observe(t); } };
+const incomeSeen = new ResizeObserver((L) => { for (const e of L) fitIncome(e.target); });
+try { document.fonts.addEventListener('loadingdone', () => fitIncome(document.querySelector('#panel .ios-income'))); } catch (e) { /* (no font events: the next redraw) */ }
 function textW(text, size) {
   if (!fitCx) { try { fitCx = document.createElement('canvas').getContext('2d'); } catch (e) { return text.length * size * 0.5; } }
   const fam = getComputedStyle(document.documentElement).getPropertyValue('--appfont') || 'Arial, Helvetica, sans-serif';
@@ -1044,7 +1060,13 @@ function keepScroll(box, G) {
 // The app holds an iPad's players list to a quarter of the screen (playersList), with the room under the budget bars left empty. With modern conveniences on the list takes that room, as far as it has
 // players to show; the bars come first, and the list is never shorter than the app's (Jake, 30 Dec 2026)
 function listRoom(box, appRules) {
-  const a = A(), G = a && a.G, pb = box.querySelector('.ios-pbox.scroll'), bud = box.querySelector('.ios-bud'); if (!appRules || !SCREEN.pad || !pb || !bud || !(G.opts && G.opts.modern)) return;
+  const a = A(), G = a && a.G, pb = box.querySelector('.ios-pbox.scroll'), bud = box.querySelector('.ios-bud'); if (!SCREEN.pad || !pb || !bud || !(G.opts && G.opts.modern)) return;
+  if (!appRules) { // (another version's rules: the panel is a plain column, so the room is what lies under its last box)
+    const top = box.getBoundingClientRect().top, end = Math.max(...[...box.children].map(c => c.getBoundingClientRect()).filter(q => q.height).map(q => q.bottom)) + box.scrollTop, room = (box.clientHeight - (end - top)) / SCREEN.u; if (!(room > 0)) return;
+    const H = SCREEN.row * 1.5, full = G.players.length * H + 8, h0 = parseFloat(getComputedStyle(pb).height) / SCREEN.u, h = h0 + room;
+    if (h >= full) { pb.style.height = ''; pb.classList.remove('scroll'); } else { const n = Math.floor((h + H / 3) / H) * H - H / 3; if (n > h0) pb.style.height = `calc(${n} * var(--pt))`; }
+    return;
+  }
   const b0 = bud.getBoundingClientRect(); let end = b0.top; for (const r of bud.querySelectorAll('.barrow, .note, p')) { const q = r.getBoundingClientRect(); if (q.height && q.bottom > end) end = q.bottom; }
   const room = b0.bottom - end - SCREEN.row * SCREEN.u * 0.5; if (!(room > 0) || bud.scrollHeight > bud.clientHeight + 1) return;
   const H = SCREEN.row * 1.5, full = G.players.length * H + 8, h0 = parseFloat(getComputedStyle(pb).height) / SCREEN.u, h = Math.min(full, h0 + room / SCREEN.u);
@@ -1168,14 +1190,14 @@ function sidebar(box, parts) {
     const lab = kv.firstChild && kv.firstChild.textContent, b = kv.lastChild, chg = b && b.querySelector('.chg');
     let val = '', change = chg ? chg.textContent : '';
     if (b) { const c = b.cloneNode(true); const cc = c.querySelector('.chg'); if (cc) cc.remove(); val = c.textContent.trim(); }
-    const m = /^(.*?)\s*(\(Int: .*\))$/.exec(val); if (m) { val = m[1]; change = m[2]; } // the savings line carries the interest ("(Int: $11K)")
+    const m = /^(.*?)\s*(\([^()]*:[^()]*\))$/.exec(val); if (m) { val = m[1]; change = m[2]; } // the savings line carries the interest ("(Int: $11K)")
     // (a ruleset that keeps the interest on a line of its own: the app's box has three lines, so it goes where the app has it, not over the metal)
     const sav = rows.find(r => r.getAttribute('data-help') === 'savings') || rows[0]; // (1.2 and 2.0 have the metal first)
     if (kv.getAttribute('data-help') === 'interest' && m) { if (sav) sav.lastChild.textContent = change; continue; } // (3.0.1's and Mac 4.0.5's line is the whole "(Int: $4K)")
     if (kv.getAttribute('data-help') === 'interest' && sav) { const sh = HO.RULESETS.ios.interestShort, n = parseInt(val.replace(/[^\d-]/g, ''), 10); sav.lastChild.textContent = /Int: /.test(val) ? val : `(Int: $${sh && !isNaN(n) ? sh(n) : val})`; continue; }
     rows.push(UIEl('div', 'ios-inrow' + (kv.classList.contains('neg') ? ' neg' : ''), { 'data-help': kv.getAttribute('data-help') }, UIEl('span', 'l', null, lab), UIEl('span', 'v', null, val), UIEl('span', 'c', null, change)));
   }
-  const income = UIEl('section', 'ios-income', null, ...rows);
+  const income = UIEl('section', 'ios-income', null, ...rows); incomeSeen.disconnect(); incomeSeen.observe(income); // (fitted once it is laid out, the page's translator done with it, and when the panel opens)
   // the app's sidebar has no star box (the star's figures are the HUD strip, its commands the round buttons): its fleets go in the dialog.
   // A ruleset that is not iOS's or Android's has features the app had no screen for (the build queue, merging, battle reviews): its box stays below the bars.
   const G = A() && A().G, appRules = !!G && /^(ios|android)$/.test(G.rules || '');
@@ -1472,13 +1494,14 @@ function afterMsg(box, ctx) {
   if (clock) { const f = clock.querySelector('.face'); if (f) f.remove(); }
   const lbl = clock && !clock.querySelector('.ios-endt') ? (clock.textContent || '').trim() : null;
   if (clock && !clock.classList.contains('pic')) { clock.textContent = ''; clock.append(UIEl('span', 'ios-endt', null, clock.id === 'autostop' ? 'STOP' : 'End Turn')); clock.setAttribute('translate', 'yes'); }
+  endSeenOn(clock);
   if (turnEl) {
     const old = turnEl.querySelector('.ios-end'); if (old) old.remove();
     const a = A();
     if (card && !card.classList.contains('end') && !card.classList.contains('waiting') && !card.classList.contains('hand') && a && a.G && !a.G.over) {
       const b = UIEl('button', 'ios-end', { type: 'button', 'aria-label': 'End turn' }, UIEl('span', 'ios-endt', null, 'End Turn'));
       b.addEventListener('click', (e) => { e.stopPropagation(); const x = A(); if (x && x.G) x.doEndTurn(); });
-      turnEl.insertBefore(b, gearBtn);
+      turnEl.insertBefore(b, gearBtn); endSeenOn(b);
     }
     if (box.parentNode !== turnEl) turnEl.prepend(box); // the message bar is the first item of the bottom right menu: [bar] [End Turn] [gear] (-[TurnMessageLayer init])
   }

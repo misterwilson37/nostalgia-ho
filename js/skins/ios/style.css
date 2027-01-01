@@ -76,12 +76,12 @@ html.skin-ios.ios-pad:not([data-iosc=history]) #panel.ios-combined > .ios-plist 
    pixels wide centred two points in from the edge, a point wide on a 2x iPhone (Jake's iPhone shots). It was a 3-point border at the edge: 16 Dec 2026) */
 html.skin-ios .ios-income { position: relative; height: calc(var(--row) * 2.5 * var(--pt)); background: #181c5a; box-shadow: inset 0 0 0 calc(2 * var(--pt) - var(--dpx, 1px)) #181c5a, inset 0 0 0 calc(2 * var(--pt) + var(--dpx, 1px)) #393cd6; color: #fff; font: calc((var(--row) * 2.5 / 3 - 4) * .9 * var(--pt)) / 1 var(--appfont, Arial, Helvetica, sans-serif); }
 /* the three labels sit at y 4, 4 + L and 4 + 2 L from the box's bottom (L = 2.5 rows / 3 - 2; cocos2d's y runs up), Income lowest */
-html.skin-ios .ios-inrow { position: absolute; left: 0; right: 0; bottom: calc((4 + var(--k, 0) * (var(--row) * 2.5 / 3 - 2)) * var(--pt)); height: 1em; white-space: nowrap; }
+html.skin-ios .ios-inrow { position: absolute; left: 0; right: 0; bottom: calc((4 + var(--k, 0) * (var(--row) * 2.5 / 3 - 2)) * var(--pt)); height: 1em; font-size: calc(var(--inf, 1) * 1em); white-space: nowrap; }
 html.skin-ios .ios-inrow:nth-child(1) { --k: 2; }
 html.skin-ios .ios-inrow:nth-child(2) { --k: 1; }
 html.skin-ios .ios-inrow:nth-child(3) { --k: 0; }
-html.skin-ios .ios-inrow .l { position: absolute; right: calc((var(--W) - 0.6 * 0.45 * var(--W)) * var(--pt)); }
-html.skin-ios .ios-inrow .v { position: absolute; left: calc((0.27 * var(--W) + 5) * var(--pt)); }
+html.skin-ios .ios-inrow .l { position: absolute; right: calc((var(--W) - 0.6 * 0.45 * var(--W) - var(--insh, 0)) * var(--pt)); }
+html.skin-ios .ios-inrow .v { position: absolute; left: calc((0.27 * var(--W) + 5 + var(--insh, 0)) * var(--pt)); }
 html.skin-ios .ios-inrow .c { position: absolute; right: calc(5 * var(--pt)); }
 html.skin-ios .ios-inrow.neg .v { color: var(--neg); }
 /* the report bar (MessageNode, message_bar.png as a CCScale9Sprite) at the bottom left; End Turn (button-empty, "End Turn" 18) and the gear at the bottom right */
