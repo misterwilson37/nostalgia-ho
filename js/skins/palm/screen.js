@@ -309,7 +309,8 @@ function stripPlanet(G, ME, sid) {
     const nx = PS.bar ? 14 : 4;
     if (mine) {
       const pop = H.popNum(G, s.pop), S = H.rules(G).shortMoney;
-      text(pop < 1e6 || !S ? a.fmt(pop) : S.fn(pop, false), nx, 147 + DY, BLACK, false, 50, true);
+      const full = a.fmt(pop); // (in full under another version's rules, unless it would run into the metal: the Claude rules' 1,000,000,000 people)
+      text(pop < 1e6 || (!S && width(full) <= 52 - nx) ? full : (S ? S.fn : H.RULESETS.palm.shortMoney.fn)(pop, false), nx, 147 + DY, BLACK, false, 50, true);
       // (colony +6: last turn's income, stored by the turn (FUN_00054d94) as the 5.0.5 turn keeps s.oInc; a colony without one, the
       // projection)
       text(a.panelFig('planetIncome', s.oInc != null ? s.oInc : H.planetIncome(G, p, s), true), 54, 135 + DY, BLACK, false, 50, true);
@@ -2492,6 +2493,16 @@ T.covers = ['Game/New game…', 'Game/Auto-play this turn', 'Game/Auto play…',
   'Galaxy/Players and alliances…', 'Galaxy/List explored stars…', 'Galaxy/Give money or metal…', 'Galaxy/Send a message…', 'Galaxy/Dip into savings…',
   'Galaxy/#9', 'Galaxy/#10', 'View/Zoom in', 'View/Zoom out'];
 T.leftoversIntoHo = () => true;
+// Another version's own commands, which the Palm's menus haven't got, stand at the foot of its menus (until 1 Jan 2027 at the foot of the Ho! menu, which is for the remake's own things: Jake, 5 Dec 2026 and
+// 1 Jan 2027). Each where there is room for it on the handheld's 160 lines. Under the Palm's own rules its menus stay as they were.
+const XTRA = { Game: [], Ships: [], Galaxy: [], Map: [] }, XTRA_AT = { 'Next fleet': 'Ships', 'Fix spending': 'Galaxy', 'Compare players…': 'Game', 'Report window…': 'Game', 'Master Point List…': 'Game', 'Hall of Fame…': 'Game', 'Hall of Shame…': 'Game' };
+const palmRules = () => { const a = API(); return !a || !a.G || a.G.rules === 'palm'; };
+T.leftoverItem = (m, it) => {
+  const at = typeof it[0] === 'string' && XTRA_AT[it[0]]; if (!at) return it;
+  const L = XTRA[at], i = L.findIndex(x => x[3] === it[0]), mine = [() => TL(it[0]), () => it[1](), it[2], it[0]]; if (i < 0) L.push(mine); else L[i] = mine;
+  const c = it.slice(); c[2] = () => palmRules() && (!it[2] || it[2]()); return c;
+};
+const withXtra = (name, items) => { if (palmRules()) return items; const L = XTRA[name].filter(x => !x[2] || x[2]()).map(x => [x[0], x[1]]); return L.length ? items.concat(['-'], L) : items; };
 T.keyName = (k) => '/' + k; // (the Graffiti command stroke, then the letter)
 // Creation's own menu bar, MBAR 1300 (tFRM 1200's menu; FUN_00039980): one menu, Game, with About Spaceward Ho!… (FUN_000399f6: About,
 // a separator, Rank History… (FUN_00039a66) and Preferences… (FUN_00039ad0); its bounds MBAR 1300's own (6, 14, 122, 38). (Seen on the
@@ -2503,7 +2514,7 @@ function creationPrefs() {
   if (PS.form !== 'prefs') de.classList.remove('palmform', 'palmcreation'); // (no game yet: the page's own Preferences, seen as it is)
   const t = setInterval(() => { if (UI.modal || PS.form === 'prefs') return; clearInterval(t); CR.away = false; if (!back.isConnected) return; back.style.display = ''; UI.modal = back; UI.onClose = onClose; if (CR.f) { PS.form = 'creation'; paint(); } }, 100);
 }
-const MENUS = () => { const L = PS.form === 'creation' ? CREATION_MENU : T.menuLayout; return Object.keys(L).map(name => ({ name, items: L[name] })); };
+const MENUS = () => { const L = PS.form === 'creation' ? CREATION_MENU : T.menuLayout; return Object.keys(L).map(name => ({ name, items: L === T.menuLayout ? withXtra(name, L[name]) : L[name] })); };
 // (the MBAR's items end in three full stops, "...", not the font's "…": seen on the emulator 22 Dec 2026)
 const itemText = (it) => String(typeof it[0] === 'function' ? it[0]() : it[0]).replace(/\u2026/g, '...');
 const HOUI_LANG = () => (window.HOUI && window.HOUI.lang) || 'en';
@@ -2521,7 +2532,7 @@ function menuGeom() {
     // width, height; MENU_BOUNDS); the frame is drawn outside them (drawMenus), the items' words from x + 3. A language whose words
     // are wider than the English bounds widens them (the remake's reckoning above).
     const B0 = (PS.form === 'creation' ? MENU_BOUNDS_1300 : MENU_BOUNDS_1000)[m.name];
-    if (B0) { const w = Math.min(SW - 2 - B0[0], m.items.every(it => it === '-' || itemText(it) === itemText(it).replace(/\u2026/g, '...')) || HOUI_LANG() === 'en' ? B0[1] : Math.max(B0[1], outer - 2)); g.dx = B0[0] - 1; g.dw = w + 2; }
+    if (B0) { const w = Math.min(SW - 2 - B0[0], m.items.length > (T.menuLayout[m.name] || []).length ? Math.max(B0[1], outer - 2) /* (with another version's commands at its foot) */ : m.items.every(it => it === '-' || itemText(it) === itemText(it).replace(/\u2026/g, '...')) || HOUI_LANG() === 'en' ? B0[1] : Math.max(B0[1], outer - 2)); g.dx = B0[0] - 1; g.dw = w + 2; }
     let y = 14; g.rows = m.items.map(it => { const r = { it, y, h: it === '-' ? 5 : 11 }; y += r.h; return r; }); g.dh = y - 14;
     return g;
   });

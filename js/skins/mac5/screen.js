@@ -1198,6 +1198,7 @@ T.afterDraw = () => {
   b.innerHTML = ''; b.append(line('nm' + (mine && st.abandon301 ? ' gone' : ''), st.name));
   if (mine && st.abandon301) { const nm = b.lastChild, w = document.createElement('span'); w.append(...nm.childNodes); nm.append(w); } // (struck out as wide as the name)
   rows.forEach(([l, val], i) => { const r = line('row', ''); r.style.top = U(25 + 10 * i - 8); r.append(span2('lb', l), span2('vl', val)); b.append(r); });
+  { MIDCV.font = NAME_FONT; const x0 = gauge ? 70 : 51; b.querySelectorAll('.row .vl').forEach(e => { const o = Math.ceil(MIDCV.measureText(e.textContent).width) + x0 + 4 - w; if (o > 0 && !g.rules.startsWith('original')) e.style.left = U(x0 - o); }); } // (another version's longer figure, the Claude rules' "1000,000K", begins further left rather than run out of the box)
   if (gauge) { const q = gaugeOf(st); if (over) q.style.marginLeft = U(9); b.append(q); } // (the gauge doesn't take the box's last 9 to the left)
   mid505(b, w);
 };

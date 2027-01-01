@@ -8943,7 +8943,7 @@ function layoutMenus(menus, layout, extra) { // (extra: an array: the commands t
     if (PLAY_LEFT(m, it, i)) {
       const c = leftoverGate(m, it, i);
       if (lm) { if (sepL) { lm.push(['-']); sepL = false; } lm.push(c); return; }
-      if (extra) { extra.push(c); return; }
+      if (extra) { extra.push(T.leftoverItem ? T.leftoverItem(m, c) : c); return; } // (T.leftoverItem: the Palm look puts it in a menu of its own and hands back what is left for the Ho! menu)
       if (sep) { last.push(['-']); sep = false; } last.push(c); return;
     }
     if (extra) { extra.push(it); return; }
