@@ -3389,7 +3389,8 @@ function modal(title, content, opts) {
   document.body.append(back);
   UI.modal = back; UI.onClose = opts.onClose;
   if (opts.inferred) markInferred(win, opts.inferred); // (a screen no capture has shown yet: the "i")
-  const f = win.querySelector('button:not(.close), input, select'); if (f) f.focus();
+  // (a long window opens at its first line, not at the OK at its foot that has the keyboard: Crossover 81)
+  const f = win.querySelector('button:not(.close), input, select'); if (f) f.focus({ preventScroll: f.tagName === 'BUTTON' });
   return win;
 }
 // A screen built from the original program's code (or from another edition of it) that no capture of a real game has shown yet carries a
