@@ -352,6 +352,7 @@ root.HOUI.add([
 ['%s in %s in %s · %s', '%s dans %s en %s · %s', '%s in %s im Jahre %s · %s', '%s, %s, %s · %s', '%s en %s en %s · %s'],
 ['%s in %s in %s · %s (auto play)', '%s dans %s en %s · %s (jeu automatique)', '%s in %s im Jahre %s · %s (Autospiel)', '%s, %s, %s · %s (Otomatik Oyna)', '%s en %s en %s · %s (juego automático)', null, { tr: '%s, %s, %s · %s (otomatik oyun)' }],
 ['Milky Way', 'Voie lactée', 'Milchstraße', 'Samanyolu', 'Vía Láctea', I],
+['Gemini (Claude’s patch)', 'Gemini (correctif de Claude)', 'Gemini (Patch von Claude)', 'Gemini (Claude’un yaması)', 'Gemini (parche de Claude)'],
 ['%s (unofficial patch)', '%s (correctif non officiel)', '%s (inoffizieller Patch)', '%s (resmî olmayan yama)', '%s (parche no oficial)'],
 ['You', 'Vous', 'Sie', 'Sen', 'Tú', { fr: 'iOS', tr: 'iOS' }],
 ['No one', 'Personne', 'Niemand', 'Hiç Kimse', 'Nadie', { fr: 'iOS', de: 'Amiga', tr: 'iOS' }],

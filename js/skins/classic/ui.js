@@ -6505,7 +6505,7 @@ const inEnglish = (text, lines) => UIL.lang === 'en' || inLang(lines) ? null : e
 // number is the version's + ".1" (HO.patchVersion). Hidden for a ruleset
 // with no fixes.
 const PATCH_TEXT = (rs) => (rs && rs.patchLine ? rs.patchLine.replace('%s', HO.patchVersion(rs)) : `Apply the ${HO.patchVersion(rs)} patch: fixes for obvious bugs (not an official release)`); // (rs.patchLine: a version's own words, js/ui-text.js)
-const patchName = (rs) => `${HO.patchVersion(rs)} (unofficial patch)`;
+const patchName = (rs) => rs.patchName || `${HO.patchVersion(rs)} (unofficial patch)`; // (rs.patchName: Gemini's, whose patch is named for its maker and not its version)
 const patchOn = () => !!(G && G.opts && G.opts.patch) && HO.fixes(HO.rules(G)).length > 0;
 const titleTag = () => patchOn() ? ` · ${patchName(HO.rules(G))}` : '';
 // the fixes as a list: each one's title and what it does

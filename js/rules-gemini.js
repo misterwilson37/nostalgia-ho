@@ -31,7 +31,7 @@
         playsOn: false, // (its own rule: the game ends when somebody wins)
         // Claude's patch (added by Claude, 20 Dec 2026, at Jake's request; Gemini's game with the patch off is unchanged).
         // The first two are in js/ai-gemini.js (manageDesigns, manageFleets), the third (27 Dec 2026) in economy below.
-        patchVersion: 'Claude',
+        patchVersion: 'Claude', patchName: 'Gemini (Claude’s patch)',
         patchLine: 'Apply Claude’s patch: the computer players keep building warships after they breed a Space Monster, and hunt down a beaten player’s last ships, so far fewer games stall; and a bankrupt player can recover',
         fixes: [
             { id: 'monsterBudget', title: 'Warships after the first Space Monster',
