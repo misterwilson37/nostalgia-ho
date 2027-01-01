@@ -1288,8 +1288,8 @@ function buildDialog(sid) {
     lb.innerHTML = ''; lb.classList.add('blist');
     ds.slice().reverse().forEach(d => { const r = document.createElement('div'); r.className = 'br' + (cur && cur.id === d.id ? ' sel' : '') + (d.scrap301 ? ' scrap' : ''); r.setAttribute('role', 'option');
       r.append(shipCanvas(d, 128, 40), span('bl', label(d))); r.addEventListener('click', () => { pickDesign(d); n.value = '0'; draw(); }); lb.append(r); });
-    // (FUN_0044de7b: a name wider than its row takes the program's narrow face, and is centred again)
-    requestAnimationFrame(() => { for (const t of lb.querySelectorAll('.br .bl')) if (!t.style.font && t.offsetWidth > t.parentNode.clientWidth + 1) Object.assign(t.style, { font: '10px/13px Arial, sans-serif', transform: `scaleX(${NARROW95.toFixed(3)})` }); });
+    // (FUN_0044de7b: a name wider than its row takes the program's small face, and is centred again)
+    requestAnimationFrame(() => { for (const t of lb.querySelectorAll('.br .bl')) if (!t.style.font && t.offsetWidth > t.parentNode.clientWidth + 1) Object.assign(t.style, { font: '10px/13px Arial, sans-serif' }); });
     { const s0 = lb.querySelector(".br.sel"); if (s0 && s0.scrollIntoView) s0.scrollIntoView({ block: "nearest" }); }
     { const sl = lb.querySelector('.br.sel'); if (sl) sl.scrollIntoView({ block: 'nearest' }); }
     pic.innerHTML = ''; const pc = shipCanvas(Object.assign({ name }, spec), 98, 39); pc.style.background = '#000'; pic.append(pc); // (on black: shot 041)
@@ -1834,8 +1834,8 @@ T.title = (frame, IMG, Sound, alive) => {
 // (T.shipPic) and the group's words under it; "Round %d" (item 4) at (194, 256); the bolts and bursts in colour; at the end the won / lost
 // words and picture (3000 / 3010) in the middle. Skip, then Done, under the field. (The mood picture beside each face, 3141 + a mood the
 // record doesn't keep, is left out.)
-// The program's narrow face (FUN_00488e22: Arial, 10 pixels high, its letters 4 wide on average, where Arial's own are 4.41 at that height)
-const NARROW95 = 4 / 4.41;
+// BAT_SMALL: the program's small face (FUN_00488e22: Arial, 10 pixels high, width 4, which is what Windows gives Arial at that height anyway:
+// in shots 094-099 the words under the ships are 3 to 5 in the hundred wider than a browser's 10-pixel Arial, not narrower)
 const BAT_FONT = '600 14px Arial, sans-serif', BAT_SMALL = '10px Arial, sans-serif';
 function battleWindow95(b, k) {
   const a = A(), g = a.G, rs = H().rules(g), IMG = a.IMG, ME = a.ME;
@@ -1897,9 +1897,9 @@ function battleWindow95(b, k) {
     // (js/rules-405.js duel; it had read b.luck, which these rules never write: display audit, 3 Dec 2026).
     const L = b.lk || b.luck, lk = L ? L[b.sides ? b.sides.indexOf(o) : ci] | 0 : 0;
     if (lk) { const mp = pic(3141 + lk); if (mp) x.drawImage(mp, colX[ci] + 32, 2); }
-    // (either name over seven letters: both in the program's narrow face, FUN_00422339 with FUN_00488e22, their tops at 22)
+    // (either name over seven letters: both in the program's small face, FUN_00422339 with FUN_00488e22, their tops at 22)
     if (!owners.some(q => q != null && g.players[q] && (g.players[q].name || '').length > 7)) { text(p.name || '', colX[ci] + 67, 20); return; }
-    x.save(); x.translate(colX[ci] + 67, 31); x.scale(NARROW95, 1); x.font = '10px Arial, sans-serif'; x.fillStyle = '#fff'; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.fillText(p.name || '', 0, 0); x.restore();
+    x.save(); x.translate(colX[ci] + 67, 31); x.font = BAT_SMALL; x.fillStyle = '#fff'; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.fillText(p.name || '', 0, 0); x.restore();
   };
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const GY = (row) => 53 * row + 38;
@@ -1924,14 +1924,17 @@ function battleWindow95(b, k) {
   const drawGroup = (gr, keepPic) => {
     const gx = colX[gr.ci], gy = GY(gr.row);
     if (!keepPic) tile(gr, gx, gy);
-    x.fillStyle = '#000'; x.fillRect(gx - 20, gy + 40, 170, 13);
-    const t = groupWords(gr); x.font = BAT_SMALL; const w = x.measureText(t).width;
-    text(t, gx + 60 - Math.trunc(w / 2), gy + 41, BAT_SMALL); // (centred on the box, under it: FUN_004251cd)
+    // (centred on the box, under it; words over 140 wide are drawn a pixel smaller, and only 141 are cleared, so the ends of longer ones stay
+    // from one count to the next: FUN_004251cd. 1.04: Windows' letters beside the browser's, shots 094-099)
+    x.fillStyle = '#000'; x.fillRect(gx - 10, gy + 40, 141, 13);
+    const t = groupWords(gr); x.font = BAT_SMALL; const fn = x.measureText(t).width * 1.04 > 140 ? '9px Arial, sans-serif' : BAT_SMALL; x.font = fn; const w = x.measureText(t).width;
+    text(t, gx + 60 - Math.trunc(w / 2), gy + 41, fn);
     if (!gr.planet) {
       const n = gr.units.filter(i => alive[i]).length;
       let f = 0, q = -1; for (const i of gr.units) { const h = hurt[i]; if (h && h.n > q && alive[i]) { q = h.n; f = h.f; } }
       let l = gx, r = gx + 120;
-      if (n > 0) r = Math.min(gx + 120, gx + Math.trunc(120 * clamp(f, 0, 1)));
+      const u = b.start[gr.units[0]], sat = ((H().getDesign(g, u.o, u.did) || {}).type || u.t) === 'satellite', dm = Math.trunc(120 * clamp(f, 0, 1));
+      if (n > 0) { if (sat) { l = gx + 40; r = Math.min(gx + 80, l + Math.trunc(dm / 3)); } else r = Math.min(gx + 120, gx + dm); } // (a satellite is a third as wide, from 40)
       if (r > l) { x.fillStyle = grayPat; x.fillRect(l, gy, r - l, 40); }
     }
     drawStars();

@@ -6,7 +6,10 @@ came from. Update the line in the same commit as the work, so the next session s
 
 ## What is left (inventory, 7 Dec 2026; checked against the code that day; keep it current, and `docs/STATUS.md`'s line with it)
 
-Done 1 Jan 2027 (Crossover 82: every command's window in a game pushed to its limits): **the program's narrow face** (`FUN_00488e22`: Arial, 10 pixels high, 4 wide, weight 100): a name too wide for the Build / Design list takes it (`FUN_0044de7b`), and in a
+Done 1 Jan 2027 (a game made odd for the purpose: ten ship types a side at the home star, a 12 million debt, two novas, a dozen colonies; looked at in Windows 95, 4.0.5 and 3.0.1), all from `FUN_004251cd`: in a battle, **words over 140 wide are a pixel smaller and only 141 pixels are cleared under a
+ship**, so with very long names the ends of the old line stay beside the new one (by the code; no capture has names that long); **a damaged satellite is shaded over its own third of the box**, from 40, as the Mac looks did already. Open: the patch could clear the whole line (Jake's to say).
+
+Done 1 Jan 2027 (Crossover 82: every command's window in a game pushed to its limits): **the program's small face** (`FUN_00488e22`: Arial, 10 pixels high; its "width 4" is Arial's own at that height: shots 094-099 show it no narrower, so a narrowing made that morning was taken out again): a name too wide for the Build / Design list takes it (`FUN_0044de7b`), and in a
 battle both sides' names do when either is longer than seven letters (`FUN_00422339`; only the long one had been smaller, and semibold). From the code: no capture shows a name that long. In another language Graph History's icon names are narrowed to fit. Looked at: its own windows in English;
 the rest by what the tool flags (also under 5.0.5's and 1.2's rules, in German and Turkish, and on a phone).
 
