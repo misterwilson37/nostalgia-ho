@@ -345,6 +345,8 @@ until the fourth step; the question goes blank then). `HOWIN31.dialogs.sendMsg` 
 DOS skin's pictures. Compared at one Windows pixel per CSS pixel (scratch `cmp-sendmsg.png`): frame, lists, cells, pictures, words and buttons at the capture's places; the font differs. Not done: the
 star pictures of the fourth step (the capture shows a planet picture by the star's owner and state; the DOS look shows words only, as before), the pressed look of a cell.
 
+**The battle window's keys, tried in the running program (1 Jan 2027, private repo `audit/win-2.0/battle-keys-2027-01-01/`):** Return, Escape and Space each skip to the result, and each closes it there; another key (F9) does nothing. The remake's were already so (`battleKeys`, js/skins/dos/ui.js).
+
 **7 BATTLE** (Ships, Review Battle at …; `win20-orig-vga16-battle-{skip,mid,done}`): template 7 is a 446 x 358 client (456 x 368 with the frame) with one default button (Skip while the shots are
 fired, OK after) at 198, 316, 48 x 28, and the program places it by the template's x, y (19, 12 units: the frame's top left at 32, 19 on the 640 x 480 screen), not centred: it covers the
 menu bar except Help, as the program's modal window does (the Skip / OK button is the only way out; the remake closes it as the DOS look's). In the remake (`battleDos`, js/skins/dos/ui.js)

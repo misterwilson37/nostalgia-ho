@@ -186,6 +186,10 @@ while it is fought (`CheckForButtonClick`). The remake's Escape, and a click bes
 anywhere skips to the result, and once more closes it (not in the half second after it comes, and a held key counts once). `battleKeys` in `js/skins/dos/ui.js`; the Macs' in `js/skins/mac12/ui.js`. With it: a click on an alert's words
 no longer takes the keyboard off its button, so Return and Space still answer it, and 1.2F's and 2.0.1's players window stays where it was scrolled when a pact is ticked.
 
+**Done (1 Jan 2027, Crossover 79): a new game under every version's rules, in the 1.2F, 2.0.1, DOS and Windows looks** (`tools/look-check.js`, three sizes, five languages, the pictures looked at). Put right: the report bubble says this look's own "more"
+word while more follow and nothing at the last, whatever the version (it had run "1 of 5 · click to continue" through a long report's last line); a population in the millions under another version's rules is narrowed to its room before the bars; a word or name too
+wide for the budget's column is narrowed ("Technologie"); the Mac's menu bar ends a long title in "…" on a narrow screen.
+
 **Done (30 Dec 2026): the battle's window and New Game in German, Turkish, Spanish** (looked at in the 1.2F, 2.0.1, DOS and Windows looks, 640 x 480). The battle's button is "Ende" in German, the German DOS 2.0's own word (`BattleBox` in its DOSHO.EXE;
 it was the remake's "Überspringen", cut off). A Windows button, a ship's caption in a Windows battle, a group's title in DOS's New Game and a label in Windows' are narrowed to their room instead of cut or run over the next thing; the Macs' OK is
 Tamam and Aceptar, and a title wider than its room no longer touches the second player's face. Kept: the Turkish "Round 1" and "Trantorde", iOS's own words.
