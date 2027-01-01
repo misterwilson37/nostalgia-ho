@@ -1583,6 +1583,13 @@ ones of the English program to be compared. Put side by side with the remake at 
   closed (`FUN_0010c876`). Values above 3 are set by `FUN_0011ca36` and grey the Autospiel item. Already in the remake since public `870e2f6e` (25 Dec
   2026) as the ruleset's `okAfter` (30 s; 300 with the patch's `okFive`), timed by the page: 30.3 s and, marking turns done at 3 seconds, 3.3 s after the
   result, in both Amiga looks (30 Dec 2026; the entry of the same day had called it not built, wrongly: I had not looked).
+- **Another version's commands in the Amiga's menus, 1 Jan 2027 (Crossover 78):** played under another version's rules, the game's commands the Amiga
+  lacks (4.0.5's Master Point List, Hall of Fame and Shame, Organize Ships, Give, Dip, Surrender, Armageddon; 5.0.5's Auto-play this turn, Rank history,
+  Group fleets) had gone to the foot of the remake's Ho! menu, below the window's edge. They now go at the foot of the Amiga menu of the page's menu
+  they come from, after a line: Optionen (the game's), Schiffe, Galaxis; each shown only when the rules have it (the page's `leftoverGate`), so the
+  Amiga's own rules add nothing. The page's Scrap Fleet and Report window, which the Amiga's Schiffe and Fenster already have, are left out (they had
+  been in the Ho! menu twice over). Tried at 1440 x 800 under the Amiga's, 4.0.5's and 5.0.5's rules: every menu inside the window; the Ho! menu still
+  runs past it, and scrolls to its last item (the page's own, as in every look).
 - **Read in the program, 26 Dec 2026 (Crossover 62):**
   - *The battle's pace.* After each shot the battle's loop waits Delay(the Battle Speed setting) in 50ths of a second (@11edc4: data+0x7254,
     copied from prefs +0x4c by the Battle Speed window, `thunk_FUN_00124f50`; skipped once the battle is skipped), 16 at first. The bolt before it is

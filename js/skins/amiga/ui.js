@@ -3094,10 +3094,24 @@ function menus(M, ho) {
   // what the Amiga has no command for stays reachable, in the remake's own Ho! menu at the right of the strip
   // (after a line), under their own words: the Amiga's six menus have exactly the items Jake's captures show
   const used = new Set(['New game…', 'Quit to title', 'End turn and switch players', 'Auto play…', 'Force end turn…', 'Zoom in', 'Zoom out', 'Turn sound off', 'Turn sound on',
-    'List all fleets…', 'List explored stars…', 'Send a message…', 'Fix spending', 'Scrap ship types…', 'Players and alliances…', 'Build ships at selected colony…', 'Next fleet', 'Review battle…', 'Turn theme music off', 'Turn theme music on']);
+    'List all fleets…', 'List explored stars…', 'Send a message…', 'Fix spending', 'Scrap ship types…', 'Players and alliances…', 'Build ships at selected colony…', 'Next fleet', 'Review battle…', 'Turn theme music off', 'Turn theme music on',
+    'Report window…']); // (the Amiga's Fenster has its own Report Window, newsWin: Crossover 78)
   const left = (items) => items.filter(it => it[0] !== '-' && !(typeof it[0] === 'string' && used.has(it[0])));
   const tr = (items) => items.map(it => (Array.isArray(it) && typeof it[0] === 'string' && it[0] !== '-' ? [() => menuWord(it[0]), ...it.slice(1)] : it));
-  const others = [].concat(left(M.Game || []), left(M.Ships || []), left(M.Galaxy || []), left((M.View || []).filter(it => !(typeof it[0] === 'function' && /sound|music/i.test(String(it[0]())))), ), M.Help || []);
+  // the game's own commands the Amiga lacks (another version's rules: 4.0.5's Hall of Fame, Give, Surrender, Armageddon...) go at the foot of
+  // the Amiga's menus, not the Ho! menu (Jake, 5 Dec 2026: the Ho! menu is the remake's; Crossover 78, 1 Jan 2027), as the other looks' T.leftoverMenu;
+  // the page's leftoverGate says which are the game's and shows them only when the rules have them
+  const gate = (m, it, i) => (window.HOAPI && window.HOAPI.leftoverGate ? window.HOAPI.leftoverGate(m, it, i) : it);
+  const gameCmds = { Game: [], Ships: [], Galaxy: [] }, rest = [];
+  for (const m of ['Game', 'Ships', 'Galaxy']) (M[m] || []).forEach((it, i) => {
+    if (it[0] === '-' || (typeof it[0] === 'string' && used.has(it[0]))) return;
+    // (the page's Scrap Fleet, whose words change with the fleet: the Amiga's Schiffe has its own, mScrap)
+    if (m === 'Ships' && /toggleScrapFleet/.test(String(it[1]))) return;
+    const g = gate(m, it, i); if (g !== it) gameCmds[m].push(g); else rest.push(g);
+  });
+  const others = [].concat(rest, left((M.View || []).filter(it => !(typeof it[0] === 'function' && /sound|music/i.test(String(it[0]())))), ), M.Help || []);
+  // (each in the Amiga menu of the page's menu it comes from: Optionen, Schiffe, Galaxis; one menu for them all ran off a 800-pixel window)
+  for (const [m, k] of [['Game', 'mOptions'], ['Ships', 'mShips'], ['Galaxy', 'mGalaxy']]) if (gameCmds[m].length) ITEMS[k] = ITEMS[k].concat([['-']], tr(gameCmds[m]));
   const mine = { mFile: ITEMS.mFile, mOptions: ITEMS.mOptions, mShips: ITEMS.mShips, mGalaxy: ITEMS.mGalaxy, mWindows: ITEMS.mWindows, mInfo: ITEMS.mInfo };
   if (others.length) ho.push(['-'], ...tr(others));
   for (const k of Object.keys(M)) delete M[k];

@@ -3844,7 +3844,7 @@ function drawStar12(cx, i) {
 // (the Mac's own bitmap Geneva 9, Geneva 9 Bold and Chicago 12, as the DOS 2.0 program carries them: js/skins/dos/style.css's faces, 12 and 15
 // pixels to the em for one font pixel to one of the Mac's; a browser without them draws with the fallbacks)
 const G9 = "12px 'Mac Geneva 9', Geneva, Verdana, sans-serif", G9B = "12px 'Mac Geneva 9 Bold', Geneva, Verdana, sans-serif", SYS12 = "15px 'Mac Chicago 12', Chicago, Charcoal, Geneva, sans-serif";
-try { if (document.fonts) Promise.all([G9, G9B, SYS12].map(f => document.fonts.load(f))).then(() => { const a = A(); if (a && a.G && a.renderPanel) a.renderPanel(); }).catch(() => {}); } catch (e) { /* (the fallbacks) */ }
+try { if (document.fonts) Promise.all([G9, G9B, SYS12].flatMap(f => [document.fonts.load(f), document.fonts.load(f, '€')])).then(() => { const a = A(); if (a && a.G && a.renderPanel) a.renderPanel(); }).catch(() => {}); } catch (e) { /* (the fallbacks) */ }
 function qdCanvas(w, h, label) { // a box drawn at twice its pixels, as wide as the panel
   let lastR = null;
   const K = QK(), c = A().el('canvas', { class: 'qd12', width: w * K, height: h * K, role: 'img', 'aria-label': label || '' });
@@ -3858,7 +3858,7 @@ function qdCanvas(w, h, label) { // a box drawn at twice its pixels, as wide as 
   x.textBaseline = 'alphabetic'; x.fillStyle = '#000'; x.strokeStyle = '#000'; x.lineWidth = 1;
   const api = {
     c, x,
-    text(t, h0, v, font, o) { t = loc(t); c.dataset.t = (c.dataset.t ? c.dataset.t + '\n' : '') + t; /* (what the box says, for a reader or a test: the canvas has no text of its own) */ x.font = font || G9; x.letterSpacing = o && o.cond ? '-1px' : '0px'; x.fillStyle = (o && o.color) || '#000'; const w0 = x.measureText(t).width; const room = LOC() && o ? o.max || (o.right != null ? o.right : 0) : 0; if (room && w0 > room) { /* (a word of the languages the program never had, too long for its place: its letters closer, as the program condenses a list's line, then narrower) */ x.letterSpacing = '-1px'; const k = Math.min(1, room / x.measureText(t).width); x.save(); x.translate(Math.round(o.right != null ? o.right - x.measureText(t).width * k : o.center != null ? o.center - x.measureText(t).width * k / 2 : h0), 0); x.scale(k, 1); if (o.shadow) { x.fillStyle = o.shadow; x.fillText(t, 1, v + 1); x.fillStyle = o.color || '#000'; } x.fillText(t, 0, v); x.restore(); x.letterSpacing = '0px'; return room; } const at = o && o.right != null ? o.right - w0 : o && o.center != null ? o.center - Math.trunc(w0 / 2) : h0; if (o && o.shadow) { /* (drawn first one pixel down and right in the shadow's colour, then in its own: 4.0.5's panes) */ x.fillStyle = o.shadow; x.fillText(t, at + 1, v + 1); x.fillStyle = o.color || '#000'; } x.fillText(t, at, v); x.letterSpacing = '0px'; return w0; },
+    text(t, h0, v, font, o) { t = loc(t); if (t.includes && t.includes('€')) t = t.replace(/\u00a0/g, ' '); /* (these fonts' no-break space is a missing letter's width) */ c.dataset.t = (c.dataset.t ? c.dataset.t + '\n' : '') + t; /* (what the box says, for a reader or a test: the canvas has no text of its own) */ x.font = font || G9; x.letterSpacing = o && o.cond ? '-1px' : '0px'; x.fillStyle = (o && o.color) || '#000'; const w0 = x.measureText(t).width; const room = o && o.fit ? o.fit : LOC() && o ? o.max || (o.right != null ? o.right : 0) : 0; if (room && w0 > room) { /* (a word of the languages the program never had, too long for its place: its letters closer, as the program condenses a list's line, then narrower) */ x.letterSpacing = '-1px'; const k = Math.min(1, room / x.measureText(t).width); x.save(); x.translate(Math.round(o.right != null ? o.right - x.measureText(t).width * k : o.center != null ? o.center - x.measureText(t).width * k / 2 : h0), 0); x.scale(k, 1); if (o.shadow) { x.fillStyle = o.shadow; x.fillText(t, 1, v + 1); x.fillStyle = o.color || '#000'; } x.fillText(t, 0, v); x.restore(); x.letterSpacing = '0px'; return room; } const at = o && o.right != null ? o.right - w0 : o && o.center != null ? o.center - Math.trunc(w0 / 2) : h0; if (o && o.shadow) { /* (drawn first one pixel down and right in the shadow's colour, then in its own: 4.0.5's panes) */ x.fillStyle = o.shadow; x.fillText(t, at + 1, v + 1); x.fillStyle = o.color || '#000'; } x.fillText(t, at, v); x.letterSpacing = '0px'; return w0; },
     width(t, font) { x.font = font || G9; return x.measureText(loc(t)).width; },
     hline(h0, h1, v) { x.fillStyle = '#000'; x.fillRect(h0, v, h1 - h0, 1); },
     vline(h0, v0, v1) { x.fillStyle = '#000'; x.fillRect(h0, v0, 1, v1 - v0); },
@@ -3996,7 +3996,9 @@ function planetBox12(old) {
         if (o) { L(o.label, 22); q.text(o.value, 45, 22); }
         if (d) { q.text(d.label, 100, 22, G9, { max: 53 }); q.text(d.value, 155, 22); }
       }
-      [['population', 32], ['temp', 42], ['gravity', 52], ['planetMetal', 62]].forEach(([k, v]) => { const r = R(k); if (r) { L(r.label, v); q.text(r.value, 45, v); } });
+      // (another version's millions, 1.0 to 2.1 aside, drawn closer in the 44 before the bars: 1 Jan 2027; in this family's own games the bars cut a long number)
+      const other20 = !/^(10|12|mac20|dos|amiga|amiga21)$/.test(g.rules);
+      [['population', 32], ['temp', 42], ['gravity', 52], ['planetMetal', 62]].forEach(([k, v]) => { const r = R(k); if (r) { L(r.label, v); q.text(r.value, 45, v, null, other20 ? { fit: 44 } : undefined); } });
       if (own) {
         const vals = colonyBars(s, p);
         if (vals[0] >= 0 || vals[1] >= 0) {
@@ -4077,7 +4079,7 @@ function incomeBox12(old) {
   const rows = old ? Array.from(old.querySelectorAll('.kv')) : [];
   rows.slice(0, 3).forEach((r, i) => {
     const t = kvText(old, r.getAttribute('data-help')) || { label: r.querySelector('span').textContent, value: '', chg: '' }, v = 10 + 10 * i;
-    q.text(t.label, 0, v, G9B, { right: 87 }); q.text(t.value, 90, v, G9B); if (t.chg) q.text(t.chg, 0, v, G9, { right: 225 });
+    q.text(t.label, 0, v, G9B, { right: 87, ...(lang() === 'fr' && (V2 || !own12Rules()) ? { fit: 87 } : null) }); /* (another version's French, its space before the colon) */ q.text(t.value, 90, v, G9B); if (t.chg) q.text(t.chg, 0, v, G9, { right: 225 });
   });
   q.vline(225, 0, 32);
   beepOn(q, () => true);
@@ -4169,7 +4171,7 @@ function tap301(m) {
 function reportsBox12() {
   const a = A(), el = a.el, g = G(), p = a.me(), rs = H().rules(g);
   const old = rs.reportHistory ? (p.reportLog || []) : [], ms = old.concat(p.inbox || []);
-  const list = el('ul', { class: 'reports rep12', 'aria-label': 'Report Window' });
+  const list = el('ul', { class: 'reports rep12' + (V3 && !programs301() ? ' tall12' : ''), 'aria-label': 'Report Window' });
   // (ClickInReportWindow @1304f8, DoMessageAction @1315f0 with 1; 2.0.1's the same: a credit opens About, MenuProc(0x800001); the new year's report beeps; so does a click below the last)
   const old12 = !V3 && !window.HOMAC10, tap = (m) => {
     if (old12 && Array.isArray(rs.welcome) && rs.welcome.some(w => w[0] === m.text)) { aboutBox(); return; }
@@ -4392,13 +4394,13 @@ const VLOG = Array.from({ length: 51 }, (_, x) => x === 50 ? 1000 : Math.trunc(1
 const vPercBar = (pm) => { for (let x = 0; x < 51; x++) if (VLOG[x] >= pm) return Math.max(0, x - 1); return 50; };
 function techBox301() {
   const a = A(), p = a.me(), W = pickW(BAR_WORDS), names = pickW(TECH_NAMES12), S1 = STR301(1001), col = COL301();
-  const keys = ['range', 'speed', 'weapons', 'shields', 'mini', 'radical'];
+  const keys = ['range', 'speed', 'weapons', 'shields', 'mini', 'radical'].slice(0, H().feature(G(), 'noRadical') ? 5 : 6); // (rules without Radical: no word for a bar that isn't there)
   const q = qdCanvas(228, 96, W.head), x = q.x, bg = col ? (V4 ? '#cccccc' /* (4.0.5's window grey, shot 008) */ : RGB301.grey) : '#fff';
   const vals = () => { const t = keys.reduce((s0, k) => s0 + (p.talloc[k] || 0), 0) || 1; return keys.map(k => Math.round(1000 * (p.talloc[k] || 0) / t)); };
   const draw = () => {
     q.rect(0, 0, 228, 96, bg);
     q.text(S1[11] || W.head, 3, 10); q.text(S1[12] || W.levels, 3, 25);
-    TECH12.forEach((k, i) => { q.text(names[i], 5, 35 + 10 * i); q.text(String(p.tech[k]), 50, 35 + 10 * i); });
+    TECH12.forEach((k, i) => { q.text(names[i], LOC() ? Math.max(0, Math.min(5, 47 - Math.ceil(q.width(names[i])))) : 5, 35 + 10 * i); q.text(String(p.tech[k]), 50, 35 + 10 * i); });
     const X0 = 80, Yb = 66;
     q.vline(X0, 15, 66); for (let k = 10; k <= 100; k += 10) q.hline(X0 - 2, X0, 65 - vPercBar(10 * k));
     let x1 = X0;
@@ -4478,6 +4480,8 @@ const STRS405F = {}, LINES405F = { 'Savings:': 'Placements:', 'Net Income:': 'Re
 // (4.0.5's panes in the Mac's own Geneva 9, plain and bold: the bitmap faces the DOS skin carries, js/skins/dos/style.css, at 12 CSS pixels a 9-point
 // line as the battle window's GEN93; the 3.0.1 panes' G9 / G9B fall back to the system's Geneva or Verdana)
 const G9M = "12px 'Mac Geneva 9', Geneva, Verdana, sans-serif", G9MB = "12px 'Mac Geneva 9 Bold', Geneva, Verdana, sans-serif";
+// (another version's rules keep no such figures, and these rows read $0 under them: the turn's own reckoning there, as Windows 4.0.5's pane. 1 Jan 2027, Crossover 79)
+const net301 = (g, p) => p.net301 != null ? p.net301 : H().projected(g, p).net || 0, interest301 = (g, p) => p.oInterest != null ? p.oInterest : H().projected(g, p).interest || 0;
 function incomeBox405() {
   const a = A(), g = G(), p = a.me(), S = STR405(6070), col = COL301();
   // (33 rows: its rule, the window's 165, is the last; the players' and budget's pane starts under it at 166, shot 008's 206)
@@ -4490,11 +4494,11 @@ function incomeBox405() {
   L(S[3] || 'Metal:', 10); L(S[1] || 'Savings:', 20); L(S[2] || 'Net Income:', 30);
   V(H().niceNum(Math.round(p.metal)), 10);
   V(fill(S[8] || '$%s', H().niceNum(Math.round(p.savings))), 20, p.savings < 0 && col ? '#dd0000' : null);
-  V(fill(S[8] || '$%s', H().niceNum(Math.round(p.net301 || 0))), 30);
+  V(fill(S[8] || '$%s', H().niceNum(Math.round(net301(g, p)))), 30);
   const ch = (which) => { const c = (p.chg && p.chg[which]) || 0, up = c >= 0, n = Math.abs(Math.round(c));
     return which === 'metal' ? fill(S[up ? 6 : 7] || (up ? '(up %s)' : '(down %s)'), H().niceNum(n)) : fill(S[up ? 4 : 5] || (up ? '(up $%s)' : '(down $%s)'), H().niceShort(n)); };
   R(ch('metal'), 10);
-  R(fill(S[9] || '(Int: $%s)', H().niceShort(Math.round(p.oInterest || 0))), 20);
+  R(fill(S[9] || '(Int: $%s)', H().niceShort(Math.round(interest301(g, p)))), 20);
   R(ch('income'), 30);
   q.hline(0, 227, 32); q.vline(225, 0, 33);
   return a.el('section', { class: 'box info12 info301 info405' }, q.c);
@@ -4512,11 +4516,11 @@ function incomeBox301() {
   L(S[3] || 'Reserve Metal:', 10); L(S[1] || 'Ship Savings:', 20); L(S[2] || 'Total Money:', 30);
   V(H().niceNum(Math.round(p.metal)), 10);
   V(fmt(S[8] || '$%s', H().niceNum(Math.round(p.savings))), 20, p.savings < 0 && col ? '#dd0000' : null); // (redColor, as an 8-bit screen shows it; black on a 1-bit screen)
-  V(fmt(S[8] || '$%s', H().niceNum(Math.round(p.net301 || 0))), 30);
+  V(fmt(S[8] || '$%s', H().niceNum(Math.round(net301(g, p)))), 30);
   const ch = (which) => { const c = (p.chg && p.chg[which]) || 0, up = c >= 0, n = Math.abs(Math.round(c));
     return which === 'metal' ? fmt(S[up ? 6 : 7] || (up ? '(up %s)' : '(down %s)'), H().niceNum(n)) : fmt(S[up ? 4 : 5] || (up ? '(up $%s)' : '(down $%s)'), H().niceShort(n)); };
   R(ch('metal'), 10);
-  R(rs.interestRow ? rs.interestRow(Math.round(p.oInterest || 0), H().currency(g)) : '', 20);
+  R(rs.interestRow ? rs.interestRow(Math.round(interest301(g, p)), H().currency(g)) : `(Int: ${H().niceShort(Math.round(interest301(g, p)))})`, 20); // (the window's own words, whatever the rules)
   R(ch('income'), 30);
   q.hline(0, 227, 32); q.vline(225, 0, 33);
   return a.el('section', { class: 'box info12 info301' }, q.c);
@@ -6586,6 +6590,19 @@ function dragLine301(cx, d) {
 // middle less 24), DrawSpecial over it; the sentence wrapped (MyTextBox) from (58, 8) to the right edge less 10; "more…" (STR# 4000.22) at (18, the
 // foot less 5) while more reports follow. EndTurnButtonShowing @151f36: once they are read and the turn is not ended, PICT 5000 / 5500 at (3, 2) on
 // the map. (The classic page's bubble and button, dressed: html.mac301, js/skins/mac12/panel.css.)
+// (a message longer than the program's bubble holds, from another version's rules or in a language the program never had: the bubble grows by whole lines, its picture's middle row repeated,
+// so that the words stay clear of "more…" and nothing is cut. 1 Jan 2027, Crossover 79)
+function growBubble(card, im, line) {
+  const t = card.querySelector('.mtext'), p = t && t.querySelector('p'), c = card.querySelector('.count'); if (!p || !im) return;
+  const k = 79 / (card.getBoundingClientRect().height || 79), b = (e) => e.getBoundingClientRect(), foot = (c && c.textContent) || card.querySelector('.whyb') ? 64 : 75;
+  const over = (b(p).bottom - b(card).top) * k - foot; if (over < 2) return;
+  const more = Math.ceil(over / line) * line, H2 = 79 + more; card.style.height = H2 + 'px';
+  const draw = () => { const W2 = im.naturalWidth, v = document.createElement('canvas'); if (!W2) return; v.width = W2; v.height = H2; const x = v.getContext('2d'); x.drawImage(im, 0, 0, W2, 40, 0, 0, W2, 40); x.drawImage(im, 0, 40, W2, 1, 0, 40, W2, more); x.drawImage(im, 0, 40, W2, 39, 0, 40 + more, W2, 39);
+    card.style.backgroundImage = `url("${v.toDataURL()}")`; card.style.backgroundSize = `auto ${H2}px`; };
+  if (im.complete) draw(); else im.addEventListener('load', draw, { once: true });
+}
+// (the look's own game in its own language: every word as the program placed it)
+const programs301 = () => /^(301|405|mac405)$/.test(H().rules(G()).id) && (uiLang() === 'en' || (uiLang() === 'fr' && !V4));
 function afterMsg301(box, info) {
   const card = box.querySelector('.card:not(.end):not(.waiting)'), a = A();
   box.classList.toggle('et301', !!box.querySelector('.clock'));
@@ -6597,6 +6614,7 @@ function afterMsg301(box, info) {
   const m = info.inbox[info.idx], ic = card.querySelector('img.icon');
   const sp = m && ic ? special301(String(m.text || '')) : null;
   if (sp) { const w = a.el('span', { class: 'ric301' }); ic.replaceWith(w); w.append(ic); if (sp === 'cross') w.append(a.el('span', { class: 'x301' })); else { const im = a.IMG[sp]; if (im && im.src) w.append(a.el('img', { class: 'sp301', src: im.src, alt: '' })); } }
+  if (!programs301()) growBubble(card, bg, 10);
 }
 // The reports draw their icon with no mask (LoadDrawBWIcon @12932, called with 0 by DrawAnnounceBubble and DrawMessage; 2.0.1 the same), so the planets
 // and the faces keep the black their ICN# data have round them. The colour icons (icl8) have white there: nothing to see on the bubble.
@@ -6606,7 +6624,10 @@ function bubble12(box) {
   const card = box.querySelector('.card:not(.end):not(.waiting)'); if (!card || !own()) return;
   card.classList.add('bub12');
   const bg = A().IMG['dos:p5530']; if (bg && bg.src) card.style.backgroundImage = `url("${bg.src}")`;
-  const c = card.querySelector('.count'); if (c) card.append(c);
+  // (another version's words for "more", or the remake's count, in this look's own word and only while more follow, as its program: 1 Jan 2027)
+  const c = card.querySelector('.count'); if (c) { const u = A().UI; c.textContent = u.msgIdx + 1 < u.inbox.length ? (LOCT() ? loc('more…') : lang() === 'fr' ? 'Suite…' : 'more…') : ''; c.setAttribute('translate', 'no'); card.append(c); }
+  const mp = card.querySelector('.mtext p'); // (five lines stand over that word; a longer report's letters go closer, as the program condenses a line)
+  if (mp && c && c.textContent) { const z = card.getBoundingClientRect().width / 185 || 1; if (mp.getBoundingClientRect().height > 56 * z) mp.style.letterSpacing = '-1px'; }
   const y = card.querySelector('.whyb'); if (y) card.append(y); // (the remake's "Why?", at the bubble's right, level with "more…")
   rawIcon12(card.querySelector('img'));
 }

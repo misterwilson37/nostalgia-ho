@@ -486,7 +486,7 @@ one small request with no account in it. What isn't sent yet waits in the browse
 
 The crash window, Suggestion box/bug report (Ho! menu) and "Tell us how it went" send from the game itself, with no account (`reportForm` in
 `js/skins/classic/ui.js`, `HOCLOUD.sendReport`); GitHub stays as the other way. A report is `reports/{day}-{n}`: `kind` (`bug`, `idea`,
-`game`), `title`, `said` (the player's words), `facts` (the error, version, look, browser), and, if the player leaves it ticked,
+`game`), `title`, `said` (the player's words), `facts` (the error, version, skin, OS look, language, window size and zoom, the page's build, browser), and, if the player leaves it ticked,
 the saved game gzipped, without passwords. The id is the day since 1970 and a number under 200, so there can be 200 a day at most, from everyone together.
 
 The private repository's `.github/workflows/bug-reports.yml` runs once an hour (`.github/scripts/bug-reports.mjs`): it signs in as the report robot, makes an

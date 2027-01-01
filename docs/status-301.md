@@ -30,6 +30,10 @@ as the program numbers them, computers first.
 
 ## What is left (inventory, 7 Dec 2026; each item checked against the code that day; keep it current)
 
+Done 1 Jan 2027 (Crossover 79: a new game of all fifteen rulesets in this look, looked at in pictures): under another version's rules **the last money row read $0**, and 3.0.1's look had no interest row (`net301`, `interest301`); the word
+"Radical" stood under no bar where the rules have no Radical; a report too long for the bubble ran into "more…" (the bubble grows by lines, `growBubble`) and one of over three lines was cut off in the Report Window. Nothing changes under the look's own rules in its
+own language. German's "Reichweite" ran into its figure in Tech Spending. Looked at: English in the three sizes, in colour; the other four languages wide, for some of the rulesets; black and white wide. (4.0.5's look too.)
+
 Done 30 Dec 2026: the menus as the program's, beside shots 032-037 (`docs/status-mac405.md`, "What is left", has them with 4.0.5's).
 
 Done 30 Dec 2026 (4.0.5's too): **Escape during a battle** no longer shuts it before the result is seen (the program takes only a press on Skip, `CheckForButtonClick` @e451c, 4.0.5 @63ace). With modern

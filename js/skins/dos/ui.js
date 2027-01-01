@@ -306,6 +306,8 @@ window.HOTHEME = {
   // the program's End Turn button stays on the map while the report bubble is up (Jake's image0012, 0015, 0182): the classic page leaves its button
   // out while a report card shows, so the skin puts the same button at its place then (as the Windows 95 skin's extraClock)
   afterMsg(box) {
+    // (this look's own word while more reports follow, and nothing at the last, as its program, for the other versions' words and the remake's count: 1 Jan 2027)
+    const cn = box && frameOn() && box.querySelector('.card .count'); if (cn) { const u = window.HOAPI.UI; cn.textContent = u.msgIdx + 1 < u.inbox.length ? tx('--more--') : ''; cn.setAttribute('translate', 'no'); }
     if (box && frameOn() && winOn()) { const p = box.querySelector('.card .mtext p'), W = window.HOWIN31; if (p && W && W.frame) W.frame.fitWords(p, 121, 74); } // (74 high, five lines: FUN_10c0_0f08)
     if (!box || !frameOn() || winOn()) return;
     const want = box.querySelector('.card:not(.end):not(.waiting)') && !box.querySelector('.clock'); if (!want) return;
@@ -1373,7 +1375,7 @@ const wf = (f) => (winOn() && WFONT[f]) || f, WK = 1; // (the real MS Sans Serif
 let fontsReady = false;
 function loadFonts() {
   if (fontsReady || !document.fonts) return;
-  Promise.all(["12px 'DOS Geneva 9'", "12px 'DOS Geneva 9 Bold'", "15px 'DOS Chicago 12'"].map(f => document.fonts.load(f))).then(() => {
+  Promise.all(["12px 'DOS Geneva 9'", "12px 'DOS Geneva 9 Bold'", "15px 'DOS Chicago 12'"].flatMap(f => [document.fonts.load(f), document.fonts.load(f, '€')])).then(() => {
     fontsReady = true; const a = window.HOAPI; if (a && a.G && frameOn()) a.renderPanel();
   }, () => {});
 }
@@ -1388,12 +1390,13 @@ function dq(w, h, label) {
     c, x, w, h,
     // y: the baseline; o.right / o.center: the text ends / is centred at that x
     text(t, px, y, font, o) {
+      if (t.includes && t.includes('€')) t = t.replace(/\u00a0/g, ' '); // (this font's no-break space is a missing letter's width)
       o = o || {}; c.dataset.t = (c.dataset.t ? c.dataset.t + '\n' : '') + t;
       x.font = wf(font || F9); x.fillStyle = o.color || '#000'; x.textAlign = o.right != null ? 'right' : o.center != null ? 'center' : 'left';
       const ax = o.right != null ? o.right : o.center != null ? o.center : px;
       // (Arial, standing in for the Windows program's MS Sans Serif, is about a tenth wider: narrowed to its widths)
       if ('letterSpacing' in x) x.letterSpacing = (o.sp || 0) + 'px'; // (the DOS queue's lines: every letter a pixel closer)
-      const room = other() && (o.max || (o.right != null ? o.right : 0)), w0 = room ? x.measureText(t).width : 0;
+      const room = o.fit || (other() && (o.max || (o.right != null ? o.right : 0))), w0 = room ? x.measureText(t).width : 0;
       if (room && w0 > room) { /* (a word of a language the program never had, too long for its place: narrowed) */ const k = room / w0; x.save(); x.textAlign = 'left'; x.translate(o.right != null ? o.right - room : o.center != null ? o.center - room / 2 : px, 0); x.scale(k, 1); x.fillText(t, 0, y); x.restore(); }
       else if (winOn()) { x.save(); x.translate(ax, 0); x.scale(WK, 1); x.fillText(t, 0, y); x.restore(); }
       // (centred on a whole pixel: an odd width put the bitmap face on a half pixel and blurred it, the planet's name, Jake 20 Nov)
@@ -1565,7 +1568,8 @@ function planetBoxDos(old) {
         if (o) { L((W.owner || 'Owner:'), G.oy); q.text(o.value, 45, G.oy); }
         if (d && G.ix) q.text((W.infoDate || 'Info Date:') + ' ' + d.value, G.ix, G.y[0]); else if (d) { q.text((W.infoDate || 'Info Date:'), 100, G.y[0]); q.text(d.value, 160, G.y[0]); }
       }
-      [['population', G.y[1], W.pop || 'Pop:'], ['temp', G.y[2], W.temp || 'Temp:'], ['gravity', G.y[3], W.grav || 'Gravity:'], ['planetMetal', G.y[4], W.metal || 'Metal:']].forEach(([k, y, lab]) => { const r = R(k); if (r) { L(lab, y); q.text(r.value, 45, k === 'population' && !own ? G.py : y); } });
+      const other20 = !/^(10|12|mac20|dos|amiga|amiga21)$/.test(a.G.rules); // (another version's millions narrowed to the room before the bars, which cut them: 1 Jan 2027)
+      [['population', G.y[1], W.pop || 'Pop:'], ['temp', G.y[2], W.temp || 'Temp:'], ['gravity', G.y[3], W.grav || 'Gravity:'], ['planetMetal', G.y[4], W.metal || 'Metal:']].forEach(([k, y, lab]) => { const r = R(k); if (r) { L(lab, y); q.text(r.value, 45, k === 'population' && !own ? G.py : y, null, other20 ? { fit: 44 } : undefined); } });
       if (own) {
         const vals = colonyBars(s, p), names = [W.terra || 'Terra', W.mine || 'Mine', W.prod || 'Ship'];
         if (vals[0] >= 0 || vals[1] >= 0) {
@@ -1755,6 +1759,8 @@ function panelDos(panel, B) {
       if (fill) { fill._px = (f, s) => `calc(${barPx20(f * 1000, s)} * var(--du))`; if (e.get) fill.style.width = fill._px(e.get(), sc); }
       if (!lab) return;
       if (e.key === 'tech') { lab.textContent = WD().techBar; lab.setAttribute('translate', 'no'); } else if (e.key === 'savings') { lab.textContent = WD().sav; lab.setAttribute('translate', 'no'); }
+      // (a name or word wider than its place, another version's or language's: narrowed, its end at the bars. 1 Jan 2027)
+      requestAnimationFrame(() => { const W0 = lab.clientWidth, W1 = lab.scrollWidth; if (!lab.isConnected || W1 <= W0 + 1) { const R0 = document.createRange(); R0.selectNodeContents(lab); const k = lab.getBoundingClientRect().width / (lab.offsetWidth || 1) || 1, w = R0.getBoundingClientRect().width / k; if (!lab.isConnected || w <= W0 + .5) return; fitLab(lab, W0, w); } else fitLab(lab, W0, W1); });
       if (e.star != null) { lab.style.textDecoration = a.UI.sel === e.star ? 'underline' : ''; lab.style.cursor = 'pointer'; lab.onclick = (ev) => { ev.stopPropagation(); a.UI.sel = e.star; a.centerOn(e.star); a.renderPanel(); a.draw(); }; }
     });
     // (the rows in the slots' order, player +0xec0: a new colony's in front of Savings, Tech and the home star; each bar, and in Windows its name, in its class's
@@ -1862,6 +1868,7 @@ function gTitle(en, l, t, w) {
   if (txt !== en && k > w) { e.style.transformOrigin = 'left'; e.style.transform = `scaleX(${(w / k).toFixed(3)})`; }
   return dAt(e, l, t, null, 14);
 }
+function fitLab(lab, room, w) { lab.style.width = 'max-content'; lab.style.justifySelf = 'end'; lab.style.overflow = 'visible'; lab.style.transformOrigin = 'right'; lab.style.transform = `scaleX(${Math.min(1, (room - 1) / w).toFixed(3)})`; }
 function dButton(en, l, t, w, h, fn, o) {
   const txt = tx(en); if (txt !== en && o && o.hot > 0) o = Object.assign({}, o, { hot: 0 });
   const a = window.HOAPI, b = a.el('button', { type: 'button', class: 'dd-btn' + (o && o.def ? ' def' : ''), onclick: fn });
