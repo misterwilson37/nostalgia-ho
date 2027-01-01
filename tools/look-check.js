@@ -51,14 +51,14 @@ const cut = (root) => {
     const ids = (only ? only.split(',') : await p.evaluate(() => Object.keys(HO.RULESETS)));
     for (const id of file ? ['saved'] : ids) {
       errs = []; n++;
-      await p.evaluate(([rules, lang, turns, hard, file]) => { const G = HO.newGame({ rules, computers: 4, humans: [{ name: 'Ann' }], seed: 5, size: 'small', patch: true, modern: true, lang }), me = G.players.find(p => p.human); if (turns) { me.auto = true; for (let i = 0; i < turns && !G.over; i++) HO.endTurn(G); me.auto = false; }
+      await p.evaluate(([rules, lang, turns, hard, file]) => { if (file) { HOAPI.openGameText(file); return; } const G = HO.newGame({ rules, computers: 4, humans: [{ name: 'Ann' }], seed: 5, size: 'small', patch: true, modern: true, lang }), me = G.players.find(p => p.human); if (turns) { me.auto = true; for (let i = 0; i < turns && !G.over; i++) HO.endTurn(G); me.auto = false; }
         if (hard) { // (the edited game: see HARD at the top)
           me.savings = 98765432; me.metal = 9876543; for (const k of Object.keys(me.tech)) if (k !== 'radical') me.tech[k] = 20;
           (me.designs || []).forEach((d, i) => { d.name = 'Magnificent ' + String.fromCharCode(65 + i % 26) + 'MM'; });
           const home = G.stars.find(s => s.owner === me.id), one = G.fleets.find(f => f.owner === me.id && !f.sat); let top = Math.max(0, ...G.fleets.map(f => f.id)); for (const f of G.fleets) if (f.owner === me.id && f.name) f.name = 'Magnificent AMM';
           if (home) { home.metal = 65000; home.pop = Math.max(home.pop, 1250); if (one) for (let i = 0; i < 8; i++) { const f = JSON.parse(JSON.stringify(one)); Object.assign(f, { id: ++top, star: home.id, from: null, to: null, dest: null, path: null }); for (const k of Object.keys(f.ships)) f.ships[k] = 88 + i; G.fleets.push(f); } if (G.nextFleet != null) G.nextFleet = Math.max(G.nextFleet, top + 1); if (G.nextId != null) G.nextId = Math.max(G.nextId, top + 1); }
         }
-        HOAPI.openGameText(file || HO.save(G)); }, [id, lang, turns, hard, file]); const start = await p.evaluate(() => HO.save(HOAPI.G)); await p.waitForTimeout(700);
+        HOAPI.openGameText(HO.save(G)); }, [id, lang, turns, hard, file]); const start = await p.evaluate(() => HO.save(HOAPI.G)); await p.waitForTimeout(700);
       for (let i = 0; i < 4 && await p.evaluate(() => !!document.querySelector('.scrim')); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(150); }
       if (skin === 'palm') { await p.keyboard.press('Enter'); await p.waitForTimeout(300); } // (its opening picture)
       const said = (await p.evaluate(cut, 'body')).map(x => 'screen: ' + x), shot = (k) => shots && p.screenshot({ path: path.join(shots, `${skin}-${size}-${id}${k}.png`) }); await shot('');
