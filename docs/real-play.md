@@ -23,7 +23,7 @@ Each skin's own way of doing things is known to the tool: iOS/Android pick a fle
 
 | Where | What | Kind | Status |
 | --- | --- | --- | --- |
-| iOS/Android skins, sideways phone | menus of other versions ("More menus...") ran off the top | real | fixed (`js/skins/ios/ui.js`) |
+| iOS/Android skins, sideways phone | menus of other versions ("Top menus...") ran off the top | real | fixed (`js/skins/ios/ui.js`) |
 | iOS/Android Organize fleets | instruction label lay over the close X | real | fixed (`js/skins/ios/style.css`) |
 | classic family, touch | "dragging the fleet left its destination at null": the tool dragged from the map dot, but touch uses the panel's fleet row | tool | fixed |
 | any | button "covered" by a toast | tool | fixed |

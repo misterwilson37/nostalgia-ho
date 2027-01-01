@@ -268,6 +268,7 @@ root.HOUI.add([
 ['Options', 'Options', 'Optionen', 'Seçenekler', 'Opciones', { de: 'Amiga' }],
 ['New…', 'Nouveau…', 'Neu…', 'Yeni…', 'Nuevo…', { de: '~Amiga' }],
 ['Export This Game…', 'Exporter cette partie…', 'Dieses Spiel exportieren…', 'Bu Oyunu Dışa Aktar…', 'Exportar esta partida…'],
+['Top menus…', 'Menus du haut…', 'Obere Menüs…', 'Üst menüler…', 'Menús superiores…'],
 ['End Turn', 'Fin Tour', 'Zug Ende', 'Sıran Bitti', 'Fin del turno', { fr: 'iOS', de: 'Amiga', tr: 'iOS' }, { tr: 'Sırayı Bitir' }],
 ['Force End Turn…', 'Forcer la fin du tour…', 'Zugende erzwingen', 'Sırayı Zorla Bitir…', 'Forzar el fin del turno…', { de: 'Amiga' }],
 ['Quit', 'Quitter', 'Schließen', 'Çık', 'Salir', { de: 'Amiga' }],

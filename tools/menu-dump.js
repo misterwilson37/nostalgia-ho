@@ -19,7 +19,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     await p.addInitScript(() => { try { localStorage.clear(); localStorage.setItem('ho5.w31.warranty', '0'); localStorage.setItem('ho5.name', 'T'); } catch (e) {} });
     await p.goto(`http://localhost:${PORT}/?skin=${skin}&rules=${rules}`); await p.waitForTimeout(2500);
     await p.evaluate((m) => { if (window.HOAPI && HOAPI.G) HOAPI.G.opts.modern = m; }, modern);
-    // (the iOS look: its page menus show behind the gear's "More menus…"; with the look's own ruleset there are none to read)
+    // (the iOS look: its page menus show behind the gear's "Top menus…"; with the look's own ruleset there are none to read)
     const menus = await p.evaluate(async () => {
       const res = []; const btns = [...document.querySelectorAll('#menubar .mbtn')].filter(b => b.offsetParent);
       for (const b of btns) {

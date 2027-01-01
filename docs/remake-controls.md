@@ -14,7 +14,7 @@ All of them are **native**: built in `ui.js` from the app's own pieces, the engi
 (`dress()` in the theme, `DRESSED` in `ui.js`). The shared piece is `listDialog()`: the app's dialog with a head line (a touch on a head sorts where the list sorts), the Scrap Ship Types list's scroller of
 rows (a row outlined in the app's blue, 0x393cd6, while chosen), buttons of the app's text-button sprite at the bottom left and the check at the right.
 
-`node tools/skin-rules-check.js --skin=ios --inventory` (and `--skin=android`) opens every command of the page menus ("More menus..." in the gear) in each ruleset and **fails on any window that is neither
+`node tools/skin-rules-check.js --skin=ios --inventory` (and `--skin=android`) opens every command of the page menus ("Top menus..." in the gear) in each ruleset and **fails on any window that is neither
 the app's own nor one of these controls**.
 
 ## The controls

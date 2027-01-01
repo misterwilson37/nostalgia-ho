@@ -22,12 +22,12 @@ async function look(b, [skin, rules, os]) {
   const palm = await p.evaluate(() => ![...document.querySelectorAll('#menubar .mbtn')].some(b => b.getClientRects().length && getComputedStyle(b).visibility !== 'hidden'));
   let menus = [], items = 0;
   const phone = palm && await p.evaluate(() => !!document.querySelector('.ios-gear'));
-  if (phone) { // (the gear's menu, then the page's menus from its "More menus...")
+  if (phone) { // (the gear's menu, then the page's menus from its "Top menus...")
     const g = () => p.evaluate(() => { const m = document.querySelector('.ios-am.open:not([hidden])'), e = document.activeElement; return { open: !!m, item: m && m.contains(e) ? e.textContent.trim() : null, n: m ? m.querySelectorAll('.ios-ami:not(.off):not(:disabled)').length : 0, body: e === document.body, name: !!e.closest('#menubar .mbtn'), more: !!(m && m.querySelector('.ios-amx')) }; });
     const k = async (x) => { await p.keyboard.press(x); await p.waitForTimeout(160); return g(); };
     let s = await k('F2'); no(s.open && !!s.item, 'F2 did not open the gear menu: ' + JSON.stringify(s)); const seen = [s.item]; for (let i = 1; i < s.n; i++) { s = await k('ArrowDown'); seen.push(s.item); } no(!seen.includes(null), 'a command of the gear menu not reached'); items = seen.length; menus = ['gear'];
     if (shots) await p.screenshot({ path: `${shots}/menu-${skin}${os || ''}.png` }); s = await k('Escape'); no(!s.open, 'Escape did not close the gear menu'); s = await k('F2'); s = await k('F2'); no(!s.open && s.body, 'F2 did not leave the gear menu');
-    s = await k('F2'); const more = s.more; no(more || /^(ios|android)$/.test(rules), 'no More menus...'); for (let i = 0; i < 20 && !/^More menus/.test(s.item || ''); i++) s = await k('ArrowDown'); if (more) { s = await k('Enter'); no(s.name, 'More menus... did not reach the menus'); s = await key('ArrowDown'); no(!!s.item, 'its menus do not open'); s = await key('Escape'); no(!s.open, 'its menus do not close'); } else await k('Escape');
+    s = await k('F2'); const more = s.more; no(more || /^(ios|android)$/.test(rules), 'no Top menus...'); for (let i = 0; i < 20 && !/^Top menus/.test(s.item || ''); i++) s = await k('ArrowDown'); if (more) { s = await k('Enter'); no(s.name, 'Top menus... did not reach the menus'); s = await key('ArrowDown'); no(!!s.item, 'its menus do not open'); s = await key('Escape'); no(!s.open, 'its menus do not close'); } else await k('Escape');
   } else if (palm && !await p.evaluate(() => document.documentElement.classList.contains('amiga'))) said.push('no menu bar shown'); else {
     await p.evaluate(() => { if (document.activeElement) document.activeElement.blur(); });
     let s = await key('F2'); no(s.name, 'F2 did not reach the menu bar: ' + JSON.stringify(s)); s = await key('F2'); no(s.tag === 'body', 'F2 did not leave it'); s = await key('F2'); const first = s.text;

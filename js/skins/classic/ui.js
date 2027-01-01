@@ -8848,7 +8848,7 @@ window.addEventListener('keydown', guard((e) => { // (the window, capturing: bef
     const it = [...gm.querySelectorAll('.ios-ami:not(.off):not(:disabled)')], i = it.indexOf(at);
     if (k === 'Escape' || k === 'F2') { take(); gear.click(); gear.focus(); if (k === 'F2') gear.blur(); }
     else if (/^Arrow/.test(k) && it.length) { take(); const d = k === 'ArrowDown' || k === 'ArrowRight' ? 1 : -1; it[i < 0 ? (d > 0 ? 0 : it.length - 1) : (i + d + it.length) % it.length].focus(); }
-    else if ((k === 'Enter' || k === ' ') && i >= 0) { take(); if (!e.repeat) { at.blur(); at.click(); const n = menuNames()[0]; if (n) n.focus(); } } // (More menus...: the page's own, now shown)
+    else if ((k === 'Enter' || k === ' ') && i >= 0) { take(); if (!e.repeat) { at.blur(); at.click(); const n = menuNames()[0]; if (n) n.focus(); } } // (Top menus...: the page's own, now shown)
     return;
   }
   if (k === 'F2' && !names.length && !e.repeat) {

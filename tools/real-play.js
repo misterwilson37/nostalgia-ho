@@ -468,8 +468,8 @@ async function playRun(browser, job, outDir, idx) {
         await sleep(150);
         if (await ev(() => [...document.querySelectorAll('#menubar .mbtn')].some(window.__rp.vis))) return true;
       }
-      // iOS and Android: the gear, then More menus
-      if (await press('.ios-gear', { soft: true, what: 'gear', wait: 300 })) { if (await press('.ios-amx', { soft: true, what: 'More menus', wait: 300 })) { /* continues */ } }
+      // iOS and Android: the gear, then Top menus
+      if (await press('.ios-gear', { soft: true, what: 'gear', wait: 300 })) { if (await press('.ios-amx', { soft: true, what: 'Top menus', wait: 300 })) { /* continues */ } }
       return await ev(() => [...document.querySelectorAll('#menubar .mbtn')].some(window.__rp.vis));
     }
 

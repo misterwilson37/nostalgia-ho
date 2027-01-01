@@ -1127,7 +1127,7 @@ a grid of rows of 1, 2, 1, 1, 2 (10 points between), an iPad's one column 8 apar
 ### Remake-only controls to restyle (Jake, November 2026; roadmap "Display audit")
 
 **The list, as found by playing every ruleset in the skin** (`node tools/skin-rules-check.js --skin=ios --inventory`, which opens every command of the page menus the gear's
-"More menus..." shows and fails on a classic-page window; `docs/remake-controls.md` is the table: each control, its kind, its look, its words). What the apps never had and other rulesets have:
+"Top menus..." shows and fails on a classic-page window; `docs/remake-controls.md` is the table: each control, its kind, its look, its words). What the apps never had and other rulesets have:
 
 - **Rebuilt in the app's own look (native; `data-remake="<key>"`), all of them:** Give Money/Metal (`give`); Send Message in its three shapes (`chat`); Surrender (`surrender`); Fix Spending (`fixspending`); Dip, Armageddon and
   Scrap Ship Types on the app's own screens (`dip`, `armageddon`, `scraptypes`); Players with the app's pact button (`players`); the queue-style Build window (`queue`); the plain question box and Force End Turn (`confirm`);
@@ -1139,7 +1139,7 @@ a grid of rows of 1, 2, 1, 1, 2 (10 points between), an iPad's one column 8 apar
 After the app's own screens are done, features other rulesets have that the iOS and Android apps had no screen for are to be shown in the app's visual language (its sprites, Arial type, dialog
 and bar style, touch behaviour). Today they are the classic page's controls: the build queue (star box and Build window), merging fleets, battle reviews and the battle list, the Players window (give,
 surrender, send a message, alliance table) reached by "Players and history...", the Reports window of the other rulesets, the Compare window, the explored-stars and fleets lists, Fix spending, Force end turn
-and switch players (hot seat), the page's menus behind the gear's "More menus..." (for rulesets other than iOS and Android), Hall of Fame / Shame and the master point lists, the star box under the bars
+and switch players (hot seat), the page's menus behind the gear's "Top menus..." (for rulesets other than iOS and Android), Hall of Fame / Shame and the master point lists, the star box under the bars
 (rulesets other than iOS and Android), and the remake's confirm and toast boxes.
 
 **The history graphs (built: `paintGraph`, `openGraphs`; engine `recordHistory` keeps `hx`).** Correction to the main-screen note: the iPad's `GraphNode` fill 0xe1cccccc has no line (`HistoryGraphNode init` hands the fill on as both

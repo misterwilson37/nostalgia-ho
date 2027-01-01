@@ -29,6 +29,8 @@ capture beside it (a few pixels off is fine) and **Evidence** says where every p
   (0116-0119, not the app's).
 - **1 Jan 2027 (Jake's screenshot, an older version's rules in the Android look):** the totals box's longer names ("Reserve Metal:") ran off the window's left edge; names and figures now go right by what is missing, smaller only when a row has no room
   (`fitIncome`; the app's own rules in English keep its places). The interest stands at the right in every language; "Fin du Tour" fits its button; the players list takes the free room under other versions' rules too (modern conveniences).
+- **1 Jan 2027 (Jake):** the gear's "More menus…" is "Top menus…", above "Ho! menu…"; both open as the gear's own list does (its blue, frame and type) and not in the OS look's. The app's buttons keep their type under a Mac OS look (the pixel font had got in).
+  Players and history left the Ho! menu in these looks (the list and the graphs are on the screen) for the Galaxy menu, where the version has no Players and alliances; its window has the map's hats, drawn at 250, and its title clear of the rows.
 - **Not captured:** the Hall of Fame, Master Points, Help.
 
 ## How to compare

@@ -452,10 +452,10 @@ function buildScreen(doc) {
   app.append(mapUi); mapUi.id = 'ios-mapui';
   const ui = UIEl('div', 'ios-ui', null, hudEl, fdEl, turnEl, amEl);
   app.append(ui); ui.id = 'ios-ui';
-  // the page's own menus ("More menus…") open upward from a bar in the middle of a phone held sideways: a long one ran off the top of the window.
+  // the page's own menus ("Top menus…") open upward from their bar: a long one ran off the top of the window.
   // Each dropdown is kept inside the window (scrolling when it is taller than it) whenever it opens.
   { const mb = doc.getElementById('menubar');
-    const fit = (dd) => { dd.style.maxHeight = ''; dd.style.overflowY = ''; dd.style.transform = ''; if (!dd.classList.contains('open')) return; const vh = window.innerHeight; dd.style.maxHeight = (vh - 8) + 'px'; dd.style.overflowY = 'auto'; const r = dd.getBoundingClientRect(); const dy = r.top < 4 ? 4 - r.top : r.bottom > vh - 4 ? (vh - 4) - r.bottom : 0; if (dy) dd.style.transform = 'translateY(' + dy + 'px)'; };
+    const fit = (dd) => { dd.style.maxHeight = ''; dd.style.overflowY = ''; dd.style.transform = ''; if (!dd.classList.contains('open')) return; const vh = window.innerHeight; dd.style.maxHeight = (document.documentElement.classList.contains('ios-homenu') ? vh - 8 : Math.max(80, mb.getBoundingClientRect().top - 4)) + 'px'; dd.style.overflowY = 'auto'; const r = dd.getBoundingClientRect(); const dy = r.top < 4 ? 4 - r.top : r.bottom > vh - 4 ? (vh - 4) - r.bottom : 0; if (dy) dd.style.transform = 'translateY(' + dy + 'px)'; };
     if (mb) new MutationObserver((ms) => { for (const m of ms) if (m.target.classList && m.target.classList.contains('dropdown')) { fit(m.target); if (!m.target.classList.contains('open') && m.target.parentElement.classList.contains('homenu') && document.documentElement.classList.contains('ios-homenu')) setGear(false); } }).observe(mb, { subtree: true, attributes: true, attributeFilter: ['class'] }); }
   doc.addEventListener('click', (e) => { if (gearOpen && !e.target.closest('#menubar') && !e.target.closest('.ios-gear') && !e.target.closest('.ios-am')) setGear(false); else if (!gearOpen && document.documentElement.classList.contains('ios-menus') && !e.target.closest('#menubar') && !e.target.closest('.ios-gear') && !e.target.closest('.ios-amx')) { document.documentElement.classList.remove('ios-menus'); if (gearBtn) gearBtn.classList.remove('on'); } });
   // End Turn is the classic page's clock; it sits left of the gear (-[TurnMessageLayer init]: the menu's items in a row, padding a80)
@@ -620,17 +620,17 @@ function buildAdditionalMenu() {
     amEl.append(row);
   }
   amEl.classList.toggle('xtra', !/^(ios|android)$/.test(G.rules || ''));
+  // a ruleset the app has no screen for keeps the page's menus in one more item: that version's own commands, which its game can't do without (named "Top menus…" until Jake, 1 Jan 2027)
+  if (!/^(ios|android)$/.test(G.rules || '')) {
+    const b = UIEl('button', 'ios-ami ios-amx', { type: 'button' }, 'Top menus…'); b.setAttribute('translate', 'yes');
+    b.addEventListener('click', (e) => { e.stopPropagation(); setGear(false); document.documentElement.classList.add('ios-menus'); gearOpen = true; if (gearBtn) gearBtn.classList.add('on'); });
+    amEl.append(UIEl('div', 'ios-amr', null, b));
+  }
   // the remake's Ho! menu (about, skin, modern conveniences, any version's auto play...), which is in every look: one more item, not the app's. (Until 30 Dec 2026 only its "Auto play, any version…"
   // stood here and the rest could not be reached in this look; found by Jake)
   if (hoLogo()) {
     const b = UIEl('button', 'ios-ami ios-amho', { type: 'button' }, 'Ho! menu…'); b.setAttribute('translate', 'yes');
     b.addEventListener('click', (e) => { e.stopPropagation(); setGear(false); openHoMenu(); });
-    amEl.append(UIEl('div', 'ios-amr', null, b));
-  }
-  // a ruleset the app has no screen for keeps the page's menus in one more item
-  if (!/^(ios|android)$/.test(G.rules || '')) {
-    const b = UIEl('button', 'ios-ami ios-amx', { type: 'button' }, 'More menus…');
-    b.addEventListener('click', (e) => { e.stopPropagation(); setGear(false); document.documentElement.classList.add('ios-menus'); gearOpen = true; if (gearBtn) gearBtn.classList.add('on'); });
     amEl.append(UIEl('div', 'ios-amr', null, b));
   }
 }
@@ -2531,7 +2531,7 @@ function openPlayersRemake() {
   const title = rtr('Players');
   const L = appDialog({ message: title, label: title, cross: false,
     build(dlg, cw, ch, gd) {
-      const list = UIEl('div', 'ios-scl ios-rlist ios-rplayers', { style: `top:${bpt(gd.a88 * 7)};bottom:${bpt(44 + gd.a80 * 3)};left:${bpt(gd.a88 * 3)};right:${bpt(gd.a88 * 3)};gap:${bpt(gd.a80)}` });
+      const list = UIEl('div', 'ios-scl ios-rlist ios-rplayers', { style: `top:${bpt(gd.a80 * 6 + (SCREEN.pad ? 24 : 18) * 1.15)};bottom:${bpt(44 + gd.a80 * 6)};left:${bpt(gd.a88 * 3)};right:${bpt(gd.a88 * 3)};gap:${bpt(gd.a80)}` });
       const status = (p) => {
         let s = p.surrendered ? 'Surrendered' : p.alive ? 'In the game' : 'Eliminated';
         if (pacts && p.id !== a.ME && p.alive) {
@@ -2545,7 +2545,7 @@ function openPlayersRemake() {
         for (const id of listOrder(G)) {
           const p = G.players[id], seen = p.human ? HO.colonies(G, a.ME).length : G.stars.filter(s => { const k = HO.know(G, me, s.id); return k.explored && k.owner === p.id; }).length;
           const row = UIEl('div', 'ios-ritem ios-rrow' + (p.alive ? '' : ' out'), { style: `font-size:${bpt(gd.a58)}` });
-          row.append(picPt(hatName(p), 'ios-rhat'));
+          row.append(pic(p.id === a.ME ? `player_0_${p.female ? 'f' : 'm'}` : `enemy_${p.face || 0}_${p.female ? 'f' : 'm'}`, 'ios-rhat')); // (the map's hats, drawn at 250: the list's, at 40 from the Mac's 16, were blocks at this size)
           const tx = UIEl('div', 'ios-rtx'); tx.append(UIEl('span', 'ios-rname', { translate: 'no' }, p.id === a.ME ? `${p.name} (${rtr('you')})` : p.name), UIEl('span', 'ios-rsub', { style: `font-size:${bpt(gd.a58 * 0.75)}` }, `${rtr('Colonies seen')}: ${seen} · ${status(p)}`));
           row.append(tx);
           if (pacts && !dim && p.alive && p.id !== a.ME) {
@@ -3943,7 +3943,8 @@ window.HOTHEME = {
   interfaceSize: { values: SIZES, get: sizeStored, set: sizeSet }, // the remake's option under modern conveniences (remakeOptions in js/skins/classic/ui.js)
   // (the Interface size in the Ho! menu too: in Preferences it is behind a small button; Jake looked for it, 30 Dec 2026. The window stays open while the sizes are tried)
   // (Export and Import are in the page's Game menu, which these looks hide: Jake, 30 Dec 2026)
-  menus: (menus, ho) => { PMENUS = menus; { const own = () => document.documentElement.classList.contains('skin-ios'), a = () => A(), k = ho.findIndex(x => x[0] === 'Players and history'); ho.splice(k < 0 ? 0 : k + 1, 0, ['Export this game…', () => a().exportGame(), () => own() && !!(a() && a().G)], ['Import a game…', () => a().importGame(), own]); } const i = ho.findIndex(x => typeof x[0] === 'string' && /^Auto play, any version/.test(x[0])); ho.splice(i < 0 ? ho.length : i, 0, ['Interface size…', openSize, () => { const a = A(); return !!(a && a.G && a.G.opts && a.G.opts.modern); }]); },
+  // (Players and history isn't in these looks' Ho! menu: the app's own players list and graphs are on the screen; under another version's rules it stands in the Galaxy menu, unless that has Players and alliances: Jake, 1 Jan 2027)
+  menus: (menus, ho) => { PMENUS = menus; if (menus.Galaxy) menus.Galaxy.unshift(['Players and history', () => A().G && A().openPlayers(), () => !!(A() && A().G) && !HO.feature(A().G, 'alliances')]); { const own = () => document.documentElement.classList.contains('skin-ios'), a = () => A(), k = ho.findIndex(x => x[0] === 'Players and history'); ho.splice(k < 0 ? 0 : k, k < 0 ? 0 : 1, ['Export this game…', () => a().exportGame(), () => own() && !!(a() && a().G)], ['Import a game…', () => a().importGame(), own]); } const i = ho.findIndex(x => typeof x[0] === 'string' && /^Auto play, any version/.test(x[0])); ho.splice(i < 0 ? ho.length : i, 0, ['Interface size…', openSize, () => { const a = A(); return !!(a && a.G && a.G.opts && a.G.opts.modern); }]); },
   dragShip, // the ship carried out of the fleets list
   flingLists: true, // the app's lists are CCInertialMenus (the saved games, the news, the players, the stars' bars, the fleets: InertialScroller touchEnded 0x1000a9c0c): the classic page's fling (js/skins/classic/ui.js List) carries each on
   fleetPath: 'ios', // a dragged fleet's route line (js/skins/classic/ui.js iosFleetPath)

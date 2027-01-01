@@ -91,7 +91,7 @@ const SKINS_CHECK = {
     if (items.length > 7) {
       await page.evaluate(() => { const b = document.querySelector('.ios-amx'); if (b) b.click(); }); await sleep(250);
       const menus = await page.evaluate(() => [...document.querySelectorAll('#menubar .mbtn')].map(b => b.textContent.trim()).filter(Boolean));
-      if (menus.length < 3) f.push('the gear\'s More menus opens too few menus: ' + JSON.stringify(menus));
+      if (menus.length < 3) f.push('the gear\'s Top menus opens too few menus: ' + JSON.stringify(menus));
     }
     await page.evaluate(() => { const g = document.querySelector('.ios-gear'); if (g) g.click(); }); await sleep(100);
     await page.evaluate(() => { const g = document.querySelector('.ios-gear'); if (g && document.querySelector('.ios-am:not([hidden])')) g.click(); });
@@ -103,7 +103,7 @@ const SKINS_CHECK = {
     return f;
   },
 };
-// The iOS and Android skins' INVENTORY (docs/archive/brief-restyle-ios.md; docs/remake-controls.md): every command of the page's menus, which the gear's "More menus..." opens for a
+// The iOS and Android skins' INVENTORY (docs/archive/brief-restyle-ios.md; docs/remake-controls.md): every command of the page's menus, which the gear's "Top menus..." opens for a
 // ruleset the app has no screens for, opened one by one. What it opens is told by its element: the app's own dialog (.ios-gdlg: kind 'app'), a remake-only control in the
 // app's look (.ios-remake[data-remake]: 'native', or a classic window the skin dresses, .win.ios-remake: 'dressed'), or the classic page's window (none of those: CLASSIC), which
 // is a FALLBACK and fails the check. With the iOS or Android rules there are no page menus, so nothing is inventoried (the app's own screens are the display audit's).
@@ -122,7 +122,7 @@ async function iosInventory(page, ctx) {
     const ok = await page.evaluate(() => { const b = document.querySelector('.ios-amx'); if (b) { b.click(); return true; } return false; }); await sleep(250);
     return ok;
   };
-  if (!await more()) { f.push('inventory: the gear has no More menus'); return f; }
+  if (!await more()) { f.push('inventory: the gear has no Top menus'); return f; }
   const names = await page.evaluate(() => [...document.querySelectorAll('#menubar .mbtn')].map(b => b.textContent.trim()));
   if (process.env.HO_VERBOSE) console.log('inventory menus', JSON.stringify(names));
   const classify = () => page.evaluate(() => {
