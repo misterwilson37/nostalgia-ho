@@ -3581,6 +3581,9 @@ function guard(fn, where) {
   g.hoGuarded = true;
   return g;
 }
+// the page's build (index.html's ho-build: the day and time it was stamped), and the line both kinds of report carry
+const pageBuild = () => { const m = document.querySelector('meta[name="ho-build"]'); return (m && m.content) || '?'; };
+const lookLine = (f) => `- Skin: ${f.skin} · OS look: ${f.os} · language ${(document.documentElement.lang || '?')} · window ${innerWidth} × ${innerHeight} at ${Math.round((window.devicePixelRatio || 1) * 100)}% · build ${pageBuild()}`;
 function bugFacts() {
   const id = rulesId(), rs = HO.RULESETS[id];
   const ver = rs ? (rs.version ? `${rs.version} (${rs.platform}, ${rs.year})` : rs.label || id) : '(unknown)';
@@ -3598,7 +3601,7 @@ function bugReportUrl(e, where, f) {
     `- Rules: ${f.ver} — ruleset \`${f.id}\``,
     `- Patch: ${f.patch}`,
     G ? `- Modern conveniences: ${modern() ? 'on' : 'off'}` : null,
-    `- Skin: ${f.skin} · OS look: ${f.os} · language ${(document.documentElement.lang || '?')} · window ${innerWidth} × ${innerHeight}`,
+    lookLine(f),
     G ? `- Galaxy: ${G.stars.length} stars, ${G.players.length} players${G.online ? ', online' : ''}` : null,
     f.year != null ? `- Year: ${f.year} (turn ${f.turn})` : '- No game in progress',
     `- Browser: ${navigator.userAgent}`, '',
@@ -3618,7 +3621,7 @@ function feedbackUrl(kind) {
     `- Rules: ${f.ver} — ruleset \`${f.id}\``,
     `- Patch: ${f.patch}`,
     `- Modern conveniences: ${G ? (modern() ? 'on' : 'off') : '(no game)'}`,
-    `- Skin: ${f.skin} · OS look: ${f.os}`,
+    lookLine(f),
     G ? `- Galaxy: ${G.stars.length} stars, ${G.players.length} players; ${game ? (won ? 'won' : 'lost') : 'in'} ${G.year} (turn ${G.turn})` : '- No game in progress',
   ];
   const body = (game ? [
@@ -6624,6 +6627,10 @@ function openAbout() {
     el('h3', null, rs.label || id),
     rs.version ? el('p', { class: 'sub' }, `Version ${patched ? patchName(rs) : rs.version} · ${rs.platform} · ${rs.year}`) : null,
     G ? null : el('p', { class: 'sub' }, 'The rules chosen for the next game.'),
+    // the rules and the look by their names, for anyone telling a fault from it (Jake, 1 Jan 2027; Crossover 77)
+    el('table', { class: 'ptable lookfacts' }, el('tbody', null, ...[['Rules', rs.label || id], ['Skin', skinName((window.HOSKINS && HOSKINS.current) || 'classic')],
+      ['OS look', (((window.HOSKINS && HOSKINS.oses) || []).find(o => o.id === osNow()) || {}).name || osNow() || ''], G ? ['Modern conveniences', modern() ? 'On' : 'Off'] : null, ['Page build', pageBuild()]]
+      .filter(Boolean).map(([k, v]) => el('tr', null, el('th', { scope: 'row' }, k), el('td', null, v))))),
     patched ? el('p', { class: 'note' }, `This game has the ${pv} patch on: the remake’s own fixes for ${rs.version}’s obvious bugs, not an official release. The Ho menu’s Patch notes say what each one fixes.`) : null,
     inEnglish(null, noteLines),
     N.intro ? el('p', docAttrs([N.intro]), N.intro) : null,
