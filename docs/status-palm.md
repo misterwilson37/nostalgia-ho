@@ -4,6 +4,8 @@
 original. A line is done only when the remake matches Jake's captures and **Evidence** says where every part came from. Update the
 line in the same commit as the work, so the next session starts here.
 
+**1 Jan 2027: other versions' rules in the Palm look.** Their own commands that the Palm's menus haven't got (Hall of Fame and Shame, Master Point List, Compare players, Report window: Game; Next fleet: Ships; Fix spending: Galaxy) stand at the foot of its menus, not of the Ho! menu (`XTRA_AT`, `js/skins/palm/screen.js`); under the Palm's own rules the menus are as they were. A population too long for its place (the Claude rules' 1,000,000,000) is in the Palm's short form, clear of the metal.
+
 ## How a session runs
 
 1. `git pull --no-rebase` in both repos, read **Next** below, take the first open unit.
