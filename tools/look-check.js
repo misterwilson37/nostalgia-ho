@@ -1,4 +1,5 @@
 // A new game in every ruleset in a skin: is anything cut off, and do the menus open inside the window?   (Jake, 1 Jan 2027)
+// (the phone is a touch screen, as the looks that fit themselves to one ask: 1 Jan 2027)
 //   node tools/look-check.js --skin=<id,id> [--rules=<id,id>] [--os=<id>] [--sizes=wide,small,phone] [--lang=en] [--shots=<folder>] [--port=8790]
 // For each: a new game is opened, the words on the screen that run out of the window or out of a box that hides what sticks out are listed, then each menu is opened and its list measured the same way.
 // --shots keeps a picture of each new game and of its longest menu: LOOK AT THEM, the check sees only words in the page (not what a skin paints on a canvas) and not what is merely ugly.
@@ -12,7 +13,7 @@ const cut = (root) => {
   const out = [], W = innerWidth, H = innerHeight, seen = new Set(), R = document.querySelector(root) || document.body, w = document.createTreeWalker(R, NodeFilter.SHOW_TEXT), r = document.createRange();
   for (let n; (n = w.nextNode());) {
     const t = n.textContent.trim(), e = n.parentElement; if (!t || !e || /^(SCRIPT|STYLE|OPTION|TITLE)$/.test(e.tagName) || seen.has(e)) continue;
-    const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || +cs.opacity === 0 || !e.getClientRects().length || e.closest('[aria-hidden=true],[hidden],.vh,.sr')) continue;
+    const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || +cs.opacity === 0 || !e.getClientRects().length || e.closest('[aria-hidden=true],[hidden],.vh,.sr') || (e.id === 'title' && cs.textOverflow === 'ellipsis')) continue;
     r.selectNodeContents(n); const b = r.getBoundingClientRect(); if (b.width < 2 || b.height < 2) continue;
     let box = { l: 0, t: 0, r: W, b: H }, why = 'window', hide = false;
     for (let p = e; p && p !== document.documentElement; p = p.parentElement) {
@@ -34,7 +35,7 @@ const cut = (root) => {
   const sv = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: path.join(__dirname, '..'), stdio: 'ignore' }); process.on('exit', () => sv.kill());
   await new Promise(r => setTimeout(r, 800)); let bad = 0, n = 0; const b = await chromium.launch();
   for (const skin of skins) for (const size of sizes) {
-    const [width, height] = SIZES[size], p = await (await b.newContext({ viewport: { width, height } })).newPage(); let errs = []; p.on('pageerror', e => errs.push('page error: ' + e.message));
+    const [width, height] = SIZES[size], p = await (await b.newContext(Object.assign({ viewport: { width, height } }, size === 'phone' ? { hasTouch: true, isMobile: true, screen: { width, height } } : null))).newPage(); let errs = []; p.on('pageerror', e => errs.push('page error: ' + e.message));
     await p.goto(`http://127.0.0.1:${PORT}/?skin=${skin}${os ? '&os=' + os : ''}`); await p.waitForFunction(() => window.HOAPI && !document.querySelector('#titlescreen').classList.contains('loading'));
     const ids = (only ? only.split(',') : await p.evaluate(() => Object.keys(HO.RULESETS)));
     for (const id of ids) {

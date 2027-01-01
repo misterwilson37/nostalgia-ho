@@ -3858,7 +3858,7 @@ function qdCanvas(w, h, label) { // a box drawn at twice its pixels, as wide as 
   x.textBaseline = 'alphabetic'; x.fillStyle = '#000'; x.strokeStyle = '#000'; x.lineWidth = 1;
   const api = {
     c, x,
-    text(t, h0, v, font, o) { t = loc(t); c.dataset.t = (c.dataset.t ? c.dataset.t + '\n' : '') + t; /* (what the box says, for a reader or a test: the canvas has no text of its own) */ x.font = font || G9; x.letterSpacing = o && o.cond ? '-1px' : '0px'; x.fillStyle = (o && o.color) || '#000'; const w0 = x.measureText(t).width; const room = LOC() && o ? o.max || (o.right != null ? o.right : 0) : 0; if (room && w0 > room) { /* (a word of the languages the program never had, too long for its place: its letters closer, as the program condenses a list's line, then narrower) */ x.letterSpacing = '-1px'; const k = Math.min(1, room / x.measureText(t).width); x.save(); x.translate(Math.round(o.right != null ? o.right - x.measureText(t).width * k : o.center != null ? o.center - x.measureText(t).width * k / 2 : h0), 0); x.scale(k, 1); if (o.shadow) { x.fillStyle = o.shadow; x.fillText(t, 1, v + 1); x.fillStyle = o.color || '#000'; } x.fillText(t, 0, v); x.restore(); x.letterSpacing = '0px'; return room; } const at = o && o.right != null ? o.right - w0 : o && o.center != null ? o.center - Math.trunc(w0 / 2) : h0; if (o && o.shadow) { /* (drawn first one pixel down and right in the shadow's colour, then in its own: 4.0.5's panes) */ x.fillStyle = o.shadow; x.fillText(t, at + 1, v + 1); x.fillStyle = o.color || '#000'; } x.fillText(t, at, v); x.letterSpacing = '0px'; return w0; },
+    text(t, h0, v, font, o) { t = loc(t); c.dataset.t = (c.dataset.t ? c.dataset.t + '\n' : '') + t; /* (what the box says, for a reader or a test: the canvas has no text of its own) */ x.font = font || G9; x.letterSpacing = o && o.cond ? '-1px' : '0px'; x.fillStyle = (o && o.color) || '#000'; const w0 = x.measureText(t).width; const room = o && o.fit ? o.fit : LOC() && o ? o.max || (o.right != null ? o.right : 0) : 0; if (room && w0 > room) { /* (a word of the languages the program never had, too long for its place: its letters closer, as the program condenses a list's line, then narrower) */ x.letterSpacing = '-1px'; const k = Math.min(1, room / x.measureText(t).width); x.save(); x.translate(Math.round(o.right != null ? o.right - x.measureText(t).width * k : o.center != null ? o.center - x.measureText(t).width * k / 2 : h0), 0); x.scale(k, 1); if (o.shadow) { x.fillStyle = o.shadow; x.fillText(t, 1, v + 1); x.fillStyle = o.color || '#000'; } x.fillText(t, 0, v); x.restore(); x.letterSpacing = '0px'; return room; } const at = o && o.right != null ? o.right - w0 : o && o.center != null ? o.center - Math.trunc(w0 / 2) : h0; if (o && o.shadow) { /* (drawn first one pixel down and right in the shadow's colour, then in its own: 4.0.5's panes) */ x.fillStyle = o.shadow; x.fillText(t, at + 1, v + 1); x.fillStyle = o.color || '#000'; } x.fillText(t, at, v); x.letterSpacing = '0px'; return w0; },
     width(t, font) { x.font = font || G9; return x.measureText(loc(t)).width; },
     hline(h0, h1, v) { x.fillStyle = '#000'; x.fillRect(h0, v, h1 - h0, 1); },
     vline(h0, v0, v1) { x.fillStyle = '#000'; x.fillRect(h0, v0, 1, v1 - v0); },
@@ -3996,7 +3996,9 @@ function planetBox12(old) {
         if (o) { L(o.label, 22); q.text(o.value, 45, 22); }
         if (d) { q.text(d.label, 100, 22, G9, { max: 53 }); q.text(d.value, 155, 22); }
       }
-      [['population', 32], ['temp', 42], ['gravity', 52], ['planetMetal', 62]].forEach(([k, v]) => { const r = R(k); if (r) { L(r.label, v); q.text(r.value, 45, v); } });
+      // (another version's millions, 1.0 to 2.1 aside, drawn closer in the 44 before the bars: 1 Jan 2027; in this family's own games the bars cut a long number)
+      const other20 = !/^(10|12|mac20|dos|amiga|amiga21)$/.test(g.rules);
+      [['population', 32], ['temp', 42], ['gravity', 52], ['planetMetal', 62]].forEach(([k, v]) => { const r = R(k); if (r) { L(r.label, v); q.text(r.value, 45, v, null, other20 ? { fit: 44 } : undefined); } });
       if (own) {
         const vals = colonyBars(s, p);
         if (vals[0] >= 0 || vals[1] >= 0) {
@@ -6622,7 +6624,10 @@ function bubble12(box) {
   const card = box.querySelector('.card:not(.end):not(.waiting)'); if (!card || !own()) return;
   card.classList.add('bub12');
   const bg = A().IMG['dos:p5530']; if (bg && bg.src) card.style.backgroundImage = `url("${bg.src}")`;
-  const c = card.querySelector('.count'); if (c) card.append(c);
+  // (another version's words for "more", or the remake's count, in this look's own word and only while more follow, as its program: 1 Jan 2027)
+  const c = card.querySelector('.count'); if (c) { const u = A().UI; c.textContent = u.msgIdx + 1 < u.inbox.length ? (LOCT() ? loc('more…') : lang() === 'fr' ? 'Suite…' : 'more…') : ''; c.setAttribute('translate', 'no'); card.append(c); }
+  const mp = card.querySelector('.mtext p'); // (five lines stand over that word; a longer report's letters go closer, as the program condenses a line)
+  if (mp && c && c.textContent) { const z = card.getBoundingClientRect().width / 185 || 1; if (mp.getBoundingClientRect().height > 56 * z) mp.style.letterSpacing = '-1px'; }
   const y = card.querySelector('.whyb'); if (y) card.append(y); // (the remake's "Why?", at the bubble's right, level with "more…")
   rawIcon12(card.querySelector('img'));
 }
