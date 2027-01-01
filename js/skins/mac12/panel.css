@@ -385,6 +385,7 @@ html.mac405 #msg .card.bub301 .count { left: 50px; bottom: 3px; font: 12px/10px 
    Geneva 9 on 10-pixel lines; its scroll bar at the right (16 wide) */
 html.mac301lay.mac75 #rep301 ul.rep12 { position: absolute; left: 0; top: 0; right: 16px; bottom: 0; height: auto; font: 12px/10px 'Mac Geneva 9', Geneva, sans-serif; background: #fff; }
 html.mac301lay.mac75 #rep301 ul.rep12 li { gap: 3px; height: 32px; min-height: 32px; overflow: hidden; align-items: flex-start; }
+html.mac301lay.mac75 #rep301 ul.rep12.tall12 li { height: auto; flex: none; } /* (a report of more than three lines, from another version's rules or in a language the program never had, whole) */
 html.mac301lay.mac75 #rep301 ul.rep12 li .rt { padding-top: 0; }
 html.mac301lay.mac75 #rep301 .rep12box .rbar12 { position: absolute; right: -1px; top: -1px; width: 16px; line-height: 0; touch-action: none; }
 html.mac301lay.mac75 #rep301 .rep12box .rbar12 canvas { display: block; }

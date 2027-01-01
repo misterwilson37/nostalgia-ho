@@ -6,6 +6,10 @@ came from. Update the line in the same commit as the work, so the next session s
 
 ## What is left (inventory, 7 Dec 2026; checked against the code that day; keep it current, and `docs/STATUS.md`'s line with it)
 
+Done 1 Jan 2027 (Crossover 79: a new game of all fifteen rulesets in this look, looked at in pictures): **an open menu went under the floating windows** (Tech Spending, Report Messages, Chat), and is over them; **"more..." stood under the last report too**: the program
+writes it only while another follows (the bubble's paint, `REPORTWI.CPP`); a report too long for the bubble ran into it (the bubble grows by lines, `growBubble`); on a phone the caption's words were dark on black; in another language Tech Spending's words ran
+together; in Safari a list that fits had a live scroll bar. Looked at: English in the three sizes, the other four languages wide, for some of the rulesets.
+
 Done 30 Dec 2026: **Escape during a battle** no longer shuts it before the result is seen; Return presses Skip and then Done, as the program's (`FUN_004286e4`). With modern conveniences Space, Return or a tap anywhere skips to the
 result and then closes it, Escape skips to it, and Space presses OK in a box of words (`boxKeys95`, `js/skins/w95/screen.js`). The remake's own way finder stops only where the program's may, at your planets and your best buddies' (`rs.routeStop`).
 
