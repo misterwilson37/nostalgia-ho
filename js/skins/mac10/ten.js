@@ -232,7 +232,8 @@ window.HOMAC10_BUILD = (K) => {
     if (!s) return q.c;
     const k = H().know(g, p, s.id), mineS = s.owner === ME();
     q.text(s.name, 3, 12); q.text(`(${Math.round(s.x)},${Math.round(s.y)})`, 54, 12);
-    const R = (lbl, val, v) => { q.text(lbl, 138, v, K.G9, { max: 62 }); q.text(val, 0, v, K.G9, { right: 242 }); };
+    // (a name squeezed only as far as its figure needs: Turkish "Tahmini metâl:" had lost its space in 62 pixels; 1 Jan 2027, Crossover 79)
+    const R = (lbl, val, v) => { q.text(lbl, 138, v, K.G9, { max: Math.max(62, 242 - 138 - q.width(val, K.G9) - 4) }); q.text(val, 0, v, K.G9, { right: 242 }); };
     if (mineS || k.explored) {
       const src = mineS ? s : k;
       if (mineS) q.text(L10('Income: %s', money(Math.round(H().planetIncome(g, p, s)))), 33, 23, K.G9, { max: 100 });

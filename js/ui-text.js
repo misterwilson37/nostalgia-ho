@@ -2431,7 +2431,7 @@ root.HOUI.add([
 ['all', 'tout', 'alle', 'hepsi', 'todo'],
 ['some', 'certains', 'einige', 'bazısı', 'algunos'],
 ['Income: %s', 'Revenu : %s', 'Einkommen: %s', 'Gelir: %s', 'Ingresos: %s'],
-['Metal Est.:', 'Métal est. :', 'Metall ca.:', 'Tahmini metâl:', 'Metal est.:'],
+['Metal Est.:', 'Métal est. :', 'Metall ca.:', 'Tah. metâl:', 'Metal est.:'], // (Turkish shortened to fit the 1.0 Planet Window, 1 Jan 2027),
 ['Unexplored.', 'Inexplorée.', 'Unerforscht.', 'Keşfedilmemiş.', 'Sin explorar.'],
 ['Trrfmg', 'Terra', 'Terra.', 'Terra', 'Terra', { fr: '~1.2F', de: '~DOS 2.0' }],
 ['Mining', 'Extraire', 'Met.', 'Maden', 'Minas', { fr: '~1.2F', de: '~DOS 2.0' }],

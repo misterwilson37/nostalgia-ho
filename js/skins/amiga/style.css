@@ -319,7 +319,8 @@ html.amiga .am-sbody::after { content: ''; position: absolute; left: calc(-2 * v
 html.amiga .am-levels { position: absolute; left: calc(8 * var(--u)); top: calc(5 * var(--v)); width: calc(60 * var(--u)); }
 html.amiga .am-levels > div { height: calc(11 * var(--v)); white-space: nowrap; }
 html.amiga .am-lrow { position: relative; }
-html.amiga .am-lrow > span:last-child { position: absolute; left: calc(50 * var(--u)); } /* (FUN_0010d3ca: the name at the window's X 10, the level
+html.amiga .am-lrow > span:first-child { display: inline-block; min-width: calc(50 * var(--u)); padding-right: calc(4 * var(--u)); box-sizing: border-box; } /* (a name longer than the program's, the patch's German "Reichweite" for "Weite", pushes its level right, not under it: 1 Jan 2027, Crossover 79) */
+html.amiga .am-lrow > span:last-child { } /* (FUN_0010d3ca: the name at the window's X 10, the level
    left-aligned at X 60, "%d" of the level / 100; the emulator, 23 Dec 2026) */
 html.amiga .am-techbars { position: absolute !important; left: calc(83 * var(--u)); top: calc(5 * var(--v)); width: calc(145 * var(--u)); height: calc(51 * var(--v)); margin: 0; padding: 0 !important; border: 0 !important; border-bottom: calc(1 * var(--v)) solid #000 !important; background: none !important; box-shadow: none !important; box-sizing: content-box; }
 /* Technik Ausgaben's axis, as FUN_001110fc draws it with 2 (German 2.0; the emulator, 23 Dec 2026): the line at X 85 from the window's

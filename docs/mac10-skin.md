@@ -347,6 +347,14 @@ come / won't come" and each piece of advice against real turns). The reports pas
 the end of the report's line there; in the question's alert it is at the bottom left, clear of Cancel and Let 'em Die. The Budget Window draws
 the black line, so the answers speak of it (`why: { line: true }`). Seen in Chromium with a starving colony.
 
+## Every ruleset, size and language (1 Jan 2027, Crossover 79)
+
+`tools/look-check.js --skin=mac10` at wide, small and phone in English, at wide in French, German, Turkish and Spanish; the pictures looked at.
+Nothing cut off. At phone size (844 x 390) the left column of windows scrolls to the Tech Spending and Help windows (tried). Fixed: the Planet
+Window squeezed each name on the right into 62 pixels, so Turkish "Tahmini metâl:" lost its space; a name now has the room up to its figure, and
+that Turkish row is "Tah. metâl:". (The German star names, Wobbel for Hobbes and the rest, are the language's planet jokes, which follow the
+language by Jake's rule.)
+
 ## Keys of the battle and the alerts (30 Dec 2026, Crossovers 65, 66, 70)
 
 No 1.0 program survives, so the Mac's own rule, as 1.2F's code has it (`TIMEDOKMODALFILTER`): in the battle, Return and Enter press the outlined Done
