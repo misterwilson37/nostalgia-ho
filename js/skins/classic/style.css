@@ -705,3 +705,7 @@ html.fleetdrag #panel .planet > .btns, html.fleetdrag.fleetdrag-pad #panel .plan
 .totals .ptable { width: 100%; margin-bottom: 1em; }
 .totals .ptable th { text-align: left; color: inherit; opacity: .8; }
 .totals .ptable .num { text-align: right; font-variant-numeric: tabular-nums; }
+/* About this version: the rules and the look */
+.lookfacts { margin: .3em 0 1em; }
+.win .lookfacts.lookfacts.lookfacts :is(th, td) { border-bottom: 0; }
+.lookfacts.lookfacts th { color: inherit; opacity: .8; width: 1%; white-space: nowrap; padding: 3px 14px 3px 4px; }
