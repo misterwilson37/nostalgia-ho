@@ -523,6 +523,7 @@ function techWindow(B) {
   const names = ['Range', 'Speed', 'Weapons', 'Shields', 'Mini', 'Radical'].slice(0, rows.length);
   const nm = document.createElement('div'); nm.className = 'vn';
   names.forEach((t, i) => nm.append(span(i % 2 ? 'lo' : 'hi', TL(t), `left:${11 + 22 * i}px`)));
+  if (pageLang() !== 'en') requestAnimationFrame(() => { for (const e of nm.children) if (e.offsetWidth > 41) e.style.transform = `translateX(-50%) scaleX(${(41 / e.offsetWidth).toFixed(3)})`; }); // (44 pixels from one to the next in its row)
   body.append(lv, bars, vt, nm);
   if (tb) tb.remove();
 }
@@ -742,7 +743,7 @@ function listBar(key, el, w, row, auto) {
   const bar = document.createElement('div'); bar.className = 'w95lb w' + w; bar.setAttribute('aria-hidden', 'true');
   bar.innerHTML = '<i class="ar a0"></i><i class="tr"><i class="th"></i></i><i class="ar a1"></i>';
   const a0 = bar.querySelector('.a0'), a1 = bar.querySelector('.a1'), tr = bar.querySelector('.tr'), th = bar.querySelector('.th');
-  const can = () => el.scrollHeight - el.clientHeight > 0;
+  const can = () => el.scrollHeight - el.clientHeight > 1; // (one: Safari's rounding of a list in a scaled window)
   const place = () => {
     const host = el.offsetParent; if (!host || !el.isConnected) return;
     if (bar.parentNode !== host) host.append(bar);
@@ -787,6 +788,17 @@ T.afterDraw = () => {
 
 // The report bubble (shots 010, 051, 293): bitmap 345 at the map's bottom left (3 in, its foot 31 above the map's), the report's picture
 // at (12, 13), the words from (50, 6), "more..." (1348) at (50, 61). Click it for the next report, as everywhere in the remake.
+// (a message longer than the program's bubble holds, from another version's rules or in a language the program never had: the bubble grows by whole lines, its picture's middle row repeated,
+// so that the words stay clear of "more…" and nothing is cut. 1 Jan 2027, Crossover 79)
+function growBubble(card, im, line) {
+  const t = card.querySelector('.mtext'), p = t && t.querySelector('p'), c = card.querySelector('.count'); if (!p || !im) return;
+  const k = 79 / (card.getBoundingClientRect().height || 79), b = (e) => e.getBoundingClientRect(), foot = (c && c.textContent) || card.querySelector('.whyb') ? 64 : 75;
+  const over = (b(p).bottom - b(card).top) * k - foot; if (over < 2) return;
+  const more = Math.ceil(over / line) * line, H2 = 79 + more; card.style.height = H2 + 'px';
+  const draw = () => { const W2 = im.naturalWidth, v = document.createElement('canvas'); if (!W2) return; v.width = W2; v.height = H2; const x = v.getContext('2d'); x.drawImage(im, 0, 0, W2, 40, 0, 0, W2, 40); x.drawImage(im, 0, 40, W2, 1, 0, 40, W2, more); x.drawImage(im, 0, 40, W2, 39, 0, 40 + more, W2, 39);
+    card.style.backgroundImage = `url("${v.toDataURL()}")`; card.style.backgroundSize = `auto ${H2}px`; };
+  if (im.complete) draw(); else im.addEventListener('load', draw, { once: true });
+}
 const prevAfterMsg = T.afterMsg;
 T.afterMsg = (box, info) => {
   if (prevAfterMsg) prevAfterMsg(box, info);
@@ -795,9 +807,10 @@ T.afterMsg = (box, info) => {
   const card = box.querySelector('.card:not(.end):not(.waiting)'); if (!card) return;
   card.classList.add('bub95');
   const im = A().IMG['w95:b345']; if (im && im.src) card.style.backgroundImage = `url("${im.src}")`;
-  const c = card.querySelector('.count'); if (c) c.textContent = TL('more...');
+  const c = card.querySelector('.count'); if (c) c.textContent = info.idx + 1 < info.inbox.length ? TL('more...') : ''; // (only while another follows: the window's paint, REPORTWI.CPP; it stood under the last one too until 1 Jan 2027)
+ 
   const y = card.querySelector('.whyb'); if (y) { y.textContent = TL('Why?'); card.append(y); } // (the remake's "Why?", js/why.js)
-  const w = card.querySelector('.mtext p'); if (w && w.offsetHeight > 54) w.style.lineHeight = '11px'; // (a report of five lines, in a language the program never had: clear of "more..." and the button)
+  growBubble(card, im, 13);
 };
 T.why = () => ({ nofix: true }); // (4.0.5's menus have no Fix Spending)
 

@@ -77,6 +77,8 @@ html.w95win #app { box-sizing: border-box; height: 100%; padding: 3px; grid-temp
 html.w95win #w95cap { display: flex; align-items: center; height: 18px; background: #000080; color: #fff; padding: 0 2px; gap: 3px; }
 html.w95win #w95cap .w95icon { width: 16px; height: 16px; flex: none; background: url("../../../assets/skins/w95/sprites/appicon.png") center / 16px 16px no-repeat; image-rendering: pixelated; } /* (the program's icon, group 2 of SPACEHO.EXE, 32 x 32 shown at 16 as Windows 95 does: tools/extract/win95.py) */
 html.w95win #w95cap #title { display: block; flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: clip; font: bold 11px/18px "MS Sans Serif", "Microsoft Sans Serif", Tahoma, Arial, sans-serif; color: #fff; margin: 0; padding: 0; text-align: left; }
+html:not(.w95win) #w95cap { background: #000080; } /* (a phone: the caption without its icon and boxes; its words were dark on black) */
+html:not(.w95win) #w95cap #title { color: #fff; font: bold 11px/15px "MS Sans Serif", "Microsoft Sans Serif", Tahoma, Arial, sans-serif; margin: 0; padding: 0 4px; }
 html.w95win #w95cap .w95boxes { display: flex; flex: none; gap: 0; }
 html.w95win #w95cap .w95boxes i { display: block; width: 16px; height: 14px; box-sizing: border-box; background: #c0c0c0 center no-repeat;
   box-shadow: inset -1px -1px 0 #000, inset 1px 1px 0 #fff, inset -2px -2px 0 #808080, inset 2px 2px 0 #dfdfdf; }
@@ -87,6 +89,7 @@ html.w95win #menubar { height: 20px; padding: 0; gap: 0; background: #c0c0c0; bo
 /* the Ho! menu (the remake's own commands) opens from the caption's icon (#w95cap .w95icon, 18 above the menu bar), as Windows 95's
    window menu does: its button lies, unseen, over the icon; the menu drops below it, over the menu bar (Jake, 18 Nov) */
 html.w95win #menubar { position: relative; overflow: visible; }
+html.w95win #menubar:has(.mbtn[aria-expanded=true]) { z-index: 40; } /* (an open menu is over the floating windows, 30 and 31: a menu is always on top in Windows) */
 html.w95win #menubar .menu:has(> .logo) { position: absolute; left: 2px; top: -18px; width: 16px; height: 18px; z-index: 40; }
 html.w95win #menubar .menu > .mbtn.logo { display: block; width: 16px; height: 18px; padding: 0; margin: 0; border: 0; background: transparent; color: transparent; font-size: 0; min-width: 0; box-shadow: none; cursor: default; }
 html.w95win #menubar .menu > .mbtn.logo[aria-expanded=true] { background: transparent; color: transparent; }
@@ -262,7 +265,7 @@ html.w95win #msg .card.bub95 .mtext { position: absolute; left: 50px; top: 7px; 
 html.w95win #msg .card.bub95 .mtext p { margin: 0; font: 11px/13px "MS Sans Serif", "Microsoft Sans Serif", Arial, sans-serif; color: #000; }
 html.w95win #msg .card.bub95 .mbtns { display: none; }
 html.w95win #msg .card.bub95 > .whyb { position: absolute; right: 5px; bottom: 4px; height: 16px; min-height: 0; min-width: 0; margin: 0; padding: 0 6px; font: 11px/13px "MS Sans Serif", "Microsoft Sans Serif", Arial, sans-serif; }
-html.w95win #msg .card.bub95 .count { position: absolute; left: 0; top: 56px; margin: 0; font: 11px/13px "MS Sans Serif", "Microsoft Sans Serif", Arial, sans-serif; color: #000; opacity: 1; }
+html.w95win #msg .card.bub95 .count { position: absolute; left: 0; bottom: -1px; margin: 0; font: 11px/13px "MS Sans Serif", "Microsoft Sans Serif", Arial, sans-serif; color: #000; opacity: 1; }
 /* Report Messages (screen.js reportWindow): 230 x 112, the reports on white, 32 a row */
 html.w95win #w95report { width: 230px; height: 112px; }
 html.w95win #w95report .tbody { margin: 1px 0 0; }
