@@ -204,13 +204,13 @@ body:has(#titlescreen:not([hidden])) #app { overflow: hidden; } /* (the menu bar
 .exmac .exrow > span { padding: 1px 3px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .extext .exrow { padding: 1px 4px; font-family: ui-monospace, Menlo, Consolas, "Courier New", monospace; font-size: 12px; white-space: pre; }
 .extext .exline { white-space: pre; }
-.ex505 .exrow { display: grid; grid-template-columns: 60fr 100fr 60fr 80fr 65fr 65fr 75fr; align-items: center; min-height: 44px; }
+.ex505 .exrow { display: grid; grid-template-columns: 58fr 88fr 79fr 71fr 74fr 60fr 75fr; align-items: center; min-height: 44px; }
 .ex505 .exrow.exhead { position: sticky; top: 0; min-height: 22px; background: var(--plat, Canvas); border-bottom: 1px solid var(--edge); z-index: 1; cursor: default; }
 .ex505 .exrow > .exc { padding: 1px 3px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ex505 .exrow:not(.exhead):nth-child(odd) { background: rgba(128,128,128,.12); }
 .ex505 .exh { font-weight: bold; padding: 2px 3px; display: flex; gap: 3px; justify-content: space-between; align-items: center; cursor: pointer; white-space: nowrap; overflow: hidden; min-width: 0; border-right: 1px solid var(--edge); }
 .ex505 .exh:last-child { border-right: 0; }
-.ex505 .exh > span:first-child { overflow: hidden; text-overflow: ellipsis; }
+.ex505 .exh > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: normal; } /* (a long heading takes two lines: "Fecha de la info") */
 .ex505 .exh:not([tabindex]) { cursor: default; color: var(--sub); }
 .ex505 .exh .arrow { font-size: 9px; }
 .ex505 .exstar { display: block; width: 40px; height: 40px; image-rendering: pixelated; }
