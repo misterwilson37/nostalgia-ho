@@ -907,6 +907,7 @@ function draw0() {
     }
     drawDots(s, x, y, ps);
   }
+  if (T.routesOver && T.routesDragOnly) drawRoutes(); // (the looks whose lines for orders are the modern convenience's: the ships under way stand on their lines, not under them. 2 Jan 2027)
   // in-transit dots
   for (const f of T.dotLayout || T.transitDots === false ? [] : G.fleets) { // (the app has no dot for a fleet on the way; T.transitDots false: a skin draws them itself)
     if (f.owner !== ME || f.to == null) continue;
@@ -915,7 +916,7 @@ function draw0() {
     const w = 14, box = drawMarkers(f, x - w / 2, y - w / 2, w, 1);
     UI.dots.push({ x: box.x, y: y - w / 2, w: box.w, h: w, f: f.id, transit: true });
   }
-  if (T.routesOver) drawRoutes();
+  if (T.routesOver && !T.routesDragOnly) drawRoutes();
   // dragging (a skin with T.fleetPath 'ios' draws iOS's route line instead,
   // over a star, and for a finger over empty space nothing: iosFleetPath)
   const iosPath = T.fleetPath === 'ios' && UI.drag && UI.drag.fleet != null && UI.drag.moved && (UI.hover != null || UI.drag.touch);

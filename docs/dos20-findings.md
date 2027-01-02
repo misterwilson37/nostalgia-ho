@@ -462,7 +462,7 @@ what no capture had shown. **Now the DOS panel differs by one or two pixels of a
   (`audit/win-2.0/captures/win20-orig-vga16-italic-names.png`; `tools/extract/win31-arial.py` draws the face from Windows 3.1's Arial Italic).
 - ~~A dark red name in 16 colours~~: Windows shows it as (170, 0, 85); the remake has the 256-colour one, its recommended mode.
 - ~~The same share, a bar of 71 pixels in Windows and 70 in DOS~~: 900, 50, 30 and 20 per mille give 70, 4, 3 and 2 in Windows, the DOS rule.
-- ~~The route line of a fleet under way~~: only a modern convenience now in these two looks (`routesDragOnly`); without it the line shows while you drag, as in the program.
+- ~~The route line of a fleet under way~~: only a modern convenience now in these two looks (`routesDragOnly`); without it the line shows while you drag, as in the program. **2 Jan 2027 (Jake):** the convenience's lines were the page's smooth yellow and blue ones with dots for the turns; now the program's own white line with its distance, in the DOS and the Windows look (`routeLine`, `js/skins/dos/ui.js`), the ships under way drawn over it, as in 1.2's and 2.0.1's.
 - ~~How fast a held list arrow repeats~~: at once, after 0.35 s, then every 55 ms; a held page press steps once. As the remake had it.
 - ~~`--neg`~~ (6 Dec's note above): no window of these two looks uses it.
 

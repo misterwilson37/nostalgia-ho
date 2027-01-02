@@ -512,6 +512,9 @@ window.HOTHEME = {
   // is one of the modern conveniences, as in the Mac skins. 23 Dec 2026)
   routesDragOnly: true,
   dragRoute(cx, d) { return frameOn() ? dragLineD(cx, d) : false; },
+  // (the modern convenience's lines, for orders given and fleets under way: the program's own line, white with its distance, over the stars, not the page's smooth yellow and blue ones. Jake, 2 Jan 2027)
+  routeLine(cx, d) { return frameOn() ? dragLineD(cx, { star: true, ok: true, x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2, dist: d.dist, back: d.round, legs: null }) : false; },
+  get routesOver() { return frameOn(); },
   // each move of the pointer within a cell of the pane's edge scrolls the map a cell that way, while its bar can move (FUN_1080_09e5 @0a07-0b05; seen in the DOS program, 26 Dec 2026: a still pointer scrolls nothing)
   dragMove(d) {
     if (!frameOn()) return; const a = window.HOAPI, v = a.UI.view, m = a.map(), z = v.s / 2; let [H, V] = dCellOf(v); H = Math.round(H); V = Math.round(V);
