@@ -405,6 +405,7 @@ D.newShip = function () {
   const NAMES = { scout: 'Scout', fighter: 'Fighter', colony: 'Colony Ship', satellite: 'Satellite', tanker: 'Tanker', dread: 'Dreadnought', bio: 'Biological', decoy: 'Decoy' };
   const KEYS = ['R', 'V', 'W', 'S', 'M'], st = { type: types[0], name: '' };
   const nf = (n) => (rs.fmtNum || H.niceNum)(Math.round(n));
+  const stuckOff = H.fixed(g, 'stuckBars') || (!!(g.opts && g.opts.patch) && rs.id !== 'dos'); // (under another version's rules, whenever its patch is on)
   let dlg = null;
   const limits = () => { const L = H.designLimits(g, p, st.type); for (const k of KEYS) { const lo = H.designMin(g, k, st.type); if (st[k] == null || st._t !== st.type) st[k] = L[k]; st[k] = Math.max(lo, Math.min(Math.max(lo, L[k] || lo), st[k])); } st._t = st.type; return L; };
   const spec = () => ({ type: st.type, R: st.type === 'satellite' ? 0 : st.R, V: st.V, W: st.W, S: st.S, M: st.M });
@@ -414,6 +415,8 @@ D.newShip = function () {
       const min = H.designMin(g, k, st.type), sat = k === 'R' && st.type === 'satellite', max = sat ? 0 : Math.max(min, L[k] || min), v = sat ? 0 : st[k];
       const t = dlg.get(String(350 + i)); if (t) t.textContent = `${v} / ${max}`;
       const b = dlg.get(String(300 + i)); if (b && b.w31) { b.w31.range(sat ? 0 : min, max); b.w31.set(v); }
+      // (the patch's: a level that can't be changed is greyed, its words and its bar. Jake, 2 Jan 2027)
+      const off = stuckOff && max <= (sat ? 0 : min); if (b && b.w31) b.w31.off(off); for (const e of [t, dlg.get('#' + (3 + 3 * i))]) if (e) e.classList.toggle('off', off);
     });
     const c = H.designCost(g, spec());
     const t = (id, v) => { const e = dlg.get(String(id)); if (e) e.textContent = v; };

@@ -161,6 +161,7 @@ root.HOVERSIONS = {
       { text: 'The last name of every list the computers draw from never comes up: no Walter or Anne, and no ship called Enterprise, Nightmare, Hardy or Berry.', fix: 'lastName' },
       { text: 'With Auto Play off, a battle’s result takes OK by itself after 4 minutes 48 seconds, where the Mac’s waits five minutes.', fix: 'okFive' },
       { text: 'The Windows version misreads the end of a file saved by the DOS version: a player can lose their home world on opening it.', fix: 'dosFile' },
+      { text: 'In the Windows version, a slider with only one choice, as a satellite’s Range, looks ready to use but does nothing.', fix: 'stuckBars' },
       'Organize Ships clears the orders of every fleet of that design at the star, even one you left alone.',
       'A new fleet made in Organize Ships is loaded with colonists, so splitting an empty colony fleet away from your colonies refills part of it.',
       'Players who are out still play their turn: their money still earns interest and their research goes on.',

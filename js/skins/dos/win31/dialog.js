@@ -100,6 +100,12 @@ ${B}.def:disabled { border-width: ${U(1)}; } /* (a dimmed default button loses i
 :is(.w31d, .w31sbw) .w31sb .part { position: absolute; background: linear-gradient(#fff, #fff) 0 0 / calc(100% - ${U(1)}) ${U(1)} no-repeat, linear-gradient(#fff, #fff) 0 0 / ${U(1)} calc(100% - ${U(1)}) no-repeat, linear-gradient(var(--w31shade), var(--w31shade)) 100% 0 / ${U(2)} 100% no-repeat, linear-gradient(var(--w31shade), var(--w31shade)) 0 100% / 100% ${U(2)} no-repeat, var(--w31face); } /* (the light reaches one pixel into the shade at the two far corners: measured on every box) */
 :is(.w31d, .w31sbw) .w31sb .sep { position: absolute; background: #000; }
 :is(.w31d, .w31sbw) .w31sb svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+:is(.w31d, .w31sbw) .w31sb .sh { display: none; }
+:is(.w31d, .w31sbw) .w31sb.off { background: #fff; pointer-events: none; }
+:is(.w31d, .w31sbw) .w31sb.off .sh { display: inline; fill: #fff; }
+:is(.w31d, .w31sbw) .w31sb.off .ar { fill: var(--w31shade); }
+:is(.w31d, .w31sbw) .w31sb.off :is(.thumb, .ths) { display: none; }
+.w31d .w31s.off { color: var(--w31face); }
 :is(.w31d, .w31sbw) .w31sb:focus-visible { outline: none; }
 :is(.w31d, .w31sbw) .w31sb:focus-visible .thumb { background: repeating-conic-gradient(var(--w31face) 0 25%, #fff 0 50%) 0 0 / ${U(2)} ${U(2)}; }
 `;
@@ -113,15 +119,15 @@ const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) 
 // a scroll-bar arrow (measured: in its 15 x 16 face, a head at rows 4-10 with its tip at column 4, a shaft to column 10), mirrored for the
 // right one; a vertical bar's turned a quarter
 const ARROW = [[4, 7, 7], [5, 6, 7], [6, 5, 10], [7, 4, 10], [8, 5, 10], [9, 6, 7], [10, 7, 7]];
-function arrowSvg(dir, fw, fh) {
-  const ox = Math.floor((fw - 15) / 2), oy = Math.floor((fh - 16) / 2);
+function arrowSvg(dir, fw, fh, oy0) {
+  const ox = Math.floor((fw - 15) / 2), oy = oy0 != null ? oy0 : Math.floor((fh - 16) / 2);
   const d = ARROW.map(([r, a, b]) => {
     let x = a, y = r, w = b - a + 1, h = 1;
     if (dir === 'r') x = 14 - b;
     if (dir === 'u' || dir === 'd') { [x, y, w, h] = [r - ox, (dir === 'u' ? a : 14 - b) - oy, 1, w]; } // (five pixels from the box's black edges, in every capture: 26 Dec 2026)
     return `M${x + ox} ${y + oy}h${w}v${h}h${-w}z`;
   }).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${fw} ${fh}" shape-rendering="crispEdges"><path d="${d}"/></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${fw} ${fh}" shape-rendering="crispEdges"><path class="sh" transform="translate(1 1)" d="${d}"/><path class="ar" d="${d}"/></svg>`;
 }
 
 // the scroll bar control (SB_CTL): arrows 17 pixels with their black edges, a 17-pixel thumb at 16 + MulDiv(pos - min, length - 49, max - min)
@@ -135,9 +141,11 @@ function scrollBar(r, o, fire, vertical) {
   const part = (cls, a, b, glyph) => { const [px, py, pw, ph] = face(a, b); const p = at(mk('span', 'part ' + cls), px, py, pw, ph); if (glyph) p.innerHTML = glyph; sb.append(p); return p; };
   const sep = (a) => { const s = mk('span', 'sep'); sb.append(vertical ? at(s, 0, a, T - 2, 1) : at(s, a, 0, 1, T - 2)); return s; };
   const fw = vertical ? T - 2 : A - 2, fh = vertical ? A - 2 : T - 2;
-  part('arrow', 0, A - 2, arrowSvg(vertical ? 'u' : 'l', fw, fh)); sep(A - 2);
-  part('arrow', L - A, A - 2, arrowSvg(vertical ? 'd' : 'r', fw, fh)); sep(L - A - 1);
-  const thumb = part('thumb', 0, A - 2), tl = sep(0), tr = sep(0);
+  // (an arrow's box is 17 pixels high at most, Windows' own: a dialog's bar, 18 high, shows one more black line under its arrows, not under its thumb. Every capture of one; 2 Jan 2027)
+  const low = !vertical && T > A, ah = low ? A - 2 : fh, arrow = (dir, a) => { const p = part('arrow', a, A - 2, arrowSvg(dir, fw, ah, low ? Math.floor((fh - 16) / 2) : null)); if (low) { p.style.height = U(ah); sb.append(at(mk('span', 'sep'), a, ah, A - 2, T - 2 - ah)); } };
+  arrow(vertical ? 'u' : 'l', 0); sep(A - 2);
+  arrow(vertical ? 'd' : 'r', L - A); sep(L - A - 1);
+  const thumb = part('thumb', 0, A - 2), tl = sep(0), tr = sep(0); tl.classList.add('ths'); tr.classList.add('ths');
   const place = () => {
     const off = max > min ? mulDiv(pos - min, L - 2 * (A - 1) - A, max - min) : 0, t = A - 2 + off; // (the thumb's left black edge, in the bar's face)
     const [px, py] = face(t + 1, 0); thumb.style[vertical ? 'top' : 'left'] = U(vertical ? py : px);
@@ -164,7 +172,8 @@ function scrollBar(r, o, fire, vertical) {
     if (d) { e.preventDefault(); set(pos + d); } else if (k === 'Home') { e.preventDefault(); set(min); } else if (k === 'End') { e.preventDefault(); set(max); }
   });
   place();
-  sb.w31 = { get value() { return pos; }, set: (v) => set(v), range: (a, b) => { min = a; max = b; pos = Math.max(min, Math.min(max, pos)); place(); } };
+  // off: a bar that is switched off, as Windows 3.1 draws one (seen in the running 3.1, 2 Jan 2027: the arrows grey with a white edge, the track white, no thumb)
+  sb.w31 = { off: (v) => { sb.classList.toggle('off', !!v); sb.tabIndex = v ? -1 : 0; if (v) sb.setAttribute('aria-disabled', 'true'); else sb.removeAttribute('aria-disabled'); }, get value() { return pos; }, set: (v) => set(v), range: (a, b) => { min = a; max = b; pos = Math.max(min, Math.min(max, pos)); place(); } };
   return sb;
 }
 

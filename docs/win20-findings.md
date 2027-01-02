@@ -208,7 +208,9 @@ and Rename are at the System font's units. The renderer gained `baseY`, `floor`,
   rest); the cost line and "n% Done", blank with nothing queued. OK sets the queue, Cancel leaves it.
 - **22 NEWSHIP** (Ctrl+K): name field, five levels "v / max" with scroll bars (a one-value bar keeps its thumb at the start: captured), Name It For Me, the big
   picture in the white frame, Class drop-down (the combo box's own 17-pixel button now drawn, measured), costs, Cancel, OK dimmed until named (a dimmed default
-  button loses its heavy edge: captured). A Satellite's Range "0 / 0".
+  button loses its heavy edge: captured). A Satellite's Range "0 / 0". **2 Jan 2027 (Jake):** the program leaves a bar that can't move looking live; the patch (`stuckBars`, `docs/fixes.md`) greys its words and bar as Windows 3.1 draws them, checked pixel for pixel
+  against the program with those controls switched off (private repo `audit/win-2.0/windows-2027-01-01/greyed-bars.png`). Put right the same day: Ctrl+K opened the DOS window in this look (the key read the menus without the Windows windows, since this look had them), and a dialog's
+  bar, 18 pixels high, has a second black line under its arrows, whose boxes are 17 at most.
 - **31 SHIPTYPE**: the list (owner-drawn, a scroll bar past four), the chosen type's picture and numbers, Scrap This Type, Rename (opens 20), OK.
 - **20 NAMETYPE**: the sentence, the field, Name It, Cancel, OK dimmed while empty; back to List Ship Types.
 - **19 NAMESTAR** (when the player has won): from the template at the System font's units, in the remake's Name a Star form (T.nameStarLayout): the ruleset's

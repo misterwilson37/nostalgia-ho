@@ -790,7 +790,7 @@ function dosKeys() {
     if (!k) return;
     if (winOn()) { if (WINKEY_DOS[k]) k = WINKEY_DOS[k]; else if (WINKEY[k]) return; } // (the Windows look takes the Windows program's keys, not the DOS ones)
     if (k === 'Alt+2') { e.preventDefault(); a.openReports(); return; } // (Reports..., Report Window: borrowed from the page's menus, so no function in the layout; the key did nothing until 1 Jan 2027)
-    const M = menuLayoutDos();
+    const M = window.HOTHEME.menuLayoutNow ? window.HOTHEME.menuLayoutNow() : menuLayoutDos(); // (with the Windows look's own windows, win31/hook.js: until 2 Jan 2027 Ctrl+K opened the DOS window there)
     for (const m in M) for (const it of M[m]) if (it[5] === k) { if (typeof it[1] !== 'function' || (it[2] && !it[2]()) || (it[4] && it[4]())) return; e.preventDefault(); it[1](); return; }
   });
 }
