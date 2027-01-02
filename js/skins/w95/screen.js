@@ -1921,13 +1921,14 @@ function battleWindow95(b, k) {
   const grayPat = (() => { const p = document.createElement('canvas'); p.width = 2; p.height = 2; const q = p.getContext('2d'); q.fillStyle = '#000'; q.fillRect(0, 0, 1, 1); q.fillRect(1, 1, 1, 1); return x.createPattern(p, 'repeat'); })();
   // (keepPic: FUN_004251cd with its picture flag 0, as FUN_00424088 calls it after a hit: the words and damage again, the picture and the
   // bursts on it left as they are, so they build up; flag 1, the whole group, only after a kill's flare and at the start and end)
+  const wipeAll = H().fixed(g, 'battleSmear') || (!!(g.opts && g.opts.patch) && rs.id !== '405'); // (under another version's rules, whenever its patch is on)
   const drawGroup = (gr, keepPic) => {
     const gx = colX[gr.ci], gy = GY(gr.row);
     if (!keepPic) tile(gr, gx, gy);
     // (centred on the box, under it; words over 140 wide are drawn a pixel smaller, and only 141 are cleared, so the ends of longer ones stay
     // from one count to the next: FUN_004251cd. 1.04: Windows' letters beside the browser's, shots 094-099)
-    x.fillStyle = '#000'; x.fillRect(gx - 10, gy + 40, 141, 13);
-    const t = groupWords(gr); x.font = BAT_SMALL; const fn = x.measureText(t).width * 1.04 > 140 ? '9px Arial, sans-serif' : BAT_SMALL; x.font = fn; const w = x.measureText(t).width;
+    x.fillStyle = '#000'; if (wipeAll && gr.wide95 > 141) x.fillRect(gx + 59 - Math.trunc(gr.wide95 / 2), gy + 40, gr.wide95 + 3, 13); else x.fillRect(gx - 10, gy + 40, 141, 13); // (the patch's battleSmear: all that the last line covered)
+    const t = groupWords(gr); x.font = BAT_SMALL; const fn = x.measureText(t).width * 1.04 > 140 ? '9px Arial, sans-serif' : BAT_SMALL; x.font = fn; const w = x.measureText(t).width; gr.wide95 = Math.ceil(w);
     text(t, gx + 60 - Math.trunc(w / 2), gy + 41, fn);
     if (!gr.planet) {
       const n = gr.units.filter(i => alive[i]).length;

@@ -2758,6 +2758,8 @@ E.registerRules('405', Object.assign({}, D, {
       text: 'The report of a new technology level printed the next level’s name: Range 7 was “Fusion Pile” instead of “Topping off the Tanks”, and Miniaturization 20 was the program’s credits line. The patch prints the level’s own name, as the Mac 4.0.5 does.' },
     { id: 'longPassword', title: 'A password typed in Preferences is never too long to log in with',
       text: 'Preferences let you type a password of eight letters, but Please Identify Yourself takes seven, so a password of eight locked you out of your own game. With the patch Preferences takes seven, as the Mac 4.0.5’s does.' },
+    { id: 'battleSmear', title: 'Long ship names in a battle leave nothing behind them',
+      text: 'In the battle window the program wiped only the middle 141 pixels of the line under a ship before it wrote a new one. With a very long ship name the line is wider than that, so the ends of the old count and name stayed beside the new ones. The patch wipes the whole line. It shows in the Windows 95 look.' }, // (Jake, 2 Jan 2027; js/skins/w95/screen.js drawGroup)
   ].concat(E.TRANSLATIONS_FIX, E.IOS_FILLINGS_FIX),
   // STR# / string 528 (Mac STR# 6004's, with one space): StandardAlert when the History hasn't the battle
   battleNumbered, battleGone: 'Sorry, but the battle information for that battle is no longer available.  It isn\'t in your game history file.',

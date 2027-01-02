@@ -51,7 +51,7 @@ their entries are below so the list is complete, but their rulesets list no fixe
 | Mac 2.0.1 | 9 | 5 | 2 |
 | Amiga 2.0 | 19 (2.0's without `attack16` and `yesNoKeys`, + `battleGroups`, `fleetText40`, `pcYear`, `pcName`; with `amigaSkipBattle`, below 10; `manualTypos` too, its Help being the DOS manual) | 5 | 1 |
 | Mac 3.0.1 | 6 | 6 | 3 |
-| 4.0.5 | 17 fixed (+ 3 the remake already plays fixed, + 6 with nothing in the remake to fix) | 4 | 6 |
+| 4.0.5 | 18 fixed (+ 3 the remake already plays fixed, + 6 with nothing in the remake to fix) | 4 | 6 |
 | Mac 4.0.5 | 14 fixed (+ 3 the remake already plays fixed, + 1 with nothing in the remake to fix) | 4 | 6 |
 | 5.0.5 | 15 (14 + the help book's dead links in Help) | 7 | 7 |
 | Palm | 2 (+ 5.0.5's 6) | 5 (+ 5.0.5's) | 2 (+ 5.0.5's) |
@@ -666,6 +666,8 @@ that first entry it changes nothing.)
 13. **`starNameCheck`: Name a Star checks nothing** (26 Dec 2026, read in the EXE). Dialog 378 says 2 to 7 letters and
    string 513 is there for a taken name, but its class (vtable 0057c0a8) has the framework's own OnOK and `FUN_00456047` keeps
    whatever isn't blank. *Fix:* both are checked, as the Mac's `NameAStar` does (`rs.nameAStar.free`).
+14. **`battleSmear`: a long line under a ship in a battle leaves its ends behind** (added 2 Jan 2027, Jake: "Patch it"; read in the EXE, no capture has a name that long). `FUN_004251cd` clears 141 pixels under a ship and writes the new line, centred,
+   in the small face or, over 140 wide, a pixel smaller: a wider one keeps the ends of the line before. *Fix:* all that the last line covered is wiped (`drawGroup`, `js/skins/w95/screen.js`; the Windows 95 look only, under any version's rules with its patch on).
 
 The Hall of Fame, Hall of Shame and Master Point List are kept across games; the three
 hall fixes apply while the game being played has the patch on.
