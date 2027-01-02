@@ -16,7 +16,8 @@ const windows = process.argv.includes('--windows'), turns = +arg('turns', window
 // (commands that open no window of the game, or leave it)
 const SKIP = /^(end turn|do turn|zug|quit|exit|close|main menu|save|export|import|open |open…|open\.|open local|connect|print|page setup|zoom|fit |turn (sound|theme)|how to play|.*manual|.*help\b|help topics|about balloon|show balloons|hide|clean|cleanup|revert|undo|can.t undo|cut|copy|paste|clear|select all|play one turn|auto-play this|force|full hoedown|modern conv|help tips|shift \+|boss|screenmode|split|join|map window|recent|next fleet|sound$|i.ll update|show |turn always|announce|review ann|give over|give help|always|graphic|scouts in|spend on|but only|tell you|normal|offensive|defensive|arrive)/i;
 const onlyCmd = arg('only', '') && new RegExp(arg('only', ''), 'i'); // (--only=<words>: those commands alone)
-const skins = arg('skin', 'ios').split(','), only = arg('rules', ''), sizes = arg('sizes', 'wide').split(',');
+if (!arg('skin', '')) { console.error('Which skin? --skin=<id,id>, as --skin=dos or --skin=ios,palm (--only= picks menu commands, not a skin)'); process.exit(2); }
+const skins = arg('skin', '').split(','), only = arg('rules', ''), sizes = arg('sizes', 'wide').split(',');
 // the words that are cut off: [text, by how much and where]
 const cut = (root) => {
   const out = [], W = innerWidth, H = innerHeight, seen = new Set(), R = document.querySelector(root) || document.body, w = document.createTreeWalker(R, NodeFilter.SHOW_TEXT), r = document.createRange();
@@ -92,5 +93,5 @@ const cut = (root) => {
     }
     await p.context().close();
   }
-  await b.close(); console.log(`${n} new games, ${bad} to look at`); process.exit(bad ? 1 : 0);
+  await b.close(); console.log(`${skins.join(', ')}: ${n} ${file ? 'saved' : 'new'} games, ${bad} to look at`); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });
