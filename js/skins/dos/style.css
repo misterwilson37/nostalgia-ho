@@ -407,7 +407,7 @@ html.dosframe:not(.os-win31) .dosroster .rname { margin-top: calc(2 * var(--du))
 html.dosframe:not(.os-win31) .dosroster .rdone { left: calc(1 * var(--du)); top: calc(5 * var(--du)); width: calc(7 * var(--du)); height: calc(9 * var(--du)); font-size: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='9' shape-rendering='crispEdges'%3E%3Cpath d='M6 0h1v2h-1zM5 2h1v2h-1zM4 4h1v2h-1zM0 4h1v1h-1zM1 5h1v2h-1zM3 6h1v1h-1zM2 7h2v1h-2zM2 8h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 100% 100%; }
 /* the heading stays while the rows scroll, and the rows stop on whole rows */
 html.dosframe #panel .dosbudget h3.dosstrip { position: sticky; top: 0; z-index: 2; background: #fff; order: -9; }
-html.dosframe:not(.os-win31) #panel .dosbudget { padding-bottom: calc(2 * var(--du)); }
+html.dosframe:not(.os-win31) #panel .dosbudget { padding-bottom: calc(var(--rem, 2) * var(--du)); }
 
 /* ---- typed chat in a 4.0.5 or 5.0.5 game (js/chat.js's panel, #hochat; docs/archive/brief-chat.md): neither 2.0 had it. In the DOS program's look as its Reports window
    is (v20dos-orig-reports.png): the 5-pixel frame, the teal bar with the box of three lines, Geneva 9, the 8-pixel scroll bar; its fields and buttons as Player Entry's

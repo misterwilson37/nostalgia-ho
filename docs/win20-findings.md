@@ -359,6 +359,8 @@ the capture with band positions: faces and ships at the capture's pixel, title, 
 **18 MODELESS** is the Tech Spending window (FUN_10f8_01f0: CreateDialog "MODELESS", "Error creating tech window", called at start with the Reports window's FUN_10c0_0344): the main window's
 Tech Spending pane `frame.js` has drawn since chunk 1; compared again with the capture (`cmp-modeless.png`): the same.
 
+**The main window made bigger, tried in the running program (2 Jan 2027, private repo `audit/win-2.0/windows-2027-01-01/main-maximized.png`):** the players and the budget, their scroll bars and the bars' rule run down to the window's bottom edge, with as many whole rows as fit; the panes above keep their heights. The remake left that space white (Jake). Done the same day, in the DOS look's bigger screen too (the modern convenience: DOS has one size); the players' list shows whole rows and scrolls, and a list's arrow moves a row at every scale.
+
 **The Window menu, tried in the running program (1 Jan 2027, private repo `audit/win-2.0/windows-2027-01-01/`):** Tech Spending Window (Alt+1) and Report Window (Alt+2) are switches, with no tick. A window on the screen
 is put away and the main window is active; one put away comes back, active. It stays away over End Turn. Clean Up Windows is never dimmed in a game; it puts the map back on the selected star and brings no window back.
 Each window has a control menu: Tech Spending's has Move and Close (Alt+F4), Reports' has Restore, Move, Size, Minimize, Maximize, Close and Switch To..., with Restore, Minimize and Maximize dimmed; Close puts the window away.

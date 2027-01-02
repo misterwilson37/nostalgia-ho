@@ -1370,7 +1370,9 @@ function setUnit() {
 }
 const DOSGROW = { on: false, w: 640, h: 476 };
 // (the setting and the game come and go without a resize: looked at twice a second, and the map fitted again when the frame changes)
-setInterval(() => { const was = [DOSGROW.on, DOSGROW.w, DOSGROW.h].join(); setUnit(); if (was !== [DOSGROW.on, DOSGROW.w, DOSGROW.h].join()) { const a = window.HOAPI; if (a && a.G && a.resize) { a.resize(); a.renderPanel(); a.draw(); } window.dispatchEvent(new Event('hoframe')); } }, 500);
+setInterval(() => { setUnit(); const k = growKey(); if (k !== GROWN) { GROWN = k; const a = window.HOAPI; if (a && a.G && a.resize) { a.resize(); a.renderPanel(); a.draw(); } window.dispatchEvent(new Event('hoframe')); } }, 500);
+const growKey = () => [DOSGROW.on, DOSGROW.w, DOSGROW.h].join();
+let GROWN = growKey(); // (the size the panel was last drawn for: compared with that, since the frame's own watchers may have set the size already)
 const F9 = "12px 'DOS Geneva 9'", F9B = "12px 'DOS Geneva 9 Bold'", C12 = "15px 'DOS Chicago 12'";
 // the Windows program's panels are in MS Sans Serif 8 (measured: capitals 8 pixels, lines 14 apart) and the planet's name in the bold System font
 // (capitals 10); neither font is in the repo, so the look's MS Sans Serif / Arial at those sizes (docs/win20-findings.md)
@@ -1689,7 +1691,7 @@ function rosterDos() {
 }
 
 // a vertical scroll bar of the program's window library: 8 wide, an arrow box at each end, a thumb (the program draws one beside the players and one beside the budget bars)
-function vScroll(target, l, t, h) {
+function vScroll(target, l, t, h, row = 14) { // (row: a line of the list, in the program's pixels)
   const a = window.HOAPI, bar = a.el('div', { class: 'dd-vs', 'aria-hidden': 'true' }), up = a.el('span', { class: 'a u' }), dn = a.el('span', { class: 'a d' }), th = a.el('span', { class: 'th' });
   bar.append(up, th, dn); bar.style.left = du(l); bar.style.top = du(t); bar.style.height = du(h);
   // (the Windows program's: Windows' bar, 17 across, 16-pixel arrows with their black lines and a thumb of a fixed 15 + 1: wBar's, as boxes; js/skins/dos/win31/frame.css)
@@ -1697,15 +1699,15 @@ function vScroll(target, l, t, h) {
     const tot = target.scrollHeight, vis = target.clientHeight, max = Math.max(0, tot - vis), k = vis ? tot / vis : 1, th0 = w ? 16 : 13;
     th.style.height = du(th0); th.style.top = du(A + (max ? Math.round(target.scrollTop / max * (trk - th0)) : 0));
   };
-  const step = (d) => { target.scrollTop += d; upd(); };
-  up.addEventListener('pointerdown', (e) => { e.preventDefault(); step(-14); }); dn.addEventListener('pointerdown', (e) => { e.preventDefault(); step(14); });
+  const step = (d) => { target.scrollTop += d; upd(); }, line = () => row * (bar.getBoundingClientRect().height / h || 1); // (a row at the screen's scale: until 2 Jan 2027 14 of the page's own pixels, half a row at twice the size)
+  up.addEventListener('pointerdown', (e) => { e.preventDefault(); step(-line()); }); dn.addEventListener('pointerdown', (e) => { e.preventDefault(); step(line()); });
   bar.addEventListener('pointerdown', (e) => { if (e.target !== bar) return; const r = bar.getBoundingClientRect(); step((e.clientY - r.top) / r.height * h < th.offsetTop / (r.height / h) ? -target.clientHeight : target.clientHeight); });
   th.addEventListener('pointerdown', (e) => {
     e.preventDefault(); const y0 = e.clientY, s0 = target.scrollTop, r = bar.getBoundingClientRect(), k = r.height / h;
     const mv = (ev) => { const max = Math.max(1, target.scrollHeight - target.clientHeight), span = Math.max(1, trk - th.offsetHeight / k); target.scrollTop = s0 + (ev.clientY - y0) / k / span * max; upd(); };
     const upf = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', upf); }; window.addEventListener('pointermove', mv); window.addEventListener('pointerup', upf);
   });
-  target.addEventListener('scroll', upd); if (window.HOAPI && HOAPI.wheelList) HOAPI.wheelList(target, (n) => step(14 * n), () => target.scrollHeight > target.clientHeight); // (the wheel: a modern convenience, a 14-pixel line a row)
+  target.addEventListener('scroll', upd); if (window.HOAPI && HOAPI.wheelList) HOAPI.wheelList(target, (n) => step(line() * n), () => target.scrollHeight > target.clientHeight); // (the wheel: a modern convenience, a 14-pixel line a row)
   setTimeout(upd, 0); return bar;
 }
 // Build Ships and List Ship Types open with their list's bar as the picked control: a black line 2 x 8 in the thumb, gone after the first press (v20dos-orig-build.png and
@@ -1736,10 +1738,17 @@ function barPx20(v, sc) {
   if (sc && sc.id === 'log') { for (let x = 1; x <= 77; x++) if (v < sc.toValue(x / 77)) return x - 1; return 77; }
   return Math.min(77, Math.ceil(Math.round(v * 77) / 1000));
 }
+let ROSTERTOP = 0; // (how far the players' list is scrolled, kept while the panel is drawn again)
 function panelDos(panel, B) {
   if (!frameOn() || !window.HOAPI || !window.HOAPI.G) return;
   const a = window.HOAPI, w = winOn(); loadFonts();
-  const low = a.el('div', { class: 'doslow' }, rosterDos());
+  const roster = rosterDos(), low = a.el('div', { class: 'doslow' }, roster);
+  // the players and budget pane: 85 high in the Windows program's window, 169 in DOS; in a taller window it runs to the bottom, its bars and its rule with it (seen in the
+  // running Windows 2.0, maximized, 2 Jan 2027; DOS's own screen has one size, so there it is the modern convenience's). Both lists show whole rows only.
+  const lowH = (w ? 85 : 169) + (DOSGROW.on ? DOSGROW.h - (w ? 480 : 476) : 0), rem = w ? (lowH - 18) % 14 : (lowH - 169 + 2) % 14;
+  low.style.height = du(lowH); low.style.setProperty('--rem', rem);
+  roster.style.height = du(18 * Math.floor((lowH - 2) / 18)); roster.style.overflow = 'hidden';
+  setTimeout(() => { roster.scrollTop = ROSTERTOP; roster.addEventListener('scroll', () => { ROSTERTOP = roster.scrollTop; }); }, 0);
   if (B.budget) {
     const bx = B.budget, h = bx.querySelector('h3'), sc = a.budgetScale();
     if (h) {
@@ -1785,11 +1794,11 @@ function panelDos(panel, B) {
       rr.forEach((r, k) => { r.style.order = String(2 * k + 2); });
       if (slots) (B.ents || []).forEach((e, k) => { const at = slots.indexOf(e.key === 'savings' ? 'sav' : e.key === 'tech' ? 'tech' : e.star); if (rr[k]) rr[k].style.order = String(at < 0 ? -1 : at); });
       else if (ti >= 0 && si >= 0 && rr[ti] && rr[si] && ti < si) rr[si].style.order = String(2 * ti + 1); }
-    bx.classList.add('dosbudget'); low.append(bx); setTimeout(() => { const r = bx.querySelector('.barrow:has(.blabel[style*=underline])'); if (r && r.offsetTop + r.offsetHeight > bx.clientHeight) bx.scrollTop = Math.floor((r.offsetTop - bx.querySelector('h3').offsetHeight) / r.offsetHeight - 2) * r.offsetHeight; }, 0);
+    bx.classList.add('dosbudget'); bx.style.setProperty('--rem', rem); low.append(bx); setTimeout(() => { const r = bx.querySelector('.barrow:has(.blabel[style*=underline])'); if (r && r.offsetTop + r.offsetHeight > bx.clientHeight) bx.scrollTop = Math.floor((r.offsetTop - bx.querySelector('h3').offsetHeight) / r.offsetHeight - 2) * r.offsetHeight; }, 0);
   }
   // (the Windows program's players and budget pane, 240 x 85: the roster 75 wide, its bar at 75, the budget's at 223: measured)
-  low.append(vScroll(low.querySelector('.dosroster'), w ? 75 : 80, 0, w ? 85 : 169));
-  if (B.budget) low.append(vScroll(B.budget, w ? 223 : 232, w ? 18 : 14, w ? 67 : 155));
+  low.append(vScroll(roster, w ? 75 : 80, 0, lowH, 18));
+  if (B.budget) low.append(vScroll(B.budget, w ? 223 : 232, w ? 18 : 14, lowH - (w ? 18 : 14)));
   panel.innerHTML = '';
   panel.append(planetBoxDos(B.planet), fleetBoxDos(), totalsBoxDos(B.info), low);
   if (w && window.HOWIN31 && window.HOWIN31.frame) window.HOWIN31.frame.panes(techBoxDos(), reportRows()); else panel.append(techBoxDos());
@@ -1830,7 +1839,7 @@ function frameSetup(de) {
     const was = de.classList.contains('dosframe'); de.classList.toggle('dosframe', frameOn()); setUnit();
     const ts = document.getElementById('titlescreen'); if (was !== frameOn() && ts && !ts.hidden && window.HOAPI && window.HOAPI.IMG) startupDos(); // (the look changed on the title page: the Startup window comes or goes)
   };
-  sync(); window.addEventListener('load', touchFleets); touchFleets(); window.addEventListener('resize', () => { const u0 = U; setUnit(); if (u0 !== U && window.HOAPI && window.HOAPI.G && frameOn()) { window.HOAPI.renderPanel(); window.dispatchEvent(new Event('hoframe')); } });
+  sync(); window.addEventListener('load', touchFleets); touchFleets(); window.addEventListener('resize', () => { const at = () => [U, DOSGROW.on, DOSGROW.w, DOSGROW.h].join(), u0 = at(); setUnit(); if (u0 !== at() && window.HOAPI && window.HOAPI.G && frameOn()) { window.HOAPI.renderPanel(); window.dispatchEvent(new Event('hoframe')); } });
   new MutationObserver(sync).observe(de, { attributes: true, attributeFilter: ['class'] });
   loadFonts(); hotMenus(); dosKeys(); bossKey(); condenseCaps();
 }

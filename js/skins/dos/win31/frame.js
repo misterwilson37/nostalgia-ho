@@ -132,9 +132,9 @@ ${S} .dosroster .rdone { left: ${u(1)}; top: ${u(5)}; width: ${u(7)}; height: ${
 ${S}:not(.w31-256) .dosroster .rdone { background-image: ${svg(7, 9, [[6, 1, 1, 1, K], [5, 2, 1, 2, K], [4, 4, 1, 2, K], [0, 4, 1, 2, K], [1, 6, 1, 2, K], [3, 6, 1, 2, K], [2, 8, 1, 1, K]])}; } /* (the VGA driver draws it a little differently from the 256-colour one: both seen running, 26 Dec 2026) */
 ${S} .dosroster .rrow.out { opacity: 1; }
 ${S} .dosroster .rx { position: absolute; left: ${u(8)}; top: 0; width: ${u(18)}; height: ${u(18)}; pointer-events: none; background: ${svg(18, 18, [[0, 0, 2, 1, K], [16, 0, 2, 1, K], [0, 1, 3, 1, K], [15, 1, 3, 1, K], [0, 2, 4, 1, K], [14, 2, 4, 1, K], [1, 3, 4, 1, K], [13, 3, 4, 1, K], [2, 4, 4, 1, K], [12, 4, 4, 1, K], [3, 5, 4, 1, K], [11, 5, 4, 1, K], [4, 6, 4, 1, K], [10, 6, 4, 1, K], [5, 7, 8, 1, K], [6, 8, 6, 1, K], [7, 9, 4, 1, K], [6, 10, 6, 1, K], [5, 11, 8, 1, K], [4, 12, 4, 1, K], [10, 12, 4, 1, K], [3, 13, 4, 1, K], [11, 13, 4, 1, K], [2, 14, 4, 1, K], [12, 14, 4, 1, K], [1, 15, 4, 1, K], [13, 15, 4, 1, K], [0, 16, 4, 1, K], [14, 16, 4, 1, K], [0, 17, 3, 1, K], [15, 17, 3, 1, K]])} 0 0 / 100% 100% no-repeat; }
-${S} #panel .dosbudget { left: ${u(92)}; width: ${u(132)}; padding-bottom: ${u(11)}; box-sizing: border-box; }
+${S} #panel .dosbudget { left: ${u(92)}; width: ${u(132)}; padding-bottom: calc(var(--rem, 11) * ${u(1)}); box-sizing: border-box; }
 /* (four whole rows: the strip under them is white but for the rule) */
-${S} #panel .doslow::after { content: ""; position: absolute; left: ${u(92)}; bottom: 0; width: ${u(131)}; height: ${u(11)}; background: #fff; pointer-events: none; }
+${S} #panel .doslow::after { content: ""; position: absolute; left: ${u(92)}; bottom: 0; width: ${u(131)}; height: calc(var(--rem, 11) * ${u(1)}); background: #fff; pointer-events: none; }
 ${S} #panel .doslow::before { left: ${u(145)}; top: ${u(15)}; }
 ${S} #panel .dosbudget h3.dosstrip { display: block; margin: 0; padding: 0; border: 0; height: ${u(17)}; width: ${u(132)}; line-height: 0; overflow: hidden; }
 ${S} #panel .dosbudget h3.dosstrip::after { display: none; }
