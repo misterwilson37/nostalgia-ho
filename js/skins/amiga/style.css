@@ -88,6 +88,12 @@ html.amiga.am-grow #mapwrap { width: calc((var(--aw) - 241) * var(--u)); }
 html.amiga.am-grow #mapview { width: calc(100% - 18 * var(--u)); height: calc(100% - 10 * var(--v)); }
 html.amiga.am-grow #mapwrap > .am-pv { height: calc(100% - 10 * var(--v)); }
 html.amiga.am-grow #mapwrap > .am-ph { width: calc(100% - 17 * var(--u)); }
+/* (and the windows the program puts at the screen's foot go to the big screen's foot: Tech Spending "at the screen's height less 100"
+   (FUN_0010e34c), the players and spending lists down to the last row, the Reports window at the bottom as on the small screen; they had kept
+   their places on a 256-row screen, over the lists, with grey below: Crossover 84, 2 Jan 2027) */
+html.amiga.am-grow .am-bottom { height: calc((var(--ah) - 163) * var(--v)); }
+html.amiga.am-grow #am-tech { top: calc((var(--ah) - 117) * var(--v)); }
+html.amiga.am-grow #am-news { top: calc((var(--ah) - 137) * var(--v)); }
 /* the program's windows from row 17 to the screen's last, row 255 (239 rows): Kickstart 2.04 on the emulator, 23 Dec 2026 (Jake: "match
    everything to your vanilla emulator"; his own captures have the bar 15 rows and the windows to row 248, from his saved window places) */
 html.amiga #main { display: block; position: absolute; left: 0; top: calc(17 * var(--v)); width: 100%; height: calc(239 * var(--v)); }

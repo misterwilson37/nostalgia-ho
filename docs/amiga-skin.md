@@ -1583,6 +1583,11 @@ ones of the English program to be compared. Put side by side with the remake at 
   closed (`FUN_0010c876`). Values above 3 are set by `FUN_0011ca36` and grey the Autospiel item. Already in the remake since public `870e2f6e` (25 Dec
   2026) as the ruleset's `okAfter` (30 s; 300 with the patch's `okFive`), timed by the page: 30.3 s and, marking turns done at 3 seconds, 3.3 s after the
   result, in both Amiga looks (30 Dec 2026; the entry of the same day had called it not built, wrongly: I had not looked).
+- **The bigger screen's foot, 2 Jan 2027 (Crossover 84):** with modern conveniences a tall window makes the screen more than 256 rows, but
+  Tech Spending, the Reports window and the players and spending lists had kept their rows on the small screen: Tech Spending over the lists,
+  "Total Income" cut, grey below. The program puts Tech Spending at the screen's height less 100 (`FUN_0010e34c`), so on the big screen it
+  goes to its foot, the lists run down to the last row and Reports keeps its place at the bottom. Tried in both Amiga looks, ten players, at
+  1100 x 1250: "Total Income" shows and both lists reach the bottom; at 1280 x 1024 and 1440 x 800 (256 rows) nothing moved.
 - **Every ruleset, size and language, 1 Jan 2027 (Crossover 79):** `tools/look-check.js` on both Amiga looks at wide, small and phone in English
   and at wide in French, German, Turkish and Spanish, every picture of the Amiga's own rules and several others looked at. Fixed: the patch's German
   "Reichweite" (for "Weite") ran into its level in the Tech window (the level now keeps the program's X 50 unless the name is longer, then follows
